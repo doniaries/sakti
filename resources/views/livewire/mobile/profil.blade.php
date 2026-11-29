@@ -698,6 +698,51 @@
                                     </button>
                                 </div>
 
+                                <div x-data="{
+                                        camOk: false,
+                                        async init() {
+                                            const cam = window.Capacitor?.Plugins?.Camera;
+                                            if (cam?.checkPermissions) {
+                                                try {
+                                                    const res = await cam.checkPermissions();
+                                                    this.camOk = res?.camera === 'granted' && (res?.photos === 'granted' || res?.photos === 'limited' || !res?.photos);
+                                                } catch (e) {}
+                                            } else if (navigator.permissions?.query) {
+                                                try {
+                                                    const p = await navigator.permissions.query({ name: 'camera' });
+                                                    this.camOk = p.state === 'granted';
+                                                } catch (e) {}
+                                            }
+                                        },
+                                        async requestCam() {
+                                            const cam = window.Capacitor?.Plugins?.Camera;
+                                            if (cam?.requestPermissions) {
+                                                try {
+                                                    const res = await cam.requestPermissions({ permissions: ['camera', 'photos'] });
+                                                    this.camOk = res?.camera === 'granted';
+                                                } catch (e) {}
+                                            } else if (navigator.mediaDevices?.getUserMedia) {
+                                                try {
+                                                    const s = await navigator.mediaDevices.getUserMedia({ video: true });
+                                                    s.getTracks().forEach(t => t.stop());
+                                                    this.camOk = true;
+                                                } catch (e) {}
+                                            }
+                                        }
+                                    }"
+                                    class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/80 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-800 dark:text-white">Izin Kamera &amp; Galeri</div>
+                                        <div class="text-xs"
+                                            :class="camOk ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'"
+                                            x-text="camOk ? 'Sudah Diizinkan' : 'Belum Diizinkan'"></div>
+                                    </div>
+                                    <button type="button" x-show="!camOk" @click="requestCam()"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+                                        Izinkan
+                                    </button>
+                                </div>
+
                                 <div x-data="{ bioOn: localStorage.getItem('sakti_bio_enabled') !== '0', isCap: !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) }"
                                     x-show="isCap" x-cloak
                                     class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/80 flex items-center justify-between">
