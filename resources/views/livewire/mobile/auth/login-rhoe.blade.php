@@ -426,4 +426,5 @@
             </div>
         </div>
     </div>
+    @include('livewire.mobile.auth.partials.onboarding-checklist')
 </div>
