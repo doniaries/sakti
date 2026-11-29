@@ -10,13 +10,6 @@
                 <h1 class="text-xl font-extrabold tracking-tight">Profil Pegawai</h1>
             </div>
             <div class="flex items-center space-x-2">
-                @if (auth()->user()?->hasRole('super_admin'))
-                    <a href="{{ route('mobile.pengaturan-modul') }}" wire:navigate
-                        class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white transition flex items-center justify-center border border-white/20 shadow-xs active:scale-95 cursor-pointer"
-                        title="Pengaturan Modul Sistem" aria-label="Pengaturan Modul Sistem">
-                        <i class="fa-solid fa-sliders text-xs"></i>
-                    </a>
-                @endif
                 @if (auth()->user()?->hasRole('super_admin') && !session()->has('impersonate_original_id'))
                     <button type="button" wire:click="$set('showImpersonateModal', true)"
                         class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 active:scale-95 transition cursor-pointer"
@@ -491,15 +484,18 @@
                         }
                     }" class="contents">
                         <button type="button" @click="pengaturanOpen = true"
-                            class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-sky-300 active:scale-[0.98] transition-all duration-150 text-left flex flex-col items-start gap-2 cursor-pointer min-w-0 overflow-hidden">
-                            <div
-                                class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-base">
-                                <i class="fa-solid fa-sliders"></i>
+                            class="col-span-3 bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs hover:shadow-md hover:border-sky-300 active:scale-[0.99] transition-all duration-150 text-left flex items-center justify-between gap-3 cursor-pointer">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-sliders"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 leading-tight">Pengaturan &amp; Preferensi</div>
+                                    <div class="text-xs text-slate-400 mt-0.5 truncate">Role, Modul, Sidik Jari &amp; Notifikasi</div>
+                                </div>
                             </div>
-                            <div>
-                                <div class="text-xs font-extrabold text-slate-800 leading-tight">Pengaturan</div>
-                                <div class="text-xs text-slate-400 mt-0.5">Role, Modul &amp; Notif</div>
-                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
                         </button>
 
                         <div x-show="pengaturanOpen" x-cloak x-transition:enter="transition ease-out duration-200"
