@@ -98,11 +98,11 @@
         updateClock();
         setInterval(updateClock, 1000);
     }
-}" class="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+}" class="h-[100dvh] overflow-hidden flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
 
     <!-- Top Blue Hero -->
-    <div class="relative bg-gradient-to-br from-[#0A2540] via-[#0E4A7B] to-[#0284C7] text-white px-5 pt-3 pb-5 rounded-b-[28px] shadow-xl overflow-hidden shrink-0">
-        <div class="flex items-center justify-between mb-4">
+    <div class="relative bg-gradient-to-br from-[#0A2540] via-[#0E4A7B] to-[#0284C7] text-white px-5 pt-3 pb-4 rounded-b-[28px] shadow-xl overflow-hidden shrink-0">
+        <div class="flex items-center justify-between mb-2.5">
             <a href="{{ route('portal') }}"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-md">
                 <i class="fa-solid fa-arrow-left text-xs"></i>
