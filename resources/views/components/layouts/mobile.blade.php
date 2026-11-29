@@ -1127,7 +1127,13 @@
             const SHOW_THRESHOLD = 80;
             const THRESHOLD = 175;
             const COOLDOWN_MS = 10000;
-            const isLoginPage = () => window.location.pathname.includes('/login');
+            const isPtrAllowed = () => {
+                const p = window.location.pathname.replace(/\/+$/, '') || '/';
+                if (p.includes('/login') || /\/(create|edit|tambah|ubah|form)(\/|$)/.test(p)) {
+                    return false;
+                }
+                return true;
+            };
             const indicator = document.getElementById('sakti-ptr-indicator');
             const backdrop = document.getElementById('sakti-ptr-backdrop');
             const spinner = document.getElementById('sakti-ptr-spinner');
@@ -1155,7 +1161,7 @@
             };
 
             document.addEventListener('touchstart', (e) => {
-                if (refreshing || isLoginPage()) {
+                if (refreshing || !isPtrAllowed()) {
                     pulling = false;
                     return;
                 }
