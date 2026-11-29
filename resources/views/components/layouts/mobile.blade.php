@@ -11,10 +11,11 @@
     @php
         $pwaIconVer = @filemtime(public_path('icons/pwa-192x192.png')) ?: time();
         $faviconVer = @filemtime(public_path('favicon.png')) ?: time();
+        $pengaturanLogo = \App\Models\PengaturanAplikasi::getPengaturan()?->logo;
+        $faviconHref = $pengaturanLogo ? asset('storage/' . $pengaturanLogo) . '?v=' . $faviconVer : asset('favicon.png') . '?v=' . $faviconVer;
     @endphp
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/pwa-192x192.png') }}?v={{ $pwaIconVer }}">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v={{ $faviconVer }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v={{ $faviconVer }}">
+    <link rel="icon" type="image/png" href="{{ $faviconHref }}">
+    <link rel="shortcut icon" href="{{ $faviconHref }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}?v={{ $pwaIconVer }}">
     <meta name="theme-color" content="#1B6CA8">
     <meta name="mobile-web-app-capable" content="yes">
