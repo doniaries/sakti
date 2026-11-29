@@ -107,12 +107,6 @@
                     <span>Waktu s.d. Selesai</span>
                 </label>
             </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Unsur / Kategori Peserta <span class="text-zinc-400 font-normal">(Opsional)</span></label>
-                <textarea wire:model="unsur_peserta" rows="2" placeholder="Contoh: Hari Ke-1: Eselon II & III; Hari Ke-2: Eselon IV, APIP..."
-                    class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 p-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none"></textarea>
-            </div>
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-4 shadow-xs">

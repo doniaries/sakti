@@ -115,11 +115,6 @@ class AgendaKegiatanForm
                                     ->default(false)
                                     ->inline(false),
                             ]),
-                        \Filament\Forms\Components\Textarea::make('unsur_peserta')
-                            ->label('Unsur / Kategori Peserta (Opsional)')
-                            ->placeholder('Contoh: Hari Ke-1: Eselon II & III; Hari Ke-2: Eselon IV, APIP, PBJ')
-                            ->rows(2)
-                            ->columnSpanFull(),
                         FileUpload::make('lampiran_file')
                             ->label('Lampiran Surat / Undangan')
                             ->directory('agenda-kegiatan')
