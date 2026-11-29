@@ -67,8 +67,8 @@
                         </span>
                     </button>
                     <div class="min-w-0">
-                        <div class="text-[13px] text-sky-100 font-medium">{{ $sapaan }},</div>
-                        <h1 class="text-sm font-extrabold tracking-tight leading-snug">{{ $user->name }}</h1>
+                        <div class="text-[13px] sm:text-sm text-sky-100 font-medium">{{ $sapaan }},</div>
+                        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-snug">{{ $user->name }}</h1>
                         @php
                             $jabatanNama = $user->jabatan?->nama;
                             $bidangNama = $user->bidang?->nama;
