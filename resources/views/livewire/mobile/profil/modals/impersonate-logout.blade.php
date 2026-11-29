@@ -1,0 +1,58 @@
+@if ($showImpersonateModal)
+    <div
+        class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="android-modal-anim w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-800">Pindah Akun Pegawai</h3>
+                <button type="button" wire:click="$set('showImpersonateModal', false)"
+                    class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <input type="text" wire:model.live.debounce.250ms="impersonateSearch"
+                placeholder="Cari nama atau NIP..."
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-amber-400 focus:outline-none">
+            <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                @forelse ($impersonateCandidates as $cand)
+                    <button type="button" wire:click="impersonateUser({{ $cand->id }})"
+                        class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl transition flex items-center justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug">{{ $cand->name }}</div>
+                            <div class="text-xs font-mono text-slate-400 mt-0.5">{{ $cand->nip ?? '-' }}</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
+                    </button>
+                @empty
+                    <p class="py-6 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- Modern Confirm Logout Modal -->
+<div x-show="confirmLogout" x-cloak x-transition.opacity.duration.150ms
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-5">
+    <div @click.outside="confirmLogout = false" x-transition.scale.95.duration.150ms
+        class="w-full max-w-xs rounded-3xl bg-white p-6 shadow-2xl text-center space-y-4">
+        <div
+            class="mx-auto w-14 h-14 rounded-full bg-rose-50 text-rose-500 ring-8 ring-rose-500/10 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+        <div>
+            <h3 class="text-base font-extrabold text-slate-900">Keluar dari Akun?</h3>
+            <p class="text-xs text-slate-500 mt-1">Sesi Anda akan diakhiri dan harus masuk kembali untuk
+                mengakses presensi.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" @click="confirmLogout = false"
+                class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                Batal
+            </button>
+            <button type="button" wire:click="logout"
+                class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-md shadow-rose-600/25 cursor-pointer">
+                Ya, Keluar
+            </button>
+        </div>
+    </div>
+</div>
