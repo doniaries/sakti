@@ -621,6 +621,24 @@
                                     </button>
                                 </div>
 
+                                <div x-data="{ bioOn: localStorage.getItem('sakti_bio_enabled') !== '0' }"
+                                    class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/80 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-800 dark:text-white">Login Sidik Jari
+                                            (Biometrik)</div>
+                                        <div class="text-xs"
+                                            :class="bioOn ? 'text-emerald-600 font-bold' : 'text-slate-400'"
+                                            x-text="bioOn ? 'Aktif di perangkat ini' : 'Nonaktif'"></div>
+                                    </div>
+                                    <button type="button"
+                                        @click="bioOn = !bioOn; localStorage.setItem('sakti_bio_enabled', bioOn ? '1' : '0');"
+                                        :class="bioOn ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-zinc-600'"
+                                        class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer">
+                                        <span :class="bioOn ? 'translate-x-6' : 'translate-x-1'"
+                                            class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"></span>
+                                    </button>
+                                </div>
+
                                 @if (auth()->user()
                                         ?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
                                     <div
