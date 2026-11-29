@@ -1576,6 +1576,7 @@
         @include('livewire.mobile.profil.tabs.utama')
         @include('livewire.mobile.profil.modals.pengaturan-peran')
         @include('livewire.mobile.profil.modals.pengaturan-instansi')
+@if ($activeTab === 'administrasi')
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
         <h3 class="text-xs font-extrabold text-sky-700 uppercase tracking-wider mb-1">Administrasi &amp; Nomor
         </h3>
