@@ -463,45 +463,6 @@
         </div>
     </section>
 
-    <!-- 2. COMPACT BENTO METRICS (Jam Kerja Efektif ASN) -->
-    <section class="grid grid-cols-2 gap-3">
-        <div
-            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Hari
-                    Ini</span>
-                <span
-                    class="text-xs font-extrabold text-sky-600 dark:text-sky-400">{{ $jamKerjaAsn['persen_harian'] }}%</span>
-            </div>
-            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
-                {{ $jamKerjaAsn['harian_format'] }}
-            </div>
-            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_harian_format'] }}</div>
-            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
-                <div class="h-full rounded-full bg-sky-500 transition-all duration-500"
-                    style="width: {{ $jamKerjaAsn['persen_harian'] }}%"></div>
-            </div>
-        </div>
-
-        <div
-            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Bulan
-                    Ini</span>
-                <span
-                    class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">{{ $jamKerjaAsn['persen_bulanan'] }}%</span>
-            </div>
-            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
-                {{ $jamKerjaAsn['bulanan_format'] }}
-            </div>
-            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_bulanan_format'] }}</div>
-            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
-                <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                    style="width: {{ $jamKerjaAsn['persen_bulanan'] }}%"></div>
-            </div>
-        </div>
-    </section>
-
     @php
         /** @var \App\Models\User|null $dashUser */
         $dashUser = auth()->user();
@@ -548,6 +509,45 @@
             </div>
         </a>
     @endif
+
+    <!-- 2. COMPACT BENTO METRICS (Jam Kerja Efektif ASN) -->
+    <section class="grid grid-cols-2 gap-3">
+        <div
+            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Hari
+                    Ini</span>
+                <span
+                    class="text-xs font-extrabold text-sky-600 dark:text-sky-400">{{ $jamKerjaAsn['persen_harian'] }}%</span>
+            </div>
+            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
+                {{ $jamKerjaAsn['harian_format'] }}
+            </div>
+            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_harian_format'] }}</div>
+            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-500 transition-all duration-500"
+                    style="width: {{ $jamKerjaAsn['persen_harian'] }}%"></div>
+            </div>
+        </div>
+
+        <div
+            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Bulan
+                    Ini</span>
+                <span
+                    class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">{{ $jamKerjaAsn['persen_bulanan'] }}%</span>
+            </div>
+            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
+                {{ $jamKerjaAsn['bulanan_format'] }}
+            </div>
+            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_bulanan_format'] }}</div>
+            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                    style="width: {{ $jamKerjaAsn['persen_bulanan'] }}%"></div>
+            </div>
+        </div>
+    </section>
 
     <!-- 3. STATUS PRESENSI HARI INI -->
     @if ($infoLiburHariIni['is_libur'] && !$hariIni['sudah_masuk'] && !$modeSimulasi)
