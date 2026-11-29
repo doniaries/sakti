@@ -797,15 +797,8 @@ class Profil extends Component
             return;
         }
 
-        $isSimulasi = (bool) (\App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi ?? false);
-
-        $subscribersQuery = User::whereHas('pushSubscriptions');
-        $fcmUsersQuery = User::whereNotNull('fcm_token')->where('fcm_token', '!=', '');
-
-        if ($isSimulasi) {
-            $subscribersQuery->role(['super_admin', 'superadmin']);
-            $fcmUsersQuery->role(['super_admin', 'superadmin']);
-        }
+        $subscribersQuery = User::where('id', $user->id)->whereHas('pushSubscriptions');
+        $fcmUsersQuery = User::where('id', $user->id)->whereNotNull('fcm_token')->where('fcm_token', '!=', '');
 
         $subscribers = $subscribersQuery->get();
         $fcmUsers = $fcmUsersQuery->get();
