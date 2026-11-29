@@ -909,7 +909,7 @@ class Profil extends Component
             $rekapKelengkapan = User::query()
                 ->with(['riwayatPendidikan:id,user_id,jenjang'])
                 ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan'])
-                ->where('is_active', true)
+                ->where('aktif', true)
                 ->orderBy('name')
                 ->get()
                 ->map(function (User $pegawai) {
