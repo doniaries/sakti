@@ -635,10 +635,20 @@
                                         @click="pengaturanOpen = false"
                                         class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
                                         <span class="text-xs font-bold text-slate-800"><i
-                                                class="fa-solid fa-gears text-slate-600 mr-2"></i>Pengaturan
-                                            Modul</span>
+                                                class="fa-solid fa-building text-slate-600 mr-2"></i>Pengaturan
+                                            Instansi</span>
                                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                                     </button>
+                                    @if (Route::has('mobile.pengaturan-modul'))
+                                        <a href="{{ route('mobile.pengaturan-modul') }}" wire:navigate
+                                            @click="pengaturanOpen = false"
+                                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
+                                            <span class="text-xs font-bold text-slate-800"><i
+                                                    class="fa-solid fa-sliders text-emerald-600 mr-2"></i>Pengaturan
+                                                Modul</span>
+                                            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                        </a>
+                                    @endif
                                     <button type="button"
                                         @click="pengaturanOpen = false; appSettingsOpen = true; checkGps()"
                                         class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
