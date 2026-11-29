@@ -129,7 +129,11 @@ class AgendaForm extends Component
                 );
             });
 
-            $this->dispatch('notify', type: 'success', title: 'Agenda Diperbarui', message: 'Perubahan agenda kegiatan berhasil disimpan.');
+            session()->flash('notify', [
+                'type' => 'success',
+                'title' => 'Agenda Diperbarui',
+                'message' => 'Perubahan agenda kegiatan berhasil disimpan.',
+            ]);
             $this->redirect(route('mobile.agenda'), navigate: true);
             return;
         }
@@ -188,7 +192,11 @@ class AgendaForm extends Component
             $agenda->notifyDisposisiRecipients($recipientIds, $validated['instruksi'] ?? null);
         }
 
-        $this->dispatch('notify', type: 'success', title: 'Agenda Ditambahkan', message: 'Agenda kegiatan & disposisi berhasil disimpan.');
+        session()->flash('notify', [
+            'type' => 'success',
+            'title' => 'Agenda Ditambahkan',
+            'message' => 'Agenda kegiatan & disposisi berhasil disimpan.',
+        ]);
 
         $this->redirect(route('mobile.agenda'), navigate: true);
     }
