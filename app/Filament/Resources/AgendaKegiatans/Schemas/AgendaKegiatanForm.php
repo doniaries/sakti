@@ -28,11 +28,62 @@ class AgendaKegiatanForm
                 Section::make('Informasi Jadwal Kegiatan')
                     ->columnSpan(['lg' => 2])
                     ->schema([
+                        Grid::make(['default' => 1, 'md' => 3])
+                            ->schema([
+                                TextInput::make('nomor_surat')
+                                    ->label('Nomor Surat')
+                                    ->placeholder('Contoh: 800/251/BKPSDM-2026')
+                                    ->maxLength(255),
+                                DatePicker::make('tanggal_surat')
+                                    ->label('Tanggal Surat')
+                                    ->native(false)
+                                    ->displayFormat('d/m/Y'),
+                                Select::make('sifat_surat')
+                                    ->label('Sifat Surat')
+                                    ->options([
+                                        'Biasa' => 'Biasa',
+                                        'Penting' => 'Penting',
+                                        'Segera' => 'Segera',
+                                        'Rahasia' => 'Rahasia',
+                                    ])
+                                    ->default('Biasa'),
+                            ]),
                         TextInput::make('judul')
                             ->label('Judul / Perihal Kegiatan')
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
+                                TextInput::make('asal_undangan')
+                                    ->label('Asal Undangan')
+                                    ->placeholder('Contoh: Kominfo / Bupati Sijunjung')
+                                    ->datalist(fn (): array => AgendaKegiatan::query()
+                                        ->whereNotNull('asal_undangan')
+                                        ->where('asal_undangan', '!=', '')
+                                        ->orderByDesc('id')
+                                        ->limit(50)
+                                        ->pluck('asal_undangan')
+                                        ->unique()
+                                        ->take(15)
+                                        ->values()
+                                        ->all())
+                                    ->maxLength(255),
+                                TextInput::make('tempat')
+                                    ->label('Tempat / Lokasi')
+                                    ->datalist(fn (): array => AgendaKegiatan::query()
+                                        ->whereNotNull('tempat')
+                                        ->where('tempat', '!=', '')
+                                        ->orderByDesc('id')
+                                        ->limit(50)
+                                        ->pluck('tempat')
+                                        ->unique()
+                                        ->take(15)
+                                        ->values()
+                                        ->all())
+                                    ->required()
+                                    ->maxLength(255),
+                            ]),
                         Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
                                 DatePicker::make('tanggal')
@@ -63,56 +114,6 @@ class AgendaKegiatanForm
                                     ->label('Waktu s.d. Selesai')
                                     ->default(false)
                                     ->inline(false),
-                            ]),
-                        Grid::make(['default' => 1, 'md' => 3])
-                            ->schema([
-                                TextInput::make('nomor_surat')
-                                    ->label('Nomor Surat')
-                                    ->placeholder('Contoh: 800/251/BKPSDM-2026')
-                                    ->maxLength(255),
-                                DatePicker::make('tanggal_surat')
-                                    ->label('Tanggal Surat')
-                                    ->displayFormat('d/m/Y'),
-                                Select::make('sifat_surat')
-                                    ->label('Sifat Surat')
-                                    ->options([
-                                        'Biasa' => 'Biasa',
-                                        'Penting' => 'Penting',
-                                        'Segera' => 'Segera',
-                                        'Rahasia' => 'Rahasia',
-                                    ])
-                                    ->default('Biasa'),
-                            ]),
-                        Grid::make(['default' => 1, 'md' => 2])
-                            ->schema([
-                                TextInput::make('tempat')
-                                    ->label('Tempat / Lokasi')
-                                    ->datalist(fn (): array => AgendaKegiatan::query()
-                                        ->whereNotNull('tempat')
-                                        ->where('tempat', '!=', '')
-                                        ->orderByDesc('id')
-                                        ->limit(50)
-                                        ->pluck('tempat')
-                                        ->unique()
-                                        ->take(15)
-                                        ->values()
-                                        ->all())
-                                    ->required()
-                                    ->maxLength(255),
-                                TextInput::make('asal_undangan')
-                                    ->label('Asal Undangan')
-                                    ->placeholder('Contoh: Kominfo / Bupati Sijunjung')
-                                    ->datalist(fn (): array => AgendaKegiatan::query()
-                                        ->whereNotNull('asal_undangan')
-                                        ->where('asal_undangan', '!=', '')
-                                        ->orderByDesc('id')
-                                        ->limit(50)
-                                        ->pluck('asal_undangan')
-                                        ->unique()
-                                        ->take(15)
-                                        ->values()
-                                        ->all())
-                                    ->maxLength(255),
                             ]),
                         \Filament\Forms\Components\Textarea::make('unsur_peserta')
                             ->label('Unsur / Kategori Peserta (Opsional)')
