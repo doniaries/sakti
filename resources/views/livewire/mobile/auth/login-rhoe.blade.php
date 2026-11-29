@@ -62,9 +62,9 @@
     },
     async saveBioCreds(ev) {
         const form = ev?.target?.closest?.('form') || document.querySelector('form');
-        const e = form?.querySelector('input[type="email"]')?.value?.trim() || $wire.get('email');
-        const p = form?.querySelector('input[wire\\:model="password"]')?.value || $wire.get('password');
-        const rememberEl = form?.querySelector('input[wire\\:model="remember"]');
+        const e = form?.querySelector('input[type=email]')?.value?.trim() || $wire.get('email');
+        const p = form?.querySelector('input[type=password]')?.value || form?.querySelector('input[type=text]')?.value || $wire.get('password');
+        const rememberEl = form?.querySelector('input[type=checkbox]');
         const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
         if (!e || !p) return;
 
