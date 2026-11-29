@@ -604,6 +604,12 @@
         }
     </style>
     @livewireStyles
+    <style>
+        html, body, body :not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.fas):not(.far):not(.fab):not(.material-symbols-rounded) {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
 </head>
 
 <body>
