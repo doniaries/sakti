@@ -1,3 +1,6 @@
+@php
+    $appCfg = \App\Models\PengaturanAplikasi::getPengaturan();
+@endphp
 <div class="p-5 pb-28" x-data="{ confirmLogout: false }">
     <!-- Hero Biru Gradient Melengkung (Top Bar + Identitas Pegawai) -->
     <div
