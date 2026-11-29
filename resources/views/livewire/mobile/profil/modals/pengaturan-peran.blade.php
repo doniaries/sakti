@@ -101,7 +101,6 @@
                     </x-slot:footer>
                 </x-mobile.rhoe-modal>
             </div>
-            </div>
         @endif
 
     </div>
