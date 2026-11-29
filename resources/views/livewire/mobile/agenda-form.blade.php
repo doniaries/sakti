@@ -40,14 +40,27 @@
                 <div class="grid grid-cols-2 sm:col-span-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Mulai <span class="text-rose-500">*</span></label>
-                        <x-mobile.time-picker wire:model="jam_mulai"
-                            buttonClass="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" />
+                        <div class="relative flex items-center">
+                            <input type="text" wire:model="jam_mulai" inputmode="numeric" maxlength="5" placeholder="08:00"
+                                class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 pr-8 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" />
+                            <button type="button" wire:click="$set('jam_mulai', '08:00')" title="Reset ke 08:00"
+                                class="absolute right-2.5 text-zinc-400 hover:text-zinc-600 text-xs cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Selesai <span class="text-zinc-400 font-normal">(Opsional)</span></label>
-                        <x-mobile.time-picker wire:model="jam_selesai"
-                            placeholder="Selesai"
-                            buttonClass="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" />
+                        <div class="relative flex items-center">
+                            <input type="text" wire:model="jam_selesai" inputmode="numeric" maxlength="5" placeholder="12:00"
+                                class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 pr-8 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" />
+                            @if ($jam_selesai !== '')
+                                <button type="button" wire:click="$set('jam_selesai', '')" title="Kosongkan jam selesai"
+                                    class="absolute right-2.5 text-zinc-400 hover:text-rose-500 text-xs cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            @endif
+                        </div>
                         @error('jam_selesai') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
