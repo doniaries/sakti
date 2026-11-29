@@ -61,7 +61,8 @@
                         title="Lihat atau ganti foto profil">
                         <img src="{{ $user->avatar_image_url }}" alt="{{ $user->name }}"
                             class="w-10 h-10 rounded-full object-cover ring-2 ring-white/50 group-active:scale-95 transition">
-                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-500 border border-white text-white flex items-center justify-center shadow-xs">
+                        <span
+                            class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-500 border border-white text-white flex items-center justify-center shadow-xs">
                             <span class="material-symbols-rounded text-[10px]">photo_camera</span>
                         </span>
                     </button>
@@ -100,7 +101,8 @@
                             :title="(isNative && !perms.notification) ?
                             'Izin Notifikasi belum aktif — ketuk untuk mengaktifkan' : 'Notifikasi'">
                             <span class="material-symbols-rounded text-[20px]"
-                                :class="(isNative && !perms.notification) ? 'text-rose-300' : '{{ $unreadNotifCount > 0 ? 'text-amber-300 notif-bell-ring' : '' }}'"
+                                :class="(isNative && !perms.notification) ? 'text-rose-300' :
+                                '{{ $unreadNotifCount > 0 ? 'text-amber-300 notif-bell-ring' : '' }}'"
                                 x-text="(isNative && !perms.notification) ? 'notifications_off' : 'notifications'"></span>
                             @if ($unreadNotifCount > 0)
                                 <span x-show="!isNative || perms.notification"
@@ -114,29 +116,27 @@
                             <span x-show="isNative && !perms.notification" x-cloak
                                 class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-sky-800"></span>
                         </button>
-                        <button type="button"
-                            @click="logoutConfirmModal = true"
+                        <button type="button" @click="logoutConfirmModal = true"
                             class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-500/80 text-white flex items-center justify-center transition cursor-pointer shrink-0"
-                            title="Keluar"
-                            aria-label="Keluar">
+                            title="Keluar" aria-label="Keluar">
                             <span class="material-symbols-rounded text-[20px]">logout</span>
                         </button>
                         <template x-teleport="body">
-                            <div x-show="logoutConfirmModal" x-cloak
-                                @keydown.escape.window="logoutConfirmModal = false"
+                            <div x-show="logoutConfirmModal" x-cloak @keydown.escape.window="logoutConfirmModal = false"
                                 x-transition.opacity.duration.150ms
                                 class="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-5"
                                 @click.self="logoutConfirmModal = false">
-                                <div x-show="logoutConfirmModal"
-                                    x-transition:enter="transition ease-out duration-150"
+                                <div x-show="logoutConfirmModal" x-transition:enter="transition ease-out duration-150"
                                     x-transition:enter-start="opacity-0 scale-95"
                                     x-transition:enter-end="opacity-100 scale-100"
                                     class="w-full max-w-xs rounded-[28px] bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200/70 dark:border-zinc-800 space-y-4">
-                                    <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+                                    <div
+                                        class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
                                         <i class="fa-solid fa-right-from-bracket"></i>
                                     </div>
                                     <div class="text-center space-y-1.5">
-                                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Keluar dari Aplikasi?</h3>
+                                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Keluar dari
+                                            Aplikasi?</h3>
                                         <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                                             Sesi Anda akan diakhiri dan Anda perlu masuk kembali untuk mengakses SAKTI.
                                         </p>
@@ -234,8 +234,7 @@
             <div class="mt-2 flex items-center justify-end gap-2 relative z-10">
                 <a href="/admin" target="_blank" rel="noopener"
                     class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 inline-flex items-center justify-center shadow-sm transition cursor-pointer shrink-0"
-                    title="Panel Admin SAKTI (Proses SPJ)"
-                    aria-label="Panel Admin SAKTI (Proses SPJ)">
+                    title="Panel Admin SAKTI (Proses SPJ)" aria-label="Panel Admin SAKTI (Proses SPJ)">
                     <i class="fa-solid fa-shield-halved text-xs"></i>
                 </a>
                 @if ($user->canRemindPegawai())
@@ -246,23 +245,24 @@
                         <i class="fa-solid fa-bullhorn text-xs"></i>
                     </button>
                     <template x-teleport="body">
-                        <div x-show="remindConfirmModal" x-cloak
-                            @keydown.escape.window="remindConfirmModal = false"
+                        <div x-show="remindConfirmModal" x-cloak @keydown.escape.window="remindConfirmModal = false"
                             x-transition.opacity.duration.150ms
                             class="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-5"
                             @click.self="remindConfirmModal = false">
-                            <div x-show="remindConfirmModal"
-                                x-transition:enter="transition ease-out duration-150"
+                            <div x-show="remindConfirmModal" x-transition:enter="transition ease-out duration-150"
                                 x-transition:enter-start="opacity-0 scale-95"
                                 x-transition:enter-end="opacity-100 scale-100"
                                 class="w-full max-w-xs rounded-[28px] bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200/70 dark:border-zinc-800 space-y-4">
-                                <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+                                <div
+                                    class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
                                     <i class="fa-solid fa-bullhorn"></i>
                                 </div>
                                 <div class="text-center space-y-1.5">
-                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ingatkan Pegawai?</h3>
+                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ingatkan
+                                        Pegawai?</h3>
                                     <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                                        Kirim notifikasi pengingat ke semua pegawai aktif yang data kepegawaiannya belum lengkap?
+                                        Kirim notifikasi pengingat ke semua pegawai aktif yang data kepegawaiannya belum
+                                        lengkap?
                                     </p>
                                 </div>
                                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -270,7 +270,8 @@
                                         class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition cursor-pointer">
                                         Batal
                                     </button>
-                                    <button type="button" @click="remindConfirmModal = false; $wire.ingatkanPegawai()"
+                                    <button type="button"
+                                        @click="remindConfirmModal = false; $wire.ingatkanPegawai()"
                                         class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/25 active:scale-95 transition cursor-pointer">
                                         Ya, Kirim
                                     </button>
@@ -411,14 +412,17 @@
                             (empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module'])) &&
                             (empty($item['roles']) || $user->hasAnyRole($item['roles'])))
                         @php
-                            $isDisabledPresensi = $item['route'] === 'mobile.absensi' && $infoLiburHariIni['is_libur'] && !$modeSimulasi;
+                            $isDisabledPresensi =
+                                $item['route'] === 'mobile.absensi' && $infoLiburHariIni['is_libur'] && !$modeSimulasi;
                         @endphp
                         @if ($isDisabledPresensi)
-                            <div aria-disabled="true" title="{{ $infoLiburHariIni['label'] ?? 'Bukan Jadwal Kerja' }}"
+                            <div aria-disabled="true"
+                                title="{{ $infoLiburHariIni['label'] ?? 'Bukan Jadwal Kerja' }}"
                                 class="flex flex-col items-center gap-1.5 opacity-45 grayscale cursor-not-allowed select-none">
                                 <div
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
-                                    <span class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
+                                    <span
+                                        class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
                                 </div>
                                 <span
                                     class="text-[13px] md:text-sm font-bold text-zinc-500 dark:text-zinc-500 text-center leading-tight">{{ $item['label'] }}</span>
@@ -428,9 +432,11 @@
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
-                                    <span class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
+                                    <span
+                                        class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
                                     @if (($item['count'] ?? 0) > 0)
-                                        <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                        <span
+                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
                                     @endif
@@ -449,7 +455,8 @@
                             class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
                             <span class="material-symbols-rounded text-[24px] md:text-[28px]">assignment</span>
                             @if ($stCount > 0)
-                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                <span
+                                    class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                     {{ $stCount > 99 ? '99+' : $stCount }}
                                 </span>
                             @endif
@@ -469,12 +476,16 @@
         if ($dashUser) {
             $dashUser->loadCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan']);
             $dashChecks = [
-                'Data Utama' => ! empty($dashUser->name) && ! empty($dashUser->nip) && ! empty($dashUser->email) && ! empty($dashUser->no_hp),
-                'Administrasi' => ! empty($dashUser->nik) && ! empty($dashUser->npwp),
+                'Data Utama' =>
+                    !empty($dashUser->name) &&
+                    !empty($dashUser->nip) &&
+                    !empty($dashUser->email) &&
+                    !empty($dashUser->no_hp),
+                'Administrasi' => !empty($dashUser->nik) && !empty($dashUser->npwp),
                 'Golongan' => (int) ($dashUser->riwayat_golongan_count ?? 0) > 0,
                 'Jabatan' => (int) ($dashUser->riwayat_jabatan_count ?? 0) > 0,
                 'Pendidikan' => (int) ($dashUser->riwayat_pendidikan_count ?? 0) > 0,
-                'Keluarga' => ! empty($dashUser->no_kk),
+                'Keluarga' => !empty($dashUser->no_kk),
             ];
             $dashDone = collect($dashChecks)->filter()->count();
             $dashPct = (int) round(($dashDone / count($dashChecks)) * 100);
@@ -484,29 +495,26 @@
             $dashMissing = [];
         }
     @endphp
-    @if ($dashUser)
+    @if ($dashUser && $dashPct < 100)
         <a href="{{ route('mobile.profil') }}" wire:navigate
             class="block rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs hover:border-sky-300 active:scale-[0.99] transition">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ $dashPct === 100 ? 'bg-emerald-50 text-emerald-600' : 'bg-sky-50 text-sky-600' }}">
+                    <div
+                        class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ $dashPct === 100 ? 'bg-emerald-50 text-emerald-600' : 'bg-sky-50 text-sky-600' }}">
                         <i class="fa-solid fa-user-check text-xs"></i>
                     </div>
                     <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-slate-800 dark:text-white">Kelengkapan Data Profil</div>
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white">Kelengkapan Data ASN</div>
                         <div class="text-[11px] text-slate-400 truncate">
                             {{ empty($dashMissing) ? 'Seluruh data kepegawaian sudah lengkap' : 'Belum: ' . implode(', ', $dashMissing) }}
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if ($dashPct < 100)
-                        <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm animate-bounce" title="Data belum lengkap"></i>
-                    @endif
-                    <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
-                        {{ $dashPct }}%
-                    </span>
-                </div>
+                <span
+                    class="px-2 py-0.5 rounded-lg text-xs font-extrabold shrink-0 {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                    {{ $dashPct }}%
+                </span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                 <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
@@ -563,7 +571,8 @@
                 <i class="fa-solid fa-calendar-xmark"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-sm font-extrabold text-rose-900 dark:text-rose-200">{{ $infoLiburHariIni['label'] }}</div>
+                <div class="text-sm font-extrabold text-rose-900 dark:text-rose-200">{{ $infoLiburHariIni['label'] }}
+                </div>
                 <div class="text-[13px] text-rose-700/90 dark:text-rose-300/80 font-medium">
                     {{ $infoLiburHariIni['keterangan'] }}</div>
             </div>
@@ -861,7 +870,8 @@
                 </button>
                 <label
                     class="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm">
-                    <input type="file" wire:model="new_avatar" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                    <input type="file" wire:model="new_avatar" accept="image/jpeg,image/png,image/webp"
+                        class="sr-only">
                     <i class="fa-solid fa-camera text-[13px]"></i>
                     <span>Ganti Foto</span>
                 </label>
@@ -973,15 +983,15 @@
                         </div>
                     @endif
                     <button type="button" @click.stop.prevent="$wire.deleteNotification('{{ $notif->id }}')"
-                        title="Hapus notifikasi"
-                        aria-label="Hapus notifikasi"
+                        title="Hapus notifikasi" aria-label="Hapus notifikasi"
                         class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer">
                         <i class="fa-regular fa-trash-can text-xs"></i>
                     </button>
                 </div>
             @empty
                 <div class="py-10 flex flex-col items-center justify-center gap-2 text-center text-xs text-zinc-400">
-                    <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 flex items-center justify-center text-zinc-400">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 flex items-center justify-center text-zinc-400">
                         <i class="fa-regular fa-bell-slash text-xl"></i>
                     </div>
                     <span class="font-medium">Belum ada notifikasi.</span>
