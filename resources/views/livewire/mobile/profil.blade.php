@@ -621,7 +621,8 @@
                                     </button>
                                 </div>
 
-                                <div x-data="{ bioOn: localStorage.getItem('sakti_bio_enabled') !== '0' }"
+                                <div x-data="{ bioOn: localStorage.getItem('sakti_bio_enabled') !== '0', isCap: !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) }"
+                                    x-show="isCap" x-cloak
                                     class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/80 flex items-center justify-between">
                                     <div>
                                         <div class="text-xs font-bold text-slate-800 dark:text-white">Login Sidik Jari
