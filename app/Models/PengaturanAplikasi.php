@@ -147,6 +147,7 @@ class PengaturanAplikasi extends Model
 
             \Illuminate\Support\Facades\Cache::forget('pengaturan_tahun_anggaran_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_modul_aktif');
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_aplikasi_singleton');
 
             if ($pengaturan->wasChanged('logo') && filled($pengaturan->logo)) {
                 \App\Services\AppLogoSyncService::syncFromStoragePath($pengaturan->logo);
@@ -156,6 +157,7 @@ class PengaturanAplikasi extends Model
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('pengaturan_tahun_anggaran_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_modul_aktif');
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_aplikasi_singleton');
         });
     }
 
@@ -227,38 +229,40 @@ class PengaturanAplikasi extends Model
      */
     public static function getPengaturan(): self
     {
-        /** @var self|null $pengaturan */
-        $pengaturan = static::query()->first();
+        return \Illuminate\Support\Facades\Cache::rememberForever('pengaturan_aplikasi_singleton', function (): self {
+            /** @var self|null $pengaturan */
+            $pengaturan = static::query()->first();
 
-        $instansi = \App\Models\Instansi::query()->first();
+            $instansi = \App\Models\Instansi::query()->first();
 
-        if (! $pengaturan) {
-            $pengaturan = static::query()->create([
-                'nama_aplikasi' => 'Sakti',
-                'sub_nama' => 'Sistem Administrasi Kinerja Terintegrasi',
-                'nama_dinas' => $instansi?->nama_dinas ?? 'DINAS PARIWISATA, PEMUDA DAN OLAH RAGA',
-                'kode_instansi' => $instansi?->kode_instansi ?? '3.26.2.19.0.00.01.0000',
-                'sub_unit_organisasi' => $instansi?->sub_unit_organisasi ?? '-',
-                'kepala_id' => $instansi?->kepala_id,
-                'nama_kepala_dinas' => $instansi?->nama_kepala_dinas ?? 'AFRINELDI, SH',
-                'latitude_kantor' => -0.69752300,
-                'longitude_kantor' => 100.98547200,
-                'radius_meter' => 50,
-                'alamat_kantor' => $instansi?->alamat ?? 'Gedung Bersama Lt. III, Jl. Prof. M. Yamin, SH No. 1, Muaro Sijunjung, Sumatera Barat',
-                'logo' => $instansi?->logo,
-                'versi_aplikasi' => 'v1.0.0',
-                'pembuat_aplikasi' => 'Don Borland',
-                'kontak_bantuan' => 'helpdesk@sakti.sijunjung.cloud',
-                'deskripsi' => 'Sistem Administrasi Kinerja Terintegrasi',
-            ]);
-        } else {
-            // Ambil nama_dinas dari instansi jika belum terisi
-            if (empty($pengaturan->nama_dinas) && $instansi?->nama_dinas) {
-                $pengaturan->nama_dinas = $instansi->nama_dinas;
-                $pengaturan->saveQuietly();
+            if (! $pengaturan) {
+                $pengaturan = static::query()->create([
+                    'nama_aplikasi' => 'Sakti',
+                    'sub_nama' => 'Sistem Administrasi Kinerja Terintegrasi',
+                    'nama_dinas' => $instansi?->nama_dinas ?? 'DINAS PARIWISATA, PEMUDA DAN OLAH RAGA',
+                    'kode_instansi' => $instansi?->kode_instansi ?? '3.26.2.19.0.00.01.0000',
+                    'sub_unit_organisasi' => $instansi?->sub_unit_organisasi ?? '-',
+                    'kepala_id' => $instansi?->kepala_id,
+                    'nama_kepala_dinas' => $instansi?->nama_kepala_dinas ?? 'AFRINELDI, SH',
+                    'latitude_kantor' => -0.69752300,
+                    'longitude_kantor' => 100.98547200,
+                    'radius_meter' => 50,
+                    'alamat_kantor' => $instansi?->alamat ?? 'Gedung Bersama Lt. III, Jl. Prof. M. Yamin, SH No. 1, Muaro Sijunjung, Sumatera Barat',
+                    'logo' => $instansi?->logo,
+                    'versi_aplikasi' => 'v1.0.0',
+                    'pembuat_aplikasi' => 'Don Borland',
+                    'kontak_bantuan' => 'helpdesk@sakti.sijunjung.cloud',
+                    'deskripsi' => 'Sistem Administrasi Kinerja Terintegrasi',
+                ]);
+            } else {
+                // Ambil nama_dinas dari instansi jika belum terisi
+                if (empty($pengaturan->nama_dinas) && $instansi?->nama_dinas) {
+                    $pengaturan->nama_dinas = $instansi->nama_dinas;
+                    $pengaturan->saveQuietly();
+                }
             }
-        }
 
-        return $pengaturan;
+            return $pengaturan;
+        });
     }
 }
