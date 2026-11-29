@@ -98,7 +98,7 @@
         updateClock();
         setInterval(updateClock, 1000);
     }
-}" class="h-[100dvh] overflow-hidden flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+}" class="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
 
     <!-- Top Blue Hero -->
     <div class="relative bg-gradient-to-br from-[#0A2540] via-[#0E4A7B] to-[#0284C7] text-white px-5 pt-3 pb-4 rounded-b-[28px] shadow-xl overflow-hidden shrink-0">
@@ -189,7 +189,7 @@
     </div>
 
     <!-- Bottom Content: Hari Besar Card / Random Illustration + Login Button -->
-    <div class="flex-1 px-5 pt-3 pb-6 flex flex-col justify-between max-w-md mx-auto w-full min-h-0">
+    <div class="flex-1 px-5 pt-3 pb-4 flex flex-col justify-between max-w-md mx-auto w-full min-h-0">
         @if (($hariLiburHariIni ?? null) || ($hariLiburTerdekat ?? null))
             @php
                 $holidayItem = ($hariLiburHariIni ?? null) ?: ($hariLiburTerdekat ?? null);
