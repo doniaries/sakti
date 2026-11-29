@@ -516,9 +516,9 @@
                     {{ $dashPct }}%
                 </span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+            <div class="w-full h-2 rounded-full {{ $dashPct < 50 ? 'bg-rose-100 dark:bg-rose-950/40' : 'bg-slate-100 dark:bg-zinc-800' }} overflow-hidden">
                 <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
-                    style="width: {{ $dashPct }}%"></div>
+                    style="width: {{ max($dashPct, 6) }}%"></div>
             </div>
         </a>
     @endif
@@ -872,7 +872,7 @@
                     class="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm">
                     <input type="file" wire:model="new_avatar" accept="image/jpeg,image/png,image/webp"
                         class="sr-only">
-                    <i class="fa-solid fa-camera text-[13px]"></i>
+                    <i class="fa-solid fa-circle-check text-sky-500 text-[13px]"></i>
                     <span>Ganti Foto</span>
                 </label>
             </div>
