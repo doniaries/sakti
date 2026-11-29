@@ -762,6 +762,7 @@ class Profil extends Component
             session(['impersonate_original_id' => $current->id]);
         }
 
+        $this->showImpersonateModal = false;
         Auth::loginUsingId($targetUserId);
         $this->redirect(route('mobile.dashboard'), navigate: true);
     }
