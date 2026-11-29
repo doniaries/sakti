@@ -744,6 +744,22 @@
                     </a>
                 </nav>
             </div>
+        @auth
+        @if (auth()->user()?->hasRole('super_admin') && !session()->has('impersonate_original_id'))
+            <a href="{{ route('mobile.profil', ['impersonate' => 1]) }}" wire:navigate
+                title="Pindah Akun Pegawai"
+                class="fixed bottom-24 right-4 z-[70] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white text-xs font-bold shadow-lg border border-white/15 backdrop-blur-md active:scale-95 transition">
+                <i class="fa-solid fa-user-secret text-sky-400 text-xs"></i>
+                <span>Pindah Akun</span>
+            </a>
+        @elseif (session()->has('impersonate_original_id'))
+            <a href="{{ route('mobile.profil') }}" wire:navigate
+                title="Kembali ke Akun Superadmin"
+                class="fixed bottom-24 right-4 z-[70] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-lg border border-white/20 active:scale-95 transition">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+                <span>Kembali ke Admin</span>
+            </a>
+        @endif
         @endauth
     </div>
 
