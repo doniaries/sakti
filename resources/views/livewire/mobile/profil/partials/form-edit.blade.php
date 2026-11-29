@@ -135,13 +135,8 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">Golongan
                                             Ruang</label>
-                                        <select wire:model.live="gol_golongan"
-                                            class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                            <option value="">- Pilih Golongan -</option>
-                                            @foreach ($golonganOptions as $gol)
-                                                <option value="{{ $gol->value }}">{{ $gol->getLabel() }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-mobile.select wire:model.live="gol_golongan" placeholder="- Pilih Golongan -"
+                                            :options="collect($golonganOptions)->mapWithKeys(fn($g) => [$g->value => $g->getLabel()])->all()" />
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pangkat</label>
@@ -211,57 +206,32 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Status Kepegawaian</label>
-                                <select wire:model="status_kepegawaian"
-                                    class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Pilih Status -</option>
-                                    @foreach ($statusKepegawaianOptions as $st)
-                                        <option value="{{ $st->value }}">{{ $st->getLabel() }}</option>
-                                    @endforeach
-                                </select>
+                                <x-mobile.select wire:model="status_kepegawaian" placeholder="- Pilih Status -"
+                                    :options="collect($statusKepegawaianOptions)->mapWithKeys(fn($st) => [$st->value => $st->getLabel()])->all()" />
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan Saat Ini</label>
-                                <select wire:model="jabatan_id"
-                                    class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Pilih Jabatan -</option>
-                                    @foreach ($jabatanOptions as $jab)
-                                        <option value="{{ $jab->id }}">{{ $jab->nama }}</option>
-                                    @endforeach
-                                </select>
+                                <x-mobile.select wire:model="jabatan_id" placeholder="- Pilih Jabatan -"
+                                    :options="collect($jabatanOptions)->pluck('nama', 'id')->all()" />
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat Eselon
                                     Jabatan</label>
-                                <select wire:model="eselon"
-                                    class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Non Eselon -</option>
-                                    @foreach ($eselonOptions as $es)
-                                        <option value="{{ $es->value }}">{{ $es->getLabel() }}</option>
-                                    @endforeach
-                                </select>
+                                <x-mobile.select wire:model="eselon" placeholder="- Non Eselon -"
+                                    :options="collect($eselonOptions)->mapWithKeys(fn($es) => [$es->value => $es->getLabel()])->all()" />
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Dinas</label>
-                                <select wire:model="bidang_id"
-                                    class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Kepala Dinas / Tanpa Bidang -</option>
-                                    @foreach ($bidangOptions as $bidang)
-                                        <option value="{{ $bidang->id }}">{{ $bidang->nama }}</option>
-                                    @endforeach
-                                </select>
+                                <x-mobile.select wire:model="bidang_id" placeholder="- Kepala Dinas / Tanpa Bidang -"
+                                    :options="collect($bidangOptions)->pluck('nama', 'id')->all()" />
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Atasan Langsung</label>
-                            <select wire:model="atasan_id"
-                                class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                <option value="">- Pimpinan Tertinggi -</option>
-                                @foreach ($atasanOptions as $atasan)
-                                    <option value="{{ $atasan->id }}">{{ $atasan->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-mobile.select wire:model="atasan_id" placeholder="- Pimpinan Tertinggi -"
+                                :options="collect($atasanOptions)->pluck('name', 'id')->all()" />
                         </div>
                     </div>
 
@@ -300,13 +270,8 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Jabatan</label>
-                                <select wire:model="jab_jenis_jabatan"
-                                    class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="Struktural">Struktural</option>
-                                    <option value="Fungsional">Fungsional</option>
-                                    <option value="Pelaksana">Pelaksana</option>
-                                    <option value="PPPK">PPPK</option>
-                                </select>
+                                <x-mobile.select wire:model="jab_jenis_jabatan" placeholder="- Pilih Jenis -"
+                                    :options="['Struktural', 'Fungsional', 'Pelaksana', 'PPPK']" />
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Unit Kerja</label>
@@ -365,13 +330,8 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang</label>
-                            <select wire:model="pend_jenjang"
-                                class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                <option value="">- Pilih Jenjang -</option>
-                                @foreach ($jenjangOptions as $jen)
-                                    <option value="{{ $jen->value }}">{{ $jen->getLabel() }}</option>
-                                @endforeach
-                            </select>
+                            <x-mobile.select wire:model="pend_jenjang" placeholder="- Pilih Jenjang -"
+                                :options="collect($jenjangOptions)->mapWithKeys(fn($jen) => [$jen->value => $jen->getLabel()])->all()" />
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Lulus</label>
@@ -547,25 +507,13 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
-                                <select wire:model="jenis_kelamin"
-                                    class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Pilih -</option>
-                                    <option value="L">Laki-laki (L)</option>
-                                    <option value="P">Perempuan (P)</option>
-                                </select>
+                                <x-mobile.select wire:model="jenis_kelamin" placeholder="- Pilih -"
+                                    :options="['L' => 'Laki-laki (L)', 'P' => 'Perempuan (P)']" />
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Agama</label>
-                                <select wire:model="agama"
-                                    class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                                    <option value="">- Pilih -</option>
-                                    <option value="Islam">Islam</option>
-                                    <option value="Kristen">Kristen</option>
-                                    <option value="Katolik">Katolik</option>
-                                    <option value="Hindu">Hindu</option>
-                                    <option value="Buddha">Buddha</option>
-                                    <option value="Konghucu">Konghucu</option>
-                                </select>
+                                <x-mobile.select wire:model="agama" placeholder="- Pilih -"
+                                    :options="['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu']" />
                             </div>
                         </div>
 

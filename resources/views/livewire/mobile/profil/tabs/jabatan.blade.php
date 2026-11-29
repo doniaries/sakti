@@ -104,13 +104,8 @@
                     x-on:open-config-modal.window="configModalOpen = true">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Jabatan</label>
-                        <select wire:model="jab_jenis_jabatan"
-                            class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                            <option value="">- Pilih Jenis -</option>
-                            <option value="Struktural">Struktural</option>
-                            <option value="Fungsional">Fungsional</option>
-                            <option value="Pelaksana">Pelaksana</option>
-                        </select>
+                        <x-mobile.select wire:model="jab_jenis_jabatan" placeholder="- Pilih Jenis -"
+                            :options="['Struktural', 'Fungsional', 'Pelaksana']" />
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Jabatan <span

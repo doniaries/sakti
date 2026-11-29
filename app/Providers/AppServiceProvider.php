@@ -54,9 +54,12 @@ class AppServiceProvider extends ServiceProvider
             resource_path('views/vendor/filament-tables')
         );
 
-        // Format global DatePicker, DateTimePicker, dan TimePicker Filament
+        // Format global DatePicker, DateTimePicker, TimePicker, dan Select Filament
         \Filament\Forms\Components\DatePicker::configureUsing(function (\Filament\Forms\Components\DatePicker $datePicker): void {
             $datePicker->native(false)->displayFormat('d/m/Y');
+        });
+        \Filament\Forms\Components\Select::configureUsing(function (\Filament\Forms\Components\Select $select): void {
+            $select->native(false);
         });
 
         \Filament\Forms\Components\DateTimePicker::configureUsing(function (\Filament\Forms\Components\DateTimePicker $dateTimePicker): void {

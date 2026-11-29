@@ -122,13 +122,8 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Golongan Ruang <span
                                 class="text-rose-500">*</span></label>
-                        <select wire:model.live="gol_golongan"
-                            class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
-                            <option value="">- Pilih Golongan -</option>
-                            @foreach ($golonganOptions as $gol)
-                                <option value="{{ $gol->value }}">{{ $gol->getLabel() }}</option>
-                            @endforeach
-                        </select>
+                        <x-mobile.select wire:model.live="gol_golongan" placeholder="- Pilih Golongan -"
+                            :options="collect($golonganOptions)->mapWithKeys(fn($g) => [$g->value => $g->getLabel()])->all()" />
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pangkat</label>
