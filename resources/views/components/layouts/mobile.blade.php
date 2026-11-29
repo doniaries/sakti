@@ -1200,6 +1200,49 @@
                     } catch (e) {}
                 };
                 window.addEventListener('load', initCapacitorPush);
+
+                const initCapacitorEnhancements = () => {
+                    const plugins = window.Capacitor?.Plugins;
+                    if (!plugins || window.__saktiCapEnhancementsInit) return;
+                    window.__saktiCapEnhancementsInit = true;
+
+                    if (plugins.App) {
+                        let lastBackAt = 0;
+                        plugins.App.addListener('backButton', ({ canGoBack }) => {
+                            const path = window.location.pathname.replace(/\/+$/, '');
+                            const isRoot = path === '/mobile' || path === '/mobile/dashboard';
+                            if (!isRoot && (canGoBack || window.history.length > 1)) {
+                                window.history.back();
+                                return;
+                            }
+                            const now = Date.now();
+                            if (now - lastBackAt < 2000) {
+                                plugins.App.exitApp();
+                            } else {
+                                lastBackAt = now;
+                                plugins.Toast?.show({ text: 'Tekan sekali lagi untuk keluar', duration: 'short' });
+                            }
+                        });
+                    }
+
+                    if (plugins.Network) {
+                        plugins.Network.addListener('networkStatusChange', (status) => {
+                            if (!status.connected) {
+                                plugins.Toast?.show({ text: 'Koneksi internet terputus', duration: 'short' });
+                            }
+                        });
+                    }
+
+                    if (plugins.Haptics) {
+                        window.addEventListener('notify', (ev) => {
+                            const detail = Array.isArray(ev.detail) ? ev.detail[0] : ev.detail;
+                            if (detail?.type === 'success') {
+                                plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+                            }
+                        });
+                    }
+                };
+                window.addEventListener('load', initCapacitorEnhancements);
             })();
         </script>
     @endauth
