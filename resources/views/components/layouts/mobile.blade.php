@@ -1079,18 +1079,33 @@
     </div>
     <script>
         (function () {
+            let startX = 0;
             let startY = 0;
             let pulling = false;
             let refreshing = false;
             let deltaY = 0;
             let lastRefreshAt = 0;
-            const THRESHOLD = 105;
+            const SHOW_THRESHOLD = 55;
+            const THRESHOLD = 150;
             const COOLDOWN_MS = 10000;
             const indicator = document.getElementById('sakti-ptr-indicator');
             const backdrop = document.getElementById('sakti-ptr-backdrop');
             const spinner = document.getElementById('sakti-ptr-spinner');
             const icon = document.getElementById('sakti-ptr-icon');
             const text = document.getElementById('sakti-ptr-text');
+
+            const hasScrolledParent = (el) => {
+                let node = el;
+                while (node && node !== document.body && node !== document.documentElement) {
+                    const style = window.getComputedStyle(node);
+                    const overflowY = style.overflowY;
+                    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollTop > 0) {
+                        return true;
+                    }
+                    node = node.parentElement;
+                }
+                return false;
+            };
 
             const hideIndicator = () => {
                 indicator.style.transform = 'translate(-50%, 0px)';
@@ -1101,7 +1116,16 @@
 
             document.addEventListener('touchstart', (e) => {
                 if (refreshing) return;
-                if (window.scrollY <= 0 && e.touches.length === 1) {
+                const target = e.target;
+                const isFormEl = target && ['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(target.tagName);
+                if (
+                    window.scrollY <= 0 &&
+                    e.touches.length === 1 &&
+                    !isFormEl &&
+                    !target?.closest?.('[data-no-ptr]') &&
+                    !hasScrolledParent(target)
+                ) {
+                    startX = e.touches[0].clientX;
                     startY = e.touches[0].clientY;
                     pulling = true;
                     deltaY = 0;
@@ -1116,10 +1140,19 @@
                     if (!refreshing) hideIndicator();
                     return;
                 }
+                const deltaX = e.touches[0].clientX - startX;
                 deltaY = e.touches[0].clientY - startY;
-                if (deltaY > 25) {
-                    const offset = Math.min((deltaY - 25) * 0.55, 64);
-                    const progress = Math.min(deltaY / THRESHOLD, 1);
+
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 12) {
+                    pulling = false;
+                    hideIndicator();
+                    return;
+                }
+
+                if (deltaY > SHOW_THRESHOLD) {
+                    const pullDistance = deltaY - SHOW_THRESHOLD;
+                    const offset = Math.min(pullDistance * 0.45, 64);
+                    const progress = Math.min(pullDistance / (THRESHOLD - SHOW_THRESHOLD), 1);
                     indicator.classList.remove('hidden');
                     indicator.classList.add('flex');
                     indicator.style.transform = `translate(-50%, ${offset}px)`;
