@@ -1655,11 +1655,11 @@
         </div>
         <div class="flex justify-between py-1 text-xs border-b border-slate-50">
             <span class="text-slate-400 font-medium">NIK</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $user->nik ?: '-' }}</span>
+            <span class="font-bold text-slate-800 font-mono">{{ $heroNik }}</span>
         </div>
         <div class="flex justify-between py-1 text-xs">
             <span class="text-slate-400 font-medium">No. KK</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $user->no_kk ?: '-' }}</span>
+            <span class="font-bold text-slate-800 font-mono">{{ $heroKk }}</span>
         </div>
     </div>
 @endif
