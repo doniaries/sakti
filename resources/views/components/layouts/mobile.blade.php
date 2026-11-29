@@ -999,6 +999,7 @@
                 btn.disabled = true;
                 btn.textContent = 'Meminta izin...';
 
+                let gpsGranted = false;
                 try {
                     if (window.Capacitor?.Plugins?.PushNotifications) {
                         try { await window.Capacitor.Plugins.PushNotifications.requestPermissions(); } catch (e) {}
@@ -1007,18 +1008,41 @@
                     }
 
                     if ('geolocation' in navigator) {
-                        await new Promise((resolve) => {
+                        gpsGranted = await new Promise((resolve) => {
                             navigator.geolocation.getCurrentPosition(
-                                () => resolve(),
-                                () => resolve(),
+                                () => resolve(true),
+                                () => resolve(false),
                                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                             );
                         });
+                    } else {
+                        gpsGranted = true;
                     }
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = originalText;
+                    if (gpsGranted) {
+                        applyBadge(document.getElementById('sakti-perm-gps-status'), 'granted');
+                    }
                     await checkPermissions(true);
+
+                    const notifOk = !('Notification' in window) || Notification.permission === 'granted';
+                    if (notifOk && gpsGranted) {
+                        if (desc) {
+                            desc.textContent = 'Izin Notifikasi & GPS sudah aktif.';
+                        }
+                        btn.textContent = 'Izin Aktif ✓';
+                        btn.className = 'flex-1 py-3 px-4 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 transition';
+                        setTimeout(() => {
+                            setOpen(false);
+                            btn.textContent = originalText;
+                            btn.className = 'flex-1 py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-lg shadow-sky-600/25 active:scale-95 transition cursor-pointer';
+                        }, 900);
+                    } else {
+                        btn.textContent = originalText;
+                        if (!gpsGranted && desc) {
+                            desc.textContent = 'Izin lokasi (GPS) belum aktif. Pastikan GPS perangkat menyala dan izinkan akses lokasi.';
+                        }
+                    }
                 }
             });
 
