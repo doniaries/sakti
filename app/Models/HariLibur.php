@@ -88,7 +88,7 @@ class HariLibur extends Model
                 'is_libur' => true,
                 'jenis' => 'akhir_pekan',
                 'label' => "Bukan Jadwal Kerja ({$hariNama})",
-                'keterangan' => "Hari {$hariNama} merupakan akhir pekan (bukan jadwal kerja). Presensi hanya dibuka pada hari kerja Senin - Jumat.",
+                'keterangan' => 'Presensi dibuka pada hari kerja (Senin – Jumat).',
                 'record' => null,
             ];
         }
