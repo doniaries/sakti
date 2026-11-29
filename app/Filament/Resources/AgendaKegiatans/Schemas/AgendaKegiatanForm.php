@@ -37,7 +37,13 @@ class AgendaKegiatanForm
                                 DatePicker::make('tanggal_surat')
                                     ->label('Tanggal Surat')
                                     ->native(false)
-                                    ->displayFormat('d/m/Y'),
+                                    ->displayFormat('d/m/Y')
+                                    ->live()
+                                    ->afterStateUpdated(function (?string $state, \Filament\Schemas\Components\Utilities\Get $get, \Filament\Schemas\Components\Utilities\Set $set): void {
+                                        if (filled($state) && blank($get('tanggal'))) {
+                                            $set('tanggal', $state);
+                                        }
+                                    }),
                                 Select::make('sifat_surat')
                                     ->label('Sifat Surat')
                                     ->options([

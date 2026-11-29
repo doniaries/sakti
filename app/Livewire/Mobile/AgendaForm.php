@@ -34,6 +34,13 @@ class AgendaForm extends Component
     public string $nomor_surat = '';
     public string $tanggal_surat = '';
     public string $sifat_surat = 'Biasa';
+
+    public function updatedTanggalSurat(string $value): void
+    {
+        if ($value !== '' && $this->tanggal === '') {
+            $this->tanggal = $value;
+        }
+    }
     /** @var array<int, int|string> */
     public array $disposisi_user_ids = [];
     public string $instruksi = '';
