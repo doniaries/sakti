@@ -811,8 +811,8 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             );
         }
 
-        // Anti-titip absen: 1 HP Android fisik tidak boleh digunakan oleh akun pegawai lain
-        if ($platform === 'android' && \Illuminate\Support\Facades\Schema::hasTable('user_devices')) {
+        // Anti-titip absen: 1 perangkat fisik (Android maupun Laptop/Browser) tidak boleh digunakan oleh akun pegawai lain
+        if (\Illuminate\Support\Facades\Schema::hasTable('user_devices')) {
             $otherBinding = UserDevice::query()
                 ->with('user:id,name')
                 ->where('device_id', $cleanId)
@@ -825,15 +825,15 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
                 \App\Services\ActivityLogger::log(
                     'device_blocked',
                     'Keamanan Perangkat',
-                    "Percobaan login ditolak: perangkat {$displayName} sudah terikat ke {$ownerName}.",
+                    "Percobaan login ditolak: perangkat {$displayName} ({$platform}) sudah terikat ke {$ownerName}.",
                     $this,
-                    ['device_id' => $cleanId, 'device_name' => $displayName, 'platform' => $platform],
+                    ['device_id' => $cleanId, 'device_name' => $displayName, 'platform' => $platform, 'ip' => $ip],
                     $this
                 );
 
                 return [
                     'ok' => false,
-                    'message' => "Perangkat {$displayName} sudah terdaftar atas nama {$ownerName}. Satu HP Android tidak dapat digunakan oleh akun pegawai lain.",
+                    'message' => "Perangkat {$displayName} sudah terdaftar atas nama {$ownerName}. Satu perangkat tidak dapat digunakan oleh akun pegawai lain.",
                 ];
             }
         }
@@ -843,6 +843,15 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
 
             if ($existing) {
                 if (! $existing->is_active) {
+                    \App\Services\ActivityLogger::log(
+                        'device_blocked',
+                        'Keamanan Perangkat',
+                        "Percobaan login ditolak: perangkat {$displayName} ({$platform}) berstatus nonaktif.",
+                        $this,
+                        ['device_id' => $cleanId, 'device_name' => $displayName, 'platform' => $platform, 'ip' => $ip],
+                        $this
+                    );
+
                     return [
                         'ok' => false,
                         'message' => "Perangkat {$displayName} telah dinonaktifkan oleh Admin Kepegawaian.",
@@ -867,10 +876,41 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
                 return ['ok' => true];
             }
 
-            $maxDevices = max(1, (int) (PengaturanAplikasi::getPengaturan()->max_devices_per_user ?? 3));
+            $platformCount = $this->devices()
+                ->where('is_active', true)
+                ->where('platform', $platform)
+                ->count();
+
+            if ($platformCount >= 1) {
+                $platformLabel = $platform === 'android' ? 'Android' : 'Laptop/Browser';
+                \App\Services\ActivityLogger::log(
+                    'device_blocked',
+                    'Keamanan Perangkat',
+                    "Percobaan login ditolak: kuota perangkat {$platformLabel} (maksimal 1) sudah penuh.",
+                    $this,
+                    ['device_id' => $cleanId, 'device_name' => $displayName, 'platform' => $platform, 'ip' => $ip],
+                    $this
+                );
+
+                return [
+                    'ok' => false,
+                    'message' => "Batas maksimal 1 perangkat {$platformLabel} per akun telah tercapai. Hapus atau reset perangkat {$platformLabel} lama melalui Admin Kepegawaian.",
+                ];
+            }
+
+            $maxDevices = max(1, (int) (PengaturanAplikasi::getPengaturan()->max_devices_per_user ?? 2));
             $activeCount = $this->devices()->where('is_active', true)->count();
 
             if ($activeCount >= $maxDevices) {
+                \App\Services\ActivityLogger::log(
+                    'device_blocked',
+                    'Keamanan Perangkat',
+                    "Percobaan login ditolak: batas maksimal {$maxDevices} perangkat per akun telah tercapai.",
+                    $this,
+                    ['device_id' => $cleanId, 'device_name' => $displayName, 'platform' => $platform, 'ip' => $ip],
+                    $this
+                );
+
                 return [
                     'ok' => false,
                     'message' => "Batas maksimal {$maxDevices} perangkat per akun telah tercapai. Hapus atau reset salah satu perangkat melalui Admin Kepegawaian.",
