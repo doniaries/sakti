@@ -127,7 +127,7 @@
                     class="w-16 h-16 rounded-full object-cover aspect-square border-2 border-white/40 shadow-lg shadow-black/20 group-hover:brightness-90 group-active:scale-95 transition">
                 <span
                     class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-sky-500 text-white border-2 border-white flex items-center justify-center text-xs shadow">
-                    <i class="fa-solid fa-camera"></i>
+                    <i class="fa-solid fa-circle-check text-sky-500 text-xs"></i>
                 </span>
             </button>
             <input type="file" x-ref="avatarInput" @change="openCropper($event)" class="hidden" accept="image/*">
