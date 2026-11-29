@@ -1913,7 +1913,7 @@
                     class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                         <h3 class="text-sm font-extrabold text-slate-900">
-                            {{ $activeTab === 'peran' ? 'Peran & Akses' : 'Pengaturan Modul' }}
+                            {{ $activeTab === 'peran' ? 'Peran & Akses' : 'Konfigurasi Sistem' }}
                         </h3>
                         <button type="button" wire:click="setTab('menu')"
                             class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
