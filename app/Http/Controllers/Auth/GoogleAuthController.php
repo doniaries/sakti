@@ -19,8 +19,8 @@ class GoogleAuthController extends Controller
      */
     public function redirectToGoogle(Request $request): RedirectResponse
     {
-        if ($request->has('from')) {
-            session(['google_auth_origin' => $request->query('from')]);
+        if ($request->has('from') || $request->has('origin')) {
+            session(['google_auth_origin' => $request->query('from') ?? $request->query('origin')]);
         }
         if ($request->filled('device_id')) {
             session(['google_auth_device_id' => (string) $request->query('device_id')]);
