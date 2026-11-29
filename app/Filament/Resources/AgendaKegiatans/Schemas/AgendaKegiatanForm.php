@@ -23,15 +23,17 @@ class AgendaKegiatanForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(['default' => 1, 'lg' => 3])
             ->components([
                 Section::make('Informasi Jadwal Kegiatan')
+                    ->columnSpan(['lg' => 2])
                     ->schema([
                         TextInput::make('judul')
                             ->label('Judul / Perihal Kegiatan')
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        Grid::make(['default' => 1, 'md' => 4])
+                        Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
                                 DatePicker::make('tanggal')
                                     ->label('Tanggal Mulai')
@@ -46,6 +48,9 @@ class AgendaKegiatanForm
                                     ->minDate(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('tanggal'))
                                     ->afterOrEqual('tanggal')
                                     ->helperText('Isi jika kegiatan lebih dari 1 hari'),
+                            ]),
+                        Grid::make(['default' => 1, 'md' => 3])
+                            ->schema([
                                 TimePicker::make('jam_mulai')
                                     ->label('Jam Mulai')
                                     ->seconds(false)
@@ -53,12 +58,12 @@ class AgendaKegiatanForm
                                 TimePicker::make('jam_selesai')
                                     ->label('Jam Selesai (Opsional)')
                                     ->seconds(false)
-                                    ->helperText('Kosongkan jika tertulis "s.d. Selesai"'),
+                                    ->helperText('Kosongkan jika s.d. Selesai'),
+                                \Filament\Forms\Components\Toggle::make('sampai_selesai')
+                                    ->label('Waktu s.d. Selesai')
+                                    ->default(false)
+                                    ->inline(false),
                             ]),
-                        \Filament\Forms\Components\Toggle::make('sampai_selesai')
-                            ->label('Waktu s.d. Selesai')
-                            ->default(false)
-                            ->inline(false),
                         Grid::make(['default' => 1, 'md' => 3])
                             ->schema([
                                 TextInput::make('nomor_surat')
@@ -124,6 +129,7 @@ class AgendaKegiatanForm
                             ->default(fn () => Auth::id()),
                     ]),
                 Section::make('Disposisi (Orang yang Diperintahkan)')
+                    ->columnSpan(['lg' => 1])
                     ->description('Pilih satu atau banyak pegawai/pejabat yang ditugaskan dengan satu instruksi bersama.')
                     ->schema([
                         Select::make('disposisi_user_ids')
