@@ -10,14 +10,7 @@
                 <h1 class="text-xl font-extrabold tracking-tight">Profil Pegawai</h1>
             </div>
             <div class="flex items-center space-x-2">
-                @if (auth()->user()?->hasRole('super_admin') && !session()->has('impersonate_original_id'))
-                    <button type="button" wire:click="$set('showImpersonateModal', true)"
-                        class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 active:scale-95 transition cursor-pointer"
-                        title="Pindah Akun Pegawai">
-                        <i class="fa-solid fa-user-secret text-xs"></i>
-                        <span>Pindah Akun</span>
-                    </button>
-                @elseif (session()->has('impersonate_original_id'))
+                @if (session()->has('impersonate_original_id'))
                     <button type="button" wire:click="stopImpersonating"
                         class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer">
                         <i class="fa-solid fa-rotate-left text-xs"></i>
