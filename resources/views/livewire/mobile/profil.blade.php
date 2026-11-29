@@ -2035,12 +2035,6 @@
                             class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-bold flex items-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-pen text-[11px]"></i> Edit
                         </button>
-                        @if (Route::has('mobile.pengaturan-modul'))
-                            <a href="{{ route('mobile.pengaturan-modul') }}" wire:navigate
-                                class="px-2.5 py-1 rounded-xl bg-sky-50 text-sky-700 text-[13px] font-bold border border-sky-200">
-                                Atur Modul <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
-                            </a>
-                        @endif
                     </div>
                 </div>
 
