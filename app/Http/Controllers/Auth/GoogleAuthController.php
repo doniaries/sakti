@@ -248,6 +248,7 @@ class GoogleAuthController extends Controller
             : '/admin';
 
         if ($origin === 'mobile') {
+            session()->forget('url.intended');
             return redirect()->to($targetRoute);
         }
 

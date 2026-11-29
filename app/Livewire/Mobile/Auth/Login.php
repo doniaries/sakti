@@ -29,6 +29,7 @@ class Login extends Component
     public function mount()
     {
         if (Auth::check()) {
+            session()->forget('url.intended');
             return redirect()->route('mobile.dashboard');
         }
     }
@@ -52,6 +53,7 @@ class Login extends Component
 
         if (Auth::attempt(['email' => $user->email, 'password' => $this->password], $this->remember)) {
             request()->session()->regenerate();
+            session()->forget('url.intended');
             return redirect()->route('mobile.dashboard');
         }
 
