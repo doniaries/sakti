@@ -29,6 +29,8 @@
             if (window.Capacitor?.Plugins?.BiometricAuth?.authenticate) {
                 await window.Capacitor.Plugins.BiometricAuth.authenticate({
                     reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
+                    androidTitle: 'Login SAKTI Mobile',
+                    androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
                     allowDeviceCredential: true,
                 });
                 verified = true;
