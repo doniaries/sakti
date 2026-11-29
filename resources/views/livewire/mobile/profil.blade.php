@@ -494,6 +494,13 @@
                             </div>
                             <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
                         </button>
+                        @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
+                            <button type="button" wire:click="tesKirimNotif"
+                                class="col-span-3 bg-white dark:bg-[#132338] rounded-2xl p-3 border border-slate-100 dark:border-slate-700/70 shadow-xs hover:shadow-md hover:border-sky-300 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-bell text-sky-600 text-xs"></i>
+                                <span class="text-xs font-extrabold text-slate-800 dark:text-white">Tes Kirim Notif</span>
+                            </button>
+                        @endif
 
                         @if (auth()->user()
                                 ?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
@@ -653,12 +660,6 @@
                                         <span class="text-xs font-bold text-slate-800"><i
                                                 class="fa-solid fa-mobile-screen text-indigo-600 mr-2"></i>Pengaturan
                                             Aplikasi</span>
-                                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-                                    </button>
-                                    <button type="button" wire:click="tesKirimNotif" @click="pengaturanOpen = false"
-                                        class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
-                                        <span class="text-xs font-bold text-slate-800"><i
-                                                class="fa-solid fa-bell text-sky-600 mr-2"></i>Tes Kirim Notif</span>
                                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                                     </button>
                                 @endif
