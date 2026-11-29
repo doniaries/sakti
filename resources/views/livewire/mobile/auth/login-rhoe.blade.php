@@ -211,8 +211,8 @@
             @php
                 $randomImg = asset('images/login-bg/' . rand(1, 3) . '.png');
             @endphp
-            <div class="flex items-center justify-center min-h-0 py-1">
-                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" class="w-full max-h-[20dvh] sm:max-h-48 object-contain rounded-2xl">
+            <div class="flex-1 flex items-center justify-center min-h-0 py-1 overflow-hidden">
+                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" class="w-auto max-h-32 sm:max-h-40 object-contain rounded-2xl">
             </div>
         @endif
 
