@@ -35,11 +35,15 @@ class AgendaKegiatanForm
                             ->schema([
                                 DatePicker::make('tanggal')
                                     ->label('Tanggal Mulai')
+                                    ->native(false)
                                     ->displayFormat('d/m/Y')
+                                    ->live()
                                     ->required(),
                                 DatePicker::make('tanggal_selesai')
                                     ->label('Tanggal Selesai (Opsional)')
+                                    ->native(false)
                                     ->displayFormat('d/m/Y')
+                                    ->minDate(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('tanggal'))
                                     ->afterOrEqual('tanggal')
                                     ->helperText('Isi jika kegiatan lebih dari 1 hari'),
                                 TimePicker::make('jam_mulai')
