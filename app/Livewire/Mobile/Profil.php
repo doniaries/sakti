@@ -68,6 +68,9 @@ class Profil extends Component
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $new_avatar;
 
+    public bool $showKelengkapanModal = false;
+    public string $filterKelengkapan = 'all';
+
     // Tab Pangkat / Golongan
     public string $eselon = '';
     public ?int $editingGolonganId = null;
@@ -901,6 +904,55 @@ class Profil extends Component
             ->get(['id', 'name', 'nip'])
             : collect();
 
+        $rekapKelengkapan = collect();
+        if ($this->showKelengkapanModal && $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
+            $rekapKelengkapan = User::query()
+                ->with(['riwayatPendidikan:id,user_id,jenjang'])
+                ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan', 'keluargas'])
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get()
+                ->map(function (User $pegawai) {
+                    $jenjangs = $pegawai->riwayatPendidikan
+                        ->pluck('jenjang')
+                        ->map(fn($j) => strtoupper((string) ($j instanceof \BackedEnum ? $j->value : $j)))
+                        ->all();
+
+                    $hasSd = collect($jenjangs)->contains(fn($j) => str_contains($j, 'SD'));
+                    $hasSltp = collect($jenjangs)->contains(fn($j) => str_contains($j, 'SLTP') || str_contains($j, 'SMP'));
+                    $hasSlta = collect($jenjangs)->contains(fn($j) => str_contains($j, 'SLTA') || str_contains($j, 'SMA') || str_contains($j, 'SMK'));
+                    $hasPt = collect($jenjangs)->contains(fn($j) => preg_match('/^(D1|D2|D3|D4|S1|S2|S3)/', $j) === 1);
+
+                    $checks = [
+                        'Data Utama' => ! empty($pegawai->name) && ! empty($pegawai->nip) && ! empty($pegawai->email) && ! empty($pegawai->no_hp),
+                        'Administrasi' => ! empty($pegawai->nik) && ! empty($pegawai->npwp),
+                        'Golongan' => (int) ($pegawai->riwayat_golongan_count ?? 0) > 0,
+                        'Jabatan' => (int) ($pegawai->riwayat_jabatan_count ?? 0) > 0,
+                        'Pendidikan' => (int) ($pegawai->riwayat_pendidikan_count ?? 0) > 0,
+                        'Keluarga' => (int) ($pegawai->keluargas_count ?? 0) > 0,
+                    ];
+
+                    $done = collect($checks)->filter()->count();
+                    $pct = (int) round(($done / count($checks)) * 100);
+                    $missing = collect($checks)->reject()->keys()->values()->all();
+
+                    return [
+                        'id' => $pegawai->id,
+                        'name' => $pegawai->name,
+                        'nip' => $pegawai->nip ?: '-',
+                        'pct' => $pct,
+                        'missing' => $missing,
+                        'sd' => $hasSd,
+                        'sltp' => $hasSltp,
+                        'slta' => $hasSlta,
+                        'pt' => $hasPt,
+                    ];
+                })
+                ->when($this->filterKelengkapan === 'lengkap', fn($c) => $c->where('pct', 100))
+                ->when($this->filterKelengkapan === 'belum', fn($c) => $c->where('pct', '<', 100))
+                ->values();
+        }
+
         return view('livewire.mobile.profil', [
             'user' => $user,
             'statistik' => $statistik,
@@ -908,6 +960,7 @@ class Profil extends Component
             'bulan' => $this->bulan,
             'tahun' => $this->tahun,
             'impersonateCandidates' => $impersonateCandidates,
+            'rekapKelengkapan' => $rekapKelengkapan,
             'eselonOptions' => Eselon::cases(),
             'golonganOptions' => GolonganRuang::cases(),
             'jenjangOptions' => JenjangPendidikan::cases(),

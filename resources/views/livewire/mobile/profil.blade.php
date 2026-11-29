@@ -498,6 +498,83 @@
                             <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
                         </button>
 
+                        @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
+                            <button type="button" wire:click="$set('showKelengkapanModal', true)"
+                                class="col-span-3 bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs hover:shadow-md hover:border-sky-300 active:scale-[0.99] transition-all duration-150 text-left flex items-center justify-between gap-3 cursor-pointer">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-base shrink-0">
+                                        <i class="fa-solid fa-clipboard-check"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-extrabold text-slate-800 leading-tight">Rekap Kelengkapan Pegawai</div>
+                                        <div class="text-xs text-slate-400 mt-0.5 truncate">Cek data &amp; riwayat pendidikan (SD–PT)</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
+                            </button>
+                        @endif
+
+                        @if ($showKelengkapanModal && auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
+                            <div class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs">
+                                <div @click.outside="$wire.set('showKelengkapanModal', false)"
+                                    class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl max-h-[88dvh] flex flex-col">
+                                    <div class="w-10 h-1 bg-slate-200 dark:bg-zinc-700 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
+                                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800 shrink-0">
+                                        <div>
+                                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Rekap Kelengkapan Pegawai</h3>
+                                            <p class="text-xs text-slate-400">Menampilkan {{ $rekapKelengkapan->count() }} pegawai aktif</p>
+                                        </div>
+                                        <button type="button" wire:click="$set('showKelengkapanModal', false)"
+                                            class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center cursor-pointer">
+                                            <i class="fa-solid fa-xmark text-xs"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="flex items-center gap-1.5 py-2.5 shrink-0">
+                                        @foreach (['all' => 'Semua', 'belum' => 'Belum Lengkap', 'lengkap' => 'Lengkap'] as $fk => $fl)
+                                            <button type="button" wire:click="$set('filterKelengkapan', '{{ $fk }}')"
+                                                class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer {{ $filterKelengkapan === $fk ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600' }}">
+                                                {{ $fl }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+
+                                    <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
+                                        @forelse ($rekapKelengkapan as $item)
+                                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-100 dark:border-zinc-700 space-y-2">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div class="min-w-0">
+                                                        <div class="text-xs font-extrabold text-slate-800 dark:text-white truncate">{{ $item['name'] }}</div>
+                                                        <div class="text-[11px] text-slate-400">NIP: {{ $item['nip'] }}</div>
+                                                    </div>
+                                                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 {{ $item['pct'] === 100 ? 'bg-emerald-100 text-emerald-700' : ($item['pct'] >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                                                        {{ $item['pct'] }}%
+                                                    </span>
+                                                </div>
+
+                                                <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
+                                                    @foreach (['sd' => 'SD', 'sltp' => 'SLTP', 'slta' => 'SLTA', 'pt' => 'PT'] as $jKey => $jLabel)
+                                                        <span class="px-1.5 py-0.5 rounded-md {{ $item[$jKey] ? 'bg-sky-100 text-sky-700' : 'bg-slate-200/70 text-slate-400' }}">
+                                                            {{ $jLabel }} {{ $item[$jKey] ? '✓' : '–' }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+
+                                                @if (!empty($item['missing']))
+                                                    <div class="text-[11px] text-rose-600 font-medium">
+                                                        Belum: {{ implode(', ', $item['missing']) }}
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @empty
+                                            <div class="py-8 text-center text-xs text-slate-400">Tidak ada data pegawai pada filter ini.</div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         <div x-show="pengaturanOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                             x-transition:leave="transition ease-in duration-150"
