@@ -494,13 +494,6 @@
                             </div>
                             <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
                         </button>
-                        @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
-                            <button type="button" wire:click="tesKirimNotif"
-                                class="col-span-3 bg-white dark:bg-[#132338] rounded-2xl p-3 border border-slate-100 dark:border-slate-700/70 shadow-xs hover:shadow-md hover:border-sky-300 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-bell text-sky-600 text-xs"></i>
-                                <span class="text-xs font-extrabold text-slate-800 dark:text-white">Tes Kirim Notif</span>
-                            </button>
-                        @endif
 
                         @if (auth()->user()
                                 ?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
@@ -520,6 +513,16 @@
                                 </div>
                                 <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
                             </button>
+                        @endif
+
+                        @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
+                            <div class="col-span-3 flex justify-end">
+                                <button type="button" wire:click="tesKirimNotif"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs hover:border-sky-300 active:scale-95 transition-all text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <i class="fa-solid fa-bell text-sky-600 text-[10px]"></i>
+                                    <span>Tes Kirim Notif</span>
+                                </button>
+                            </div>
                         @endif
 
                         @if (
