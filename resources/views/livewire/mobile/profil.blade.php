@@ -1645,12 +1645,12 @@
             <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
                 @forelse ($impersonateCandidates as $cand)
                     <button type="button" wire:click="impersonateUser({{ $cand->id }})"
-                        class="w-full py-2.5 px-2 text-left hover:bg-amber-50 rounded-xl transition flex items-center justify-between cursor-pointer">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-800 truncate">{{ $cand->name }}</div>
-                            <div class="text-xs font-mono text-slate-400">{{ $cand->nip ?? '-' }}</div>
+                        class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl transition flex items-center justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug">{{ $cand->name }}</div>
+                            <div class="text-xs font-mono text-slate-400 mt-0.5">{{ $cand->nip ?? '-' }}</div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-xs text-amber-500"></i>
+                        <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
                     </button>
                 @empty
                     <p class="py-6 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
