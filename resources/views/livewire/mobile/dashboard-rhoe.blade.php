@@ -410,11 +410,18 @@
             <div x-data="{
                     hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
                     order: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [],
+                    syncPrefs() {
+                        this.hidden = JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]');
+                        this.order = JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [];
+                    },
                     getOrder(label) {
                         const idx = this.order.indexOf(label);
                         return idx === -1 ? 99 : idx;
                     }
-                }" class="grid grid-cols-4 gap-x-2 gap-y-3">
+                }"
+                x-init="syncPrefs()"
+                @livewire:navigated.window="syncPrefs()"
+                class="grid grid-cols-4 gap-x-2 gap-y-3">
                 @foreach ($layanan as $item)
                     @if (Route::has($item['route']) &&
                             (empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module'])) &&

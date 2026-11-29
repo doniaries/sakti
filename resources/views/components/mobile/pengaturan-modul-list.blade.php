@@ -39,6 +39,13 @@
             this.items = arr;
             localStorage.setItem('sakti_dashboard_order', JSON.stringify(arr));
         },
+        saved: false,
+        saveOrder() {
+            localStorage.setItem('sakti_dashboard_order', JSON.stringify(this.items));
+            localStorage.setItem('sakti_hidden_modules', JSON.stringify(this.hidden));
+            this.saved = true;
+            setTimeout(() => { this.saved = false; }, 2000);
+        },
         resetOrder() {
             localStorage.removeItem('sakti_dashboard_order');
             this.items = [
@@ -54,7 +61,13 @@
             <h2 class="text-xs font-extrabold text-slate-800 dark:text-white">Urutan Ikon Dashboard</h2>
             <p class="text-[11px] text-slate-400">Geser posisi &amp; aktif/nonaktifkan ikon menu di Beranda</p>
         </div>
-        <button type="button" @click="resetOrder()" class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">Reset</button>
+        <div class="flex items-center gap-2">
+            <button type="button" @click="saveOrder()"
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer">
+                <span x-text="saved ? 'Tersimpan!' : 'Simpan'"></span>
+            </button>
+            <button type="button" @click="resetOrder()" class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">Reset</button>
+        </div>
     </div>
     <div class="space-y-1.5">
         <template x-for="(name, idx) in items" :key="name">
