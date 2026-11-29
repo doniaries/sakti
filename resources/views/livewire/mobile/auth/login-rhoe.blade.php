@@ -25,10 +25,13 @@
         }
         try {
             const creds = JSON.parse(atob(raw));
+            let verified = false;
             if (window.Capacitor?.Plugins?.BiometricAuth?.authenticate) {
                 await window.Capacitor.Plugins.BiometricAuth.authenticate({
                     reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
+                    allowDeviceCredential: true,
                 });
+                verified = true;
             } else if (window.PublicKeyCredential && creds.cid) {
                 const cidBytes = Uint8Array.from(atob(creds.cid), c => c.charCodeAt(0));
                 const challenge = new Uint8Array(32);
@@ -41,6 +44,11 @@
                         timeout: 60000,
                     }
                 });
+                verified = true;
+            }
+            if (!verified) {
+                this.loginSheet = true;
+                return;
             }
             $wire.set('email', creds.e);
             $wire.set('password', creds.p);
