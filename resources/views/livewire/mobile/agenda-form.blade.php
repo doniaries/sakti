@@ -51,6 +51,10 @@
                         @error('jam_selesai') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer pt-1">
+                    <input type="checkbox" wire:model="sampai_selesai" class="rounded border-zinc-300 text-sky-600 focus:ring-sky-500">
+                    <span>Waktu s.d. Selesai</span>
+                </label>
             </div>
 
             <div>
@@ -68,11 +72,6 @@
                 <x-mobile.quick-chips field="asal_undangan" :items="$riwayatAsalUndangan" :current="$asal_undangan" />
                 @error('asal_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
-
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                <input type="checkbox" wire:model="sampai_selesai" class="rounded border-zinc-300 text-sky-600 focus:ring-sky-500">
-                <span>Waktu s.d. Selesai</span>
-            </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
