@@ -189,7 +189,7 @@
     </div>
 
     <!-- Bottom Content: Hari Besar Card / Random Illustration + Login Button -->
-    <div class="flex-1 px-5 pt-2 pb-6 flex flex-col justify-start gap-3 max-w-md mx-auto w-full">
+    <div class="flex-1 px-5 pt-3 pb-6 flex flex-col justify-between max-w-md mx-auto w-full min-h-0">
         @if (($hariLiburHariIni ?? null) || ($hariLiburTerdekat ?? null))
             @php
                 $holidayItem = ($hariLiburHariIni ?? null) ?: ($hariLiburTerdekat ?? null);
@@ -211,21 +211,26 @@
             @php
                 $randomImg = asset('images/login-bg/' . rand(1, 3) . '.png');
             @endphp
-            <div class="flex items-center justify-center min-h-0 py-1 overflow-hidden">
-                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" style="max-height: 115px; width: auto;" class="object-contain rounded-2xl">
+            <div class="flex-1 flex items-center justify-center min-h-0 py-2 overflow-hidden">
+                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" style="max-height: 155px; width: auto;" class="object-contain rounded-2xl">
             </div>
         @endif
 
-        <div class="mt-3 flex items-center gap-2.5 shrink-0">
-            <button type="button" @click="loginSheet = true"
-                class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-lg shadow-sky-600/25 active:scale-[0.98] transition cursor-pointer">
-                Login
-            </button>
-            <button type="button" @click="biometricLogin()"
-                title="Masuk dengan Sidik Jari" aria-label="Masuk dengan Sidik Jari"
-                class="w-[52px] h-[48px] rounded-2xl bg-sky-50 dark:bg-zinc-800 hover:bg-sky-100 dark:hover:bg-zinc-700 border border-sky-200 dark:border-zinc-700 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shadow-sm active:scale-[0.96] transition cursor-pointer shrink-0">
-                <i class="fa-solid fa-fingerprint text-xl"></i>
-            </button>
+        <div class="shrink-0 pt-2">
+            <div class="flex items-center gap-2.5">
+                <button type="button" @click="loginSheet = true"
+                    class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-lg shadow-sky-600/25 active:scale-[0.98] transition cursor-pointer">
+                    Login
+                </button>
+                <button type="button" @click="biometricLogin()"
+                    title="Masuk dengan Sidik Jari" aria-label="Masuk dengan Sidik Jari"
+                    class="w-[52px] h-[48px] rounded-2xl bg-sky-50 dark:bg-zinc-800 hover:bg-sky-100 dark:hover:bg-zinc-700 border border-sky-200 dark:border-zinc-700 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shadow-sm active:scale-[0.96] transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-fingerprint text-xl"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-center text-slate-400 dark:text-zinc-500 mt-2.5">
+                Gunakan akun kedinasan atau sidik jari perangkat
+            </p>
         </div>
     </div>
 
