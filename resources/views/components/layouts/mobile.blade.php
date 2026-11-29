@@ -268,13 +268,7 @@
 
         html.dark .mobile-container {
             background-color: #0B132B;
-            background-image:
-                radial-gradient(circle at 88% 7%, rgba(34, 211, 238, 0.16) 0%, transparent 40%),
-                radial-gradient(circle at 10% 34%, rgba(16, 185, 129, 0.12) 0%, transparent 44%),
-
-
-                linear-gradient(160deg, #0B132B 0%, #0F1E3C 52%, #081A2C 100%);
-            background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+            background-image: none;
             color: #F1F5F9;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
         }

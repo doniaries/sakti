@@ -37,6 +37,7 @@
         @endforeach
         @foreach ([
             ['label' => 'Presensi & Riwayat', 'desc' => 'Absensi masuk/pulang & riwayat kehadiran'],
+            ['label' => 'Reputasi & Bank Aktivitas', 'desc' => 'Poin reputasi & bank aktivitas harian pegawai'],
             ['label' => 'Agenda Kegiatan', 'desc' => 'Jadwal kegiatan & disposisi pimpinan'],
             ['label' => 'Hari Libur', 'desc' => 'Kalender hari libur nasional & cuti bersama'],
             ['label' => 'Pegawai', 'desc' => 'Direktori & data kepegawaian'],
@@ -47,7 +48,10 @@
                     <p class="text-xs font-bold text-slate-800 dark:text-white">{{ $coreMod['label'] }}</p>
                     <p class="text-[13px] text-slate-400 leading-snug mt-0.5">{{ $coreMod['desc'] }}</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold shrink-0">Inti</span>
+                <button type="button" disabled title="Modul selalu aktif"
+                    class="relative inline-flex h-6 w-11 shrink-0 rounded-full bg-emerald-500/80 opacity-80 cursor-not-allowed">
+                    <span class="inline-block h-5 w-5 translate-x-5 translate-y-0.5 rounded-full bg-white shadow"></span>
+                </button>
             </div>
         @endforeach
     </div>
