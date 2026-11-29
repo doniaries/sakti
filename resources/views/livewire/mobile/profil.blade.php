@@ -630,8 +630,8 @@
                                     </button>
                                 </div>
                                 @if (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('ViewAny:Role'))
-                                    <button type="button" wire:click="setTab('peran')"
-                                        @click="pengaturanOpen = false"
+                                    <button type="button"
+                                        @click="pengaturanOpen = false; $dispatch('open-peran-modal')"
                                         class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
                                         <span class="text-xs font-bold text-slate-800"><i
                                                 class="fa-solid fa-user-shield text-teal-600 mr-2"></i>Peran &amp;
@@ -641,8 +641,8 @@
                                 @endif
                                 @if (auth()->user()
                                         ?->hasAnyRole(['super_admin', 'admin']))
-                                    <button type="button" wire:click="setTab('sistem')"
-                                        @click="pengaturanOpen = false"
+                                    <button type="button"
+                                        @click="pengaturanOpen = false; $dispatch('open-instansi-modal')"
                                         class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
                                         <span class="text-xs font-bold text-slate-800"><i
                                                 class="fa-solid fa-building text-slate-600 mr-2"></i>Pengaturan
@@ -1953,29 +1953,32 @@
         @endif
 
         <!-- TAB 2: PANGKAT / GOLONGAN -->
-        @if ($activeTab === 'peran' || $activeTab === 'sistem')
+        <div x-data="{ open: false, tab: 'peran' }"
+            @open-peran-modal.window="tab = 'peran'; open = true"
+            @open-instansi-modal.window="tab = 'sistem'; open = true"
+            x-show="open" x-cloak
+            @click.self="open = false"
+            class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
             <div
-                class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
-                <div
-                    class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <button type="button" wire:click="setTab('menu', true)" @click.stop
-                                title="Kembali ke Menu Pengaturan"
-                                class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                            <h3 class="text-sm font-extrabold text-slate-900">
-                                {{ $activeTab === 'peran' ? 'Peran & Akses' : 'Konfigurasi Sistem' }}
-                            </h3>
-                        </div>
-                        <button type="button" wire:click="setTab('menu')"
-                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
-                            <i class="fa-solid fa-xmark"></i>
+                class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" @click.stop="open = false; $dispatch('open-pengaturan-menu')"
+                            title="Kembali ke Menu Pengaturan"
+                            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-arrow-left"></i>
                         </button>
+                        <h3 class="text-sm font-extrabold text-slate-900"
+                            x-text="tab === 'peran' ? 'Peran & Akses' : 'Pengaturan Instansi'">
+                        </h3>
                     </div>
-        @endif
-        @if ($activeTab === 'peran' && (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('ViewAny:Role')))
+                    <button type="button" @click="open = false"
+                        class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+        @if (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('ViewAny:Role'))
+            <div x-show="tab === 'peran'">
             @php
                 $rolesList = \Spatie\Permission\Models\Role::withCount(['users', 'permissions'])
                     ->orderBy('name')
@@ -2061,14 +2064,13 @@
                     </x-slot:footer>
                 </x-mobile.rhoe-modal>
             </div>
+            </div>
         @endif
 
-        @if (
-            $activeTab === 'sistem' &&
-                auth()->user()
-                    ?->hasAnyRole(['super_admin', 'admin']))
+        @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
+            <div x-show="tab === 'sistem'">
             @php
-                $appCfg = \App\Models\PengaturanAplikasi::first();
+                $appCfg = \App\Models\PengaturanAplikasi::getPengaturan();
             @endphp
             <div class="space-y-3" x-data="{ appCfgModalOpen: false }"
                 x-on:open-app-config-modal.window="appCfgModalOpen = true">
@@ -2169,12 +2171,11 @@
                     </x-slot:footer>
                 </x-mobile.rhoe-modal>
             </div>
+            </div>
         @endif
 
-        @if ($activeTab === 'peran' || $activeTab === 'sistem')
 </div>
 </div>
-@endif
 
 @if ($activeTab === 'administrasi')
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
