@@ -516,6 +516,52 @@
                     {{ $infoLiburHariIni['keterangan'] }}</div>
             </div>
         </div>
+    @php
+        /** @var \App\Models\User|null $dashUser */
+        $dashUser = auth()->user();
+        if ($dashUser) {
+            $dashUser->loadCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan']);
+            $dashChecks = [
+                'Data Utama' => ! empty($dashUser->name) && ! empty($dashUser->nip) && ! empty($dashUser->email) && ! empty($dashUser->no_hp),
+                'Administrasi' => ! empty($dashUser->nik) && ! empty($dashUser->npwp),
+                'Golongan' => (int) ($dashUser->riwayat_golongan_count ?? 0) > 0,
+                'Jabatan' => (int) ($dashUser->riwayat_jabatan_count ?? 0) > 0,
+                'Pendidikan' => (int) ($dashUser->riwayat_pendidikan_count ?? 0) > 0,
+                'Keluarga' => ! empty($dashUser->no_kk),
+            ];
+            $dashDone = collect($dashChecks)->filter()->count();
+            $dashPct = (int) round(($dashDone / count($dashChecks)) * 100);
+            $dashMissing = collect($dashChecks)->reject()->keys()->values()->all();
+        } else {
+            $dashPct = 0;
+            $dashMissing = [];
+        }
+    @endphp
+    @if ($dashUser)
+        <a href="{{ route('mobile.profil') }}" wire:navigate
+            class="block rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs hover:border-sky-300 active:scale-[0.99] transition">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ $dashPct === 100 ? 'bg-emerald-50 text-emerald-600' : 'bg-sky-50 text-sky-600' }}">
+                        <i class="fa-solid fa-user-check text-xs"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white">Kelengkapan Data Profil</div>
+                        <div class="text-[11px] text-slate-400 truncate">
+                            {{ empty($dashMissing) ? 'Seluruh data kepegawaian sudah lengkap' : 'Belum: ' . implode(', ', $dashMissing) }}
+                        </div>
+                    </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold shrink-0 {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                    {{ $dashPct }}%
+                </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
+                    style="width: {{ $dashPct }}%"></div>
+            </div>
+        </a>
+    @endif
     @elseif (!$hariIni['sudah_masuk'])
         @if ($hariIni['belum_buka_masuk'] && !$modeSimulasi)
             <div aria-disabled="true"
