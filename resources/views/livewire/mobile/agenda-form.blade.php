@@ -15,11 +15,50 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Nomor Surat <span class="text-zinc-400 font-normal">(Opsional)</span></label>
+                    <input type="text" wire:model="nomor_surat" placeholder="800/251/BKPSDM-2026"
+                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Tanggal Surat <span class="text-zinc-400 font-normal">(Opsional)</span></label>
+                    <x-mobile.date-picker wire:model="tanggal_surat"
+                        buttonClass="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Sifat Surat</label>
+                    <select wire:model="sifat_surat"
+                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none">
+                        <option value="Biasa">Biasa</option>
+                        <option value="Penting">Penting</option>
+                        <option value="Segera">Segera</option>
+                        <option value="Rahasia">Rahasia</option>
+                    </select>
+                </div>
+            </div>
+
             <div>
                 <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Judul Agenda <span class="text-rose-500">*</span></label>
                 <input type="text" wire:model="judul" placeholder="Contoh: Rapat Koordinasi..."
                     class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all">
                 @error('judul') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Asal Undangan / Penyelenggara <span class="text-rose-500">*</span></label>
+                <input type="text" wire:model="asal_undangan" placeholder="Nama instansi / penyelenggara..."
+                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all">
+                <x-mobile.quick-chips field="asal_undangan" :items="$riwayatAsalUndangan" :current="$asal_undangan" />
+                @error('asal_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Tempat <span class="text-rose-500">*</span></label>
+                <input type="text" wire:model="tempat" placeholder="Lokasi kegiatan..."
+                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all">
+                <x-mobile.quick-chips field="tempat" :items="$riwayatTempat" :current="$tempat" />
+                @error('tempat') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -67,45 +106,6 @@
                     <input type="checkbox" wire:model="sampai_selesai" class="rounded border-zinc-300 text-sky-600 focus:ring-sky-500">
                     <span>Waktu s.d. Selesai</span>
                 </label>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Tempat <span class="text-rose-500">*</span></label>
-                <input type="text" wire:model="tempat" placeholder="Lokasi kegiatan..."
-                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all">
-                <x-mobile.quick-chips field="tempat" :items="$riwayatTempat" :current="$tempat" />
-                @error('tempat') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Asal Undangan / Penyelenggara <span class="text-rose-500">*</span></label>
-                <input type="text" wire:model="asal_undangan" placeholder="Nama instansi / penyelenggara..."
-                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all">
-                <x-mobile.quick-chips field="asal_undangan" :items="$riwayatAsalUndangan" :current="$asal_undangan" />
-                @error('asal_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Nomor Surat <span class="text-zinc-400 font-normal">(Opsional)</span></label>
-                    <input type="text" wire:model="nomor_surat" placeholder="800/251/BKPSDM-2026"
-                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Tanggal Surat <span class="text-zinc-400 font-normal">(Opsional)</span></label>
-                    <x-mobile.date-picker wire:model="tanggal_surat"
-                        buttonClass="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none" />
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Sifat Surat</label>
-                    <select wire:model="sifat_surat"
-                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 outline-none">
-                        <option value="Biasa">Biasa</option>
-                        <option value="Penting">Penting</option>
-                        <option value="Segera">Segera</option>
-                        <option value="Rahasia">Rahasia</option>
-                    </select>
-                </div>
             </div>
 
             <div>
