@@ -35,6 +35,21 @@
                 </button>
             </div>
         @endforeach
+        @foreach ([
+            ['label' => 'Presensi & Riwayat', 'desc' => 'Absensi masuk/pulang & riwayat kehadiran'],
+            ['label' => 'Agenda Kegiatan', 'desc' => 'Jadwal kegiatan & disposisi pimpinan'],
+            ['label' => 'Hari Libur', 'desc' => 'Kalender hari libur nasional & cuti bersama'],
+            ['label' => 'Pegawai', 'desc' => 'Direktori & data kepegawaian'],
+            ['label' => 'Persetujuan', 'desc' => 'Verifikasi & persetujuan atasan'],
+        ] as $coreMod)
+            <div class="flex items-center justify-between gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-b-0">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 dark:text-white">{{ $coreMod['label'] }}</p>
+                    <p class="text-[13px] text-slate-400 leading-snug mt-0.5">{{ $coreMod['desc'] }}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold shrink-0">Inti</span>
+            </div>
+        @endforeach
     </div>
 
     <div x-data="{
