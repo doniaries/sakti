@@ -103,11 +103,18 @@ class CreateSuratTugas extends CreateRecord
 
     protected function afterCreate(): void
     {
-        if ($this->record->status === 'terbit') {
-            $this->record->kirimNotifikasiKeTim();
-        } else {
-            $this->record->kirimNotifikasiPengajuan();
-        }
+        $record = $this->record;
+        dispatch(function () use ($record): void {
+            try {
+                if ($record->status === 'terbit') {
+                    $record->kirimNotifikasiKeTim();
+                } else {
+                    $record->kirimNotifikasiPengajuan();
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        })->afterResponse();
     }
 
     protected function getRedirectUrl(): string
