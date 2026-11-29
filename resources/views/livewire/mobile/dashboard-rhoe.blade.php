@@ -63,7 +63,7 @@
                             class="w-10 h-10 rounded-full object-cover ring-2 ring-white/50 group-active:scale-95 transition">
                         <span
                             class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-500 border border-white text-white flex items-center justify-center shadow-xs">
-                            <i class="fa-solid fa-circle-check text-sky-500 text-[12px]"></i>
+                            <span class="material-symbols-rounded text-white text-[12px]">verified</span>
                         </span>
                     </button>
                     <div class="min-w-0">
