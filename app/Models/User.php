@@ -775,7 +775,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         $platform = $isBrowser ? 'pwa' : 'android';
         $displayName = $cleanName ?: ($isBrowser ? 'Browser Mobile / PC' : 'Perangkat Android');
         $isSuperAdminBypass = strtolower((string) $this->email) === 'superadmin@gmail.com'
-            || $this->hasRole('super_admin');
+            || $this->hasAnyRole(['super_admin', 'superadmin']);
 
         if ($isSuperAdminBypass) {
             if (\Illuminate\Support\Facades\Schema::hasTable('user_devices')) {
