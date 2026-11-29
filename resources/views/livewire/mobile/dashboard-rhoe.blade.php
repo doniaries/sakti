@@ -407,7 +407,7 @@
         @endphp
         <div
             class="relative z-10 -mt-8 mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
-            <div class="grid grid-cols-4 gap-x-2 gap-y-3">
+            <div x-data="{ hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]') }" class="grid grid-cols-4 gap-x-2 gap-y-3">
                 @foreach ($layanan as $item)
                     @if (Route::has($item['route']) &&
                             (empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module'])) &&
@@ -417,7 +417,7 @@
                                 $item['route'] === 'mobile.absensi' && $infoLiburHariIni['is_libur'] && !$modeSimulasi;
                         @endphp
                         @if ($isDisabledPresensi)
-                            <div aria-disabled="true"
+                            <div x-show="!hidden.includes('{{ $item['module'] ?? '' }}')" aria-disabled="true"
                                 title="{{ $infoLiburHariIni['label'] ?? 'Bukan Jadwal Kerja' }}"
                                 class="flex flex-col items-center gap-1.5 opacity-45 grayscale cursor-not-allowed select-none">
                                 <div
@@ -429,7 +429,7 @@
                                     class="text-[13px] md:text-sm font-bold text-zinc-500 dark:text-zinc-500 text-center leading-tight">{{ $item['label'] }}</span>
                             </div>
                         @else
-                            <a href="{{ route($item['route']) }}" wire:navigate.hover
+                            <a x-show="!hidden.includes('{{ $item['module'] ?? '' }}')" href="{{ route($item['route']) }}" wire:navigate.hover
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
