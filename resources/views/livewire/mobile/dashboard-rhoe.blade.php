@@ -466,7 +466,7 @@
     <!-- 2. COMPACT BENTO METRICS (Jam Kerja Efektif ASN) -->
     <section class="grid grid-cols-2 gap-3">
         <div
-            class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 shadow-md shadow-slate-900/5">
+            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
             <div class="flex items-center justify-between mb-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Hari
                     Ini</span>
@@ -484,7 +484,7 @@
         </div>
 
         <div
-            class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 shadow-md shadow-slate-900/5">
+            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
             <div class="flex items-center justify-between mb-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Bulan
                     Ini</span>
