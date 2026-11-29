@@ -247,6 +247,10 @@ class GoogleAuthController extends Controller
             ? route('mobile.dashboard')
             : '/admin';
 
+        if ($origin === 'mobile') {
+            return redirect()->to($targetRoute);
+        }
+
         return redirect()->intended($targetRoute);
     }
 }
