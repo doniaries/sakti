@@ -68,7 +68,8 @@
                     </button>
                     <div class="min-w-0">
                         <div class="text-[13px] sm:text-sm text-sky-100 font-medium">{{ $sapaan }},</div>
-                        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-snug">{{ $user->name }}</h1>
+                        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-snug">{{ $user->name }}
+                        </h1>
                         @php
                             $jabatanNama = $user->jabatan?->nama;
                             $bidangNama = $user->bidang?->nama;
@@ -516,7 +517,8 @@
                     {{ $dashPct }}%
                 </span>
             </div>
-            <div class="w-full h-2 rounded-full {{ $dashPct < 50 ? 'bg-rose-100 dark:bg-rose-950/40' : 'bg-slate-100 dark:bg-zinc-800' }} overflow-hidden">
+            <div
+                class="w-full h-2 rounded-full {{ $dashPct < 50 ? 'bg-rose-100 dark:bg-rose-950/40' : 'bg-slate-100 dark:bg-zinc-800' }} overflow-hidden">
                 <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
                     style="width: {{ max($dashPct, 6) }}%"></div>
             </div>
