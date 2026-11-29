@@ -1,9 +1,9 @@
 @php
     $moduleItems = [
-        'lhk' => ['label' => 'LHK, Bank Aktivitas & Reputasi', 'desc' => 'Menu LHK, Bank Aktivitas, dan Reputasi pegawai'],
-        'izin' => ['label' => 'Izin, Sakit & Cuti', 'desc' => 'Pengajuan & riwayat Izin, Sakit, Cuti'],
-        'wfh' => ['label' => 'WFH (Work From Home)', 'desc' => 'Menu presensi & pengajuan WFH'],
-        'surat_tugas' => ['label' => 'Surat Tugas Tim Kreatif', 'desc' => 'Pembuatan & persetujuan Surat Tugas'],
+        'lhk' => ['label' => 'LHK', 'desc' => 'Laporan Harian Kerja pegawai'],
+        'izin' => ['label' => 'Izin & Cuti', 'desc' => 'Pengajuan & riwayat Izin, Sakit, Cuti'],
+        'wfh' => ['label' => 'WFH', 'desc' => 'Menu presensi & pengajuan Work From Home'],
+        'surat_tugas' => ['label' => 'Surat Tugas', 'desc' => 'Pembuatan & persetujuan Surat Tugas'],
         'spj' => ['label' => 'Keuangan & SPJ', 'desc' => 'Modul pengajuan & verifikasi SPJ'],
     ];
 @endphp
@@ -35,5 +35,55 @@
                 </button>
             </div>
         @endforeach
+    </div>
+
+    <div x-data="{
+            items: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [
+                'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
+                'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
+                'Pegawai', 'Persetujuan', 'Surat Tugas'
+            ],
+            move(idx, dir) {
+                const target = idx + dir;
+                if (target < 0 || target >= this.items.length) return;
+                const arr = [...this.items];
+                [arr[idx], arr[target]] = [arr[target], arr[idx]];
+                this.items = arr;
+                localStorage.setItem('sakti_dashboard_order', JSON.stringify(arr));
+            },
+            resetOrder() {
+                localStorage.removeItem('sakti_dashboard_order');
+                this.items = [
+                    'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
+                    'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
+                    'Pegawai', 'Persetujuan', 'Surat Tugas'
+                ];
+            }
+        }"
+        class="mt-4 bg-white dark:bg-[#132338] rounded-3xl p-5 shadow-xs border border-slate-200/80 dark:border-slate-700/70 space-y-3">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xs font-extrabold text-slate-800 dark:text-white">Urutan Ikon Dashboard</h2>
+                <p class="text-[11px] text-slate-400">Geser posisi ikon menu di Beranda</p>
+            </div>
+            <button type="button" @click="resetOrder()" class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">Reset</button>
+        </div>
+        <div class="space-y-1.5">
+            <template x-for="(name, idx) in items" :key="name">
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700">
+                    <span class="text-xs font-bold text-slate-700 dark:text-zinc-200" x-text="(idx + 1) + '. ' + name"></span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" @click="move(idx, -1)" :disabled="idx === 0"
+                            class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-600 disabled:opacity-30 flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                        <button type="button" @click="move(idx, 1)" :disabled="idx === items.length - 1"
+                            class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-600 disabled:opacity-30 flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
     </div>
 </div>
