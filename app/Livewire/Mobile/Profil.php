@@ -139,9 +139,9 @@ class Profil extends Component
         $user = Auth::user();
         if ($user?->hasRole('super_admin')) {
             $this->modulAktif = PengaturanAplikasi::getModulAktifMap();
-            if (request()->boolean('pindah_akun')) {
-                $this->showImpersonateModal = true;
-            }
+        }
+        if (($user?->hasRole('super_admin') || session()->has('impersonate_original_id')) && request()->boolean('pindah_akun')) {
+            $this->showImpersonateModal = true;
         }
     }
 
