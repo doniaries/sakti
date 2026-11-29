@@ -1577,33 +1577,46 @@
         @include('livewire.mobile.profil.modals.pengaturan-peran')
         @include('livewire.mobile.profil.modals.pengaturan-instansi')
 @if ($activeTab === 'administrasi')
-    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-        <h3 class="text-xs font-extrabold text-sky-700 uppercase tracking-wider mb-1">Administrasi &amp; Nomor
-        </h3>
-        <div class="flex justify-between py-1 text-xs border-b border-slate-50">
-            <span class="text-slate-400 font-medium">NPWP</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $user->npwp ?: '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1 text-xs border-b border-slate-50">
-            <span class="text-slate-400 font-medium">Tanggal NPWP</span>
-            <span
-                class="font-bold text-slate-800">{{ $user->tanggal_npwp ? \Carbon\Carbon::parse($user->tanggal_npwp)->format('d/m/Y') : '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1 text-xs border-b border-slate-50">
-            <span class="text-slate-400 font-medium">No. BPJS</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $user->no_bpjs ?: '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1 text-xs border-b border-slate-50">
-            <span class="text-slate-400 font-medium">Nomor Taspen</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $user->no_taspen ?: '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1 text-xs border-b border-slate-50">
-            <span class="text-slate-400 font-medium">NIK</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $heroNik }}</span>
-        </div>
-        <div class="flex justify-between py-1 text-xs">
-            <span class="text-slate-400 font-medium">No. KK</span>
-            <span class="font-bold text-slate-800 font-mono">{{ $heroKk }}</span>
+    <div x-data="{
+            copiedKey: null,
+            copyText(key, val) {
+                if (!val || val === '-') return;
+                navigator.clipboard?.writeText(val);
+                this.copiedKey = key;
+                setTimeout(() => { if (this.copiedKey === key) this.copiedKey = null; }, 1800);
+            }
+        }"
+        class="bg-white dark:bg-[#132338] rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-700/70 space-y-3">
+        <h3 class="text-xs font-extrabold text-sky-700 dark:text-sky-400 uppercase tracking-wider">Administrasi &amp; Nomor</h3>
+        @php
+            $adminFields = [
+                ['key' => 'nik', 'label' => 'NIK', 'val' => $heroNik, 'mono' => true, 'copy' => true, 'full' => true],
+                ['key' => 'kk', 'label' => 'No. KK', 'val' => $heroKk, 'mono' => true, 'copy' => true, 'full' => true],
+                ['key' => 'npwp', 'label' => 'NPWP', 'val' => $user->npwp ?: '-', 'mono' => true, 'copy' => true, 'full' => false],
+                ['key' => 'tgl_npwp', 'label' => 'Tanggal NPWP', 'val' => $user->tanggal_npwp ? \Carbon\Carbon::parse($user->tanggal_npwp)->format('d/m/Y') : '-', 'mono' => false, 'copy' => false, 'full' => false],
+                ['key' => 'bpjs', 'label' => 'No. BPJS', 'val' => $user->no_bpjs ?: '-', 'mono' => true, 'copy' => true, 'full' => false],
+                ['key' => 'taspen', 'label' => 'Nomor Taspen', 'val' => $user->no_taspen ?: '-', 'mono' => true, 'copy' => true, 'full' => false],
+            ];
+        @endphp
+        <div class="grid grid-cols-2 gap-2.5">
+            @foreach ($adminFields as $f)
+                <div class="{{ $f['full'] ? 'col-span-2' : 'col-span-1' }} p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/70 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-medium text-slate-400">{{ $f['label'] }}</div>
+                        @if ($f['val'] === '-')
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Belum diisi</span>
+                        @else
+                            <div class="text-xs font-bold text-slate-800 dark:text-white mt-0.5 truncate {{ $f['mono'] ? 'font-mono' : '' }}">{{ $f['val'] }}</div>
+                        @endif
+                    </div>
+                    @if ($f['copy'] && $f['val'] !== '-')
+                        <button type="button" @click="copyText('{{ $f['key'] }}', @js($f['val']))"
+                            class="shrink-0 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold text-sky-600 dark:text-sky-400 cursor-pointer active:scale-95 transition">
+                            <span x-text="copiedKey === '{{ $f['key'] }}' ? 'Tersalin!' : 'Salin'"></span>
+                        </button>
+                    @endif
+                </div>
+            @endforeach
         </div>
     </div>
 @endif
