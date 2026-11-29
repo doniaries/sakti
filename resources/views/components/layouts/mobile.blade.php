@@ -744,6 +744,7 @@
                     </a>
                 </nav>
             </div>
+        @endauth
         @auth
         @if (auth()->user()?->hasRole('super_admin') && !session()->has('impersonate_original_id'))
             <a href="{{ route('mobile.profil', ['impersonate' => 1]) }}" wire:navigate
