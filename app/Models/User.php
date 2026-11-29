@@ -989,4 +989,25 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             $this
         );
     }
+
+    /**
+     * Cek apakah user berhak membuat/mengedit/menghapus Agenda Kegiatan.
+     * Semua pegawai tetap bisa melihat agenda; hanya role pimpinan, admin, atau ajudan yang dapat mengelola.
+     */
+    public function canManageAgenda(): bool
+    {
+        if ((bool) ($this->is_ajudan ?? false)) {
+            return true;
+        }
+
+        if ($this->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kadis', 'kepala_dinas', 'sekretaris', 'kabid', 'kepala_bidang'])) {
+            return true;
+        }
+
+        $jabatan = strtolower((string) ($this->jabatan ?? ''));
+
+        return str_contains($jabatan, 'kepala dinas')
+            || str_contains($jabatan, 'sekretaris')
+            || str_contains($jabatan, 'kepala bidang');
+    }
 }

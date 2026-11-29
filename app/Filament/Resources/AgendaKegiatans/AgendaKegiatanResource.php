@@ -36,15 +36,12 @@ class AgendaKegiatanResource extends Resource
             return false;
         }
 
-        return $user->hasAnyRole([
-            'super_admin',
-            'admin',
-            'pa',
-            'kadis',
-            'sekretaris',
-            'kabid',
-            'kepala_bidang',
-        ]) || $user->hasPermissionTo('kelola_agenda');
+        return $user->canManageAgenda();
+    }
+
+    public static function canViewAny(): bool
+    {
+        return Auth::check();
     }
 
     public static function form(Schema $schema): Schema
