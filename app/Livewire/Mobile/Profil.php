@@ -908,7 +908,7 @@ class Profil extends Component
         if ($this->showKelengkapanModal && $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
             $rekapKelengkapan = User::query()
                 ->with(['riwayatPendidikan:id,user_id,jenjang'])
-                ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan', 'keluargas'])
+                ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan'])
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get()
@@ -929,7 +929,7 @@ class Profil extends Component
                         'Golongan' => (int) ($pegawai->riwayat_golongan_count ?? 0) > 0,
                         'Jabatan' => (int) ($pegawai->riwayat_jabatan_count ?? 0) > 0,
                         'Pendidikan' => (int) ($pegawai->riwayat_pendidikan_count ?? 0) > 0,
-                        'Keluarga' => (int) ($pegawai->keluargas_count ?? 0) > 0,
+                        'Keluarga' => ! empty($pegawai->no_kk),
                     ];
 
                     $done = collect($checks)->filter()->count();
