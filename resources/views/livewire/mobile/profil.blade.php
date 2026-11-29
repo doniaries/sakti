@@ -10,13 +10,6 @@
                 <h1 class="text-xl font-extrabold tracking-tight">Profil Pegawai</h1>
             </div>
             <div class="flex items-center space-x-2">
-                @if (session()->has('impersonate_original_id'))
-                    <button type="button" wire:click="stopImpersonating"
-                        class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer">
-                        <i class="fa-solid fa-rotate-left text-xs"></i>
-                        <span>Kembali</span>
-                    </button>
-                @endif
                 <button type="button" @click="confirmLogout = true"
                     class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 transition flex items-center justify-center border border-rose-300/30 shadow-xs active:scale-95 cursor-pointer"
                     title="Keluar dari Akun">
