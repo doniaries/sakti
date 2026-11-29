@@ -175,7 +175,7 @@
     </div>
 
     <!-- Bottom Content: Hari Besar Card / Random Illustration + Login Button -->
-    <div class="flex-1 px-5 pt-2 pb-5 flex flex-col justify-between max-w-md mx-auto w-full">
+    <div class="flex-1 px-5 pt-2 pb-[max(2.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between max-w-md mx-auto w-full">
         @if (($hariLiburHariIni ?? null) || ($hariLiburTerdekat ?? null))
             @php
                 $holidayItem = ($hariLiburHariIni ?? null) ?: ($hariLiburTerdekat ?? null);
