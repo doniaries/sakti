@@ -499,9 +499,14 @@
                         </div>
                     </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold shrink-0 {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
-                    {{ $dashPct }}%
-                </span>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if ($dashPct < 100)
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm animate-bounce" title="Data belum lengkap"></i>
+                    @endif
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                        {{ $dashPct }}%
+                    </span>
+                </div>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                 <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
