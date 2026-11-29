@@ -16,7 +16,52 @@
             <span class="material-symbols-rounded text-4xl text-sky-500 mb-2">event_available</span>
             <p class="text-sm font-bold text-slate-800 dark:text-white">Belum ada agenda kegiatan</p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Jadwal kegiatan dan disposisi Anda akan tampil di sini.</p>
-        </div>
+            <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
     @endif
 
     @php
@@ -88,7 +133,52 @@
                                 <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                                     {{ $item->tanggal?->translatedFormat('d M Y') }} • {{ $jam }}
                                 </span>
-                            </div>
+                                <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                             @if ($isKadisOrAdmin || (int) $item->created_by === (int) auth()->id())
                                 <div class="flex items-center gap-1 shrink-0" @click.stop>
                                     <a href="{{ route('mobile.agenda.edit', $item->id) }}" wire:navigate.hover title="Ubah Agenda"
@@ -100,20 +190,245 @@
                                         class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-rose-50 text-slate-600 dark:text-zinc-300 hover:text-rose-600 flex items-center justify-center transition cursor-pointer">
                                         <span class="material-symbols-rounded text-[18px]">delete</span>
                                     </button>
-                                </div>
+                                    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                             @endif
-                        </div>
+                            <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ $item->judul }}</h3>
                         @if ($item->keterangan)
                             <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item->keterangan }}</p>
                         @endif
                         <div class="flex items-start justify-between gap-3">
                             <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1 min-w-0">
-                                <div class="flex items-center gap-1.5"><span class="material-symbols-rounded text-[16px] text-slate-400">location_on</span><span>{{ $item->tempat }}</span></div>
+                                <div class="flex items-center gap-1.5"><span class="material-symbols-rounded text-[16px] text-slate-400">location_on</span><span>{{ $item->tempat }}</span>    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                                 @if ($item->asal_undangan)
-                                    <div class="flex items-center gap-1.5"><span class="material-symbols-rounded text-[16px] text-slate-400">apartment</span><span>{{ $item->asal_undangan }}</span></div>
+                                    <div class="flex items-center gap-1.5"><span class="material-symbols-rounded text-[16px] text-slate-400">apartment</span><span>{{ $item->asal_undangan }}</span>    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                                 @endif
-                            </div>
+                                <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                             @if ($item->lampiran_file)
                                 @php
                                     $suratUrl = url('/media-file/' . ltrim((string) $item->lampiran_file, '/'));
@@ -124,17 +439,152 @@
                                     <span>Surat Undangan</span>
                                 </a>
                             @endif
-                        </div>
+                            <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                         @if ($sharedInstruksi)
                             <div class="rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200/70 dark:border-amber-500/30 px-3 py-1.5 text-[13px] font-bold text-amber-800 dark:text-amber-300">
                                 Instruksi: {{ $sharedInstruksi }}
-                            </div>
+                                <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                         @endif
                         @if ($item->disposisis->isNotEmpty())
                             <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                                     Penerima Disposisi ({{ $item->disposisis->count() }})
-                                </div>
+                                    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
                                 <div class="flex flex-wrap gap-1.5">
                                     @foreach ($item->disposisis as $disp)
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200">
@@ -142,75 +592,375 @@
                                             <span>{{ $disp->user?->name ?? 'Pegawai' }}</span>
                                         </span>
                                     @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
+                                    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
             </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
+                                <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
+                        @endif
+                        <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
+                @endforeach
+                <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
         @endif
     @endforeach
-    </div>
-
-    <template x-if="detailItem">
-        <div class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs" @click.self="detailItem = null">
-            <div class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl max-h-[86dvh] flex flex-col">
-                <div class="w-10 h-1 bg-slate-200 dark:bg-zinc-700 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
-                <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-                    <div class="min-w-0">
-                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-100 text-sky-700 mb-1" x-text="detailItem.badge"></span>
-                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug" x-text="detailItem.judul"></h3>
-                    </div>
-                    <button type="button" @click="detailItem = null"
-                        class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center shrink-0 cursor-pointer">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
+        <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
                 </div>
-
-                <div class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                            <div class="text-[11px] text-slate-400">Nomor Surat</div>
-                            <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                            <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
-                            <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
-                        </div>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
-                        <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
-                        <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
-                        <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
-                        <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
-                    </div>
-                    <template x-if="detailItem.unsur_peserta">
-                        <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
-                            <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
-                            <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
-                        </div>
-                    </template>
-                    <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
-                        <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
-                        <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                        <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <template x-for="nama in detailItem.disposisi" :key="nama">
-                                <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
-                            </template>
-                        </div>
-                    </div>
-                    <template x-if="detailItem.lampiran">
-                        <a :href="detailItem.lampiran" target="_blank"
-                            class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span>Buka Surat Undangan</span>
-                        </a>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
                     </template>
                 </div>
             </div>
-        </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+
+    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+
+    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
+    </template>
+</div>
+    <template x-if="detailItem">
+        <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge" title="x:detailItem.judul">
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Nomor Surat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
+                    <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
+                <div><span class="text-slate-400">Tanggal:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
+                <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                <div><span class="text-slate-400">Tempat:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
+                <div><span class="text-slate-400">Asal Undangan:</span> <strong class="text-slate-800 dark:text-white" x-text="detailItem.asal_undangan"></strong></div>
+            </div>
+            <template x-if="detailItem.unsur_peserta">
+                <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-zinc-800/70">
+                    <div class="text-[11px] text-sky-700 font-bold mb-0.5">Keterangan Tambahan Surat</div>
+                    <div class="text-slate-700 dark:text-zinc-200 whitespace-pre-line" x-text="detailItem.unsur_peserta"></div>
+                </div>
+            </template>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70">
+                <div class="text-[11px] text-amber-700 font-bold mb-0.5">Instruksi Disposisi</div>
+                <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi"></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
+                <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="nama in detailItem.disposisi" :key="nama">
+                        <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200" x-text="nama"></span>
+                    </template>
+                </div>
+            </div>
+            <template x-if="detailItem.lampiran">
+                <a :href="detailItem.lampiran" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka Surat Undangan</span>
+                </a>
+            </template>
+        </x-mobile.detail-modal>
     </template>
 </div>
