@@ -768,7 +768,7 @@ class Profil extends Component
 
         $this->showImpersonateModal = false;
         Auth::loginUsingId($targetUserId);
-        $this->redirect(route('mobile.dashboard'), navigate: true);
+        $this->redirect(route('mobile.dashboard'), navigate: false);
     }
 
     public function stopImpersonating(): void
