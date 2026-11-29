@@ -1598,15 +1598,15 @@
                 ['key' => 'taspen', 'label' => 'Nomor Taspen', 'val' => $user->no_taspen ?: '-', 'mono' => true, 'copy' => true, 'full' => false],
             ];
         @endphp
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 gap-2.5">
             @foreach ($adminFields as $f)
-                <div class="{{ $f['full'] ? 'col-span-2' : 'col-span-1' }} p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/70 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/70 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
                         <div class="text-[11px] font-medium text-slate-400">{{ $f['label'] }}</div>
                         @if ($f['val'] === '-')
                             <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Belum diisi</span>
                         @else
-                            <div class="text-xs font-bold text-slate-800 dark:text-white mt-0.5 truncate {{ $f['mono'] ? 'font-mono' : '' }}">{{ $f['val'] }}</div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-white mt-0.5 break-all {{ $f['mono'] ? 'font-mono' : '' }}">{{ $f['val'] }}</div>
                         @endif
                     </div>
                     @if ($f['copy'] && $f['val'] !== '-')
