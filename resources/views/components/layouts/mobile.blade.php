@@ -736,21 +736,7 @@
                 <!-- Title & Message -->
                 <h3 class="text-lg font-extrabold text-slate-800 tracking-tight" x-text="title">Peringatan!</h3>
 
-                @auth
-                <div x-show="showUser || type === 'success'" class="mt-3 flex flex-col items-center gap-1.5">
-                    <img src="{{ auth()->user()->avatar_image_url }}"
-                         alt="{{ auth()->user()->name }}"
-                         class="w-16 h-16 rounded-full object-cover ring-4 ring-emerald-200 shadow-md">
-                    <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
-                        {{ auth()->user()->isPegawaiWajibAbsen() ? (auth()->user()->jabatan?->nama ?? 'Pegawai') : 'Super Administrator' }}
-                    </span>
-                </div>
-                @endauth
-
-                <p class="text-sm text-slate-600 mt-4 px-1 leading-7 font-medium tracking-wide" x-html="formattedMessage()"></p>
-                @auth
-                <p x-show="showUser || type === 'success'" class="text-sm font-black text-slate-950 mt-3">{{ auth()->user()->name }}</p>
-                @endauth
+                <p class="text-sm text-slate-600 mt-3 px-1 leading-7 font-medium tracking-wide" x-html="formattedMessage()"></p>
 
                 <!-- Action Button -->
                 <div class="mt-6">
