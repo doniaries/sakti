@@ -1167,6 +1167,39 @@
 
                 window.addEventListener('load', () => checkPermissions(false));
                 document.addEventListener('livewire:navigated', () => checkPermissions(false));
+
+                const initCapacitorPush = async () => {
+                    const push = window.Capacitor?.Plugins?.PushNotifications;
+                    if (!push || window.__saktiCapPushInit) return;
+                    window.__saktiCapPushInit = true;
+                    try {
+                        const perm = await push.requestPermissions();
+                        if (perm?.receive !== 'granted') return;
+
+                        await push.addListener('registration', (token) => {
+                            if (!token?.value) return;
+                            fetch('{{ route('mobile.fcm-token') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                                    'Accept': 'application/json',
+                                },
+                                body: JSON.stringify({ fcm_token: token.value }),
+                            }).catch(() => {});
+                        });
+
+                        await push.addListener('pushNotificationActionPerformed', (action) => {
+                            const targetUrl = action?.notification?.data?.url;
+                            if (targetUrl) {
+                                window.location.href = targetUrl;
+                            }
+                        });
+
+                        await push.register();
+                    } catch (e) {}
+                };
+                window.addEventListener('load', initCapacitorPush);
             })();
         </script>
     @endauth
