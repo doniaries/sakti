@@ -1120,7 +1120,8 @@
                             } catch (e) {}
                         }
 
-                        if ('geolocation' in navigator) {
+                        const isAbsensiPage = window.location.pathname.includes('/mobile/absensi');
+                        if (isAbsensiPage && 'geolocation' in navigator) {
                             gpsGranted = await new Promise((resolve) => {
                                 navigator.geolocation.getCurrentPosition(
                                     () => resolve(true),
