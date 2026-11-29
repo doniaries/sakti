@@ -639,16 +639,14 @@
                                             Instansi</span>
                                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                                     </button>
-                                    @if (Route::has('mobile.pengaturan-modul'))
-                                        <a href="{{ route('mobile.pengaturan-modul') }}" wire:navigate
-                                            @click="pengaturanOpen = false"
-                                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
-                                            <span class="text-xs font-bold text-slate-800"><i
-                                                    class="fa-solid fa-sliders text-emerald-600 mr-2"></i>Pengaturan
-                                                Modul</span>
-                                            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-                                        </a>
-                                    @endif
+                                    <button type="button"
+                                        @click="pengaturanOpen = false; $dispatch('open-modul-modal')"
+                                        class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
+                                        <span class="text-xs font-bold text-slate-800"><i
+                                                class="fa-solid fa-sliders text-emerald-600 mr-2"></i>Pengaturan
+                                            Modul</span>
+                                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                                    </button>
                                     <button type="button"
                                         @click="pengaturanOpen = false; appSettingsOpen = true; checkGps()"
                                         class="w-full px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
@@ -664,6 +662,34 @@
                                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                                     </button>
                                 @endif
+                            </div>
+                        </div>
+
+                        <!-- Modal Pengaturan Modul -->
+                        <div x-data="{ open: false }" @open-modul-modal.window="open = true"
+                            x-show="open" x-cloak x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                            @click.self="open = false"
+                            class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+                            <div
+                                class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#132338] rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
+                                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700/60">
+                                    <div class="flex items-center gap-2.5">
+                                        <button type="button" @click="open = false; pengaturanOpen = true"
+                                            title="Kembali ke Menu Pengaturan"
+                                            class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs cursor-pointer">
+                                            <i class="fa-solid fa-arrow-left"></i>
+                                        </button>
+                                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pengaturan Modul</h3>
+                                    </div>
+                                    <button type="button" @click="open = false"
+                                        class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 flex items-center justify-center text-xs cursor-pointer">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                                <x-mobile.pengaturan-modul-list />
                             </div>
                         </div>
 
@@ -1929,9 +1955,16 @@
                 <div
                     class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-                        <h3 class="text-sm font-extrabold text-slate-900">
-                            {{ $activeTab === 'peran' ? 'Peran & Akses' : 'Konfigurasi Sistem' }}
-                        </h3>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" wire:click="setTab('menu')" @click="pengaturanOpen = true"
+                                title="Kembali ke Menu Pengaturan"
+                                class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <h3 class="text-sm font-extrabold text-slate-900">
+                                {{ $activeTab === 'peran' ? 'Peran & Akses' : 'Konfigurasi Sistem' }}
+                            </h3>
+                        </div>
                         <button type="button" wire:click="setTab('menu')"
                             class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
                             <i class="fa-solid fa-xmark"></i>
