@@ -84,7 +84,7 @@ class Index extends Component
                 });
         }
 
-        $suratTugasList = $query->limit(30)->get();
+        $suratTugasList = $query->simplePaginate(15);
         $selectedSurat = $this->selectedId
             ? $suratTugasList->firstWhere('id', $this->selectedId)
             : null;

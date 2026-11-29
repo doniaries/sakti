@@ -117,6 +117,12 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Daftar surat tugas akan muncul di sini.</p>
             </div>
         @endforelse
+
+        @if ($suratTugasList->hasPages())
+            <div class="pt-2">
+                {{ $suratTugasList->links() }}
+            </div>
+        @endif
     </div>
 
     @if ($selectedSurat)
@@ -227,6 +233,12 @@
                             @empty
                                 <span class="text-xs text-zinc-400">Belum ada personil</span>
                             @endforelse
+
+        @if ($suratTugasList->hasPages())
+            <div class="pt-2">
+                {{ $suratTugasList->links() }}
+            </div>
+        @endif
                         </div>
                     </div>
                 </div>
