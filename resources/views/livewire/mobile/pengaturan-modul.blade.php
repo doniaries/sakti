@@ -15,15 +15,18 @@
             <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
         <div>
-            <h1 class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">Pengaturan Modul Sistem</h1>
+            <h1 class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">Pengaturan Modul Sistem
+            </h1>
             <p class="text-[13px] text-slate-500 dark:text-slate-400">Khusus Super Admin • Web, Mobile & Android</p>
         </div>
     </div>
 
-    <div class="bg-white dark:bg-[#132338] rounded-3xl p-5 shadow-xs border border-slate-200/80 dark:border-slate-700/70 space-y-3">
+    <div
+        class="bg-white dark:bg-[#132338] rounded-3xl p-5 shadow-xs border border-slate-200/80 dark:border-slate-700/70 space-y-3">
         @foreach ($moduleItems as $modKey => $modMeta)
             @php $enabled = (bool) ($modulAktif[$modKey] ?? false); @endphp
-            <div wire:key="mod-{{ $modKey }}" class="flex items-center justify-between gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-b-0">
+            <div wire:key="mod-{{ $modKey }}"
+                class="flex items-center justify-between gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-b-0">
                 <div class="min-w-0">
                     <p class="text-xs font-bold text-slate-800 dark:text-white">{{ $modMeta['label'] }}</p>
                     <p class="text-[13px] text-slate-400 leading-snug mt-0.5">{{ $modMeta['desc'] }}</p>
@@ -31,75 +34,79 @@
                 <button type="button" wire:click="toggleModul('{{ $modKey }}')"
                     class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out {{ $enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600' }}"
                     role="switch" aria-checked="{{ $enabled ? 'true' : 'false' }}">
-                    <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {{ $enabled ? 'translate-x-5' : 'translate-x-0' }}"></span>
+                    <span
+                        class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {{ $enabled ? 'translate-x-5' : 'translate-x-0' }}"></span>
                 </button>
             </div>
         @endforeach
     </div>
 
     <div x-data="{
-            items: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [
+        items: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [
+            'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
+            'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
+            'Pegawai', 'Persetujuan', 'Surat Tugas'
+        ],
+        hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
+        keyMap: {
+            'Presensi': 'presensi',
+            'Isi LHK': 'lhk',
+            'Izin & Cuti': 'izin',
+            'Riwayat': 'riwayat',
+            'Hari Libur': 'hari_libur',
+            'Bank Aktivitas': 'bank_aktivitas',
+            'Reputasi': 'reputasi',
+            'Agenda': 'agenda',
+            'Pegawai': 'pegawai',
+            'Persetujuan': 'persetujuan',
+            'Surat Tugas': 'surat_tugas'
+        },
+        isVisible(name) {
+            const k = this.keyMap[name] || name.toLowerCase();
+            return !this.hidden.includes(k);
+        },
+        toggleVisible(name) {
+            const k = this.keyMap[name] || name.toLowerCase();
+            if (this.isVisible(name)) {
+                this.hidden = [...this.hidden, k];
+            } else {
+                this.hidden = this.hidden.filter(x => x !== k);
+            }
+            localStorage.setItem('sakti_hidden_modules', JSON.stringify(this.hidden));
+        },
+        move(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= this.items.length) return;
+            const arr = [...this.items];
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            this.items = arr;
+            localStorage.setItem('sakti_dashboard_order', JSON.stringify(arr));
+        },
+        resetOrder() {
+            localStorage.removeItem('sakti_dashboard_order');
+            this.items = [
                 'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
                 'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
                 'Pegawai', 'Persetujuan', 'Surat Tugas'
-            ],
-            hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
-            keyMap: {
-                'Presensi': 'presensi',
-                'Isi LHK': 'lhk',
-                'Izin & Cuti': 'izin',
-                'Riwayat': 'riwayat',
-                'Hari Libur': 'hari_libur',
-                'Bank Aktivitas': 'bank_aktivitas',
-                'Reputasi': 'reputasi',
-                'Agenda': 'agenda',
-                'Pegawai': 'pegawai',
-                'Persetujuan': 'persetujuan',
-                'Surat Tugas': 'surat_tugas'
-            },
-            isVisible(name) {
-                const k = this.keyMap[name] || name.toLowerCase();
-                return !this.hidden.includes(k);
-            },
-            toggleVisible(name) {
-                const k = this.keyMap[name] || name.toLowerCase();
-                if (this.isVisible(name)) {
-                    this.hidden = [...this.hidden, k];
-                } else {
-                    this.hidden = this.hidden.filter(x => x !== k);
-                }
-                localStorage.setItem('sakti_hidden_modules', JSON.stringify(this.hidden));
-            },
-            move(idx, dir) {
-                const target = idx + dir;
-                if (target < 0 || target >= this.items.length) return;
-                const arr = [...this.items];
-                [arr[idx], arr[target]] = [arr[target], arr[idx]];
-                this.items = arr;
-                localStorage.setItem('sakti_dashboard_order', JSON.stringify(arr));
-            },
-            resetOrder() {
-                localStorage.removeItem('sakti_dashboard_order');
-                this.items = [
-                    'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
-                    'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
-                    'Pegawai', 'Persetujuan', 'Surat Tugas'
-                ];
-            }
-        }"
+            ];
+        }
+    }"
         class="mt-4 bg-white dark:bg-[#132338] rounded-3xl p-5 shadow-xs border border-slate-200/80 dark:border-slate-700/70 space-y-3">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-xs font-extrabold text-slate-800 dark:text-white">Urutan Ikon Dashboard</h2>
                 <p class="text-[11px] text-slate-400">Geser posisi ikon menu di Beranda</p>
             </div>
-            <button type="button" @click="resetOrder()" class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">Reset</button>
+            <button type="button" @click="resetOrder()"
+                class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">Reset</button>
         </div>
         <div class="space-y-1.5">
             <template x-for="(name, idx) in items" :key="name">
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700">
+                <div
+                    class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700">
                     <span class="text-xs font-bold transition-opacity"
-                        :class="isVisible(name) ? 'text-slate-700 dark:text-zinc-200' : 'text-slate-400 dark:text-zinc-500 line-through'"
+                        :class="isVisible(name) ? 'text-slate-700 dark:text-zinc-200' :
+                            'text-slate-400 dark:text-zinc-500 line-through'"
                         x-text="(idx + 1) + '. ' + name"></span>
                     <div class="flex items-center gap-1.5">
                         <button type="button" @click="toggleVisible(name)"
