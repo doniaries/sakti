@@ -13,9 +13,8 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-                </div>
         @if (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('ViewAny:Role'))
-            <div x-show="tab === 'peran'">
+            <div>
             @php
                 $rolesList = \Spatie\Permission\Models\Role::withCount(['users', 'permissions'])
                     ->orderBy('name')
