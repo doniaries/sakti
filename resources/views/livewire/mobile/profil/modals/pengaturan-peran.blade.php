@@ -14,7 +14,6 @@
             </button>
         </div>
         @if (auth()->user()?->hasRole('super_admin') || auth()->user()?->can('ViewAny:Role'))
-            <div>
             @php
                 $rolesList = \Spatie\Permission\Models\Role::withCount(['users', 'permissions'])
                     ->orderBy('name')
