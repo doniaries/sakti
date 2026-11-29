@@ -18,7 +18,6 @@
         }
     },
     async biometricLogin() {
-        if (!this.bioAvailable) return;
         const raw = localStorage.getItem('sakti_bio_creds');
         if (!raw) {
             this.loginSheet = true;
@@ -26,7 +25,11 @@
         }
         try {
             const creds = JSON.parse(atob(raw));
-            if (window.PublicKeyCredential && creds.cid) {
+            if (window.Capacitor?.Plugins?.BiometricAuth?.authenticate) {
+                await window.Capacitor.Plugins.BiometricAuth.authenticate({
+                    reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
+                });
+            } else if (window.PublicKeyCredential && creds.cid) {
                 const cidBytes = Uint8Array.from(atob(creds.cid), c => c.charCodeAt(0));
                 const challenge = new Uint8Array(32);
                 crypto.getRandomValues(challenge);
@@ -218,7 +221,7 @@
                 class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-lg shadow-sky-600/25 active:scale-[0.98] transition cursor-pointer">
                 Login
             </button>
-            <button type="button" x-show="bioAvailable && hasBioCreds && bioEnabled" x-cloak @click="biometricLogin()"
+            <button type="button" @click="biometricLogin()"
                 title="Masuk dengan Sidik Jari" aria-label="Masuk dengan Sidik Jari"
                 class="w-[52px] h-[48px] rounded-2xl bg-sky-50 dark:bg-zinc-800 hover:bg-sky-100 dark:hover:bg-zinc-700 border border-sky-200 dark:border-zinc-700 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shadow-sm active:scale-[0.96] transition cursor-pointer shrink-0">
                 <i class="fa-solid fa-fingerprint text-xl"></i>
