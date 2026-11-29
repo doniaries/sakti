@@ -26,8 +26,9 @@
         try {
             const creds = JSON.parse(atob(raw));
             let verified = false;
-            if (window.Capacitor?.Plugins?.BiometricAuth?.authenticate) {
-                await window.Capacitor.Plugins.BiometricAuth.authenticate({
+            const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
+            if (bioPlugin?.authenticate) {
+                await bioPlugin.authenticate({
                     reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
                     androidTitle: 'Login SAKTI Mobile',
                     androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
