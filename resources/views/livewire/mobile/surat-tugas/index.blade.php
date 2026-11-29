@@ -50,8 +50,8 @@
         @endif
 
         @forelse ($suratTugasList as $surat)
-            <div
-                class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-2.5 shadow-xs">
+            <div wire:click="showDetail({{ $surat->id }})"
+                class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-2.5 shadow-xs cursor-pointer active:scale-[0.99] transition">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-[13px] font-mono text-zinc-500 dark:text-zinc-400">
@@ -82,12 +82,7 @@
                     </div>
                 @endif
 
-                <div class="pt-1 flex items-center gap-2">
-                    <button type="button" wire:click="showDetail({{ $surat->id }})"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 text-xs font-semibold">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>Detail</span>
-                    </button>
+                <div class="pt-1 flex items-center gap-2" @click.stop>
                     @if ($surat->status === 'terbit')
                         <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold">
