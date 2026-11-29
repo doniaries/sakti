@@ -994,17 +994,32 @@
                     window.location.reload();
                     return;
                 }
-                if ('Notification' in window && Notification.permission === 'default') {
-                    try { await Notification.requestPermission(); } catch (e) {}
+
+                const originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Meminta izin...';
+
+                try {
+                    if (window.Capacitor?.Plugins?.PushNotifications) {
+                        try { await window.Capacitor.Plugins.PushNotifications.requestPermissions(); } catch (e) {}
+                    } else if ('Notification' in window && Notification.permission === 'default') {
+                        try { await Notification.requestPermission(); } catch (e) {}
+                    }
+
+                    if ('geolocation' in navigator) {
+                        await new Promise((resolve) => {
+                            navigator.geolocation.getCurrentPosition(
+                                () => resolve(),
+                                () => resolve(),
+                                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                            );
+                        });
+                    }
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    await checkPermissions(true);
                 }
-                if ('geolocation' in navigator) {
-                    navigator.geolocation.getCurrentPosition(
-                        () => checkPermissions(true),
-                        () => checkPermissions(true),
-                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-                    );
-                }
-                await checkPermissions(true);
             });
 
             window.addEventListener('load', () => checkPermissions(false));
