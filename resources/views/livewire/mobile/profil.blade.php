@@ -511,17 +511,24 @@
                                             <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Rekap Kelengkapan Pegawai</h3>
                                             <p class="text-xs text-slate-400">Menampilkan {{ $rekapKelengkapan->count() }} pegawai aktif</p>
                                         </div>
-                                        <button type="button" wire:click="$set('showKelengkapanModal', false)"
-                                            class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center cursor-pointer">
-                                            <i class="fa-solid fa-xmark text-xs"></i>
-                                        </button>
+                                        <div class="flex items-center gap-1.5">
+                                            <a href="{{ route('mobile.rekap-kelengkapan.pdf') }}" target="_blank"
+                                                class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold inline-flex items-center gap-1 transition">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                                <span>PDF</span>
+                                            </a>
+                                            <button type="button" wire:click="$set('showKelengkapanModal', false)"
+                                                class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center cursor-pointer">
+                                                <i class="fa-solid fa-xmark text-xs"></i>
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5 py-2.5 shrink-0">
+                                    <div class="flex items-center gap-1.5 py-2.5 shrink-0 flex-wrap">
                                         @foreach (['all' => 'Semua', 'belum' => 'Belum Lengkap', 'lengkap' => 'Lengkap'] as $fk => $fl)
                                             <button type="button" wire:click="$set('filterKelengkapan', '{{ $fk }}')"
                                                 class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer {{ $filterKelengkapan === $fk ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600' }}">
-                                                {{ $fl }}
+                                                {{ $fl }} ({{ $kelengkapanCounts[$fk] ?? 0 }})
                                             </button>
                                         @endforeach
                                     </div>

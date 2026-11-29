@@ -908,8 +908,9 @@ class Profil extends Component
             : collect();
 
         $rekapKelengkapan = collect();
+        $kelengkapanCounts = ['all' => 0, 'belum' => 0, 'lengkap' => 0];
         if ($this->showKelengkapanModal && $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
-            $rekapKelengkapan = User::query()
+            $allRekap = User::query()
                 ->with(['riwayatPendidikan:id,user_id,jenjang'])
                 ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan'])
                 ->where('aktif', true)
@@ -950,7 +951,15 @@ class Profil extends Component
                         'slta' => $hasSlta,
                         'pt' => $hasPt,
                     ];
-                })
+                });
+
+            $kelengkapanCounts = [
+                'all' => $allRekap->count(),
+                'belum' => $allRekap->where('pct', '<', 100)->count(),
+                'lengkap' => $allRekap->where('pct', 100)->count(),
+            ];
+
+            $rekapKelengkapan = $allRekap
                 ->when($this->filterKelengkapan === 'lengkap', fn($c) => $c->where('pct', 100))
                 ->when($this->filterKelengkapan === 'belum', fn($c) => $c->where('pct', '<', 100))
                 ->values();
@@ -964,6 +973,7 @@ class Profil extends Component
             'tahun' => $this->tahun,
             'impersonateCandidates' => $impersonateCandidates,
             'rekapKelengkapan' => $rekapKelengkapan,
+            'kelengkapanCounts' => $kelengkapanCounts,
             'eselonOptions' => Eselon::cases(),
             'golonganOptions' => GolonganRuang::cases(),
             'jenjangOptions' => JenjangPendidikan::cases(),

@@ -112,6 +112,50 @@ Route::prefix('mobile')->group(function () {
         Route::post('/fcm-token', [\App\Http\Controllers\Api\NotificationController::class, 'saveFcmToken'])
             ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])
             ->name('mobile.fcm-token');
+
+        Route::get('/rekap-kelengkapan/pdf', function () {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']), 403);
+
+            $items = \App\Models\User::query()
+                ->with(['riwayatPendidikan:id,user_id,jenjang'])
+                ->withCount(['riwayatGolongan', 'riwayatJabatan', 'riwayatPendidikan'])
+                ->where('aktif', true)
+                ->orderBy('name')
+                ->get()
+                ->map(function (\App\Models\User $pegawai) {
+                    $jenjangs = $pegawai->riwayatPendidikan
+                        ->pluck('jenjang')
+                        ->map(fn($j) => strtoupper((string) ($j instanceof \BackedEnum ? $j->value : $j)))
+                        ->all();
+
+                    $checks = [
+                        'Data Utama' => ! empty($pegawai->name) && ! empty($pegawai->nip) && ! empty($pegawai->email) && ! empty($pegawai->no_hp),
+                        'Administrasi' => ! empty($pegawai->nik) && ! empty($pegawai->npwp),
+                        'Golongan' => (int) ($pegawai->riwayat_golongan_count ?? 0) > 0,
+                        'Jabatan' => (int) ($pegawai->riwayat_jabatan_count ?? 0) > 0,
+                        'Pendidikan' => (int) ($pegawai->riwayat_pendidikan_count ?? 0) > 0,
+                        'Keluarga' => ! empty($pegawai->no_kk),
+                    ];
+                    $done = collect($checks)->filter()->count();
+
+                    return [
+                        'name' => $pegawai->name,
+                        'nip' => $pegawai->nip ?: '-',
+                        'pct' => (int) round(($done / count($checks)) * 100),
+                        'missing' => collect($checks)->reject()->keys()->values()->all(),
+                        'sd' => collect($jenjangs)->contains(fn($j) => str_contains($j, 'SD')),
+                        'sltp' => collect($jenjangs)->contains(fn($j) => str_contains($j, 'SLTP') || str_contains($j, 'SMP')),
+                        'slta' => collect($jenjangs)->contains(fn($j) => str_contains($j, 'SLTA') || str_contains($j, 'SMA') || str_contains($j, 'SMK')),
+                        'pt' => collect($jenjangs)->contains(fn($j) => preg_match('/^(D1|D2|D3|D4|S1|S2|S3)/', $j) === 1),
+                    ];
+                });
+
+            return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.rekap-kelengkapan-pegawai', ['items' => $items])
+                ->setPaper('a4', 'portrait')
+                ->stream('rekap-kelengkapan-pegawai.pdf');
+        })->name('mobile.rekap-kelengkapan.pdf');
         Route::middleware('module:izin')->group(function () {
             Route::get('/izin', \App\Livewire\Mobile\Izin\Index::class)->name('mobile.izin.index');
             Route::get('/izin/buat', \App\Livewire\Mobile\Izin\Form::class)->name('mobile.izin.create');
