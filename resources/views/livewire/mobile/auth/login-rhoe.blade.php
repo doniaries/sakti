@@ -61,12 +61,28 @@
         }
     },
     async saveBioCreds() {
-        if (!this.bioEnabled) return;
         const e = $wire.get('email');
         const p = $wire.get('password');
+        const remember = !!$wire.get('remember');
         if (!e || !p) return;
+
+        if (remember) {
+            localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
+        } else {
+            localStorage.removeItem('sakti_saved_login');
+        }
+
+        if (!this.bioEnabled) return;
+        const existing = localStorage.getItem('sakti_bio_creds');
         let cid = null;
-        if (window.PublicKeyCredential) {
+        try {
+            if (existing) cid = JSON.parse(atob(existing)).cid || null;
+        } catch (err) {}
+
+        localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
+        this.hasBioCreds = true;
+
+        if (!cid && window.PublicKeyCredential && !window.Capacitor?.Plugins?.BiometricAuth) {
             try {
                 const challenge = new Uint8Array(32);
                 crypto.getRandomValues(challenge);
@@ -89,13 +105,23 @@
                 });
                 if (cred && cred.rawId) {
                     cid = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+                    localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
                 }
             } catch (err) {}
         }
-        localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
-        this.hasBioCreds = true;
     },
     init() {
+        const savedRaw = localStorage.getItem('sakti_saved_login');
+        if (savedRaw) {
+            try {
+                const saved = JSON.parse(atob(savedRaw));
+                if (saved.e && saved.p) {
+                    $wire.set('email', saved.e, false);
+                    $wire.set('password', saved.p, false);
+                    $wire.set('remember', true, false);
+                }
+            } catch (err) {}
+        }
         const updateClock = () => {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
