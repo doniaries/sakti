@@ -13,10 +13,16 @@ class AgendaKegiatan extends Model
     protected $fillable = [
         'judul',
         'tanggal',
+        'tanggal_selesai',
         'jam_mulai',
         'jam_selesai',
+        'sampai_selesai',
         'tempat',
+        'unsur_peserta',
         'asal_undangan',
+        'nomor_surat',
+        'tanggal_surat',
+        'sifat_surat',
         'keterangan',
         'lampiran_file',
         'reminder_sent_at',
@@ -27,6 +33,9 @@ class AgendaKegiatan extends Model
     {
         return [
             'tanggal' => 'date',
+            'tanggal_selesai' => 'date',
+            'tanggal_surat' => 'date',
+            'sampai_selesai' => 'boolean',
             'reminder_sent_at' => 'datetime',
         ];
     }
@@ -97,11 +106,20 @@ class AgendaKegiatan extends Model
 
         $judul = $this->judul;
         $tempat = $this->tempat;
-        $waktu = Carbon::parse($this->tanggal)->translatedFormat('d M Y') . ' ' . substr((string) $this->jam_mulai, 0, 5);
+        $tglMulai = Carbon::parse($this->tanggal);
+        $tglText = ($this->tanggal_selesai && $this->tanggal_selesai->ne($tglMulai))
+            ? $tglMulai->translatedFormat('d M') . ' – ' . Carbon::parse($this->tanggal_selesai)->translatedFormat('d M Y')
+            : $tglMulai->translatedFormat('d M Y');
+        $jamMulai = substr((string) $this->jam_mulai, 0, 5);
+        $jamAkhir = ($this->sampai_selesai || empty($this->jam_selesai))
+            ? 's.d. Selesai'
+            : '– ' . substr((string) $this->jam_selesai, 0, 5);
+        $waktu = "{$tglText}, {$jamMulai} {$jamAkhir}";
+        $nomorPrefix = filled($this->nomor_surat) ? "[{$this->nomor_surat}] " : '';
         $instruksiTeks = filled($instruksi) ? trim((string) $instruksi) : 'Hadir mewakili / menindaklanjuti';
         $agendaUrl = route('mobile.agenda');
 
-        dispatch(function () use ($recipientIds, $judul, $waktu, $tempat, $instruksiTeks, $agendaUrl): void {
+        dispatch(function () use ($recipientIds, $judul, $waktu, $tempat, $nomorPrefix, $instruksiTeks, $agendaUrl): void {
             $recipients = User::query()->whereIn('id', $recipientIds)->where('aktif', true)->get();
             if ($recipients->isEmpty()) {
                 return;
@@ -110,7 +128,7 @@ class AgendaKegiatan extends Model
             PushNotificationService::sendToUsers(
                 $recipients,
                 'Perintah Menghadiri Agenda',
-                "{$judul} ({$waktu} di {$tempat}) — {$instruksiTeks}",
+                "{$nomorPrefix}{$judul} ({$waktu} di {$tempat}) — {$instruksiTeks}",
                 ['url' => $agendaUrl],
                 'info'
             );

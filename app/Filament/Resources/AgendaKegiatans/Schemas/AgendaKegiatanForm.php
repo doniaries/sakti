@@ -41,12 +41,17 @@ class AgendaKegiatanForm
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        Grid::make(['default' => 1, 'md' => 3])
+                        Grid::make(['default' => 1, 'md' => 4])
                             ->schema([
                                 DatePicker::make('tanggal')
-                                    ->label('Tanggal Pelaksanaan')
+                                    ->label('Tanggal Mulai')
                                     ->displayFormat('d/m/Y')
                                     ->required(),
+                                DatePicker::make('tanggal_selesai')
+                                    ->label('Tanggal Selesai (Opsional)')
+                                    ->displayFormat('d/m/Y')
+                                    ->afterOrEqual('tanggal')
+                                    ->helperText('Isi jika kegiatan lebih dari 1 hari'),
                                 TimePicker::make('jam_mulai')
                                     ->label('Jam Mulai')
                                     ->seconds(false)
@@ -54,7 +59,30 @@ class AgendaKegiatanForm
                                 TimePicker::make('jam_selesai')
                                     ->label('Jam Selesai (Opsional)')
                                     ->seconds(false)
-                                    ->helperText('Kosongkan jika tertulis "Selesai"'),
+                                    ->helperText('Kosongkan jika tertulis "s.d. Selesai"'),
+                            ]),
+                        \Filament\Forms\Components\Toggle::make('sampai_selesai')
+                            ->label('Waktu s.d. Selesai')
+                            ->default(false)
+                            ->inline(false),
+                        Grid::make(['default' => 1, 'md' => 3])
+                            ->schema([
+                                TextInput::make('nomor_surat')
+                                    ->label('Nomor Surat')
+                                    ->placeholder('Contoh: 800/251/BKPSDM-2026')
+                                    ->maxLength(255),
+                                DatePicker::make('tanggal_surat')
+                                    ->label('Tanggal Surat')
+                                    ->displayFormat('d/m/Y'),
+                                Select::make('sifat_surat')
+                                    ->label('Sifat Surat')
+                                    ->options([
+                                        'Biasa' => 'Biasa',
+                                        'Penting' => 'Penting',
+                                        'Segera' => 'Segera',
+                                        'Rahasia' => 'Rahasia',
+                                    ])
+                                    ->default('Biasa'),
                             ]),
                         Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
@@ -87,6 +115,11 @@ class AgendaKegiatanForm
                                         ->all())
                                     ->maxLength(255),
                             ]),
+                        \Filament\Forms\Components\Textarea::make('unsur_peserta')
+                            ->label('Unsur / Kategori Peserta (Opsional)')
+                            ->placeholder('Contoh: Hari Ke-1: Eselon II & III; Hari Ke-2: Eselon IV, APIP, PBJ')
+                            ->rows(2)
+                            ->columnSpanFull(),
                         FileUpload::make('lampiran_file')
                             ->label('Lampiran Surat / Undangan')
                             ->directory('agenda-kegiatan')
