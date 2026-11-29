@@ -123,12 +123,11 @@
                 </span>
                 <div class="space-y-0.5">
                     <h3 class="text-xs sm:text-sm font-extrabold {{ $isHariLibur ? 'text-amber-900 dark:text-amber-200' : 'text-rose-900 dark:text-rose-200' }}">
-                        {{ $isHariLibur ? 'Tanggal Tidak Masuk Kerja Resmi' : 'Belum Ada Data Absensi Masuk' }}
+                        {{ $isHariLibur ? 'Bukan Hari Kerja' : 'Belum Ada Data Absensi Masuk' }}
                     </h3>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                         @if ($isHariLibur)
-                            Tanggal <strong>{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</strong> merupakan
-                            <strong>{{ $alasanNonKerja }}</strong>. LHK tidak perlu diisi pada tanggal ini.
+                            <strong>{{ $alasanNonKerja }}</strong> — LHK tidak perlu diisi.
                         @else
                             Anda belum melakukan absen masuk pada tanggal
                             <strong>{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</strong>.
