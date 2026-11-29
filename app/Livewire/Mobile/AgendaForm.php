@@ -24,10 +24,16 @@ class AgendaForm extends Component
     public ?string $existingLampiran = null;
     public string $judul = '';
     public string $tanggal = '';
+    public string $tanggal_selesai = '';
     public string $jam_mulai = '08:00';
     public string $jam_selesai = '';
+    public bool $sampai_selesai = false;
     public string $tempat = '';
+    public string $unsur_peserta = '';
     public string $asal_undangan = '';
+    public string $nomor_surat = '';
+    public string $tanggal_surat = '';
+    public string $sifat_surat = 'Biasa';
     /** @var array<int, int|string> */
     public array $disposisi_user_ids = [];
     public string $instruksi = '';
@@ -65,10 +71,16 @@ class AgendaForm extends Component
         $validated = $this->validate([
             'judul' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal'],
             'jam_mulai' => ['required', 'string'],
             'jam_selesai' => ['nullable', 'string'],
+            'sampai_selesai' => ['boolean'],
             'tempat' => ['required', 'string', 'max:255'],
+            'unsur_peserta' => ['nullable', 'string'],
             'asal_undangan' => ['required', 'string', 'max:255'],
+            'nomor_surat' => ['nullable', 'string', 'max:255'],
+            'tanggal_surat' => ['nullable', 'date'],
+            'sifat_surat' => ['nullable', 'string', 'max:30'],
             'disposisi_user_ids' => ['required', 'array', 'min:1'],
             'disposisi_user_ids.*' => ['integer', 'exists:users,id'],
             'instruksi' => ['nullable', 'string', 'max:500'],
@@ -91,10 +103,16 @@ class AgendaForm extends Component
                 $agenda->update([
                     'judul' => $validated['judul'],
                     'tanggal' => $validated['tanggal'],
+                    'tanggal_selesai' => $validated['tanggal_selesai'] ?: null,
                     'jam_mulai' => $validated['jam_mulai'],
-                    'jam_selesai' => $validated['jam_selesai'] ?: null,
+                    'jam_selesai' => $validated['sampai_selesai'] ? null : ($validated['jam_selesai'] ?: null),
+                    'sampai_selesai' => (bool) ($validated['sampai_selesai'] ?? false),
                     'tempat' => $validated['tempat'],
+                    'unsur_peserta' => $validated['unsur_peserta'] ?: null,
                     'asal_undangan' => $validated['asal_undangan'] ?: null,
+                    'nomor_surat' => $validated['nomor_surat'] ?: null,
+                    'tanggal_surat' => $validated['tanggal_surat'] ?: null,
+                    'sifat_surat' => $validated['sifat_surat'] ?: 'Biasa',
                     'lampiran_file' => $lampiranPath,
                 ]);
 
@@ -114,10 +132,16 @@ class AgendaForm extends Component
             $agenda = AgendaKegiatan::create([
                 'judul' => $validated['judul'],
                 'tanggal' => $validated['tanggal'],
+                'tanggal_selesai' => $validated['tanggal_selesai'] ?: null,
                 'jam_mulai' => $validated['jam_mulai'],
-                'jam_selesai' => $validated['jam_selesai'] ?: null,
+                'jam_selesai' => $validated['sampai_selesai'] ? null : ($validated['jam_selesai'] ?: null),
+                'sampai_selesai' => (bool) ($validated['sampai_selesai'] ?? false),
                 'tempat' => $validated['tempat'],
+                'unsur_peserta' => $validated['unsur_peserta'] ?: null,
                 'asal_undangan' => $validated['asal_undangan'] ?: null,
+                'nomor_surat' => $validated['nomor_surat'] ?: null,
+                'tanggal_surat' => $validated['tanggal_surat'] ?: null,
+                'sifat_surat' => $validated['sifat_surat'] ?: 'Biasa',
                 'keterangan' => null,
                 'lampiran_file' => $lampiranPath,
                 'created_by' => Auth::id(),
