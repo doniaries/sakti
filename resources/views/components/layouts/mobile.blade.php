@@ -1110,11 +1110,11 @@
         </div>
     </div>
     <div id="sakti-ptr-indicator"
-        class="fixed top-3 left-1/2 -translate-x-1/2 z-[9998] hidden items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 text-slate-800 border border-sky-200 text-xs font-bold shadow-xl backdrop-blur-md pointer-events-none transition-transform duration-150">
-        <span id="sakti-ptr-spinner" class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-arrow-down text-sky-600 text-[11px] transition-transform duration-150" id="sakti-ptr-icon"></i>
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white border border-white/15 text-xs font-semibold shadow-2xl backdrop-blur-md pointer-events-none transition-transform duration-150 min-w-[210px] text-center">
+        <span id="sakti-ptr-spinner" class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-arrow-down text-sky-300 text-[10px] transition-transform duration-150" id="sakti-ptr-icon"></i>
         </span>
-        <span id="sakti-ptr-text">Tarik untuk memuat ulang</span>
+        <span id="sakti-ptr-text" class="text-center leading-none">Tarik untuk memuat ulang</span>
     </div>
     <script>
         (function () {
@@ -1124,9 +1124,10 @@
             let refreshing = false;
             let deltaY = 0;
             let lastRefreshAt = 0;
-            const SHOW_THRESHOLD = 55;
-            const THRESHOLD = 150;
+            const SHOW_THRESHOLD = 80;
+            const THRESHOLD = 175;
             const COOLDOWN_MS = 10000;
+            const isLoginPage = () => window.location.pathname.includes('/login');
             const indicator = document.getElementById('sakti-ptr-indicator');
             const backdrop = document.getElementById('sakti-ptr-backdrop');
             const spinner = document.getElementById('sakti-ptr-spinner');
@@ -1154,7 +1155,10 @@
             };
 
             document.addEventListener('touchstart', (e) => {
-                if (refreshing) return;
+                if (refreshing || isLoginPage()) {
+                    pulling = false;
+                    return;
+                }
                 const target = e.target;
                 const isFormEl = target && ['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(target.tagName);
                 if (
