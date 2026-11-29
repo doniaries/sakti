@@ -2500,7 +2500,6 @@
         </div>
     </div>
 @endif
-@endif
 
 {{-- <p class="text-center text-xs text-slate-400 mt-6">SAKTI Mobile v1.0 &bull; Kabupaten Sijunjung</p> --}}
 
