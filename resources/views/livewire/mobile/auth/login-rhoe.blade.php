@@ -27,8 +27,27 @@
             try {
                 const creds = JSON.parse(atob(raw));
                 let verified = false;
-                                const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
-                                if (bioPlugin?.authenticate) {
+                const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
+                if (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') {
+                    if (typeof window.AndroidBiometric.isAvailable === 'function' && !window.AndroidBiometric.isAvailable()) {
+                        this.loginSheet = true;
+                        return;
+                    }
+                    await new Promise((resolve, reject) => {
+                        window.__onBiometricSuccess = () => {
+                            delete window.__onBiometricSuccess;
+                            delete window.__onBiometricError;
+                            resolve();
+                        };
+                        window.__onBiometricError = (code) => {
+                            delete window.__onBiometricSuccess;
+                            delete window.__onBiometricError;
+                            reject({ name: 'NotAllowedError', code });
+                        };
+                        window.AndroidBiometric.authenticate();
+                    });
+                    verified = true;
+                } else if (bioPlugin?.authenticate) {
                                     await bioPlugin.authenticate({
                                         reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
                                         androidTitle: 'Login SAKTI Mobile',
