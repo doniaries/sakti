@@ -420,7 +420,7 @@
                     }
                 }"
                 x-init="syncPrefs()"
-                @livewire:navigated.window="syncPrefs()"
+                x-on:livewire:navigated.window="syncPrefs()"
                 class="grid grid-cols-4 gap-x-2 gap-y-3">
                 @foreach ($layanan as $item)
                     @if (Route::has($item['route']) &&
