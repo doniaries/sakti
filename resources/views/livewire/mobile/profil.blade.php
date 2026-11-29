@@ -1960,7 +1960,7 @@
                     class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <button type="button" wire:click="setTab('menu')" @click.stop="setTimeout(() => $dispatch('open-pengaturan-menu'), 250)"
+                            <button type="button" @click.stop="$wire.setTab('menu').then(() => $dispatch('open-pengaturan-menu'))"
                                 title="Kembali ke Menu Pengaturan"
                                 class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
                                 <i class="fa-solid fa-arrow-left"></i>
