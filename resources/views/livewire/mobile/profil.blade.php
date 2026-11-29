@@ -610,10 +610,7 @@
                         @endif
 
                         @include('livewire.mobile.profil.modals.menu-pengaturan')
-                        <!-- Modal Pengaturan Aplikasi -->
-                        @php
-                            $appCfg = \App\Models\PengaturanAplikasi::getPengaturan();
-                        @endphp
+                        @include('livewire.mobile.profil.modals.pengaturan-aplikasi')
                         <div x-show="appSettingsOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                             x-transition:leave="transition ease-in duration-150"
