@@ -681,7 +681,7 @@
                                 class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#132338] rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
                                 <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700/60">
                                     <div class="flex items-center gap-2.5">
-                                        <button type="button" @click="open = false; $dispatch('open-pengaturan-menu')"
+                                        <button type="button" @click.stop="open = false; $dispatch('open-pengaturan-menu')"
                                             title="Kembali ke Menu Pengaturan"
                                             class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs cursor-pointer">
                                             <i class="fa-solid fa-arrow-left"></i>
@@ -716,7 +716,7 @@
                                 class="w-full max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl space-y-3">
                                 <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                                     <div class="flex items-center gap-2">
-                                        <button type="button" @click="appSettingsOpen = false; $dispatch('open-pengaturan-menu')"
+                                        <button type="button" @click.stop="appSettingsOpen = false; $dispatch('open-pengaturan-menu')"
                                             title="Kembali ke Menu Pengaturan"
                                             class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
                                             <i class="fa-solid fa-arrow-left text-xs"></i>
@@ -1960,7 +1960,7 @@
                     class="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl">
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <button type="button" wire:click="setTab('menu')" @click="setTimeout(() => $dispatch('open-pengaturan-menu'), 50)"
+                            <button type="button" wire:click="setTab('menu')" @click.stop="setTimeout(() => $dispatch('open-pengaturan-menu'), 250)"
                                 title="Kembali ke Menu Pengaturan"
                                 class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
                                 <i class="fa-solid fa-arrow-left"></i>
