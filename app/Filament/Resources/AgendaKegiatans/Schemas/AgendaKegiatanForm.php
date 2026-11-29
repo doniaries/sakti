@@ -115,6 +115,11 @@ class AgendaKegiatanForm
                                     ->default(false)
                                     ->inline(false),
                             ]),
+                        \Filament\Forms\Components\Textarea::make('unsur_peserta')
+                            ->label('Keterangan Tambahan Surat (Opsional)')
+                            ->placeholder('Catatan atau keterangan tambahan dari surat undangan...')
+                            ->rows(2)
+                            ->columnSpanFull(),
                         FileUpload::make('lampiran_file')
                             ->label('Lampiran Surat / Undangan')
                             ->directory('agenda-kegiatan')
