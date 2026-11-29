@@ -35,25 +35,49 @@
                 </button>
             </div>
         @endforeach
-        @foreach ([
-            ['label' => 'Presensi & Riwayat', 'desc' => 'Absensi masuk/pulang & riwayat kehadiran'],
-            ['label' => 'Reputasi & Bank Aktivitas', 'desc' => 'Poin reputasi & bank aktivitas harian pegawai'],
-            ['label' => 'Agenda Kegiatan', 'desc' => 'Jadwal kegiatan & disposisi pimpinan'],
-            ['label' => 'Hari Libur', 'desc' => 'Kalender hari libur nasional & cuti bersama'],
-            ['label' => 'Pegawai', 'desc' => 'Direktori & data kepegawaian'],
-            ['label' => 'Persetujuan', 'desc' => 'Verifikasi & persetujuan atasan'],
-        ] as $coreMod)
+    </div>
+
+    <div x-data="{
+            hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
+            extraMods: [
+                { key: 'presensi', label: 'Presensi', desc: 'Absensi masuk & pulang harian' },
+                { key: 'riwayat', label: 'Riwayat', desc: 'Riwayat kehadiran pegawai' },
+                { key: 'bank_aktivitas', label: 'Bank Aktivitas', desc: 'Daftar bank aktivitas harian' },
+                { key: 'reputasi', label: 'Reputasi', desc: 'Poin & peringkat reputasi pegawai' },
+                { key: 'agenda', label: 'Agenda', desc: 'Jadwal kegiatan & disposisi pimpinan' },
+                { key: 'hari_libur', label: 'Hari Libur', desc: 'Kalender hari libur nasional & cuti bersama' },
+                { key: 'pegawai', label: 'Pegawai', desc: 'Direktori & data kepegawaian' },
+                { key: 'persetujuan', label: 'Persetujuan', desc: 'Verifikasi & persetujuan atasan' }
+            ],
+            isOn(k) { return !this.hidden.includes(k); },
+            toggle(k) {
+                if (this.isOn(k)) {
+                    this.hidden = [...this.hidden, k];
+                } else {
+                    this.hidden = this.hidden.filter(x => x !== k);
+                }
+                localStorage.setItem('sakti_hidden_modules', JSON.stringify(this.hidden));
+            }
+        }"
+        class="mt-4 bg-white dark:bg-[#132338] rounded-3xl p-5 shadow-xs border border-slate-200/80 dark:border-slate-700/70 space-y-1">
+        <div class="pb-2">
+            <h2 class="text-xs font-extrabold text-slate-800 dark:text-white">Modul Menu Lainnya</h2>
+            <p class="text-[11px] text-slate-400">Aktif/nonaktifkan tampilan menu satu per satu</p>
+        </div>
+        <template x-for="mod in extraMods" :key="mod.key">
             <div class="flex items-center justify-between gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-b-0">
                 <div class="min-w-0">
-                    <p class="text-xs font-bold text-slate-800 dark:text-white">{{ $coreMod['label'] }}</p>
-                    <p class="text-[13px] text-slate-400 leading-snug mt-0.5">{{ $coreMod['desc'] }}</p>
+                    <p class="text-xs font-bold text-slate-800 dark:text-white" x-text="mod.label"></p>
+                    <p class="text-[13px] text-slate-400 leading-snug mt-0.5" x-text="mod.desc"></p>
                 </div>
-                <button type="button" disabled title="Modul selalu aktif"
-                    class="relative inline-flex h-6 w-11 shrink-0 rounded-full bg-emerald-500/80 opacity-80 cursor-not-allowed">
-                    <span class="inline-block h-5 w-5 translate-x-5 translate-y-0.5 rounded-full bg-white shadow"></span>
+                <button type="button" @click="toggle(mod.key)"
+                    :class="isOn(mod.key) ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600'"
+                    class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer">
+                    <span :class="isOn(mod.key) ? 'translate-x-5' : 'translate-x-0.5'"
+                        class="inline-block h-5 w-5 translate-y-0.5 transform rounded-full bg-white shadow transition-transform"></span>
                 </button>
             </div>
-        @endforeach
+        </template>
     </div>
 
     <div x-data="{
