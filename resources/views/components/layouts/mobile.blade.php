@@ -1245,11 +1245,21 @@
                     setTimeout(() => {
                         window.location.reload();
                     }, 120);
+
+                    setTimeout(() => {
+                        refreshing = false;
+                        hideIndicator();
+                    }, 5000);
                 } else {
                     hideIndicator();
                 }
                 deltaY = 0;
             }, { passive: true });
+
+            window.addEventListener('pageshow', () => {
+                refreshing = false;
+                hideIndicator();
+            });
         })();
 
         // Reload otomatis saat CSRF token berubah (misalnya setelah pindah/switch akun di tab lain)
