@@ -7,7 +7,18 @@
     tanggal: '',
     hasBioCreds: !!localStorage.getItem('sakti_bio_creds'),
     bioEnabled: localStorage.getItem('sakti_bio_enabled') !== '0',
+    bioAvailable: false,
+    async init() {
+        if (window.PublicKeyCredential && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+            try {
+                this.bioAvailable = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            } catch (e) {
+                this.bioAvailable = false;
+            }
+        }
+    },
     async biometricLogin() {
+        if (!this.bioAvailable) return;
         const raw = localStorage.getItem('sakti_bio_creds');
         if (!raw) {
             this.loginSheet = true;
@@ -207,7 +218,7 @@
                 class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-lg shadow-sky-600/25 active:scale-[0.98] transition cursor-pointer">
                 Login
             </button>
-            <button type="button" x-show="hasBioCreds && bioEnabled" x-cloak @click="biometricLogin()"
+            <button type="button" x-show="bioAvailable && hasBioCreds && bioEnabled" x-cloak @click="biometricLogin()"
                 title="Masuk dengan Sidik Jari" aria-label="Masuk dengan Sidik Jari"
                 class="w-[52px] h-[48px] rounded-2xl bg-sky-50 dark:bg-zinc-800 hover:bg-sky-100 dark:hover:bg-zinc-700 border border-sky-200 dark:border-zinc-700 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shadow-sm active:scale-[0.96] transition cursor-pointer shrink-0">
                 <i class="fa-solid fa-fingerprint text-xl"></i>
