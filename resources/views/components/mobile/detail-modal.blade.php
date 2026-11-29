@@ -13,7 +13,7 @@
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
     @click.self="{{ $close }}"
-    class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs">
+    class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-xs">
     <div x-show="{{ $show }}"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
