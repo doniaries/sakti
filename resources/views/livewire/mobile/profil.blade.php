@@ -675,7 +675,14 @@
                                 x-transition:leave-end="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
                                 class="w-full max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-3xl p-5 shadow-2xl space-y-3">
                                 <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-                                    <h3 class="text-sm font-extrabold text-slate-900">Pengaturan Aplikasi</h3>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" @click="appSettingsOpen = false; pengaturanOpen = true"
+                                            title="Kembali ke Menu Pengaturan"
+                                            class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
+                                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                                        </button>
+                                        <h3 class="text-sm font-extrabold text-slate-900">Pengaturan Aplikasi</h3>
+                                    </div>
                                     <button type="button" @click="appSettingsOpen = false"
                                         class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
                                         <i class="fa-solid fa-xmark"></i>
