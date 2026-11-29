@@ -60,10 +60,12 @@
             }
         }
     },
-    async saveBioCreds() {
-        const e = $wire.get('email');
-        const p = $wire.get('password');
-        const remember = !!$wire.get('remember');
+    async saveBioCreds(ev) {
+        const form = ev?.target?.closest?.('form') || document.querySelector('form[wire\\:submit="login"]');
+        const e = form?.querySelector('input[type="email"]')?.value?.trim() || $wire.get('email');
+        const p = form?.querySelector('input[wire\\:model="password"]')?.value || $wire.get('password');
+        const rememberEl = form?.querySelector('input[wire\\:model="remember"]');
+        const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
         if (!e || !p) return;
 
         if (remember) {
@@ -307,7 +309,7 @@
                 </div>
             @endif
 
-            <form wire:submit="login" @submit="saveBioCreds()" class="space-y-3.5">
+            <form wire:submit="login" @submit="saveBioCreds($event)" class="space-y-3.5">
                 <div>
                     <div class="relative">
                         <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
