@@ -336,9 +336,13 @@ class Profil extends Component
         $this->dispatch('toast', message: 'Riwayat pendidikan berhasil dihapus.');
     }
 
-    public function setTab(string $tab): void
+    public function setTab(string $tab, bool $openMenu = false): void
     {
         $this->activeTab = $tab;
+
+        if ($openMenu) {
+            $this->dispatch('open-pengaturan-menu');
+        }
     }
 
     public function editRoleUsers(int $roleId): void
