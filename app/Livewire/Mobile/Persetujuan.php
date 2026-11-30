@@ -106,7 +106,7 @@ class Persetujuan extends Component
                 'disetujui_oleh' => Auth::id(),
             ]);
 
-            $kadisUsers = \App\Models\User::role(['pa', 'kadis', 'kepala_dinas'])->get();
+            $kadisUsers = \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis', 'kepala_dinas']))->get();
             if ($kadisUsers->isNotEmpty()) {
                 \App\Services\PushNotificationService::send(
                     $kadisUsers,
