@@ -1,6 +1,6 @@
 @if ($showImpersonateModal)
     <div
-        class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
         <div class="android-modal-anim w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-extrabold text-slate-800">Pindah Akun Pegawai</h3>
