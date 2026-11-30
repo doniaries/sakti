@@ -142,6 +142,7 @@
                 const title = detail.title || 'SAKTI Mobile';
                 const body = detail.message || '';
                 if (!body) return;
+                window.Capacitor?.Plugins?.Toast?.show({ text: body, duration: 'short' });
 
                 if (window.SaktiNative && typeof window.SaktiNative.postMessage === 'function') {
                     try {
