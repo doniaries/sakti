@@ -150,10 +150,6 @@
 
     <!-- HALAMAN 1: ANAK LAMPIRAN 1.B PERATURAN BKN NOMOR 24 TAHUN 2017 -->
     <div class="right-header">
-        ANAK LAMPIRAN 1.B<br>
-        PERATURAN BADAN KEPEGAWAIAN NEGARA<br>
-        REPUBLIK INDONESIA NOMOR 24 TAHUN 2017<br>
-        TATA CARA PEMBERIAN CUTI PEGAWAI NEGERI SIPIL<br><br>
         {{ $kota }}, {{ $tglSurat }}<br>
         Kepada<br>
         Yth. KEPALA {{ strtoupper($namaInstansi) }}<br>
@@ -356,13 +352,14 @@
     <table class="kop-table">
         <tr>
             @php
-                $kabLogoPath = file_exists(public_path('images/logo-sijunjung.png'))
-                    ? public_path('images/logo-sijunjung.png')
+                $kabLogoFile = public_path('images/logo-sijunjung.png');
+                $kabLogoDataUri = file_exists($kabLogoFile)
+                    ? 'data:image/png;base64,' . base64_encode(file_get_contents($kabLogoFile))
                     : ($logoPath ?? null);
             @endphp
-            @if (!empty($kabLogoPath))
+            @if (!empty($kabLogoDataUri))
                 <td class="kop-logo">
-                    <img src="{{ $kabLogoPath }}" alt="Logo Kabupaten Sijunjung" style="width: 58px; height: auto;">
+                    <img src="{{ $kabLogoDataUri }}" alt="Logo Kabupaten Sijunjung" style="width: 58px; height: auto;">
                 </td>
             @endif
             <td class="kop-text">
