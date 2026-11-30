@@ -45,6 +45,9 @@
                             const body = notification?.body || '';
                             const text = body ? `${title}: ${body}` : title;
                             window.Capacitor?.Plugins?.Toast?.show({ text, duration: 'long' });
+                            if (navigator.vibrate) {
+                                navigator.vibrate([250, 150, 250]);
+                            }
 
                             const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
                             if (localNotif) {

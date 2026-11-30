@@ -130,7 +130,8 @@ class PushNotificationService
                                 'notification' => [
                                     'channel_id' => 'sakti_high_priority',
                                     'sound' => 'default',
-                                    'default_vibrate_timings' => true,
+                                    'default_vibrate_timings' => false,
+                                    'vibrate_timings' => ['0s', '0.25s', '0.15s', '0.25s'],
                                     'notification_priority' => 'PRIORITY_MAX',
                                     'visibility' => 'PUBLIC',
                                 ],
