@@ -176,6 +176,26 @@ class Persetujuan extends Component
         ]);
     }
 
+    public function resetIzinStatus(int $id): void
+    {
+        $izin = PengajuanIzin::find($id);
+        if (! $izin || in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
+            return;
+        }
+
+        $izin->update([
+            'status' => 'menunggu',
+            'disetujui_oleh' => null,
+            'disetujui_at' => null,
+        ]);
+
+        $this->dispatch('notify', [
+            'type' => 'info',
+            'title' => 'Status Diperbarui',
+            'message' => 'Pengajuan dikembalikan ke status menunggu.',
+        ]);
+    }
+
     public function approveLhk(int $id): void
     {
         if (! Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi')) {
@@ -420,6 +440,14 @@ class Persetujuan extends Component
 
         return view('livewire.mobile.persetujuan', [
             'izinList' => $izinList,
+            'recentIzinList' => $izinEnabled
+                ? PengajuanIzin::with(['user', 'jenisIzin'])
+                    ->whereIn('status', ['disetujui', 'ditolak'])
+                    ->whereDate('updated_at', today())
+                    ->latest('updated_at')
+                    ->limit(5)
+                    ->get()
+                : collect(),
             'lhkList' => $lhkList,
             'spjList' => $spjList,
             'suratTugasList' => $suratTugasList,

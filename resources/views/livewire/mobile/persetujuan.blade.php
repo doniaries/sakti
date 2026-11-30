@@ -65,7 +65,8 @@
     @if ($tab === 'izin')
         <div class="space-y-3">
             @forelse ($izinList as $item)
-                <div wire:key="izin-{{ $item->id }}" x-data="{ openDetail: false }" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
+                <div wire:key="izin-{{ $item->id }}" x-data="{ openDetail: false }" @click="openDetail = !openDetail"
+                    class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs cursor-pointer transition hover:border-sky-300 dark:hover:border-cyan-500/50">
                     <div class="flex items-start justify-between gap-2 mb-1.5">
                         <div>
                             <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ $item->user?->name ?? 'Pegawai' }}</p>
@@ -73,56 +74,55 @@
                                 {{ $item->jenisIzin?->nama ?? 'Izin/Cuti' }} • {{ $item->jumlah_hari }} hari
                             </p>
                         </div>
-                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                            {{ $item->tanggal_mulai?->format('d/m/Y') }}
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                                {{ $item->tanggal_mulai?->format('d/m/Y') }}
+                            </span>
+                            <i class="fa-solid text-[10px] text-slate-400" :class="openDetail ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mb-2">{{ $item->alasan }}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300" :class="openDetail ? 'mb-2.5' : ''">{{ $item->alasan }}</p>
 
-                    <button type="button" @click="openDetail = !openDetail"
-                        class="mb-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
-                        <i class="fa-solid" :class="openDetail ? 'fa-chevron-up' : 'fa-circle-info'"></i>
-                        <span x-text="openDetail ? 'Tutup Detail' : 'Lihat Detail'"></span>
-                    </button>
-
-                    <div x-show="openDetail" x-collapse class="mb-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-                        <div class="flex justify-between gap-2">
-                            <span class="text-slate-500 dark:text-slate-400">Periode:</span>
-                            <span class="font-semibold">{{ $item->tanggal_mulai?->format('d/m/Y') }} s.d {{ $item->tanggal_selesai?->format('d/m/Y') }}</span>
-                        </div>
-                        <div class="flex justify-between gap-2">
-                            <span class="text-slate-500 dark:text-slate-400">Durasi:</span>
-                            <span class="font-semibold">{{ $item->jumlah_hari }} hari</span>
-                        </div>
-                        @if ($item->user?->sisa_cuti !== null)
+                    <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 space-y-3">
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
                             <div class="flex justify-between gap-2">
-                                <span class="text-slate-500 dark:text-slate-400">Sisa Cuti:</span>
-                                <span class="font-semibold">{{ $item->user->sisa_cuti }} hari</span>
+                                <span class="text-slate-500 dark:text-slate-400">Periode:</span>
+                                <span class="font-semibold">{{ $item->tanggal_mulai?->format('d/m/Y') }} s.d {{ $item->tanggal_selesai?->format('d/m/Y') }}</span>
                             </div>
-                        @endif
-                        <div>
-                            <span class="text-slate-500 dark:text-slate-400">Alasan:</span>
-                            <p class="font-medium mt-0.5">{{ $item->alasan ?: '-' }}</p>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500 dark:text-slate-400">Durasi:</span>
+                                <span class="font-semibold">{{ $item->jumlah_hari }} hari</span>
+                            </div>
+                            @if ($item->user?->sisa_cuti !== null)
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-slate-500 dark:text-slate-400">Sisa Cuti:</span>
+                                    <span class="font-semibold">{{ $item->user->sisa_cuti }} hari</span>
+                                </div>
+                            @endif
+                            <div>
+                                <span class="text-slate-500 dark:text-slate-400">Alasan:</span>
+                                <p class="font-medium mt-0.5">{{ $item->alasan ?: '-' }}</p>
+                            </div>
+                            @if ($item->lampiran)
+                                <div class="pt-1">
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::url($item->lampiran) }}" target="_blank"
+                                        class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
+                                        <i class="fa-solid fa-paperclip"></i> Lihat Lampiran
+                                    </a>
+                                </div>
+                            @endif
                         </div>
-                        @if ($item->lampiran)
-                            <div class="pt-1">
-                                <a href="{{ \Illuminate\Support\Facades\Storage::url($item->lampiran) }}" target="_blank"
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
-                                    <i class="fa-solid fa-paperclip"></i> Lihat Lampiran
-                                </a>
-                            </div>
-                        @endif
-                    </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" wire:click="approveIzin({{ $item->id }})"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                            <i class="fa-solid fa-check mr-1"></i> Setujui
-                        </button>
-                        <button type="button" wire:click="rejectIzin({{ $item->id }})"
-                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
-                            <i class="fa-solid fa-xmark mr-1"></i> Tolak
-                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" wire:click="approveIzin({{ $item->id }})"
+                                class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-check mr-1"></i> Setujui
+                            </button>
+                            <button type="button" wire:click="rejectIzin({{ $item->id }})"
+                                class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> Tolak
+                            </button>
+                        </div>
                     </div>
                 </div>
             @empty
@@ -131,6 +131,31 @@
                     <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Tidak ada pengajuan izin yang menunggu.</p>
                 </div>
             @endforelse
+
+            @if ($recentIzinList->isNotEmpty())
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700/70 space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Baru Diproses Hari Ini (Bisa Diubah)
+                    </p>
+                    @foreach ($recentIzinList as $recent)
+                        <div wire:key="recent-izin-{{ $recent->id }}" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $recent->user?->name ?? 'Pegawai' }}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {{ $recent->jenisIzin?->nama ?? 'Izin/Cuti' }} •
+                                    <span class="font-semibold {{ $recent->status === 'disetujui' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                        {{ ucfirst($recent->status) }}
+                                    </span>
+                                </p>
+                            </div>
+                            <button type="button" wire:click="resetIzinStatus({{ $recent->id }})"
+                                class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 hover:text-amber-700 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Ubah
+                            </button>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     @endif
 
