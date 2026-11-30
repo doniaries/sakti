@@ -53,7 +53,8 @@
                             $namaLengkap .= ', ' . $item->gelar_belakang;
                         }
                     @endphp
-                    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-xs flex items-start gap-3">
+                    <div wire:key="pegawai-{{ $item->id }}" x-data="{ openDetail: false }" @click="openDetail = !openDetail"
+                        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-xs flex items-start gap-3 cursor-pointer transition hover:border-sky-300 dark:hover:border-sky-500/50">
                         <img src="{{ $item->avatar_image_url }}" alt="{{ $item->name }}"
                             class="w-11 h-11 rounded-full object-cover ring-2 ring-sky-100 dark:ring-zinc-800 shrink-0">
                         <div class="min-w-0 flex-1 space-y-1">
