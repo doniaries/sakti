@@ -108,12 +108,19 @@ class Persetujuan extends Component
 
             $kadisUsers = \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis', 'kepala_dinas']))->get();
             if ($kadisUsers->isNotEmpty()) {
-                \App\Services\PushNotificationService::send(
+                \App\Services\PushNotificationService::sendFcmToUsers(
                     $kadisUsers,
                     'Persetujuan Izin/Cuti Menunggu Kepala Dinas',
                     ($izin->user?->name ?? 'Pegawai') . ' telah disetujui atasan dan menunggu persetujuan Kepala Dinas.',
                     ['url' => route('mobile.persetujuan')]
                 );
+                foreach ($kadisUsers as $kadis) {
+                    $kadis->sendWebPush(
+                        'Persetujuan Izin/Cuti Menunggu Kepala Dinas',
+                        ($izin->user?->name ?? 'Pegawai') . ' telah disetujui atasan dan menunggu persetujuan Kepala Dinas.',
+                        route('mobile.persetujuan')
+                    );
+                }
             }
 
             $this->dispatch('notify', [
@@ -131,7 +138,8 @@ class Persetujuan extends Component
         ]);
 
         if ($izin->user) {
-            \App\Services\PushNotificationService::send(
+            $izin->user->sendWebPush('Izin / Cuti Disetujui', 'Pengajuan izin/cuti Anda telah disetujui dan tersinkron ke absensi.', route('mobile.izin.index'));
+            \App\Services\PushNotificationService::sendFcmToUsers(
                 [$izin->user],
                 'Izin / Cuti Disetujui',
                 'Pengajuan izin/cuti Anda telah disetujui dan tersinkron ke absensi.',
