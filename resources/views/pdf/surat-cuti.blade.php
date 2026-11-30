@@ -410,7 +410,14 @@
         <tr>
             <td>Satuan Organisasi</td>
             <td>:</td>
-            <td>{{ $namaInstansi }}{{ $pegawai?->bidang?->nama ? ' - ' . $pegawai->bidang->nama : '' }}</td>
+            @php
+                $namaDinasTitle = \Illuminate\Support\Str::title(\Illuminate\Support\Str::lower((string) $namaInstansi));
+                $namaBidangRaw = trim((string) ($pegawai?->bidang?->nama ?? ''));
+                $namaBidangLabel = $namaBidangRaw !== ''
+                    ? (preg_match('/^(bidang|sekretariat)/i', $namaBidangRaw) ? $namaBidangRaw : 'Bidang ' . $namaBidangRaw)
+                    : '';
+            @endphp
+            <td>{{ $namaDinasTitle }}{{ $namaBidangLabel !== '' ? ' - ' . $namaBidangLabel : '' }}</td>
         </tr>
     </table>
 
