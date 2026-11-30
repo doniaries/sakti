@@ -57,7 +57,7 @@
                                             id: Math.floor(Date.now() % 2147483647),
                                             title,
                                             body,
-                                            channelId: 'sakti_high_priority',
+                                            channelId: 'sakti_high_priority_v2',
                                             sound: 'default',
                                             extra: notification?.data || {},
                                         }],
