@@ -214,7 +214,7 @@
                             <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>
                             {{ $selectedJenis->keterangan ?: 'Kategori: ' . ucfirst($selectedJenis->kategori) }}
                         </span>
-                        @if ($selectedJenis->butuh_lampiran)
+                        @if ($kategoriFilter !== 'cuti' && $selectedJenis->butuh_lampiran)
                             <span class="text-rose-600 font-bold"><i class="fa-solid fa-paperclip mr-0.5"></i> Wajib
                                 Bukti</span>
                         @endif
