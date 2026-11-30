@@ -194,6 +194,7 @@ class PengajuanIzinForm
                             ->label('Status Persetujuan')
                             ->options([
                                 'menunggu' => 'Menunggu Persetujuan',
+                                'menunggu_kadis' => 'Menunggu Persetujuan Kepala Dinas',
                                 'disetujui' => 'Disetujui',
                                 'ditolak' => 'Ditolak',
                             ])

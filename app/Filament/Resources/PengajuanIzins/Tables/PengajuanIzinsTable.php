@@ -59,7 +59,10 @@ class PengajuanIzinsTable
                         'ditolak' => 'danger',
                         default => 'warning',
                     })
-                    ->formatStateUsing(fn ($state) => ucfirst($state ?? 'Menunggu'))
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        'menunggu_kadis' => 'Menunggu Kadis',
+                        default => ucfirst($state ?? 'Menunggu'),
+                    })
                     ->sortable(),
 
                 TextColumn::make('approver.name')
@@ -70,6 +73,7 @@ class PengajuanIzinsTable
                 SelectFilter::make('status')
                     ->options([
                         'menunggu' => 'Menunggu',
+                        'menunggu_kadis' => 'Menunggu Kadis',
                         'disetujui' => 'Disetujui',
                         'ditolak' => 'Ditolak',
                     ]),
