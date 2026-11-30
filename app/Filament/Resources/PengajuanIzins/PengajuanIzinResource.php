@@ -75,7 +75,23 @@ class PengajuanIzinResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return \App\Models\PengaturanAplikasi::isModuleEnabled('izin') && parent::canViewAny();
+        return \App\Models\PengaturanAplikasi::isModuleEnabled('izin') && \Illuminate\Support\Facades\Auth::check();
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false;
     }
 
     public static function getPages(): array
