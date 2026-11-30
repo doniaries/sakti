@@ -1,10 +1,12 @@
                 const initCapacitorPush = async () => {
                     const push = window.Capacitor?.Plugins?.PushNotifications;
-                    if (!push || window.__saktiCapPushInit) return;
-                    window.__saktiCapPushInit = true;
+                    if (!push) return;
                     try {
                         const perm = await push.requestPermissions();
                         if (perm?.receive !== 'granted') return;
+
+                        if (!window.__saktiCapListenersAttached) {
+                            window.__saktiCapListenersAttached = true;
 
                         await push.addListener('registration', async (token) => {
                             if (!token?.value) return;
@@ -65,6 +67,7 @@
                                 window.location.href = targetUrl;
                             }
                         });
+                        }
 
                         if (push.createChannel) {
                             await push.createChannel({
