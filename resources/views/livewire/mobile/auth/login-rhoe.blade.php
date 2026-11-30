@@ -19,146 +19,145 @@
         }
     },
     async biometricLogin() {
-            const raw = localStorage.getItem('sakti_bio_creds');
-            if (!raw) {
+        const raw = localStorage.getItem('sakti_bio_creds');
+        if (!raw) {
+            this.loginSheet = true;
+            return;
+        }
+        try {
+            const creds = JSON.parse(atob(raw));
+            let verified = false;
+            const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
+            if (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') {
+                if (typeof window.AndroidBiometric.isAvailable === 'function' && !window.AndroidBiometric.isAvailable()) {
+                    this.loginSheet = true;
+                    return;
+                }
+                await new Promise((resolve, reject) => {
+                    window.__onBiometricSuccess = () => {
+                        delete window.__onBiometricSuccess;
+                        delete window.__onBiometricError;
+                        resolve();
+                    };
+                    window.__onBiometricError = (code) => {
+                        delete window.__onBiometricSuccess;
+                        delete window.__onBiometricError;
+                        reject({ name: 'NotAllowedError', code });
+                    };
+                    window.AndroidBiometric.authenticate();
+                });
+                verified = true;
+            } else if (bioPlugin?.authenticate) {
+                await bioPlugin.authenticate({
+                    reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
+                    androidTitle: 'Login SAKTI Mobile',
+                    androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
+                    allowDeviceCredential: true,
+                });
+                verified = true;
+            } else if (window.PublicKeyCredential && creds.cid) {
+                const cidBytes = Uint8Array.from(atob(creds.cid), c => c.charCodeAt(0));
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        allowCredentials: [{ id: cidBytes, type: 'public-key' }],
+                        userVerification: 'required',
+                        timeout: 60000,
+                    }
+                });
+                verified = true;
+            }
+            if (!verified) {
                 this.loginSheet = true;
                 return;
             }
+            $wire.set('email', creds.e);
+            $wire.set('password', creds.p);
+            $wire.set('remember', true);
+            $wire.login();
+        } catch (e) {
+            if (e && e.name !== 'NotAllowedError') {
+                this.loginSheet = true;
+            }
+        }
+    },
+    async saveBioCreds(ev) {
+        const form = ev?.target?.closest?.('form') || document.querySelector('form');
+        const e = form?.querySelector('input[type=email]')?.value?.trim() || $wire.get('email');
+        const p = form?.querySelector('input[type=password]')?.value || form?.querySelector('input[type=text]')?.value || $wire.get('password');
+        const rememberEl = form?.querySelector('input[type=checkbox]');
+        const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
+        if (!e || !p) return;
+
+        if (remember) {
+            localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
+        } else {
+            localStorage.removeItem('sakti_saved_login');
+        }
+
+        if (!this.bioEnabled) return;
+        const existing = localStorage.getItem('sakti_bio_creds');
+        let cid = null;
+        try {
+            if (existing) cid = JSON.parse(atob(existing)).cid || null;
+        } catch (err) {}
+
+        localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
+        this.hasBioCreds = true;
+
+        if (!cid && window.PublicKeyCredential && !window.Capacitor?.Plugins?.BiometricAuth) {
             try {
-                const creds = JSON.parse(atob(raw));
-                let verified = false;
-                const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
-                if (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') {
-                    if (typeof window.AndroidBiometric.isAvailable === 'function' && !window.AndroidBiometric.isAvailable()) {
-                        this.loginSheet = true;
-                        return;
-                    }
-                    await new Promise((resolve, reject) => {
-                        window.__onBiometricSuccess = () => {
-                            delete window.__onBiometricSuccess;
-                            delete window.__onBiometricError;
-                            resolve();
-                        };
-                        window.__onBiometricError = (code) => {
-                            delete window.__onBiometricSuccess;
-                            delete window.__onBiometricError;
-                            reject({ name: 'NotAllowedError', code });
-                        };
-                        window.AndroidBiometric.authenticate();
-                    });
-                    verified = true;
-                } else if (bioPlugin?.authenticate) {
-                                    await bioPlugin.authenticate({
-                                        reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
-                                        androidTitle: 'Login SAKTI Mobile',
-                                        androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
-                                        allowDeviceCredential: true,
-                                    });
-                                    verified = true;
-                                } else if (window.PublicKeyCredential && creds.cid) {
-                                    const cidBytes = Uint8Array.from(atob(creds.cid), c => c.charCodeAt(0));
-                                    const challenge = new Uint8Array(32);
-                                    crypto.getRandomValues(challenge);
-                                    await navigator.credentials.get({
-                                        publicKey: {
-                                            challenge,
-                                            allowCredentials: [{ id: cidBytes, type: 'public-key' }],
-                                            userVerification: 'required',
-                                            timeout: 60000,
-                                        }
-                                    });
-                                    verified = true;
-                                }
-                                if (!verified) {
-                                    this.loginSheet = true;
-                                    return;
-                                }
-                                $wire.set('email', creds.e);
-                                $wire.set('password', creds.p);
-                                $wire.set('remember', true);
-                                $wire.login();
-                            }
-                            catch (e) {
-                                if (e && e.name !== 'NotAllowedError') {
-                                    this.loginSheet = true;
-                                }
-                            }
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: 'SAKTI Mobile' },
+                        user: {
+                            id: new TextEncoder().encode(e),
+                            name: e,
+                            displayName: e,
                         },
-                        async saveBioCreds(ev) {
-                                const form = ev?.target?.closest?.('form') || document.querySelector('form');
-                                const e = form?.querySelector('input[type=email]')?.value?.trim() || $wire.get('email');
-                                const p = form?.querySelector('input[type=password]')?.value || form?.querySelector('input[type=text]')?.value || $wire.get('password');
-                                const rememberEl = form?.querySelector('input[type=checkbox]');
-                                const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
-                                if (!e || !p) return;
-
-                                if (remember) {
-                                    localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
-                                } else {
-                                    localStorage.removeItem('sakti_saved_login');
-                                }
-
-                                if (!this.bioEnabled) return;
-                                const existing = localStorage.getItem('sakti_bio_creds');
-                                let cid = null;
-                                try {
-                                    if (existing) cid = JSON.parse(atob(existing)).cid || null;
-                                } catch (err) {}
-
-                                localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
-                                this.hasBioCreds = true;
-
-                                if (!cid && window.PublicKeyCredential && !window.Capacitor?.Plugins?.BiometricAuth) {
-                                    try {
-                                        const challenge = new Uint8Array(32);
-                                        crypto.getRandomValues(challenge);
-                                        const cred = await navigator.credentials.create({
-                                            publicKey: {
-                                                challenge,
-                                                rp: { name: 'SAKTI Mobile' },
-                                                user: {
-                                                    id: new TextEncoder().encode(e),
-                                                    name: e,
-                                                    displayName: e,
-                                                },
-                                                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-                                                authenticatorSelection: {
-                                                    authenticatorAttachment: 'platform',
-                                                    userVerification: 'required',
-                                                },
-                                                timeout: 60000,
-                                            }
-                                        });
-                                        if (cred && cred.rawId) {
-                                            cid = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-                                            localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
-                                        }
-                                    } catch (err) {}
-                                }
-                            },
-                            init() {
-                                const savedRaw = localStorage.getItem('sakti_saved_login');
-                                if (savedRaw) {
-                                    try {
-                                        const saved = JSON.parse(atob(savedRaw));
-                                        if (saved.e && saved.p) {
-                                            $wire.set('email', saved.e, false);
-                                            $wire.set('password', saved.p, false);
-                                            $wire.set('remember', true, false);
-                                        }
-                                    } catch (err) {}
-                                }
-                                const updateClock = () => {
-                                    const now = new Date();
-                                    const pad = (n) => String(n).padStart(2, '0');
-                                    this.jam = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-                                    this.detik = pad(now.getSeconds());
-                                    this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                                };
-                                updateClock();
-                                setInterval(updateClock, 1000);
-                            }
-                }"
+                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: 'platform',
+                            userVerification: 'required',
+                        },
+                        timeout: 60000,
+                    }
+                });
+                if (cred && cred.rawId) {
+                    cid = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+                    localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
+                }
+            } catch (err) {}
+        }
+    },
+    init() {
+        const savedRaw = localStorage.getItem('sakti_saved_login');
+        if (savedRaw) {
+            try {
+                const saved = JSON.parse(atob(savedRaw));
+                if (saved.e && saved.p) {
+                    $wire.set('email', saved.e, false);
+                    $wire.set('password', saved.p, false);
+                    $wire.set('remember', true, false);
+                }
+            } catch (err) {}
+        }
+        const updateClock = () => {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            this.jam = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            this.detik = pad(now.getSeconds());
+            this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        };
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+}"
     class="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
 
     <!-- Top Blue Hero -->
@@ -301,14 +300,14 @@
                     class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-lg shadow-sky-600/25 active:scale-[0.98] transition cursor-pointer">
                     Login
                 </button>
-                <button type="button" x-show="isCapacitor" x-cloak @click="biometricLogin()" title="Masuk dengan Sidik Jari"
-                    aria-label="Masuk dengan Sidik Jari"
+                <button type="button" x-show="isCapacitor" x-cloak @click="biometricLogin()"
+                    title="Masuk dengan Sidik Jari" aria-label="Masuk dengan Sidik Jari"
                     class="w-[52px] h-[48px] rounded-2xl bg-sky-50 dark:bg-zinc-800 hover:bg-sky-100 dark:hover:bg-zinc-700 border border-sky-200 dark:border-zinc-700 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shadow-sm active:scale-[0.96] transition cursor-pointer shrink-0">
                     <i class="fa-solid fa-fingerprint text-xl"></i>
                 </button>
             </div>
             <p class="text-[11px] text-center text-slate-400 dark:text-zinc-500 mt-2.5">
-                Gunakan akun kedinasan atau sidik jari perangkat
+                satu device satu akun
             </p>
         </div>
     </div>
@@ -405,10 +404,14 @@
                     @click="if (window.SaktiNative) { $event.preventDefault(); window.SaktiNative.postMessage('google_login'); }"
                     class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-2.5 shadow-xs hover:bg-slate-50 transition">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                        <path fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                        <path fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                        <path fill="#FBBC05"
+                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                        <path fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
                     </svg>
                     <span>Masuk dengan Akun Google</span>
                 </a>
