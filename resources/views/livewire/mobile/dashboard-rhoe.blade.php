@@ -459,7 +459,7 @@
                             <a x-show="!hidden.includes('{{ $item['module'] ?? '' }}')" :style="{ order: getOrder(@js($item['label'])) }" href="{{ route($item['route']) }}" wire:navigate.hover
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div
-                                    class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center {{ $hasAgenda ? 'animate-pulse ring-2 ring-sky-400/70' : '' }}">
+                                    class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
                                     <span
                                         class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
                                     @if (($item['count'] ?? 0) > 0)
@@ -467,7 +467,7 @@
                                             $isTotalCountBadge = in_array($item['module'] ?? '', ['pegawai', 'bank_aktivitas'], true);
                                         @endphp
                                         <span
-                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600 animate-pulse' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
                                     @endif
