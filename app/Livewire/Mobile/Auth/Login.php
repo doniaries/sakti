@@ -52,6 +52,26 @@ class Login extends Component
         }
 
         if (Auth::attempt(['email' => $user->email, 'password' => $this->password], $this->remember)) {
+            $ua = (string) request()->userAgent();
+            $isAndroidApp = request()->hasHeader('X-Device-Id') || str_contains($ua, 'Capacitor');
+            $platform = $isAndroidApp ? 'android' : 'browser';
+            $deviceId = request()->header('X-Device-Id') ?: request()->cookie('sakti_device_id') ?: session()->getId();
+            $deviceName = request()->header('X-Device-Name');
+
+            $binding = \App\Services\DeviceBindingService::validateAndRegister(
+                $user,
+                $platform,
+                $deviceId,
+                $deviceName,
+                request()
+            );
+
+            if (! $binding['allowed']) {
+                Auth::logout();
+                $this->addError('email', $binding['message'] ?? 'Perangkat tidak diizinkan.');
+                return;
+            }
+
             request()->session()->regenerate();
             session()->forget('url.intended');
             return redirect()->route('mobile.dashboard');

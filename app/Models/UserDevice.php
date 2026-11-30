@@ -9,18 +9,21 @@ class UserDevice extends Model
 {
     protected $fillable = [
         'user_id',
+        'platform',
         'device_id',
         'device_name',
-        'platform',
         'ip_address',
         'last_login_at',
         'is_active',
     ];
 
-    protected $casts = [
-        'last_login_at' => 'datetime',
-        'is_active' => 'boolean',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'last_login_at' => 'datetime',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function user(): BelongsTo
     {

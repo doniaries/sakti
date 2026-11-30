@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Models\UserDevice;
+use Illuminate\Http\Request;
+
+class DeviceBindingService
+{
+    /**
+     * Validasi dan daftarkan perangkat saat login.
+     *
+     * @return array{allowed: bool, message: ?string}
+     */
+    public static function validateAndRegister(
+        User $user,
+        string $platform,
+        ?string $deviceId,
+        ?string $deviceName = null,
+        ?Request $request = null,
+    ): array {
+        $platform = $platform === 'android' ? 'android' : 'browser';
+        $deviceId = trim((string) $deviceId);
+
+        if ($deviceId === '') {
+            return ['allowed' => true, 'message' => null];
+        }
+
+        $isSuperAdmin = $user->hasRole('super_admin');
+        $resolvedName = self::resolveDeviceName($request, $deviceName, $platform);
+
+        if (! $isSuperAdmin && $platform === 'android') {
+            $otherBinding = UserDevice::query()
+                ->where('platform', 'android')
+                ->where('device_id', $deviceId)
+                ->where('user_id', '!=', $user->id)
+                ->with('user:id,name')
+                ->first();
+
+            if ($otherBinding && ! $otherBinding->user?->hasRole('super_admin')) {
+                return [
+                    'allowed' => false,
+                    'message' => 'Perangkat Android ini sudah terikat ke akun ' . ($otherBinding->user?->name ?? 'pegawai lain') . '. Hubungi Admin untuk reset perangkat.',
+                ];
+            }
+        }
+
+        $existing = UserDevice::query()
+            ->where('user_id', $user->id)
+            ->where('platform', $platform)
+            ->first();
+
+        if (! $isSuperAdmin && $existing && $existing->device_id !== $deviceId) {
+            $label = $platform === 'android' ? 'Android' : 'Browser';
+            $nama = $existing->device_name ?: $existing->device_id;
+
+            return [
+                'allowed' => false,
+                'message' => "Akun ini sudah terikat ke {$label} lain ({$nama}). Hubungi Admin untuk reset perangkat.",
+            ];
+        }
+
+        UserDevice::query()->updateOrCreate(
+            ['user_id' => $user->id, 'platform' => $platform],
+            [
+                'device_id' => $deviceId,
+                'device_name' => $resolvedName,
+                'ip_address' => $request?->ip(),
+                'last_login_at' => now(),
+                'is_active' => true,
+            ]
+        );
+
+        return ['allowed' => true, 'message' => null];
+    }
+
+    private static function resolveDeviceName(?Request $request, ?string $explicitName, string $platform): string
+    {
+        if (filled($explicitName)) {
+            return mb_substr(trim($explicitName), 0, 191);
+        }
+
+        $ua = (string) ($request?->userAgent() ?? '');
+        if ($ua === '') {
+            return $platform === 'android' ? 'Android Device' : 'Web Browser';
+        }
+
+        $browser = match (true) {
+            str_contains($ua, 'Firefox') => 'Firefox',
+            str_contains($ua, 'Edg') => 'Edge',
+            str_contains($ua, 'Chrome') => 'Chrome',
+            str_contains($ua, 'Safari') => 'Safari',
+            default => 'Browser',
+        };
+
+        $os = match (true) {
+            str_contains($ua, 'Windows') => 'Windows',
+            str_contains($ua, 'Android') => 'Android',
+            str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iOS',
+            str_contains($ua, 'Mac OS') => 'macOS',
+            str_contains($ua, 'Linux') => 'Linux',
+            default => 'Unknown OS',
+        };
+
+        return "{$browser} ({$os})";
+    }
+}
