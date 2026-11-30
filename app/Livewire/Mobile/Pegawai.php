@@ -170,15 +170,14 @@ class Pegawai extends Component
             'gelar_belakang',
             'nip',
             'avatar_url',
+            'email',
+            'no_hp',
             'jabatan_id',
             'bidang_id',
             'atasan_id',
             'status_kerja',
             'aktif',
         ];
-        if ($canManage) {
-            $columns[] = 'email';
-        }
 
         $pegawais = (clone $baseQuery)
             ->orderBy('id')

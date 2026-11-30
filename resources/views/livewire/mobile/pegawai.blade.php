@@ -89,6 +89,26 @@
                                     <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Nonaktif</span>
                                 @endif
                             </div>
+                            @if ($item->email || $item->no_hp)
+                                <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                                    @if ($item->email)
+                                        <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->email)); $el.dataset.copied='1'; setTimeout(() => delete $el.dataset.copied, 1500)"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:border-sky-300 cursor-pointer">
+                                            <i class="fa-regular fa-envelope text-sky-600 text-[10px]"></i>
+                                            <span class="truncate max-w-[140px]">{{ $item->email }}</span>
+                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                        </button>
+                                    @endif
+                                    @if ($item->no_hp)
+                                        <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->no_hp)); $el.dataset.copied='1'; setTimeout(() => delete $el.dataset.copied, 1500)"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:border-emerald-300 cursor-pointer">
+                                            <i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i>
+                                            <span class="font-mono">{{ $item->no_hp }}</span>
+                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                        </button>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
                 @endforeach
