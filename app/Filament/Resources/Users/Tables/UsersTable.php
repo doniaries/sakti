@@ -452,6 +452,43 @@ class UsersTable
                 EditAction::make()
                     ->label(false)
                     ->visible(fn(): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
+                Action::make('ubah_akses')
+                    ->label(false)
+                    ->icon('heroicon-o-key')
+                    ->color('warning')
+                    ->tooltip('Ubah Role & Password Cepat')
+                    ->visible(function (): bool {
+                        /** @var \App\Models\User|null $user */
+                        $user = Auth::user();
+
+                        return $user?->hasAnyRole(['super_admin', 'admin']) ?? false;
+                    })
+                    ->schema([
+                        \Filament\Forms\Components\Select::make('role')
+                            ->label('Role Akses')
+                            ->options(\Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name', 'name')->all())
+                            ->default(fn (\App\Models\User $record): ?string => $record->roles()->first()?->name)
+                            ->searchable()
+                            ->required(),
+                        \Filament\Forms\Components\TextInput::make('password')
+                            ->label('Password Baru (Kosongkan jika tidak diubah)')
+                            ->password()
+                            ->revealable()
+                            ->minLength(6),
+                    ])
+                    ->action(function (\App\Models\User $record, array $data): void {
+                        if (filled($data['role'] ?? null)) {
+                            $record->syncRoles([$data['role']]);
+                        }
+                        if (filled($data['password'] ?? null)) {
+                            $record->update(['password' => \Illuminate\Support\Facades\Hash::make((string) $data['password'])]);
+                        }
+
+                        \Filament\Notifications\Notification::make()
+                            ->title('Role & Password diperbarui')
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('reset_device')
                     // ->label('Reset Perangkat')
                     ->icon('heroicon-o-device-phone-mobile')
