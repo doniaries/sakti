@@ -43,6 +43,40 @@ class AgendaKegiatansTable
             ])
             ->defaultSort('tanggal', 'desc')
             ->recordActions([
+                \Filament\Actions\Action::make('ingatkan')
+                    ->label('Ingatkan')
+                    ->icon('heroicon-o-bell-alert')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Kirim Pengingat Agenda?')
+                    ->modalDescription('Notifikasi pengingat akan dikirim ke perangkat pegawai.')
+                    ->visible(function (): bool {
+                        /** @var \App\Models\User|null $user */
+                        $user = auth()->user();
+
+                        return $user?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ?? false;
+                    })
+                    ->action(function (\App\Models\AgendaKegiatan $record): void {
+                        $users = \App\Models\User::whereNotNull('fcm_token')->get();
+                        $tanggal = $record->tanggal?->format('d/m/Y') ?? '-';
+                        $jam = $record->jam_mulai ? substr((string) $record->jam_mulai, 0, 5) : '';
+                        $tempat = $record->tempat ? " di {$record->tempat}" : '';
+
+                        \App\Services\PushNotificationService::sendToUsers(
+                            $users,
+                            "Pengingat Agenda: {$record->judul}",
+                            "Jadwal: {$tanggal} {$jam}{$tempat}",
+                            ['type' => 'agenda', 'id' => (string) $record->id, 'url' => '/mobile/agenda'],
+                            'warning'
+                        );
+
+                        $record->update(['reminder_sent_at' => now()]);
+
+                        \Filament\Notifications\Notification::make()
+                            ->title('Pengingat agenda berhasil dikirim')
+                            ->success()
+                            ->send();
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([
