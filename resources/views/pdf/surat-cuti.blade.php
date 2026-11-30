@@ -397,10 +397,17 @@
             <td>:</td>
             <td>{{ $pegawai?->nip ?? '-' }}</td>
         </tr>
+        @php
+            $latestGol = $pegawai?->riwayatGolongan?->firstWhere('is_terakhir', true)
+                ?? $pegawai?->riwayatGolongan?->first();
+            $pangkatVal = $pegawai?->pangkat ?: ($latestGol?->nama_pangkat ?? null);
+            $golonganVal = $pegawai?->golongan ?: ($latestGol?->golongan?->value ?? ($latestGol?->golongan ?? null));
+            $pangkatGolText = trim(($pangkatVal ?: '-') . ($golonganVal ? ' (' . $golonganVal . ')' : ''));
+        @endphp
         <tr>
             <td>Pangkat / Gol</td>
             <td>:</td>
-            <td>{{ trim(($pegawai?->pangkat ?? '-') . ($pegawai?->golongan ? ' - ' . $pegawai->golongan : '')) }}</td>
+            <td>{{ $pangkatGolText }}</td>
         </tr>
         <tr>
             <td>Jabatan</td>
