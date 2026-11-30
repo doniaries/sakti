@@ -152,7 +152,7 @@
     <div class="right-header">
         {{ $kota }}, {{ $tglSurat }}<br>
         Kepada<br>
-        Yth. KEPALA {{ strtoupper($namaInstansi) }}<br>
+        Yth. Kepala {{ \Illuminate\Support\Str::title(\Illuminate\Support\Str::lower($namaInstansi)) }}<br>
         Di {{ $kota }}
     </div>
 
