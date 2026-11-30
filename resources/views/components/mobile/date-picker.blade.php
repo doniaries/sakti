@@ -91,7 +91,7 @@
             this.open = false;
         }
     }
-}" x-modelable="value" {{ $attributes->whereStartsWith('wire:model') }} class="relative w-full">
+}" x-modelable="value" data-min="{{ $min }}" x-effect="minDate = $el.dataset.min || null" {{ $attributes->whereStartsWith('wire:model') }} class="relative w-full">
     <button type="button" @click="open = true"
         class="{{ $buttonClass }} flex items-center justify-between gap-2 text-left cursor-pointer">
         <span class="truncate" :class="value ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'"
