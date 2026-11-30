@@ -234,12 +234,28 @@ class PengajuanIzinsTable
                     ->visible(fn ($record) => $record->status === 'menunggu' && $record->jenisIzin?->kategori !== 'cuti'),
 
                 DeleteAction::make()
-                    ->visible(fn ($record) => $record->status === 'menunggu' && $record->jenisIzin?->kategori !== 'cuti'),
+                    ->visible(function ($record): bool {
+                        /** @var \App\Models\User|null $user */
+                        $user = Auth::user();
+                        if ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
+                            return true;
+                        }
+
+                        return $record->status === 'menunggu' && $record->jenisIzin?->kategori !== 'cuti';
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
                         ->action(function (\Illuminate\Database\Eloquent\Collection $records) {
+                            /** @var \App\Models\User|null $user */
+                            $user = Auth::user();
+                            if ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
+                                $records->each->delete();
+
+                                return;
+                            }
+
                             $records->filter(fn ($r) => $r->status === 'menunggu')->each->delete();
                         }),
                 ]),
