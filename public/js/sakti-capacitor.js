@@ -47,6 +47,19 @@
                             }
                         });
 
+                        if (push.createChannel) {
+                            await push.createChannel({
+                                id: 'sakti_high_priority',
+                                name: 'Notifikasi Penting SAKTI',
+                                description: 'Notifikasi real-time presensi, izin, dan agenda',
+                                importance: 5,
+                                visibility: 1,
+                                sound: 'default',
+                                vibration: true,
+                                lights: true,
+                            }).catch(() => {});
+                        }
+
                         await push.register();
                     } catch (e) {}
                 };
