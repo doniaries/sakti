@@ -199,6 +199,7 @@
                     Jenis Permohonan <span class="text-rose-500">*</span>
                 </label>
                 <x-mobile.select
+                    wire:key="jenis-izin-{{ $kategoriFilter }}"
                     wire:model.live="jenis_izin_id"
                     :value="$jenis_izin_id"
                     title="Pilih Jenis Permohonan"
@@ -287,7 +288,7 @@
                     <span class="text-[13px] leading-tight">Kategori Sakit tanpa surat dokter tidak memerlukan berkas
                         surat keterangan dokter.</span>
                 </div>
-            @elseif($selectedJenis?->butuh_lampiran || $kategoriFilter === 'sakit')
+            @elseif($kategoriFilter !== 'cuti' && ($selectedJenis?->butuh_lampiran || $kategoriFilter === 'sakit'))
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Surat Keterangan Dokter / Bukti Pendukung <span class="text-rose-500">* (Wajib)</span>
