@@ -6,17 +6,36 @@
                         const perm = await push.requestPermissions();
                         if (perm?.receive !== 'granted') return;
 
-                        await push.addListener('registration', (token) => {
+                        await push.addListener('registration', async (token) => {
                             if (!token?.value) return;
-                            fetch('/mobile/fcm-token', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                                    'Accept': 'application/json',
-                                },
-                                body: JSON.stringify({ fcm_token: token.value }),
-                            }).catch(() => {});
+                            try {
+                                const res = await fetch('/mobile/fcm-token', {
+                                    method: 'POST',
+                                    credentials: 'same-origin',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                                        'Accept': 'application/json',
+                                    },
+                                    body: JSON.stringify({ fcm_token: token.value }),
+                                });
+                                window.Capacitor?.Plugins?.Toast?.show({
+                                    text: res.ok ? 'FCM Capacitor terdaftar' : `Gagal simpan FCM (${res.status})`,
+                                    duration: 'short',
+                                });
+                            } catch (err) {
+                                window.Capacitor?.Plugins?.Toast?.show({
+                                    text: 'Error kirim FCM: ' + (err?.message || err),
+                                    duration: 'long',
+                                });
+                            }
+                        });
+
+                        await push.addListener('registrationError', (err) => {
+                            window.Capacitor?.Plugins?.Toast?.show({
+                                text: 'FCM Reg Error: ' + JSON.stringify(err),
+                                duration: 'long',
+                            });
                         });
 
                         await push.addListener('pushNotificationReceived', async (notification) => {
