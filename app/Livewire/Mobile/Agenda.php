@@ -30,6 +30,35 @@ class Agenda extends Component
         $this->dispatch('notify', type: 'success', title: 'Agenda Dihapus', message: 'Agenda kegiatan berhasil dihapus.');
     }
 
+    public function ingatkanAgenda(int $id): void
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']), 403);
+
+        $agenda = AgendaKegiatan::find($id);
+        if (! $agenda) {
+            return;
+        }
+
+        $users = User::whereNotNull('fcm_token')->get();
+        $tanggal = $agenda->tanggal?->format('d/m/Y') ?? '-';
+        $jam = $agenda->jam_mulai ? substr((string) $agenda->jam_mulai, 0, 5) : '';
+        $tempat = $agenda->tempat ? " di {$agenda->tempat}" : '';
+
+        \App\Services\PushNotificationService::sendToUsers(
+            $users,
+            "Pengingat Agenda: {$agenda->judul}",
+            "Jadwal: {$tanggal} {$jam}{$tempat}",
+            ['type' => 'agenda', 'id' => (string) $agenda->id, 'url' => '/mobile/agenda'],
+            'warning'
+        );
+
+        $agenda->update(['reminder_sent_at' => now()]);
+
+        $this->dispatch('notify', type: 'success', title: 'Pengingat Terkirim', message: 'Notifikasi pengingat agenda berhasil dikirim.');
+    }
+
     public function render()
     {
         /** @var \App\Models\User|null $user */

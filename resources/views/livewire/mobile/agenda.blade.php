@@ -107,18 +107,31 @@
                                     <template x-if="detailItem">
                                     </template>
                                 </div>
-                                @if ($isKadisOrAdmin || (int) $item->created_by === (int) auth()->id())
+                                @php
+                                    $canRemind = auth()->user()?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ?? false;
+                                    $canManage = $isKadisOrAdmin || (int) $item->created_by === (int) auth()->id();
+                                @endphp
+                                @if ($canRemind || $canManage)
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
-                                        <a href="{{ route('mobile.agenda.edit', $item->id) }}" wire:navigate.hover
-                                            title="Ubah Agenda"
-                                            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition">
-                                            <span class="material-symbols-rounded text-[18px]">edit_square</span>
-                                        </a>
-                                        <button type="button" title="Hapus Agenda"
-                                            @click="$dispatch('sakti-confirm', { title: 'Hapus Agenda?', message: 'Agenda kegiatan beserta daftar disposisinya akan dihapus.', wireId: '{{ $this->getId() }}', method: 'hapusAgenda', params: [{{ $item->id }}] })"
-                                            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-rose-50 text-slate-600 dark:text-zinc-300 hover:text-rose-600 flex items-center justify-center transition cursor-pointer">
-                                            <span class="material-symbols-rounded text-[18px]">delete</span>
-                                        </button>
+                                        @if ($canRemind)
+                                            <button type="button" title="Ingatkan Agenda"
+                                                @click="$dispatch('sakti-confirm', { title: 'Kirim Pengingat Agenda?', message: 'Notifikasi pengingat akan dikirim ke perangkat pegawai.', wireId: '{{ $this->getId() }}', method: 'ingatkanAgenda', params: [{{ $item->id }}] })"
+                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
+                                                <span class="material-symbols-rounded text-[18px]">notifications_active</span>
+                                            </button>
+                                        @endif
+                                        @if ($canManage)
+                                            <a href="{{ route('mobile.agenda.edit', $item->id) }}" wire:navigate.hover
+                                                title="Ubah Agenda"
+                                                class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition">
+                                                <span class="material-symbols-rounded text-[18px]">edit_square</span>
+                                            </a>
+                                            <button type="button" title="Hapus Agenda"
+                                                @click="$dispatch('sakti-confirm', { title: 'Hapus Agenda?', message: 'Agenda kegiatan beserta daftar disposisinya akan dihapus.', wireId: '{{ $this->getId() }}', method: 'hapusAgenda', params: [{{ $item->id }}] })"
+                                                class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-rose-50 text-slate-600 dark:text-zinc-300 hover:text-rose-600 flex items-center justify-center transition cursor-pointer">
+                                                <span class="material-symbols-rounded text-[18px]">delete</span>
+                                            </button>
+                                        @endif
                                         <template x-if="detailItem">
                                         </template>
                                     </div>
