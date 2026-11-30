@@ -72,6 +72,16 @@
                                 window.location.href = targetUrl;
                             }
                         });
+
+                        const localNotifPlugin = window.Capacitor?.Plugins?.LocalNotifications;
+                        if (localNotifPlugin?.addListener) {
+                            await localNotifPlugin.addListener('localNotificationActionPerformed', (action) => {
+                                const targetUrl = action?.notification?.extra?.url;
+                                if (targetUrl) {
+                                    window.location.href = targetUrl;
+                                }
+                            });
+                        }
                         }
 
                         if (push.createChannel) {
