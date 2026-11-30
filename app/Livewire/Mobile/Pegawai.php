@@ -31,6 +31,7 @@ class Pegawai extends Component
     public string $atasan_id = '';
     public string $status_kerja = 'wfo';
     public bool $aktif = true;
+    public string $role = '';
     public string $password = '';
 
     public function loadMore(): void
@@ -80,6 +81,7 @@ class Pegawai extends Component
         $this->atasan_id = $pegawai->atasan_id ? (string) $pegawai->atasan_id : '';
         $this->status_kerja = (string) ($pegawai->status_kerja ?? 'wfo');
         $this->aktif = (bool) $pegawai->aktif;
+        $this->role = (string) ($pegawai->roles()->first()?->name ?? '');
         $this->password = '';
         $this->showFormModal = true;
     }
@@ -121,13 +123,20 @@ class Pegawai extends Component
         }
 
         if ($this->editingId) {
-            User::query()->findOrFail($this->editingId)->update($payload);
+            $targetUser = User::query()->findOrFail($this->editingId);
+            $targetUser->update($payload);
             $title = 'Data Pegawai Diperbarui';
             $message = 'Perubahan data utama pegawai berhasil disimpan.';
         } else {
-            User::query()->create($payload);
+            $targetUser = User::query()->create($payload);
             $title = 'Pegawai Ditambahkan';
             $message = 'Pegawai baru berhasil ditambahkan.';
+        }
+
+        /** @var \App\Models\User|null $authUser */
+        $authUser = Auth::user();
+        if ($authUser?->hasAnyRole(['super_admin', 'admin']) && filled($this->role)) {
+            $targetUser->syncRoles([$this->role]);
         }
 
         Cache::forget('mobile.agenda.pegawais_aktif');
@@ -191,6 +200,8 @@ class Pegawai extends Component
             'bidangs' => $bidangs,
             'totalAktif' => $totalAktif,
             'canManage' => $canManage,
+            'canChangeRole' => $user?->hasAnyRole(['super_admin', 'admin']) ?? false,
+            'roles' => ($canManage && $this->showFormModal) ? \Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name', 'name')->all() : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
             'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
         ]);

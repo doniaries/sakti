@@ -60,12 +60,18 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">{{ trim($namaLengkap) }}</h3>
-                                    <div class="text-xs font-mono text-slate-500 dark:text-zinc-400 truncate">
-                                        NIP: {{ $item->nip ?: '-' }}
-                                    </div>
+                                    @if ($item->nip)
+                                        <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->nip)); $dispatch('notify', { type: 'success', title: 'NIP Disalin', message: @js($item->nip) })"
+                                            class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-zinc-400 hover:text-sky-600 cursor-pointer">
+                                            <span>NIP: {{ $item->nip }}</span>
+                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                        </button>
+                                    @else
+                                        <div class="text-xs font-mono text-slate-500 dark:text-zinc-400 truncate">NIP: -</div>
+                                    @endif
                                 </div>
                                 @if ($canManage)
-                                    <button type="button" wire:click="openEdit({{ $item->id }})" title="Ubah Data Pegawai"
+                                    <button type="button" wire:click="openEdit({{ $item->id }})" @click.stop title="Ubah Data Pegawai"
                                         class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center shrink-0 transition cursor-pointer">
                                         <span class="material-symbols-rounded text-[18px]">edit_square</span>
                                     </button>
@@ -109,6 +115,21 @@
                                     @endif
                                 </div>
                             @endif
+
+                            <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-xs space-y-1 text-slate-700 dark:text-zinc-300">
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-slate-500 dark:text-zinc-400">Status Kerja:</span>
+                                    <span class="font-semibold uppercase">{{ $item->status_kerja ?: 'wfo' }}</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-slate-500 dark:text-zinc-400">Status Akun:</span>
+                                    <span class="font-semibold {{ $item->aktif ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $item->aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-slate-500 dark:text-zinc-400">Email:</span>
+                                    <span class="font-medium truncate">{{ $item->email ?: '-' }}</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -199,6 +220,20 @@
                                 buttonClass="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
                             />
                         </div>
+
+                        @if ($canChangeRole)
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Role Akses</label>
+                                <x-mobile.select
+                                    wire:model="role"
+                                    :value="$role"
+                                    title="Pilih Role"
+                                    emptyLabel="-- Pilih Role --"
+                                    :options="$roles"
+                                    buttonClass="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100"
+                                />
+                            </div>
+                        @endif
 
                         <div>
                             <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
