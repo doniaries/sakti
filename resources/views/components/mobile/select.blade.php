@@ -6,9 +6,10 @@
 
 @php
     $normalized = [];
+    $isList = is_array($options) && array_is_list($options);
     foreach ($options as $key => $val) {
-        if (is_int($key) && is_string($val)) {
-            $normalized[] = ['value' => $val, 'label' => $val];
+        if ($isList) {
+            $normalized[] = ['value' => (string) $val, 'label' => (string) $val];
         } else {
             $normalized[] = ['value' => (string) $key, 'label' => (string) $val];
         }
