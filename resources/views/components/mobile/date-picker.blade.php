@@ -1,4 +1,5 @@
 @props([
+    'value' => null,
     'placeholder' => 'dd/mm/yyyy',
     'min' => null,
     'max' => null,
@@ -8,7 +9,7 @@
 ])
 
 <div x-data="{
-    value: '',
+    value: @js($value ?? ''),
     open: false,
     viewYear: new Date().getFullYear(),
     viewMonth: new Date().getMonth(),
