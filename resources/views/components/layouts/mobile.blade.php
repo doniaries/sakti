@@ -1181,7 +1181,7 @@
                 window.addEventListener('load', () => checkPermissions(false));
                 document.addEventListener('livewire:navigated', () => checkPermissions(false));
 
-            <script src="{{ asset('js/sakti-capacitor.js') }}" defer></script>
+            <script src="{{ asset('js/sakti-capacitor.js') }}?v={{ filemtime(public_path('js/sakti-capacitor.js')) }}" defer></script>
         </script>
     @endauth
 
