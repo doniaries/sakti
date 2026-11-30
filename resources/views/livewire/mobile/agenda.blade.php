@@ -115,9 +115,8 @@
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
                                         @if ($canRemind)
                                             <button type="button" title="Ingatkan Agenda"
-                                                wire:click="ingatkanAgenda({{ $item->id }})"
-                                                wire:loading.attr="disabled"
-                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer disabled:opacity-50">
+                                                @click="$dispatch('open-remind-confirm', { id: {{ $item->id }}, title: @js($item->judul) })"
+                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
                                                 <span class="material-symbols-rounded text-[18px]">notifications_active</span>
                                             </button>
                                         @endif
@@ -226,5 +225,30 @@
     </div>
     <template x-if="detailItem">
     </template>
+
+    <div x-data="{ open: false, agendaId: null, agendaTitle: '' }"
+        @open-remind-confirm.window="open = true; agendaId = $event.detail.id; agendaTitle = $event.detail.title"
+        x-show="open" x-cloak
+        class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
+        <div @click.outside="open = false" class="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 p-5 shadow-2xl text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                <span class="material-symbols-rounded text-2xl">notifications_active</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Kirim Pengingat Agenda?</h3>
+            <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                Notifikasi pengingat untuk <strong x-text="agendaTitle"></strong> akan dikirim ke perangkat pegawai.
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" @click="open = false"
+                    class="py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" @click="$wire.ingatkanAgenda(agendaId); open = false"
+                    class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">
+                    Ya, Kirim
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
