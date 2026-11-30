@@ -179,12 +179,11 @@ class Form extends Component
             $admins = \App\Models\User::role(['super_admin', 'admin'])->get();
             $recipients = $recipients->merge($admins)->unique('id');
 
-            \App\Services\PushNotificationService::sendToUsers(
+            \App\Services\PushNotificationService::sendFcmToUsers(
                 $recipients,
                 "Pengajuan Izin Baru: {$user->name}",
                 "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).",
-                ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan'],
-                'warning'
+                ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan']
             );
         } catch (\Throwable $e) {
             // Silently continue if notification fails
