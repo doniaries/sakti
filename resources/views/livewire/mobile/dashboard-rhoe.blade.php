@@ -457,6 +457,20 @@
                                 $hasAgenda = $isAgendaItem && ($item['count'] ?? 0) > 0;
                             @endphp
                             <a x-show="!hidden.includes('{{ $item['module'] ?? '' }}')" :style="{ order: getOrder(@js($item['label'])) }" href="{{ route($item['route']) }}" wire:navigate.hover
+                                x-data="{
+                                    moduleKey: @js($item['module'] ?? $item['route']),
+                                    currentCount: {{ (int) ($item['count'] ?? 0) }},
+                                    isUnseen: false,
+                                    init() {
+                                        const seen = parseInt(localStorage.getItem('sakti_seen_' + this.moduleKey) || '0', 10);
+                                        this.isUnseen = this.currentCount > seen;
+                                    },
+                                    markSeen() {
+                                        localStorage.setItem('sakti_seen_' + this.moduleKey, String(this.currentCount));
+                                        this.isUnseen = false;
+                                    }
+                                }"
+                                @click="markSeen()"
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
@@ -467,7 +481,8 @@
                                             $isTotalCountBadge = in_array($item['module'] ?? '', ['pegawai', 'bank_aktivitas'], true);
                                         @endphp
                                         <span
-                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600 animate-pulse' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                            :class="{ 'animate-pulse': !@js($isTotalCountBadge) && isUnseen }"
+                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
                                     @endif
