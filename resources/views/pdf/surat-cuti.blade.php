@@ -413,7 +413,7 @@
         <tr>
             <td>Satuan Organisasi</td>
             <td>:</td>
-            <td>{{ $pegawai?->bidang?->nama ?? $namaInstansi }}</td>
+            <td>{{ $namaInstansi }}{{ $pegawai?->bidang?->nama ? ' - ' . $pegawai->bidang->nama : '' }}</td>
         </tr>
     </table>
 
