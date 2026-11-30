@@ -63,7 +63,11 @@
                         await push.register();
                     } catch (e) {}
                 };
-                window.addEventListener('load', initCapacitorPush);
+                if (document.readyState === 'complete') {
+                    initCapacitorPush();
+                } else {
+                    window.addEventListener('load', initCapacitorPush);
+                }
                 document.addEventListener('livewire:navigated', () => {
                     window.__saktiCapPushInit = false;
                     initCapacitorPush();
