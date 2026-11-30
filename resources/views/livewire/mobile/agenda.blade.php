@@ -115,8 +115,9 @@
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
                                         @if ($canRemind)
                                             <button type="button" title="Ingatkan Agenda"
-                                                @click="$dispatch('sakti-confirm', { title: 'Kirim Pengingat Agenda?', message: 'Notifikasi pengingat akan dikirim ke perangkat pegawai.', wireId: '{{ $this->getId() }}', method: 'ingatkanAgenda', params: [{{ $item->id }}] })"
-                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
+                                                wire:click="ingatkanAgenda({{ $item->id }})"
+                                                wire:loading.attr="disabled"
+                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer disabled:opacity-50">
                                                 <span class="material-symbols-rounded text-[18px]">notifications_active</span>
                                             </button>
                                         @endif
