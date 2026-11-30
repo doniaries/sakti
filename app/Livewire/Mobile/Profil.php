@@ -824,7 +824,7 @@ class Profil extends Component
             );
         }
 
-        $fcmOnlyUsers = $fcmUsers->whereNotIn('id', $subscribers->pluck('id'));
+        $fcmOnlyUsers = $fcmUsers;
         if ($fcmOnlyUsers->isNotEmpty()) {
             \App\Services\PushNotificationService::sendFcmToUsers(
                 $fcmOnlyUsers,
