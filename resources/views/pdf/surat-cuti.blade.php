@@ -295,7 +295,7 @@
             <td style="width: 25%; text-align: center; font-weight: bold;">TIDAK SETUJU ****</td>
         </tr>
         <tr>
-            <td class="check-cell" style="height: 22px; font-size: 13pt;">{{ $isDisetujui ? '✓' : '' }}</td>
+            <td class="check-cell" style="height: 22px; font-size: 13pt;">{{ $izin->status === 'disetujui' ? '✓' : '' }}</td>
             <td class="check-cell"></td>
             <td class="check-cell"></td>
             <td class="check-cell" style="font-size: 13pt;">{{ $isDitolak ? '✓' : '' }}</td>
@@ -322,7 +322,7 @@
             <td style="width: 25%; text-align: center; font-weight: bold;">TIDAK DISETUJUI ****</td>
         </tr>
         <tr>
-            <td class="check-cell" style="height: 22px; font-size: 13pt;">{{ $isDisetujui ? '✓' : '' }}</td>
+            <td class="check-cell" style="height: 22px; font-size: 13pt;">{{ $izin->status === 'disetujui' ? '✓' : '' }}</td>
             <td class="check-cell"></td>
             <td class="check-cell"></td>
             <td class="check-cell" style="font-size: 13pt;">{{ $isDitolak ? '✓' : '' }}</td>
