@@ -91,8 +91,37 @@ class Persetujuan extends Component
 
     public function approveIzin(int $id): void
     {
-        $izin = PengajuanIzin::find($id);
-        if (! $izin || $izin->status !== 'menunggu') {
+        $izin = PengajuanIzin::with('user')->find($id);
+        if (! $izin || ! in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
+            return;
+        }
+
+        /** @var \App\Models\User|null $approver */
+        $approver = Auth::user();
+        $isKadis = $approver?->hasAnyRole(['super_admin', 'superadmin', 'pa', 'kadis', 'kepala_dinas']) ?? false;
+
+        if ($izin->status === 'menunggu' && ! $isKadis) {
+            $izin->update([
+                'status' => 'menunggu_kadis',
+                'disetujui_oleh' => Auth::id(),
+            ]);
+
+            $kadisUsers = \App\Models\User::role(['pa', 'kadis', 'kepala_dinas'])->get();
+            if ($kadisUsers->isNotEmpty()) {
+                \App\Services\PushNotificationService::send(
+                    $kadisUsers,
+                    'Persetujuan Izin/Cuti Menunggu Kepala Dinas',
+                    ($izin->user?->name ?? 'Pegawai') . ' telah disetujui atasan dan menunggu persetujuan Kepala Dinas.',
+                    ['url' => route('mobile.persetujuan')]
+                );
+            }
+
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'title' => 'Diteruskan ke Kepala Dinas',
+                'message' => 'Persetujuan atasan berhasil, diteruskan ke Kepala Dinas untuk persetujuan akhir.',
+            ]);
+
             return;
         }
 
@@ -101,7 +130,14 @@ class Persetujuan extends Component
             'disetujui_oleh' => Auth::id(),
         ]);
 
-        $izin->user?->sendWebPush('Izin Disetujui', 'Pengajuan izin Anda telah disetujui dan tersinkron ke absensi.', route('mobile.dashboard'));
+        if ($izin->user) {
+            \App\Services\PushNotificationService::send(
+                [$izin->user],
+                'Izin / Cuti Disetujui',
+                'Pengajuan izin/cuti Anda telah disetujui dan tersinkron ke absensi.',
+                ['url' => route('mobile.izin.index')]
+            );
+        }
 
         $this->dispatch('notify', [
             'type' => 'success',
@@ -113,7 +149,7 @@ class Persetujuan extends Component
     public function rejectIzin(int $id): void
     {
         $izin = PengajuanIzin::find($id);
-        if (! $izin || $izin->status !== 'menunggu') {
+        if (! $izin || ! in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
             return;
         }
 
