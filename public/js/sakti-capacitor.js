@@ -64,6 +64,10 @@
                     } catch (e) {}
                 };
                 window.addEventListener('load', initCapacitorPush);
+                document.addEventListener('livewire:navigated', () => {
+                    window.__saktiCapPushInit = false;
+                    initCapacitorPush();
+                });
 
                 const initCapacitorEnhancements = () => {
                     const plugins = window.Capacitor?.Plugins;
