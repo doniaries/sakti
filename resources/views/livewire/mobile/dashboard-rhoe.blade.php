@@ -462,20 +462,15 @@
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center {{ $hasAgenda ? 'animate-pulse ring-2 ring-sky-400/70' : '' }}">
                                     <span
                                         class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
-                                    @if (! $isAgendaItem && ($item['count'] ?? 0) > 0)
+                                    @if (($item['count'] ?? 0) > 0)
                                         <span
-                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isAgendaItem ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
                                     @endif
                                 </div>
                                 <span
                                     class="text-[13px] md:text-sm font-bold text-zinc-700 dark:text-zinc-300 text-center leading-tight">{{ $item['label'] }}</span>
-                                @if ($hasAgenda)
-                                    <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold leading-none">
-                                        {{ $item['count'] > 99 ? '99+' : $item['count'] }} Agenda
-                                    </span>
-                                @endif
                             </a>
                         @endif
                     @endif
