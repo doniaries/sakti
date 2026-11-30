@@ -178,10 +178,18 @@ class Persetujuan extends Component
 
     public function resetIzinStatus(int $id): void
     {
-        $izin = PengajuanIzin::find($id);
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $izin = PengajuanIzin::with('user:id,atasan_id')->find($id);
         if (! $izin || in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
             return;
         }
+
+        $isAuthorized = $user && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas'])
+            || (int) $izin->user?->atasan_id === (int) $user->id
+        );
+        abort_unless($isAuthorized, 403);
 
         $izin->update([
             'status' => 'menunggu',
