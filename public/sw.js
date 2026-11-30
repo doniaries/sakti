@@ -63,17 +63,31 @@ self.addEventListener('push', function(event) {
     }
   }
 
+  const targetUrl = (data.data && data.data.url) || data.url || '/mobile/dashboard';
+
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: data.icon || '/icons/icon-192x192.png?v=2',
-      badge: data.badge || '/icons/icon-192x192.png?v=2',
-      vibrate: [200, 100, 200],
-      silent: false,
-      data: { url: (data.data && data.data.url) || data.url || '/mobile/dashboard' },
-      tag: 'sakti-push-' + Date.now(),
-      renotify: true
-    })
+    Promise.all([
+      self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: data.icon || '/icons/icon-192x192.png?v=2',
+        badge: data.badge || '/icons/icon-192x192.png?v=2',
+        vibrate: [200, 100, 200],
+        silent: false,
+        data: { url: targetUrl },
+        tag: 'sakti-push-' + Date.now(),
+        renotify: true
+      }),
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+        clientList.forEach(function(client) {
+          client.postMessage({
+            type: 'sakti-push-toast',
+            title: data.title,
+            body: data.body,
+            url: targetUrl
+          });
+        });
+      })
+    ])
   );
 });
 

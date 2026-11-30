@@ -77,6 +77,17 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('/sw.js').catch(function() {});
+                navigator.serviceWorker.addEventListener('message', function(event) {
+                    if (event.data && event.data.type === 'sakti-push-toast') {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {
+                                type: 'info',
+                                title: event.data.title || 'Notifikasi Baru',
+                                message: event.data.body || ''
+                            }
+                        }));
+                    }
+                });
             });
         }
 
