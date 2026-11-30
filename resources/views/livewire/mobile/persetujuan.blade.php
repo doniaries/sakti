@@ -65,66 +65,50 @@
     @if ($tab === 'izin')
         <div class="space-y-3">
             @forelse ($izinList as $item)
-                <div wire:key="izin-{{ $item->id }}" x-data="{ openDetail: false }" @click="openDetail = !openDetail"
-                    class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs cursor-pointer transition hover:border-sky-300 dark:hover:border-cyan-500/50">
-                    <div class="flex items-start justify-between gap-2 mb-1.5">
-                        <div>
-                            <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ $item->user?->name ?? 'Pegawai' }}</p>
-                            <p class="text-[13px] font-semibold text-sky-600 dark:text-cyan-400">
-                                {{ $item->jenisIzin?->nama ?? 'Izin/Cuti' }} • {{ $item->jumlah_hari }} hari
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                                {{ $item->tanggal_mulai?->format('d/m/Y') }}
-                            </span>
-                            <i class="fa-solid text-[10px] text-slate-400" :class="openDetail ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-                        </div>
+                <x-mobile.approval-card
+                    wire:key="izin-{{ $item->id }}"
+                    :title="$item->user?->name ?? 'Pegawai'"
+                    :subtitle="($item->jenisIzin?->nama ?? 'Izin/Cuti') . ' • ' . $item->jumlah_hari . ' hari'"
+                    :date="$item->tanggal_mulai?->format('d/m/Y')"
+                    :summary="$item->alasan">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Periode:</span>
+                        <span class="font-semibold">{{ $item->tanggal_mulai?->format('d/m/Y') }} s.d {{ $item->tanggal_selesai?->format('d/m/Y') }}</span>
                     </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300" :class="openDetail ? 'mb-2.5' : ''">{{ $item->alasan }}</p>
-
-                    <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 space-y-3">
-                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-                            <div class="flex justify-between gap-2">
-                                <span class="text-slate-500 dark:text-slate-400">Periode:</span>
-                                <span class="font-semibold">{{ $item->tanggal_mulai?->format('d/m/Y') }} s.d {{ $item->tanggal_selesai?->format('d/m/Y') }}</span>
-                            </div>
-                            <div class="flex justify-between gap-2">
-                                <span class="text-slate-500 dark:text-slate-400">Durasi:</span>
-                                <span class="font-semibold">{{ $item->jumlah_hari }} hari</span>
-                            </div>
-                            @if ($item->user?->sisa_cuti !== null)
-                                <div class="flex justify-between gap-2">
-                                    <span class="text-slate-500 dark:text-slate-400">Sisa Cuti:</span>
-                                    <span class="font-semibold">{{ $item->user->sisa_cuti }} hari</span>
-                                </div>
-                            @endif
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400">Alasan:</span>
-                                <p class="font-medium mt-0.5">{{ $item->alasan ?: '-' }}</p>
-                            </div>
-                            @if ($item->lampiran)
-                                <div class="pt-1">
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::url($item->lampiran) }}" target="_blank"
-                                        class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
-                                        <i class="fa-solid fa-paperclip"></i> Lihat Lampiran
-                                    </a>
-                                </div>
-                            @endif
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" wire:click="approveIzin({{ $item->id }})"
-                                class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                                <i class="fa-solid fa-check mr-1"></i> Setujui
-                            </button>
-                            <button type="button" wire:click="rejectIzin({{ $item->id }})"
-                                class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
-                                <i class="fa-solid fa-xmark mr-1"></i> Tolak
-                            </button>
-                        </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Durasi:</span>
+                        <span class="font-semibold">{{ $item->jumlah_hari }} hari</span>
                     </div>
-                </div>
+                    @if ($item->user?->sisa_cuti !== null)
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500 dark:text-slate-400">Sisa Cuti:</span>
+                            <span class="font-semibold">{{ $item->user->sisa_cuti }} hari</span>
+                        </div>
+                    @endif
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Alasan:</span>
+                        <p class="font-medium mt-0.5">{{ $item->alasan ?: '-' }}</p>
+                    </div>
+                    @if ($item->lampiran)
+                        <div class="pt-1">
+                            <a href="{{ \Illuminate\Support\Facades\Storage::url($item->lampiran) }}" target="_blank"
+                                class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
+                                <i class="fa-solid fa-paperclip"></i> Lihat Lampiran
+                            </a>
+                        </div>
+                    @endif
+
+                    <x-slot:actions>
+                        <button type="button" wire:click="approveIzin({{ $item->id }})"
+                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-check mr-1"></i> Setujui
+                        </button>
+                        <button type="button" wire:click="rejectIzin({{ $item->id }})"
+                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Tolak
+                        </button>
+                    </x-slot:actions>
+                </x-mobile.approval-card>
             @empty
                 <div class="p-8 text-center rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70">
                     <i class="fa-regular fa-circle-check text-2xl text-emerald-500 mb-2"></i>
@@ -163,18 +147,22 @@
     @if ($tab === 'lhk')
         <div class="space-y-3">
             @forelse ($lhkList as $item)
-                <div wire:key="lhk-{{ $item->id }}" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                        <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ $item->lhk?->user?->name ?? 'Pegawai' }}</p>
-                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                            {{ $item->lhk?->tanggal ? \Carbon\Carbon::parse($item->lhk->tanggal)->format('d/m/Y') : '-' }}
-                        </span>
+                <x-mobile.approval-card
+                    wire:key="lhk-{{ $item->id }}"
+                    :title="$item->lhk?->user?->name ?? 'Pegawai'"
+                    :subtitle="$item->aktivitas?->nama_aktivitas ?? 'Kegiatan Harian'"
+                    :date="$item->lhk?->tanggal ? \Carbon\Carbon::parse($item->lhk->tanggal)->format('d/m/Y') : '-'"
+                    :summary="$item->hasil_pekerjaan">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Aktivitas:</span>
+                        <span class="font-semibold text-right">{{ $item->aktivitas?->nama_aktivitas ?? 'Kegiatan Harian' }}</span>
                     </div>
-                    <p class="text-[13px] font-semibold text-sky-600 dark:text-cyan-400 mb-1">
-                        {{ $item->aktivitas?->nama_aktivitas ?? 'Kegiatan Harian' }}
-                    </p>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">{{ $item->hasil_pekerjaan }}</p>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Hasil Pekerjaan:</span>
+                        <p class="font-medium mt-0.5">{{ $item->hasil_pekerjaan ?: '-' }}</p>
+                    </div>
+
+                    <x-slot:actions>
                         <button type="button" wire:click="approveLhk({{ $item->id }})"
                             class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                             <i class="fa-solid fa-check mr-1"></i> Setujui
@@ -183,8 +171,8 @@
                             class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
                             <i class="fa-solid fa-xmark mr-1"></i> Tolak
                         </button>
-                    </div>
-                </div>
+                    </x-slot:actions>
+                </x-mobile.approval-card>
             @empty
                 <div class="p-8 text-center rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70">
                     <i class="fa-regular fa-circle-check text-2xl text-emerald-500 mb-2"></i>
@@ -198,20 +186,26 @@
     @if ($tab === 'spj')
         <div class="space-y-3">
             @forelse ($spjList as $item)
-                <div wire:key="spj-{{ $item->id }}" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                        <div>
-                            <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ $item->nomor_pengajuan }}</p>
-                            <p class="text-[13px] text-slate-500 dark:text-slate-400">{{ $item->user?->name ?? 'Pemohon' }} • {{ $item->bidang?->nama ?? '-' }}</p>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                            {{ $item->status_label }}
-                        </span>
+                <x-mobile.approval-card
+                    wire:key="spj-{{ $item->id }}"
+                    :title="$item->nomor_pengajuan"
+                    :subtitle="($item->user?->name ?? 'Pemohon') . ' • ' . ($item->bidang?->nama ?? '-')"
+                    :date="$item->status_label"
+                    :summary="'Rp ' . number_format((float) ($item->total_anggaran ?? 0), 0, ',', '.')">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Pemohon:</span>
+                        <span class="font-semibold">{{ $item->user?->name ?? '-' }}</span>
                     </div>
-                    <p class="text-xs font-bold text-sky-700 dark:text-cyan-300 mb-3">
-                        Rp {{ number_format((float) ($item->total_anggaran ?? 0), 0, ',', '.') }}
-                    </p>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Bidang:</span>
+                        <span class="font-semibold">{{ $item->bidang?->nama ?? '-' }}</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Total Anggaran:</span>
+                        <span class="font-bold text-sky-700 dark:text-cyan-300">Rp {{ number_format((float) ($item->total_anggaran ?? 0), 0, ',', '.') }}</span>
+                    </div>
+
+                    <x-slot:actions>
                         <button type="button" wire:click="approveSpj({{ $item->id }})"
                             class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                             <i class="fa-solid fa-check mr-1"></i> Setujui
@@ -220,8 +214,8 @@
                             class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition">
                             <i class="fa-solid fa-rotate-left mr-1"></i> Revisi
                         </button>
-                    </div>
-                </div>
+                    </x-slot:actions>
+                </x-mobile.approval-card>
             @empty
                 <div class="p-8 text-center rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70">
                     <i class="fa-regular fa-circle-check text-2xl text-emerald-500 mb-2"></i>
