@@ -463,8 +463,11 @@
                                     <span
                                         class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
                                     @if (($item['count'] ?? 0) > 0)
+                                        @php
+                                            $isTotalCountBadge = in_array($item['module'] ?? '', ['pegawai', 'bank_aktivitas'], true);
+                                        @endphp
                                         <span
-                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isAgendaItem ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
+                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
                                     @endif
