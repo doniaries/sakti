@@ -8,7 +8,7 @@
 
                         await push.addListener('registration', (token) => {
                             if (!token?.value) return;
-                            fetch('{{ route('mobile.fcm-token') }}', {
+                            fetch('/mobile/fcm-token', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
@@ -17,6 +17,27 @@
                                 },
                                 body: JSON.stringify({ fcm_token: token.value }),
                             }).catch(() => {});
+                        });
+
+                        await push.addListener('pushNotificationReceived', async (notification) => {
+                            const title = notification?.title || 'SAKTI Parpora';
+                            const body = notification?.body || '';
+                            const text = body ? `${title}: ${body}` : title;
+                            window.Capacitor?.Plugins?.Toast?.show({ text, duration: 'long' });
+
+                            const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+                            if (localNotif) {
+                                try {
+                                    await localNotif.schedule({
+                                        notifications: [{
+                                            id: Math.floor(Date.now() % 2147483647),
+                                            title,
+                                            body,
+                                            extra: notification?.data || {},
+                                        }],
+                                    });
+                                } catch (e) {}
+                            }
                         });
 
                         await push.addListener('pushNotificationActionPerformed', (action) => {
