@@ -355,9 +355,14 @@
 
     <table class="kop-table">
         <tr>
-            @if (!empty($logoPath))
+            @php
+                $kabLogoPath = file_exists(public_path('images/logo-sijunjung.png'))
+                    ? public_path('images/logo-sijunjung.png')
+                    : ($logoPath ?? null);
+            @endphp
+            @if (!empty($kabLogoPath))
                 <td class="kop-logo">
-                    <img src="{{ $logoPath }}" alt="Logo" style="width: 58px; height: auto;">
+                    <img src="{{ $kabLogoPath }}" alt="Logo Kabupaten Sijunjung" style="width: 58px; height: auto;">
                 </td>
             @endif
             <td class="kop-text">
