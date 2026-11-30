@@ -65,7 +65,7 @@
     @if ($tab === 'izin')
         <div class="space-y-3">
             @forelse ($izinList as $item)
-                <div wire:key="izin-{{ $item->id }}" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
+                <div wire:key="izin-{{ $item->id }}" x-data="{ openDetail: false }" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
                     <div class="flex items-start justify-between gap-2 mb-1.5">
                         <div>
                             <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ $item->user?->name ?? 'Pegawai' }}</p>
@@ -77,7 +77,43 @@
                             {{ $item->tanggal_mulai?->format('d/m/Y') }}
                         </span>
                     </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">{{ $item->alasan }}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mb-2">{{ $item->alasan }}</p>
+
+                    <button type="button" @click="openDetail = !openDetail"
+                        class="mb-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
+                        <i class="fa-solid" :class="openDetail ? 'fa-chevron-up' : 'fa-circle-info'"></i>
+                        <span x-text="openDetail ? 'Tutup Detail' : 'Lihat Detail'"></span>
+                    </button>
+
+                    <div x-show="openDetail" x-collapse class="mb-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500 dark:text-slate-400">Periode:</span>
+                            <span class="font-semibold">{{ $item->tanggal_mulai?->format('d/m/Y') }} s.d {{ $item->tanggal_selesai?->format('d/m/Y') }}</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500 dark:text-slate-400">Durasi:</span>
+                            <span class="font-semibold">{{ $item->jumlah_hari }} hari</span>
+                        </div>
+                        @if ($item->user?->sisa_cuti !== null)
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500 dark:text-slate-400">Sisa Cuti:</span>
+                                <span class="font-semibold">{{ $item->user->sisa_cuti }} hari</span>
+                            </div>
+                        @endif
+                        <div>
+                            <span class="text-slate-500 dark:text-slate-400">Alasan:</span>
+                            <p class="font-medium mt-0.5">{{ $item->alasan ?: '-' }}</p>
+                        </div>
+                        @if ($item->lampiran)
+                            <div class="pt-1">
+                                <a href="{{ \Illuminate\Support\Facades\Storage::url($item->lampiran) }}" target="_blank"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-cyan-400 hover:underline">
+                                    <i class="fa-solid fa-paperclip"></i> Lihat Lampiran
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" wire:click="approveIzin({{ $item->id }})"
                             class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
