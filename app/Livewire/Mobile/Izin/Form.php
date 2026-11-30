@@ -170,7 +170,7 @@ class Form extends Component
             'status' => 'menunggu',
         ]);
 
-        // Kirim Notifikasi Database ke Atasan Langsung dan Admin Kepegawaian
+        // Kirim Notifikasi Database & Push Notification (FCM/WebPush) ke Atasan Langsung dan Admin Kepegawaian
         try {
             $recipients = collect();
             if ($user->atasan) {
@@ -179,23 +179,18 @@ class Form extends Component
             $admins = \App\Models\User::role(['super_admin', 'admin'])->get();
             $recipients = $recipients->merge($admins)->unique('id');
 
-            foreach ($recipients as $recipient) {
-                \Filament\Notifications\Notification::make()
-                    ->title("Pengajuan Izin Baru: {$user->name}")
-                    ->body("Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).")
-                    ->icon('heroicon-o-document-text')
-                    ->warning()
-                    ->sendToDatabase($recipient);
-            }
+            \App\Services\PushNotificationService::sendToUsers(
+                $recipients,
+                "Pengajuan Izin Baru: {$user->name}",
+                "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).",
+                ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan'],
+                'warning'
+            );
         } catch (\Throwable $e) {
             // Silently continue if notification fails
         }
 
         session()->flash('success', 'Permohonan berhasil dikirim dan menunggu persetujuan atasan.');
-
-        if ($selectedJenis?->kategori === 'cuti') {
-            return redirect()->route('pengajuan-izin.cetak-pdf', $pengajuan);
-        }
 
         if ($selectedJenis?->kategori === 'cuti') {
             return redirect()->route('pengajuan-izin.cetak-pdf', $pengajuan);
