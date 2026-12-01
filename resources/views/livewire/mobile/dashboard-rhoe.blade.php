@@ -476,7 +476,6 @@
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
                                     <span
                                         class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
-                                    @if (($item['count'] ?? 0) > 0)
                                     @php
                                         $hasCount = ($item['count'] ?? 0) > 0;
                                     @endphp
