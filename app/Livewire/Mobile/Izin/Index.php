@@ -80,9 +80,9 @@ class Index extends Component
             return;
         }
 
-        // Validasi otoritas: hanya atasan langsung atau superadmin/admin/pimpinan
+        // Validasi otoritas: hanya atasan langsung atau superadmin/admin/pimpinan/admin_kepegawaian
         $isApprover = $pengajuan->user?->atasan_id === $currentUser->id
-            || $currentUser->hasAnyRole(['super_admin', 'admin', 'pa', 'ppk', 'pptk']);
+            || $currentUser->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa', 'ppk', 'pptk']);
 
         if (! $isApprover) {
             $this->dispatch('notify', [
@@ -197,7 +197,7 @@ class Index extends Component
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver'])
                 ->latest('created_at');
 
-            if (! $user->hasAnyRole(['super_admin', 'admin', 'pa'])) {
+            if (! $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa'])) {
                 $query->whereIn('user_id', $bawahanIds);
             }
         } else {
