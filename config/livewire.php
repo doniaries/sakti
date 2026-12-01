@@ -65,7 +65,7 @@ return [
 
     'temporary_file_upload' => [
         'disk' => 'public',        // Explicitly public disk to match Filament default storage
-        'rules' => null,       // Example: ['file', 'mimes:png,jpg']  | Default: ['required', 'file', 'max:12288'] (12MB)
+        'rules' => ['required', 'file', 'max:20480'], // 20MB max untuk foto kamera HP
         'directory' => 'livewire-tmp',   // Explicitly livewire-tmp
         'middleware' => [\App\Http\Middleware\SanitizeLivewireUploadFilename::class, 'throttle:60,1'],
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...

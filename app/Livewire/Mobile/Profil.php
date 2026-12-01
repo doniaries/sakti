@@ -457,7 +457,7 @@ class Profil extends Component
 
         $this->new_avatar = null;
 
-        session()->flash('notify', [
+        $this->dispatch('notify', [
             'type' => 'success',
             'title' => 'Foto Profil Berhasil Diganti!',
             'message' => 'Foto profil terbaru Anda telah tersimpan.',
