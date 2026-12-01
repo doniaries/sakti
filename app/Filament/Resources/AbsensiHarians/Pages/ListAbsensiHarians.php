@@ -64,6 +64,9 @@ class ListAbsensiHarians extends ListRecords
                     Toggle::make('overwrite')
                         ->label('Timpa data absensi yang sudah ada di SAKTI')
                         ->default(false),
+                    Toggle::make('auto_create_user')
+                        ->label('Otomatis buat User baru jika NIP/Nama belum ada di SAKTI')
+                        ->default(false),
                 ])
                 ->action(function (array $data): void {
                     $fileInput = $data['file_json'] ?? null;
@@ -102,13 +105,18 @@ class ListAbsensiHarians extends ListRecords
                         return;
                     }
 
-                    $usersByNip = User::query()
-                        ->whereNotNull('nip')
-                        ->where('nip', '!=', '')
-                        ->get(['id', 'nip'])
+                    $allUsers = User::query()
+                        ->get(['id', 'nip', 'name']);
+
+                    $usersByNip = $allUsers
+                        ->filter(fn (User $u): bool => filled($u->nip))
                         ->keyBy(fn (User $u): string => preg_replace('/\D+/', '', (string) $u->nip));
 
+                    $usersByName = $allUsers
+                        ->keyBy(fn (User $u): string => strtolower(trim((string) $u->name)));
+
                     $overwrite = (bool) ($data['overwrite'] ?? false);
+                    $autoCreateUser = (bool) ($data['auto_create_user'] ?? false);
                     $imported = 0;
                     $alreadyExists = 0;
                     $nipNotFound = 0;
@@ -118,13 +126,36 @@ class ListAbsensiHarians extends ListRecords
                             continue;
                         }
                         $nip = preg_replace('/\D+/', '', (string) ($row['nip'] ?? ''));
+                        $namaRaw = trim((string) ($row['nama'] ?? ''));
+                        $nama = strtolower($namaRaw);
                         $tanggal = trim((string) ($row['tanggal'] ?? ''));
-                        if ($nip === '' || $tanggal === '' || ! $usersByNip->has($nip)) {
+
+                        $user = ($nip !== '' && $usersByNip->has($nip))
+                            ? $usersByNip->get($nip)
+                            : ($nama !== '' && $usersByName->has($nama) ? $usersByName->get($nama) : null);
+
+                        if (! $user && $autoCreateUser && ($nip !== '' || $namaRaw !== '')) {
+                            $emailKey = $nip !== '' ? $nip : \Illuminate\Support\Str::slug($namaRaw, '.');
+                            $user = User::create([
+                                'name' => $namaRaw !== '' ? $namaRaw : "Pegawai {$nip}",
+                                'nip' => $nip !== '' ? $nip : null,
+                                'email' => "{$emailKey}@sakti.local",
+                                'password' => \Illuminate\Support\Facades\Hash::make($nip !== '' ? $nip : '12345678'),
+                                'aktif' => true,
+                            ]);
+                            $user->assignRole('pegawai');
+                            if ($nip !== '') {
+                                $usersByNip->put($nip, $user);
+                            }
+                            if ($nama !== '') {
+                                $usersByName->put($nama, $user);
+                            }
+                        }
+
+                        if ($tanggal === '' || ! $user) {
                             $nipNotFound++;
                             continue;
                         }
-
-                        $user = $usersByNip->get($nip);
                         $statusRaw = strtolower(trim((string) ($row['status'] ?? 'hadir')));
                         $status = match ($statusRaw) {
                             'dl', 'dinas luar', 'dinas_luar' => 'dinas_luar',
@@ -148,15 +179,11 @@ class ListAbsensiHarians extends ListRecords
 
                         $jamMasuk = $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null;
                         $jamPulang = $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null;
-                        if (in_array($status, ['hadir', 'terlambat', 'dinas_luar'], true)) {
-                            $jamMasuk = $jamMasuk ?: '07:30:00';
-                            $jamPulang = $jamPulang ?: '16:00:00';
-                        }
 
                         $payload = [
                             'status' => $status,
-                            'jam_masuk' => $jamMasuk,
-                            'jam_pulang' => $jamPulang,
+                            'jam_masuk' => $jamMasuk ?: null,
+                            'jam_pulang' => $jamPulang ?: null,
                             'keterangan' => $row['keterangan'] ?? 'Import dari Presency / AMOB',
                         ];
 
