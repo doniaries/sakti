@@ -87,6 +87,39 @@ class Riwayat extends Component
             'alpa' => $allBulanIni->filter(fn($a) => in_array($a->status?->value ?? $a->status, ['tidak_hadir', 'alpa']))->count(),
         ];
 
+        // Sinkronkan pengajuan izin/sakit/cuti yang disetujui jika belum tercatat di AbsensiHarian
+        $existingDates = $allBulanIni->map(fn ($a) => $a->tanggal?->format('Y-m-d'))->filter()->flip();
+        $startOfMonth = Carbon::create($this->tahun, $this->bulan, 1)->startOfDay();
+        $endOfMonth = $startOfMonth->copy()->endOfMonth()->endOfDay();
+
+        $approvedIzins = \App\Models\PengajuanIzin::with('jenisIzin:id,kategori')
+            ->where('user_id', $userId)
+            ->where('status', 'disetujui')
+            ->whereDate('tanggal_mulai', '<=', $endOfMonth)
+            ->whereDate('tanggal_selesai', '>=', $startOfMonth)
+            ->get();
+
+        foreach ($approvedIzins as $izin) {
+            $from = $izin->tanggal_mulai->copy()->max($startOfMonth);
+            $to = $izin->tanggal_selesai->copy()->min($endOfMonth);
+            foreach (\Carbon\CarbonPeriod::create($from, $to) as $date) {
+                if (\App\Models\HariLibur::isHariLibur($date)) {
+                    continue;
+                }
+                $key = $date->format('Y-m-d');
+                if ($existingDates->has($key)) {
+                    continue;
+                }
+                $existingDates->put($key, true);
+                if ($izin->jenisIzin?->kategori === 'cuti') {
+                    $rekap['cuti']++;
+                } else {
+                    $rekap['izin_sakit']++;
+                }
+                $rekap['total']++;
+            }
+        }
+
         // Query berdasarkan filter aktif
         $query = AbsensiHarian::where('user_id', $userId)
             ->whereMonth('tanggal', $this->bulan)
