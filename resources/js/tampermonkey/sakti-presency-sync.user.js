@@ -40,43 +40,60 @@
         ].join(';');
 
         panel.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <strong style="font-size:13px;color:#4f46e5;">SAKTI ↔ Presency Sync</strong>
                 <button type="button" id="sakti-toggle-btn" style="border:none;background:#f3f4f6;border-radius:4px;padding:2px 8px;cursor:pointer;">_</button>
             </div>
             <div id="sakti-panel-body">
-                <div style="margin-bottom:8px;">
-                    <label style="display:block;font-weight:600;margin-bottom:4px;">1. Pilih File JSON dari SAKTI</label>
-                    <input type="file" id="sakti-json-file" accept=".json,application/json" style="width:100%;font-size:11px;" />
-                    <div id="sakti-file-info" style="margin-top:4px;color:#6b7280;">Belum ada file dipilih.</div>
+                <div style="display:flex;gap:4px;margin-bottom:10px;background:#f3f4f6;padding:3px;border-radius:8px;">
+                    <button type="button" id="sakti-tab-import" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;background:#4f46e5;color:#fff;">SAKTI → Presency</button>
+                    <button type="button" id="sakti-tab-export" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;background:transparent;color:#4b5563;">Presency → SAKTI</button>
                 </div>
+
                 <div style="margin-bottom:8px;">
-                    <label style="display:block;font-weight:600;margin-bottom:4px;">2. Filter 1 NIP (Opsional untuk Uji Coba)</label>
+                    <label style="display:block;font-weight:600;margin-bottom:4px;">Filter 1 NIP (Opsional)</label>
                     <input type="text" id="sakti-filter-nip" placeholder="Contoh: 198204142002121003 (kosong = semua)" style="width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;" />
                 </div>
-                <div style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px;">
-                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                        <input type="checkbox" id="sakti-dry-run" checked />
-                        <span><b>Mode Simulasi (Dry Run)</b> — tidak menyimpan ke server</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                        <input type="checkbox" id="sakti-only-empty" checked />
-                        <span>Hanya isi sel yang masih kosong</span>
-                    </label>
+
+                <div id="sakti-pane-import">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-weight:600;margin-bottom:4px;">Pilih File JSON dari SAKTI</label>
+                        <input type="file" id="sakti-json-file" accept=".json,application/json" style="width:100%;font-size:11px;" />
+                        <div id="sakti-file-info" style="margin-top:4px;color:#6b7280;">Belum ada file dipilih.</div>
+                    </div>
+                    <div style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px;">
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" id="sakti-dry-run" checked />
+                            <span><b>Mode Simulasi (Dry Run)</b> — tidak menyimpan ke server</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" id="sakti-only-empty" checked />
+                            <span>Hanya isi sel yang masih kosong</span>
+                        </label>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-bottom:8px;">
+                        <button type="button" id="sakti-start-btn" disabled style="flex:1;background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;opacity:0.6;">Mulai Import ke Presency</button>
+                        <button type="button" id="sakti-stop-btn" disabled style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;opacity:0.6;">Stop</button>
+                    </div>
                 </div>
-                <div style="display:flex;gap:6px;margin-bottom:6px;">
-                    <button type="button" id="sakti-start-btn" disabled style="flex:1;background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;opacity:0.6;">Mulai Sync</button>
-                    <button type="button" id="sakti-stop-btn" disabled style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;opacity:0.6;">Stop</button>
+
+                <div id="sakti-pane-export" style="display:none;">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-weight:600;margin-bottom:4px;">Mode Export Data</label>
+                        <select id="sakti-export-mode" style="width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;margin-bottom:6px;">
+                            <option value="month">1 Bulan Penuh (Semua tanggal di tabel)</option>
+                            <option value="day">Per Hari (1 tanggal tertentu)</option>
+                        </select>
+                        <div id="sakti-export-date-wrap" style="display:none;">
+                            <input type="date" id="sakti-export-date" style="width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;" />
+                        </div>
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <button type="button" id="sakti-export-btn" style="width:100%;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;">Export Tabel → JSON (ke SAKTI)</button>
+                    </div>
                 </div>
-                <div style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px;">
-                    <label style="display:block;font-weight:600;margin-bottom:2px;">3. Filter Tanggal Export (Opsional)</label>
-                    <input type="date" id="sakti-export-date" style="width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;" />
-                    <div style="font-size:10px;color:#6b7280;">Kosongkan untuk export <b>1 bulan penuh</b> dari tabel.</div>
-                </div>
-                <div style="margin-bottom:8px;">
-                    <button type="button" id="sakti-export-btn" style="width:100%;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;">Export Tabel → JSON (ke SAKTI)</button>
-                </div>
-                <div id="sakti-log" style="max-height:160px;overflow-y:auto;background:#111827;color:#e5e7eb;padding:8px;border-radius:6px;font-family:monospace;font-size:11px;line-height:1.4;">Siap. Pilih file JSON export SAKTI atau klik Export Tabel → JSON.</div>
+
+                <div id="sakti-log" style="max-height:150px;overflow-y:auto;background:#111827;color:#e5e7eb;padding:8px;border-radius:6px;font-family:monospace;font-size:11px;line-height:1.4;">Siap. Pilih tab SAKTI → Presency (Import) atau Presency → SAKTI (Export).</div>
             </div>
         `;
 
@@ -85,6 +102,33 @@
         const bodyEl = document.getElementById('sakti-panel-body');
         document.getElementById('sakti-toggle-btn').addEventListener('click', () => {
             bodyEl.style.display = bodyEl.style.display === 'none' ? 'block' : 'none';
+        });
+
+        const tabImport = document.getElementById('sakti-tab-import');
+        const tabExport = document.getElementById('sakti-tab-export');
+        const paneImport = document.getElementById('sakti-pane-import');
+        const paneExport = document.getElementById('sakti-pane-export');
+
+        tabImport.addEventListener('click', () => {
+            paneImport.style.display = 'block';
+            paneExport.style.display = 'none';
+            tabImport.style.background = '#4f46e5';
+            tabImport.style.color = '#fff';
+            tabExport.style.background = 'transparent';
+            tabExport.style.color = '#4b5563';
+        });
+
+        tabExport.addEventListener('click', () => {
+            paneImport.style.display = 'none';
+            paneExport.style.display = 'block';
+            tabExport.style.background = '#059669';
+            tabExport.style.color = '#fff';
+            tabImport.style.background = 'transparent';
+            tabImport.style.color = '#4b5563';
+        });
+
+        document.getElementById('sakti-export-mode').addEventListener('change', (e) => {
+            document.getElementById('sakti-export-date-wrap').style.display = e.target.value === 'day' ? 'block' : 'none';
         });
 
         document.getElementById('sakti-json-file').addEventListener('change', handleFileSelect);
@@ -119,7 +163,8 @@
 
     function exportTableToJson() {
         const filterNip = normalizeNip(document.getElementById('sakti-filter-nip').value);
-        const filterDate = document.getElementById('sakti-export-date').value.trim();
+        const exportMode = document.getElementById('sakti-export-mode').value;
+        const filterDate = exportMode === 'day' ? document.getElementById('sakti-export-date').value.trim() : '';
         const rows = document.querySelectorAll('table.table tbody tr');
         if (rows.length === 0) {
             log('Tabel absensi belum dimuat! Pilih Tahun & Bulan lalu klik Masuk dulu.');
