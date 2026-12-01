@@ -1,13 +1,33 @@
     <!-- 5. RIWAYAT ABSEN 7 HARI -->
-    <section
+    @php
+        $isPimpinanAbsen = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'ppk', 'pptk']) ?? false;
+    @endphp
+    <section x-data="{ riwayatTab: 'saya' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between gap-2 mb-2">
             <h2 class="text-xs font-extrabold text-zinc-900 dark:text-white">Riwayat Absen</h2>
-            <a href="{{ route('mobile.riwayat') }}" wire:navigate
-                class="text-[13px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
-                Lihat Semua &rarr;
-            </a>
+            <div class="flex items-center gap-2">
+                @if ($isPimpinanAbsen)
+                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 text-[11px] font-bold">
+                        <button type="button" @click="riwayatTab = 'saya'"
+                            :class="riwayatTab === 'saya' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                            class="px-2 py-0.5 rounded-md transition cursor-pointer">
+                            Saya
+                        </button>
+                        <button type="button" @click="riwayatTab = 'semua'"
+                            :class="riwayatTab === 'semua' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                            class="px-2 py-0.5 rounded-md transition cursor-pointer">
+                            Semua Pegawai
+                        </button>
+                    </div>
+                @endif
+                <a href="{{ route('mobile.riwayat') }}" wire:navigate
+                    class="text-[13px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                    Lihat Semua &rarr;
+                </a>
+            </div>
         </div>
+        <div x-show="riwayatTab === 'saya'">
         <x-mobile.scroll-list maxHeight="max-h-[260px]">
             <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach ($riwayat7Hari as $item)
@@ -49,5 +69,78 @@
                 @endforeach
             </ul>
         </x-mobile.scroll-list>
+        </div>
+
+        @if ($isPimpinanAbsen)
+            @php
+                $allPegawaiToday = \App\Models\User::query()
+                    ->bukanSuperAdmin()
+                    ->where('aktif', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name']);
+
+                $absenTodayMap = \App\Models\AbsensiHarian::query()
+                    ->whereDate('tanggal', today())
+                    ->get(['user_id', 'status', 'jam_masuk_aktual', 'jam_pulang_aktual'])
+                    ->keyBy('user_id');
+
+                $sumHadir = 0;
+                $sumTelat = 0;
+                $sumIzin = 0;
+                $sumBelum = 0;
+
+                foreach ($allPegawaiToday as $pgw) {
+                    $ab = $absenTodayMap->get($pgw->id);
+                    $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
+                    if ($stVal === 'hadir') {
+                        $sumHadir++;
+                    } elseif ($stVal === 'terlambat') {
+                        $sumTelat++;
+                    } elseif (in_array($stVal, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true)) {
+                        $sumIzin++;
+                    } else {
+                        $sumBelum++;
+                    }
+                }
+            @endphp
+            <div x-show="riwayatTab === 'semua'" x-cloak>
+                <div class="flex flex-wrap items-center gap-1.5 mb-2 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Hadir: {{ $sumHadir }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Telat: {{ $sumTelat }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">Izin/Cuti: {{ $sumIzin }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Belum: {{ $sumBelum }}</span>
+                </div>
+                <x-mobile.scroll-list maxHeight="max-h-[260px]">
+                    <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                        @foreach ($allPegawaiToday as $pgw)
+                            @php
+                                $ab = $absenTodayMap->get($pgw->id);
+                                $rawSt = $ab?->status ?? null;
+                                $st = $rawSt instanceof \BackedEnum ? (string) $rawSt->value : (string) ($rawSt ?? '');
+                                $stLabel = $rawSt instanceof \Filament\Support\Contracts\HasLabel
+                                    ? (string) $rawSt->getLabel()
+                                    : ($st !== '' ? ucfirst(str_replace('_', ' ', $st)) : 'Belum ada');
+                                $badgeClass = match ($st) {
+                                    'hadir' => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                                    'terlambat' => 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                                    'izin', 'sakit', 'cuti', 'dinas_luar', 'dl' => 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+                                    'alpha', 'tidak_hadir' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+                                    default => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500',
+                                };
+                                $jamMasuk = $ab?->jam_masuk_aktual ? \Illuminate\Support\Str::substr((string) $ab->jam_masuk_aktual, 0, 5) : '--:--';
+                                $jamPulang = $ab?->jam_pulang_aktual ? \Illuminate\Support\Str::substr((string) $ab->jam_pulang_aktual, 0, 5) : '--:--';
+                            @endphp
+                            <li class="py-2 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate">{{ $pgw->name }}</span>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="font-mono text-[11px] text-zinc-500">{{ $jamMasuk }} - {{ $jamPulang }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $badgeClass }}">{{ $stLabel }}</span>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-mobile.scroll-list>
+            </div>
+        @endif
     </section>
 
