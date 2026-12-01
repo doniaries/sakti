@@ -479,9 +479,10 @@
                                     @if (($item['count'] ?? 0) > 0)
                                         @php
                                             $isTotalCountBadge = in_array($item['module'] ?? '', ['pegawai', 'bank_aktivitas'], true);
+                                            $canBlinkBadge = in_array($item['module'] ?? '', ['agenda', 'persetujuan', 'surat_tugas', 'izin'], true);
                                         @endphp
                                         <span
-                                            :class="{ 'animate-pulse': !@js($isTotalCountBadge) && isUnseen }"
+                                            :class="{ 'animate-pulse': @js($canBlinkBadge) && isUnseen }"
                                             class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
                                             {{ $item['count'] > 99 ? '99+' : $item['count'] }}
                                         </span>
