@@ -114,9 +114,12 @@
                     );
                     ctx.restore();
                     const dataUrl = out.toDataURL('image/jpeg', 0.9);
-                    await $wire.saveCroppedAvatar(dataUrl);
-                    this.saving = false;
-                    this.cropOpen = false;
+                    try {
+                        await $wire.saveCroppedAvatar(dataUrl);
+                        this.cropOpen = false;
+                    } finally {
+                        this.saving = false;
+                    }
                 },
                 previewOpen: false
             }">
