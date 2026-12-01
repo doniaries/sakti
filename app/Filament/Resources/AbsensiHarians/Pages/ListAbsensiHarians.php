@@ -146,10 +146,17 @@ class ListAbsensiHarians extends ListRecords
                             continue;
                         }
 
+                        $jamMasuk = $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null;
+                        $jamPulang = $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null;
+                        if (in_array($status, ['hadir', 'terlambat', 'dinas_luar'], true)) {
+                            $jamMasuk = $jamMasuk ?: '07:30:00';
+                            $jamPulang = $jamPulang ?: '16:00:00';
+                        }
+
                         $payload = [
                             'status' => $status,
-                            'jam_masuk' => $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null,
-                            'jam_pulang' => $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null,
+                            'jam_masuk' => $jamMasuk,
+                            'jam_pulang' => $jamPulang,
                             'keterangan' => $row['keterangan'] ?? 'Import dari Presency / AMOB',
                         ];
 
