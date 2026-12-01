@@ -10,6 +10,7 @@ use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -54,21 +55,30 @@ class ListAbsensiHarians extends ListRecords
                     FileUpload::make('file_json')
                         ->label('File JSON Absensi')
                         ->acceptedFileTypes(['application/json', 'text/plain', '.json'])
-                        ->storeFiles(false)
-                        ->required(),
+                        ->storeFiles(false),
+                    Textarea::make('json_text')
+                        ->label('Atau Paste JSON Langsung')
+                        ->rows(4)
+                        ->placeholder('{"records": [{"nip": "...", "tanggal": "2026-12-01", "status": "hadir"}]}'),
                     Toggle::make('overwrite')
                         ->label('Timpa data absensi yang sudah ada di SAKTI')
                         ->default(false),
                 ])
                 ->action(function (array $data): void {
                     $file = $data['file_json'] ?? null;
-                    if (! $file) {
+                    $jsonText = trim((string) ($data['json_text'] ?? ''));
+
+                    if (! $file && $jsonText === '') {
+                        Notification::make()
+                            ->title('Pilih file JSON atau paste teks JSON terlebih dahulu')
+                            ->warning()
+                            ->send();
                         return;
                     }
 
-                    $raw = is_string($file)
-                        ? @file_get_contents($file)
-                        : @file_get_contents($file->getRealPath());
+                    $raw = $jsonText !== ''
+                        ? $jsonText
+                        : (is_string($file) ? @file_get_contents($file) : @file_get_contents($file->getRealPath()));
 
                     $decoded = json_decode((string) $raw, true);
                     if (! is_array($decoded)) {
