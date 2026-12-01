@@ -120,11 +120,18 @@ class Absensi extends Component
             $bypass
         );
 
+        $isSuccess = (bool) ($result['success'] ?? false);
+        $message = (string) ($result['message'] ?? '');
+        if ($isSuccess) {
+            $message = trim($message . ' Anda dapat mematikan GPS untuk menghemat baterai.');
+            $this->dispatch('absensi-berhasil');
+        }
+
         $this->dispatch('notify', [
-            'type' => $result['type'] ?? ($result['success'] ? 'success' : 'error'),
+            'type' => $result['type'] ?? ($isSuccess ? 'success' : 'error'),
             'title' => $result['title'] ?? 'Presensi Kehadiran',
-            'message' => $result['message'] ?? '',
-            'show_user' => (bool) ($result['success'] ?? false),
+            'message' => $message,
+            'show_user' => $isSuccess,
         ]);
     }
 
