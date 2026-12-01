@@ -444,7 +444,7 @@ class Dashboard extends Component
                 'agenda' => \App\Models\AgendaKegiatan::query()
                     ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kadis']), fn ($q) => $q->where(fn ($sub) => $sub->whereHas('disposisis', fn ($d) => $d->where('user_id', $user->id))->orWhere('created_by', $user->id)))
                     ->count(),
-                'pegawai' => \Illuminate\Support\Facades\Cache::remember('mobile.dashboard.pegawai_count', 300, fn () => User::query()->bukanSuperAdmin()->where('aktif', true)->count()),
+                'pegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->count(),
                 'persetujuan' => $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'admin_keuangan', 'kabid', 'pptk', 'ppk', 'pa'])
                     ? Persetujuan::countPendingForUser($user)
                     : 0,
