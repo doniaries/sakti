@@ -157,7 +157,9 @@ class UserInfolist
                                             if ($depan !== '' && ! str_starts_with($namaLower, mb_strtolower($depan, 'UTF-8'))) {
                                                 $nama = "{$depan} {$nama}";
                                             }
-                                            if ($belakang !== '' && ! str_contains($namaLower, mb_strtolower($belakang, 'UTF-8'))) {
+                                            $normNama = preg_replace('/[^a-z0-9]/', '', $namaLower) ?? '';
+                                            $normBelakang = preg_replace('/[^a-z0-9]/', '', mb_strtolower($belakang, 'UTF-8')) ?? '';
+                                            if ($belakang !== '' && $normBelakang !== '' && ! str_contains($normNama, $normBelakang)) {
                                                 $nama = "{$nama}, {$belakang}";
                                             }
 

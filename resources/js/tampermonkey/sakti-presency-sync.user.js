@@ -228,7 +228,7 @@
                 if (idxTanggal === -1 || idxNama === -1) return;
 
                 tbl.querySelectorAll('tbody tr').forEach((tr) => {
-                    const tds = tr.querySelectorAll('td');
+                    const tds = tr.querySelectorAll('th, td');
                     if (tds.length <= Math.max(idxTanggal, idxNama)) return;
 
                     const rawTgl = tds[idxTanggal].textContent.replace(/\s+/g, '');
