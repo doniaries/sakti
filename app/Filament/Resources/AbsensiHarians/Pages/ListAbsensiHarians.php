@@ -112,14 +112,23 @@ class ListAbsensiHarians extends ListRecords
                         ->filter(fn (User $u): bool => filled($u->nip))
                         ->keyBy(fn (User $u): string => preg_replace('/\D+/', '', (string) $u->nip));
 
+                    $normalizeName = static function (string $val): string {
+                        $base = strtolower(trim(explode(',', $val)[0] ?? $val));
+                        return preg_replace('/[^a-z0-9]/', '', $base) ?? '';
+                    };
+
                     $usersByName = $allUsers
                         ->keyBy(fn (User $u): string => strtolower(trim((string) $u->name)));
+
+                    $usersByBaseName = $allUsers
+                        ->keyBy(fn (User $u): string => $normalizeName((string) $u->name));
 
                     $overwrite = (bool) ($data['overwrite'] ?? false);
                     $autoCreateUser = (bool) ($data['auto_create_user'] ?? false);
                     $imported = 0;
                     $alreadyExists = 0;
                     $nipNotFound = 0;
+                    $unmatchedList = [];
 
                     foreach ($rows as $row) {
                         if (! is_array($row)) {
@@ -128,11 +137,14 @@ class ListAbsensiHarians extends ListRecords
                         $nip = preg_replace('/\D+/', '', (string) ($row['nip'] ?? ''));
                         $namaRaw = trim((string) ($row['nama'] ?? ''));
                         $nama = strtolower($namaRaw);
+                        $namaBase = $normalizeName($namaRaw);
                         $tanggal = trim((string) ($row['tanggal'] ?? ''));
 
                         $user = ($nip !== '' && $usersByNip->has($nip))
                             ? $usersByNip->get($nip)
-                            : ($nama !== '' && $usersByName->has($nama) ? $usersByName->get($nama) : null);
+                            : ($nama !== '' && $usersByName->has($nama)
+                                ? $usersByName->get($nama)
+                                : ($namaBase !== '' && $usersByBaseName->has($namaBase) ? $usersByBaseName->get($namaBase) : null));
 
                         if (! $user && $autoCreateUser && ($nip !== '' || $namaRaw !== '')) {
                             $emailKey = $nip !== '' ? $nip : \Illuminate\Support\Str::slug($namaRaw, '.');
@@ -154,6 +166,8 @@ class ListAbsensiHarians extends ListRecords
 
                         if ($tanggal === '' || ! $user) {
                             $nipNotFound++;
+                            $label = trim(($namaRaw ?: '-') . ($nip !== '' ? " ({$nip})" : ''));
+                            $unmatchedList[$label] = true;
                             continue;
                         }
                         $statusRaw = strtolower(trim((string) ($row['status'] ?? 'hadir')));
@@ -198,10 +212,16 @@ class ListAbsensiHarians extends ListRecords
                         $imported++;
                     }
 
-                    Notification::make()
-                        ->title("Import Selesai: {$imported} masuk | {$alreadyExists} sudah ada | {$nipNotFound} NIP tidak ditemukan.")
-                        ->success()
-                        ->send();
+                    $notif = Notification::make()
+                        ->title("Import Selesai: {$imported} masuk | {$alreadyExists} sudah ada | {$nipNotFound} tidak ditemukan.")
+                        ->success();
+
+                    if (! empty($unmatchedList)) {
+                        $names = array_slice(array_keys($unmatchedList), 0, 15);
+                        $notif->body('Tidak cocok: ' . implode(', ', $names) . (count($unmatchedList) > 15 ? ' ...' : ''));
+                    }
+
+                    $notif->send();
                 }),
             Action::make('exportPresencySync')
                 ->label('Export Sync Presency (JSON)')
