@@ -54,6 +54,15 @@
             <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none">
             </div>
 
+            <!-- Top Brand Bar: Logo SAKTI + Kepanjangan -->
+            <div class="flex items-center gap-2.5 mb-3 relative z-10">
+                <img src="{{ asset('images/logo-instansi.png') }}" alt="SAKTI" class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg object-contain shrink-0 bg-white/10 p-0.5">
+                <div class="min-w-0">
+                    <div class="text-[11px] sm:text-xs font-extrabold tracking-wide text-white leading-tight">SAKTI</div>
+                    <div class="text-[10px] sm:text-[11px] text-sky-200/90 font-medium leading-tight truncate">Sistem Administrasi Kinerja Terintegrasi</div>
+                </div>
+            </div>
+
             <!-- Row 1: Avatar + Sapaan + Bell -->
             <div class="flex items-center justify-between gap-3 relative z-10">
                 <div class="flex items-center gap-3 min-w-0">
@@ -292,13 +301,13 @@
             </div>
 
             <!-- Row 2: Jam Live & Status Masuk/Pulang -->
-            <div class="mt-5 flex items-center justify-between gap-3 relative z-10">
-                <div class="min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:text-center">
-                    <div class="text-[13px] text-sky-100 font-medium">{{ now()->translatedFormat('l, d M Y') }}</div>
-                    <div class="flex items-baseline gap-1 font-mono mt-0.5 md:justify-center">
-                        <span x-text="jam" class="text-3xl font-black tracking-tight">--:--</span>
-                        <span x-text="':' + detik" class="text-sm font-bold text-sky-200"></span>
-                        <span class="text-xs font-bold text-sky-200 ml-0.5">WIB</span>
+            <div class="mt-3 md:mt-1 flex items-center justify-between gap-3 relative z-10">
+                <div class="min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:-top-4 md:text-center bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-2 shadow-lg shadow-sky-950/15">
+                    <div class="text-[12px] text-sky-100/90 font-semibold tracking-wide">{{ now()->translatedFormat('l, d M Y') }}</div>
+                    <div class="flex items-baseline gap-1 font-sans tabular-nums mt-0.5 md:justify-center">
+                        <span x-text="jam" class="text-3xl font-bold tracking-tight leading-none text-white drop-shadow-xs">--:--</span>
+                        <span x-text="':' + detik" class="text-sm font-semibold text-sky-100/90"></span>
+                        <span class="text-[11px] font-semibold text-sky-200/90 ml-0.5">WIB</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 pl-3.5 border-l border-white/25 text-right shrink-0">
@@ -609,6 +618,10 @@
         }
     @endphp
     <section x-data="{ activeStatKey: null }" class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1 px-0.5">
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Ringkasan Absensi Hari Ini</span>
+            <span class="text-[11px] text-slate-400">Ketuk kartu untuk lihat pegawai</span>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
             @foreach ($statGroups as $key => $grp)
                 <button type="button" @click="activeStatKey = '{{ $key }}'"
