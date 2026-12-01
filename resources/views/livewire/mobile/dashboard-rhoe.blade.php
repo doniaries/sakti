@@ -542,7 +542,7 @@
             $dashMissing = [];
         }
     @endphp
-    @if ($dashUser && $dashPct < 100)
+    @if ($dashUser)
         <a href="{{ route('mobile.profil') }}" wire:navigate
             class="block rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs hover:border-sky-300 active:scale-[0.99] transition">
             <div class="flex items-center justify-between gap-2 mb-2">
