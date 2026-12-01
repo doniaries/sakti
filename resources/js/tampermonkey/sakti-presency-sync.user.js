@@ -68,6 +68,11 @@
                     <button type="button" id="sakti-start-btn" disabled style="flex:1;background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;opacity:0.6;">Mulai Sync</button>
                     <button type="button" id="sakti-stop-btn" disabled style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;opacity:0.6;">Stop</button>
                 </div>
+                <div style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px;">
+                    <label style="display:block;font-weight:600;margin-bottom:2px;">3. Filter Tanggal Export (Opsional)</label>
+                    <input type="date" id="sakti-export-date" style="width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;" />
+                    <div style="font-size:10px;color:#6b7280;">Kosongkan untuk export <b>1 bulan penuh</b> dari tabel.</div>
+                </div>
                 <div style="margin-bottom:8px;">
                     <button type="button" id="sakti-export-btn" style="width:100%;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;">Export Tabel → JSON (ke SAKTI)</button>
                 </div>
@@ -114,6 +119,7 @@
 
     function exportTableToJson() {
         const filterNip = normalizeNip(document.getElementById('sakti-filter-nip').value);
+        const filterDate = document.getElementById('sakti-export-date').value.trim();
         const rows = document.querySelectorAll('table.table tbody tr');
         if (rows.length === 0) {
             log('Tabel absensi belum dimuat! Pilih Tahun & Bulan lalu klik Masuk dulu.');
@@ -131,6 +137,7 @@
 
             tr.querySelectorAll('td.modal-ambil-absen').forEach((td) => {
                 const tanggal = td.getAttribute('tanggal');
+                if (filterDate && tanggal !== filterDate) return;
                 const cellText = td.textContent.trim();
                 const status = mapPresencyStatus(cellText);
                 if (!tanggal || !status) return;
