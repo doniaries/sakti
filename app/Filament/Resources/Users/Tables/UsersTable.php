@@ -334,14 +334,7 @@ class UsersTable
                     ->type('number')
                     ->rules(['required', 'integer', 'min:0', 'max:365'])
                     ->disabled(fn(): bool => ! (Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false))
-                    ->sortable()
-                    ->afterStateUpdated(function (\App\Models\User $record, $state): void {
-                        Notification::make()
-                            ->title('Kuota Cuti Tahunan Diperbarui')
-                            ->body("Kuota cuti {$record->name} ditetapkan menjadi " . (int) $state . ' hari.')
-                            ->success()
-                            ->send();
-                    }),
+                    ->sortable(),
                 \Filament\Tables\Columns\TextColumn::make('kelengkapan_data')
                     ->label('Kelengkapan')
                     ->badge()
