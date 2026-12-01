@@ -329,43 +329,19 @@ class UsersTable
                     ->sortable(),
                 self::roleToggleColumn('akses_kepegawaian', 'Kelola Absensi & Kepegawaian', 'admin_kepegawaian'),
                 self::roleToggleColumn('akses_keuangan', 'Kelola Keuangan', 'admin_keuangan'),
-                \Filament\Tables\Columns\TextColumn::make('kuota_cuti')
-                    ->label('Cuti Tahunan')
-                    ->badge()
-                    ->color('info')
-                    ->icon('heroicon-m-pencil-square')
-                    ->formatStateUsing(fn($state): string => (int) ($state ?? 12) . ' Hari')
-                    ->tooltip('Klik untuk input / ubah jumlah cuti tahunan (rekap manual)')
+                \Filament\Tables\Columns\TextInputColumn::make('kuota_cuti')
+                    ->label('Cuti Tahunan (Hari)')
+                    ->type('number')
+                    ->rules(['required', 'integer', 'min:0', 'max:365'])
+                    ->disabled(fn(): bool => ! (Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false))
                     ->sortable()
-                    ->action(
-                        Action::make('ubah_kuota_cuti')
-                            ->label('Ubah Kuota Cuti Tahunan')
-                            ->modalHeading(fn(\App\Models\User $record): string => "Kuota Cuti Tahunan: {$record->name}")
-                            ->modalDescription('Input manual jumlah kuota cuti tahunan berdasarkan rekapitulasi kepegawaian.')
-                            ->modalWidth('md')
-                            ->modalSubmitActionLabel('Simpan Kuota Cuti')
-                            ->visible(fn(): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
-                            ->fillForm(fn(\App\Models\User $record): array => ['kuota_cuti' => (int) ($record->kuota_cuti ?? 12)])
-                            ->form([
-                                \Filament\Forms\Components\TextInput::make('kuota_cuti')
-                                    ->label('Jumlah Cuti Tahunan (Hari)')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->maxValue(365)
-                                    ->suffix('Hari')
-                                    ->required(),
-                            ])
-                            ->action(function (\App\Models\User $record, array $data): void {
-                                $kuota = (int) $data['kuota_cuti'];
-                                $record->update(['kuota_cuti' => $kuota]);
-
-                                Notification::make()
-                                    ->title('Kuota Cuti Tahunan Diperbarui')
-                                    ->body("Kuota cuti {$record->name} ditetapkan menjadi {$kuota} hari.")
-                                    ->success()
-                                    ->send();
-                            })
-                    ),
+                    ->afterStateUpdated(function (\App\Models\User $record, $state): void {
+                        Notification::make()
+                            ->title('Kuota Cuti Tahunan Diperbarui')
+                            ->body("Kuota cuti {$record->name} ditetapkan menjadi " . (int) $state . ' hari.')
+                            ->success()
+                            ->send();
+                    }),
                 \Filament\Tables\Columns\TextColumn::make('kelengkapan_data')
                     ->label('Kelengkapan')
                     ->badge()
