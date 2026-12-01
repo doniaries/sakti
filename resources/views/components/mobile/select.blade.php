@@ -1,7 +1,9 @@
 @props([
     'options' => [],
+    'groups' => [],
     'placeholder' => '-- Pilih --',
     'searchable' => null,
+    'inline' => false,
     'value' => null,
     'title' => null,
     'emptyLabel' => null,
