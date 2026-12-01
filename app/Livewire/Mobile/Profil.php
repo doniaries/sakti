@@ -881,6 +881,70 @@ class Profil extends Component
         return redirect()->route('mobile.login');
     }
 
+    public string $buka_absen_masuk = '06:00';
+    public string $jam_masuk = '07:30';
+    public string $jam_masuk_jumat = '07:30';
+    public string $tutup_absen_masuk = '10:30';
+    public int $toleransi_terlambat = 0;
+    public string $jam_pulang = '16:00';
+    public string $jam_pulang_jumat = '16:30';
+    public string $tutup_absen_pulang = '23:59';
+
+    public function loadJamAbsensi(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']), 403);
+
+        $jadwal = \App\Models\JadwalKerja::query()->where('is_default', true)->first();
+        if ($jadwal) {
+            $this->buka_absen_masuk = substr((string) ($jadwal->buka_absen_masuk ?? '06:00'), 0, 5);
+            $this->jam_masuk = substr((string) ($jadwal->jam_masuk ?? '07:30'), 0, 5);
+            $this->jam_masuk_jumat = substr((string) ($jadwal->jam_masuk_jumat ?? '07:30'), 0, 5);
+            $this->tutup_absen_masuk = substr((string) ($jadwal->tutup_absen_masuk ?? '10:30'), 0, 5);
+            $this->toleransi_terlambat = (int) ($jadwal->toleransi_terlambat ?? 0);
+            $this->jam_pulang = substr((string) ($jadwal->jam_pulang ?? '16:00'), 0, 5);
+            $this->jam_pulang_jumat = substr((string) ($jadwal->jam_pulang_jumat ?? '16:30'), 0, 5);
+            $this->tutup_absen_pulang = substr((string) ($jadwal->tutup_absen_pulang ?? '23:59'), 0, 5);
+        }
+    }
+
+    public function saveJamAbsensi(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']), 403);
+
+        $validated = $this->validate([
+            'buka_absen_masuk' => 'required|date_format:H:i',
+            'jam_masuk' => 'required|date_format:H:i',
+            'jam_masuk_jumat' => 'required|date_format:H:i',
+            'tutup_absen_masuk' => 'required|date_format:H:i',
+            'toleransi_terlambat' => 'required|integer|min:0|max:180',
+            'jam_pulang' => 'required|date_format:H:i',
+            'jam_pulang_jumat' => 'required|date_format:H:i',
+            'tutup_absen_pulang' => 'required|date_format:H:i',
+        ]);
+
+        \App\Models\JadwalKerja::query()->where('is_default', true)->update([
+            'buka_absen_masuk' => $validated['buka_absen_masuk'] . ':00',
+            'jam_masuk' => $validated['jam_masuk'] . ':00',
+            'jam_masuk_jumat' => $validated['jam_masuk_jumat'] . ':00',
+            'tutup_absen_masuk' => $validated['tutup_absen_masuk'] . ':00',
+            'toleransi_terlambat' => (int) $validated['toleransi_terlambat'],
+            'jam_pulang' => $validated['jam_pulang'] . ':00',
+            'jam_pulang_jumat' => $validated['jam_pulang_jumat'] . ':00',
+            'tutup_absen_pulang' => $validated['tutup_absen_pulang'] . ':00',
+        ]);
+
+        $this->dispatch('close-jam-absensi-modal');
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Jam Absensi Disimpan',
+            'message' => 'Pengaturan jam masuk, pulang, dan tutup absen berhasil diperbarui.',
+        ]);
+    }
+
     public function render()
     {
         /** @var User $user */
