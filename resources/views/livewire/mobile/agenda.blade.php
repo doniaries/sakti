@@ -238,6 +238,7 @@
         </template>
     </div>
     <template x-if="detailItem">
+        @include('livewire.mobile.agenda.modals.detail-agenda')
     </template>
 
     <div x-data="{ open: false, agendaId: null, agendaTitle: '' }"
