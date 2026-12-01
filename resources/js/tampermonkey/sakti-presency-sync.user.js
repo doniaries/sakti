@@ -4,6 +4,7 @@
 // @version      1.1.0
 // @description  Sinkronisasi dua arah data absensi antara SAKTI dan halaman ambil-absen.asp Presency Kominfo Sijunjung.
 // @match        https://absensi.sijunjung.go.id/ambil-absen.asp*
+// @match        https://absensi.sijunjung.go.id/rekapitulasi.asp*
 // @match        https://absensi.sijunjung.go.id/*
 // @grant        none
 // ==/UserScript==
@@ -206,7 +207,7 @@
             // Mode 2: Halaman Laporan Absensi (kolom: No | Tanggal | Nama | OPD | Set Masuk | Masuk | Set Pulang | Pulang | Keterangan)
             const tables = document.querySelectorAll('table');
             tables.forEach((tbl) => {
-                const headers = Array.from(tbl.querySelectorAll('thead th, tr:first-child th')).map((th) => th.textContent.trim().toLowerCase());
+                const headers = Array.from(tbl.querySelectorAll('thead th, tr:first-child th, tr:first-child td')).map((th) => th.textContent.replace(/\s+/g, ' ').trim().toLowerCase());
                 const idxTanggal = headers.findIndex((h) => h === 'tanggal');
                 const idxNama = headers.findIndex((h) => h === 'nama');
                 const idxMasuk = headers.findIndex((h) => h === 'masuk');
@@ -219,7 +220,7 @@
                     const tds = tr.querySelectorAll('td');
                     if (tds.length <= Math.max(idxTanggal, idxNama)) return;
 
-                    const rawTgl = tds[idxTanggal].textContent.trim();
+                    const rawTgl = tds[idxTanggal].textContent.replace(/\s+/g, '');
                     const tglMatch = rawTgl.match(/\d{4}-\d{2}-\d{2}/);
                     const tanggal = tglMatch ? tglMatch[0] : '';
                     if (!tanggal || (filterDate && tanggal !== filterDate)) return;
