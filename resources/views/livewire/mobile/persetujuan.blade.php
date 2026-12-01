@@ -67,7 +67,7 @@
             @forelse ($izinList as $item)
                 <x-mobile.approval-card
                     wire:key="izin-{{ $item->id }}"
-                    :title="$item->user?->name ?? 'Pegawai'"
+                    :title="($item->user?->name ?? 'Pegawai') . ($item->user?->bidang?->nama ? ' • ' . $item->user->bidang->nama : '')"
                     :subtitle="($item->jenisIzin?->nama ?? 'Izin/Cuti') . ' • ' . $item->jumlah_hari . ' hari'"
                     :date="$item->tanggal_mulai?->format('d/m/Y')"
                     :summary="$item->alasan">

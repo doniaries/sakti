@@ -362,7 +362,7 @@ class Persetujuan extends Component
         $stEnabled = PengaturanAplikasi::isModuleEnabled('surat_tugas');
 
         $izinList = $izinEnabled
-            ? PengajuanIzin::with(['user', 'jenisIzin'])
+            ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
                 ->where('status', 'menunggu')
                 ->when(! $isGlobalApprover && $user, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
                 ->latest()
@@ -449,7 +449,7 @@ class Persetujuan extends Component
         return view('livewire.mobile.persetujuan', [
             'izinList' => $izinList,
             'recentIzinList' => $izinEnabled
-                ? PengajuanIzin::with(['user', 'jenisIzin'])
+                ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
                     ->whereIn('status', ['disetujui', 'ditolak'])
                     ->whereDate('updated_at', today())
                     ->latest('updated_at')
