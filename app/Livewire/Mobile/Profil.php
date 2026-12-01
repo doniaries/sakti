@@ -544,6 +544,37 @@ class Profil extends Component
         }
     }
 
+    public function updatedGolFileSk(): void
+    {
+        $this->validatePdfUpload('gol_file_sk');
+    }
+
+    public function updatedJabFileSk(): void
+    {
+        $this->validatePdfUpload('jab_file_sk');
+    }
+
+    public function updatedPendFileIjazah(): void
+    {
+        $this->validatePdfUpload('pend_file_ijazah');
+    }
+
+    private function validatePdfUpload(string $field): void
+    {
+        try {
+            $this->validateOnly($field, [
+                $field => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            ], [
+                "{$field}.max" => 'Ukuran file melebihi batas maksimal 2 MB. Silakan kompres file PDF terlebih dahulu sebelum mengunggah.',
+                "{$field}.mimes" => 'Format file harus berupa PDF.',
+                "{$field}.uploaded" => 'File gagal diunggah. Pastikan ukuran file maksimal 2 MB (kompres terlebih dahulu jika lebih besar).',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->{$field} = null;
+            throw $e;
+        }
+    }
+
     public function save()
     {
         /** @var User $freshUser */
@@ -602,6 +633,7 @@ class Profil extends Component
         ];
 
         if ($this->gol_file_sk) {
+            $this->validatePdfUpload('gol_file_sk');
             $path = $this->gol_file_sk->store('riwayat-golongan/sk', 'public');
             $payload['file_sk_golongan'] = $path;
 
@@ -621,13 +653,24 @@ class Profil extends Component
 
         $existing = $this->editingGolonganId
             ? RiwayatGolongan::where('user_id', $freshUser->id)->find($this->editingGolonganId)
-            : null;
+            : RiwayatGolongan::where('user_id', $freshUser->id)
+                ->where('pangkat_golongan', $payload['pangkat_golongan'])
+                ->where('nomor_sk', $payload['nomor_sk'])
+                ->where('tmt_golongan', $payload['tmt_golongan'])
+                ->first();
 
         if ($existing) {
             $existing->update($payload);
         } else {
             RiwayatGolongan::create($payload + ['user_id' => $freshUser->id]);
         }
+
+        $this->editingGolonganId = null;
+        $this->gol_pangkat_golongan = '';
+        $this->gol_nomor_sk = '';
+        $this->gol_tanggal_sk = '';
+        $this->gol_tmt_golongan = '';
+        $this->gol_is_terakhir = false;
     }
 
     private function saveJabatan(User $freshUser): void
@@ -661,19 +704,33 @@ class Profil extends Component
         ];
 
         if ($this->jab_file_sk) {
+            $this->validatePdfUpload('jab_file_sk');
             $payload['file_sk_jabatan'] = $this->jab_file_sk->store('riwayat-jabatan/sk', 'public');
             $this->jab_file_sk = null;
         }
 
         $existing = $this->editingJabatanId
             ? RiwayatJabatan::where('user_id', $freshUser->id)->find($this->editingJabatanId)
-            : null;
+            : RiwayatJabatan::where('user_id', $freshUser->id)
+                ->where('nama_jabatan', $payload['nama_jabatan'])
+                ->where('nomor_sk', $payload['nomor_sk'])
+                ->where('tmt_jabatan', $payload['tmt_jabatan'])
+                ->first();
 
         if ($existing) {
             $existing->update($payload);
         } else {
             RiwayatJabatan::create($payload + ['user_id' => $freshUser->id]);
         }
+
+        $this->editingJabatanId = null;
+        $this->jab_nama_jabatan = '';
+        $this->jab_jenis_jabatan = 'Struktural';
+        $this->jab_unit_kerja = '';
+        $this->jab_nomor_sk = '';
+        $this->jab_tanggal_sk = '';
+        $this->jab_tmt_jabatan = '';
+        $this->jab_is_sekarang = false;
     }
 
     private function savePendidikan(User $freshUser): void

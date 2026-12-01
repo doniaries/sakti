@@ -135,7 +135,7 @@
                             class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
                         <span>Jabatan Saat Ini</span>
                     </label>
-                    <div>
+                    <div x-data="{ sizeError: '' }">
                         <label class="block text-xs font-bold text-slate-700 mb-1">Upload File SK (PDF, Maks. 2
                             MB)</label>
                         <label
@@ -144,13 +144,32 @@
                             <span class="text-[13px] font-semibold text-slate-700">
                                 {{ $jab_file_sk ? $jab_file_sk->getClientOriginalName() : 'Ketuk untuk pilih file SK (PDF)' }}
                             </span>
-                            <input type="file" wire:model="jab_file_sk" accept="application/pdf,.pdf"
+                            <input type="file" x-ref="jabFileInput" wire:model="jab_file_sk" accept="application/pdf,.pdf"
+                                x-on:change="
+                                    sizeError = '';
+                                    const f = $event.target.files[0];
+                                    if (f && f.size > 2 * 1024 * 1024) {
+                                        sizeError = 'Ukuran file (' + (f.size / 1024 / 1024).toFixed(2) + ' MB) melebihi batas 2 MB. Silakan kompres file PDF terlebih dahulu.';
+                                        $event.target.value = '';
+                                        $event.stopImmediatePropagation();
+                                    }
+                                "
                                 class="hidden">
                         </label>
+                        @if ($jab_file_sk)
+                            <div class="mt-1.5 flex justify-end">
+                                <button type="button"
+                                    @click="sizeError = ''; $refs.jabFileInput.value = ''; $wire.set('jab_file_sk', null)"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+                                    <i class="fa-solid fa-trash-can"></i> Hapus file
+                                </button>
+                            </div>
+                        @endif
                         <div wire:loading wire:target="jab_file_sk"
                             class="text-[13px] text-sky-600 font-medium mt-1">
                             <i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengunggah SK...
                         </div>
+                        <p x-show="sizeError" x-text="sizeError" class="text-[13px] text-rose-500 mt-1"></p>
                         @error('jab_file_sk')
                             <p class="text-[13px] text-rose-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -163,7 +182,8 @@
                             Batal
                         </button>
                         <button type="button" @click="jabModalOpen = false; $wire.save()"
-                            class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                            wire:loading.attr="disabled" wire:target="save,jab_file_sk"
+                            class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer">
                             Simpan
                         </button>
                     </div>
