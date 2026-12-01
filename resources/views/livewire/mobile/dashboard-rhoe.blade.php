@@ -477,19 +477,17 @@
                                     <span
                                         class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
                                     @if (($item['count'] ?? 0) > 0)
-                                        @php
-                                            $isTotalCountBadge = in_array($item['module'] ?? '', ['pegawai', 'bank_aktivitas'], true);
-                                            $canBlinkBadge = in_array($item['module'] ?? '', ['agenda', 'persetujuan', 'surat_tugas', 'izin'], true);
-                                        @endphp
-                                        <span
-                                            :class="{ 'animate-pulse': @js($canBlinkBadge) && isUnseen }"
-                                            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full {{ $isTotalCountBadge ? 'bg-sky-600' : 'bg-rose-600' }} text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
-                                            {{ $item['count'] > 99 ? '99+' : $item['count'] }}
-                                        </span>
-                                    @endif
+                                    @php
+                                        $hasCount = ($item['count'] ?? 0) > 0;
+                                    @endphp
                                 </div>
                                 <span
                                     class="text-[13px] md:text-sm font-bold text-zinc-700 dark:text-zinc-300 text-center leading-tight">{{ $item['label'] }}</span>
+                                @if ($hasCount)
+                                    <span class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] leading-none font-bold">
+                                        {{ $item['count'] > 99 ? '99+' : $item['count'] }}
+                                    </span>
+                                @endif
                             </a>
                         @endif
                     @endif
@@ -501,16 +499,15 @@
                         <div
                             class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
                             <span class="material-symbols-rounded text-[24px] md:text-[28px]">assignment</span>
-                            @if ($stCount > 0)
-                                <span
-                                    class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] leading-none font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-zinc-900 shadow-xs">
-                                    {{ $stCount > 99 ? '99+' : $stCount }}
-                                </span>
-                            @endif
                         </div>
                         <span
                             class="text-[13px] md:text-sm font-bold text-zinc-700 dark:text-zinc-300 text-center leading-tight">Surat
                             Tugas</span>
+                        @if ($stCount > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] leading-none font-bold">
+                                {{ $stCount > 99 ? '99+' : $stCount }}
+                            </span>
+                        @endif
                     </a>
                 @endif
             </div>
@@ -571,41 +568,88 @@
         </a>
     @endif
 
-    <!-- 2. COMPACT BENTO METRICS (Jam Kerja Efektif ASN) -->
-    <section class="grid grid-cols-2 gap-3">
-        <div
-            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Hari
-                    Ini</span>
-                <span
-                    class="text-xs font-extrabold text-sky-600 dark:text-sky-400">{{ $jamKerjaAsn['persen_harian'] }}%</span>
-            </div>
-            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
-                {{ $jamKerjaAsn['harian_format'] }}
-            </div>
-            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_harian_format'] }}</div>
-            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
-                <div class="h-full rounded-full bg-sky-500 transition-all duration-500"
-                    style="width: {{ $jamKerjaAsn['persen_harian'] }}%"></div>
-            </div>
+    <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
+    @php
+        $pegawaiAktifAll = \App\Models\User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $absenHariIniAll = \App\Models\AbsensiHarian::query()
+            ->whereDate('tanggal', today())
+            ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
+            ->keyBy('user_id');
+
+        $statGroups = [
+            'masuk_pulang' => ['label' => 'Masuk / Pulang', 'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-700', 'items' => []],
+            'tidak_absen' => ['label' => 'Tidak Absen', 'bg' => 'bg-amber-50 border-amber-200 text-amber-700', 'items' => []],
+            'cuti' => ['label' => 'Cuti', 'bg' => 'bg-violet-50 border-violet-200 text-violet-700', 'items' => []],
+            'izin' => ['label' => 'Izin', 'bg' => 'bg-sky-50 border-sky-200 text-sky-700', 'items' => []],
+            'tanpa_keterangan' => ['label' => 'Tanpa Keterangan', 'bg' => 'bg-rose-50 border-rose-200 text-rose-700', 'items' => []],
+        ];
+
+        foreach ($pegawaiAktifAll as $pgw) {
+            $ab = $absenHariIniAll->get($pgw->id);
+            $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
+            $jamInfo = $ab?->jam_masuk
+                ? substr((string) $ab->jam_masuk, 0, 5) . ' - ' . ($ab->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '--:--')
+                : '';
+
+            if (in_array($stVal, ['hadir', 'terlambat'], true)) {
+                $statGroups['masuk_pulang']['items'][] = ['name' => $pgw->name, 'info' => $jamInfo ?: ucfirst($stVal)];
+            } elseif ($stVal === 'cuti') {
+                $statGroups['cuti']['items'][] = ['name' => $pgw->name, 'info' => 'Cuti'];
+            } elseif (in_array($stVal, ['izin', 'sakit', 'dinas_luar', 'dl'], true)) {
+                $statGroups['izin']['items'][] = ['name' => $pgw->name, 'info' => ucfirst(str_replace('_', ' ', $stVal))];
+            } elseif (in_array($stVal, ['alpa', 'alpha', 'tidak_hadir'], true)) {
+                $statGroups['tanpa_keterangan']['items'][] = ['name' => $pgw->name, 'info' => 'Tanpa Keterangan'];
+            } else {
+                $statGroups['tidak_absen']['items'][] = ['name' => $pgw->name, 'info' => 'Belum absen'];
+            }
+        }
+    @endphp
+    <section x-data="{ activeStatKey: null }" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2.5">
+            @foreach ($statGroups as $key => $grp)
+                <button type="button" @click="activeStatKey = '{{ $key }}'"
+                    class="{{ $loop->last ? 'col-span-2' : '' }} rounded-2xl border p-3 text-left shadow-xs active:scale-[0.98] transition cursor-pointer {{ $grp['bg'] }}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold">{{ $grp['label'] }}</span>
+                        <span class="text-base font-black font-mono">{{ count($grp['items']) }}</span>
+                    </div>
+                </button>
+            @endforeach
         </div>
 
-        <div
-            class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-sm">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Bulan
-                    Ini</span>
-                <span
-                    class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">{{ $jamKerjaAsn['persen_bulanan'] }}%</span>
-            </div>
-            <div class="text-base font-black font-mono text-zinc-900 dark:text-white leading-tight">
-                {{ $jamKerjaAsn['bulanan_format'] }}
-            </div>
-            <div class="text-xs text-zinc-400 mt-0.5">Target {{ $jamKerjaAsn['target_bulanan_format'] }}</div>
-            <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 mt-2.5 overflow-hidden">
-                <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                    style="width: {{ $jamKerjaAsn['persen_bulanan'] }}%"></div>
+        <div x-show="activeStatKey !== null" x-cloak
+            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+            @click.self="activeStatKey = null">
+            <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
+                        x-text="activeStatKey ? ({ masuk_pulang: 'Masuk / Pulang', tidak_absen: 'Tidak Absen', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
+                    <button type="button" @click="activeStatKey = null"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800 mt-2">
+                    @foreach ($statGroups as $key => $grp)
+                        <template x-if="activeStatKey === '{{ $key }}'">
+                            <div>
+                                @forelse ($grp['items'] as $row)
+                                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                                        <span class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $row['name'] }}</span>
+                                        <span class="font-mono text-[11px] text-slate-500 shrink-0">{{ $row['info'] }}</span>
+                                    </div>
+                                @empty
+                                    <div class="py-6 text-center text-xs text-slate-400">Tidak ada pegawai.</div>
+                                @endforelse
+                            </div>
+                        </template>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
