@@ -138,33 +138,33 @@
                     <div x-data="{ sizeError: '' }">
                         <label class="block text-xs font-bold text-slate-700 mb-1">Upload File SK (PDF, Maks. 2
                             MB)</label>
-                        <label
-                            class="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-center cursor-pointer hover:border-sky-500 transition-colors">
-                            <i class="fa-solid fa-file-pdf text-lg text-rose-500"></i>
-                            <span class="text-[13px] font-semibold text-slate-700">
-                                {{ $jab_file_sk ? $jab_file_sk->getClientOriginalName() : 'Ketuk untuk pilih file SK (PDF)' }}
-                            </span>
-                            <input type="file" x-ref="jabFileInput" wire:model="jab_file_sk" accept="application/pdf,.pdf"
-                                x-on:change="
-                                    sizeError = '';
-                                    const f = $event.target.files[0];
-                                    if (f && f.size > 2 * 1024 * 1024) {
-                                        sizeError = 'Ukuran file (' + (f.size / 1024 / 1024).toFixed(2) + ' MB) melebihi batas 2 MB. Silakan kompres file PDF terlebih dahulu.';
-                                        $event.target.value = '';
-                                        $event.stopImmediatePropagation();
-                                    }
-                                "
-                                class="hidden">
-                        </label>
-                        @if ($jab_file_sk)
-                            <div class="mt-1.5 flex justify-end">
-                                <button type="button"
+                        <div class="relative">
+                            <label
+                                class="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-center cursor-pointer hover:border-sky-500 transition-colors">
+                                <i class="fa-solid fa-file-pdf text-lg text-rose-500"></i>
+                                <span class="text-[13px] font-semibold text-slate-700">
+                                    {{ $jab_file_sk ? $jab_file_sk->getClientOriginalName() : 'Ketuk untuk pilih file SK (PDF)' }}
+                                </span>
+                                <input type="file" x-ref="jabFileInput" wire:model="jab_file_sk" accept="application/pdf,.pdf"
+                                    x-on:change="
+                                        sizeError = '';
+                                        const f = $event.target.files[0];
+                                        if (f && f.size > 2 * 1024 * 1024) {
+                                            sizeError = 'Ukuran file (' + (f.size / 1024 / 1024).toFixed(2) + ' MB) melebihi batas 2 MB. Silakan kompres file PDF terlebih dahulu.';
+                                            $event.target.value = '';
+                                            $event.stopImmediatePropagation();
+                                        }
+                                    "
+                                    class="hidden">
+                            </label>
+                            @if ($jab_file_sk)
+                                <button type="button" title="Hapus file"
                                     @click="sizeError = ''; $refs.jabFileInput.value = ''; $wire.set('jab_file_sk', null)"
-                                    class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
-                                    <i class="fa-solid fa-trash-can"></i> Hapus file
+                                    class="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 flex items-center justify-center text-xs cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i>
                                 </button>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                         <div wire:loading wire:target="jab_file_sk"
                             class="text-[13px] text-sky-600 font-medium mt-1">
                             <i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengunggah SK...
