@@ -2,6 +2,10 @@
     'options' => [],
     'placeholder' => '-- Pilih --',
     'searchable' => null,
+    'value' => null,
+    'title' => null,
+    'emptyLabel' => null,
+    'buttonClass' => null,
 ])
 
 @php
