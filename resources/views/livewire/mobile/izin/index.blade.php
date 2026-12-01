@@ -227,7 +227,12 @@
 
                 <!-- Tombol Batalkan Pengajuan Saya (Hanya jika masih menunggu) -->
                 @if ($activeTab === 'saya' && $item->status === 'menunggu')
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex justify-end">
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end gap-4">
+                        <a href="{{ route('mobile.izin.create', ['edit' => $item->id]) }}"
+                            @click.stop
+                            class="text-[13px] font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i> Edit
+                        </a>
                         <button type="button"
                             @click.stop.prevent="$dispatch('sakti-confirm', { message: 'Yakin ingin membatalkan dan menghapus pengajuan izin ini?', wireId: '{{ $this->getId() }}', method: 'batalkanPengajuan', params: [{{ $item->id }}] })"
                             class="text-[13px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition">

@@ -148,7 +148,24 @@ class Index extends Component
             return;
         }
 
+        $user = $pengajuan->user;
+        $jenisNama = $pengajuan->jenisIzin?->nama ?? 'Izin';
+        $pengajuanId = $pengajuan->id;
+
         $pengajuan->delete();
+
+        try {
+            if ($user?->atasan) {
+                \App\Services\PushNotificationService::sendFcmToUsers(
+                    collect([$user->atasan]),
+                    "Pengajuan Izin Dibatalkan: {$user->name}",
+                    "Pegawai {$user->name} membatalkan pengajuan {$jenisNama}.",
+                    ['type' => 'persetujuan', 'id' => (string) $pengajuanId, 'url' => '/mobile/persetujuan']
+                );
+            }
+        } catch (\Throwable $e) {
+            // Abaikan jika notifikasi gagal dikirim
+        }
 
         $this->dispatch('notify', [
             'type' => 'success',

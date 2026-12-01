@@ -27,9 +27,31 @@ class Form extends Component
     public $jumlah_hari = 1;
     public $alasan = '';
     public mixed $lampiran = null;
+    public ?int $editingId = null;
+    public ?string $existingLampiran = null;
 
     public function mount()
     {
+        $editId = request()->query('edit');
+        if ($editId) {
+            $pengajuan = PengajuanIzin::with('jenisIzin')
+                ->where('user_id', Auth::id())
+                ->where('status', 'menunggu')
+                ->find($editId);
+
+            if ($pengajuan) {
+                $this->editingId = $pengajuan->id;
+                $this->kategoriFilter = $pengajuan->jenisIzin?->kategori ?? 'semua';
+                $this->jenis_izin_id = (string) $pengajuan->jenis_izin_id;
+                $this->tanggal_mulai = $pengajuan->tanggal_mulai?->format('Y-m-d');
+                $this->tanggal_selesai = $pengajuan->tanggal_selesai?->format('Y-m-d');
+                $this->jumlah_hari = $pengajuan->jumlah_hari;
+                $this->alasan = $pengajuan->alasan;
+                $this->existingLampiran = $pengajuan->lampiran;
+                return;
+            }
+        }
+
         $kategoriParam = request()->query('kategori');
         if ($kategoriParam && in_array($kategoriParam, ['izin', 'sakit', 'cuti'])) {
             $this->kategoriFilter = $kategoriParam;
@@ -136,8 +158,8 @@ class Form extends Component
             'alasan' => 'required|string|min:5|max:500',
         ];
 
-        // Lampiran hanya diwajibkan untuk Sakit dengan Surat Dokter
-        if ($wajibLampiran) {
+        // Lampiran hanya diwajibkan untuk Sakit dengan Surat Dokter (kecuali sudah ada lampiran saat edit)
+        if ($wajibLampiran && ! $this->existingLampiran) {
             $rules['lampiran'] = 'required|file|mimes:pdf,jpg,jpeg,png|max:2048';
         } else {
             $rules['lampiran'] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048';
@@ -152,25 +174,55 @@ class Form extends Component
             'lampiran.max' => 'Ukuran berkas lampiran maksimal 2MB.',
         ]);
 
-        $pathLampiran = null;
+        $sudahAda = PengajuanIzin::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'menunggu')
+            ->when($this->editingId, fn ($q) => $q->where('id', '!=', $this->editingId))
+            ->whereDate('tanggal_mulai', '<=', $this->tanggal_selesai)
+            ->whereDate('tanggal_selesai', '>=', $this->tanggal_mulai)
+            ->exists();
+
+        if ($sudahAda) {
+            $this->addError('tanggal_mulai', 'Anda sudah memiliki pengajuan izin yang masih menunggu persetujuan pada rentang tanggal tersebut. Batalkan atau edit pengajuan sebelumnya terlebih dahulu.');
+            return;
+        }
+
+        $pathLampiran = $this->existingLampiran;
         if ($wajibLampiran && $this->lampiran) {
             $pathLampiran = $this->lampiran->store('lampiran-izin', 'public');
         } elseif ($this->lampiran && $selectedJenis?->kategori !== 'izin') {
             $pathLampiran = $this->lampiran->store('lampiran-izin', 'public');
         }
 
-        $pengajuan = PengajuanIzin::create([
-            'user_id' => $user->id,
-            'jenis_izin_id' => $this->jenis_izin_id,
-            'tanggal_mulai' => $this->tanggal_mulai,
-            'tanggal_selesai' => $this->tanggal_selesai,
-            'jumlah_hari' => $this->jumlah_hari,
-            'alasan' => $this->alasan,
-            'lampiran' => $pathLampiran,
-            'status' => 'menunggu',
-        ]);
+        $isUpdate = false;
+        if ($this->editingId) {
+            $pengajuan = PengajuanIzin::where('user_id', $user->id)
+                ->where('status', 'menunggu')
+                ->findOrFail($this->editingId);
 
-        // Kirim Push Notification hanya ke Atasan Langsung yang dituju
+            $pengajuan->update([
+                'jenis_izin_id' => $this->jenis_izin_id,
+                'tanggal_mulai' => $this->tanggal_mulai,
+                'tanggal_selesai' => $this->tanggal_selesai,
+                'jumlah_hari' => $this->jumlah_hari,
+                'alasan' => $this->alasan,
+                'lampiran' => $pathLampiran,
+            ]);
+            $isUpdate = true;
+        } else {
+            $pengajuan = PengajuanIzin::create([
+                'user_id' => $user->id,
+                'jenis_izin_id' => $this->jenis_izin_id,
+                'tanggal_mulai' => $this->tanggal_mulai,
+                'tanggal_selesai' => $this->tanggal_selesai,
+                'jumlah_hari' => $this->jumlah_hari,
+                'alasan' => $this->alasan,
+                'lampiran' => $pathLampiran,
+                'status' => 'menunggu',
+            ]);
+        }
+
+        // Kirim Push Notification ke Atasan Langsung yang dituju
         try {
             $recipients = collect();
             if ($user->atasan) {
@@ -178,10 +230,17 @@ class Form extends Component
             }
 
             if ($recipients->isNotEmpty()) {
+                $notifTitle = $isUpdate
+                    ? "Pembaruan Pengajuan Izin: {$user->name}"
+                    : "Pengajuan Izin Baru: {$user->name}";
+                $notifBody = $isUpdate
+                    ? "Pegawai {$user->name} memperbarui pengajuan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai})."
+                    : "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).";
+
                 \App\Services\PushNotificationService::sendFcmToUsers(
                     $recipients,
-                    "Pengajuan Izin Baru: {$user->name}",
-                    "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).",
+                    $notifTitle,
+                    $notifBody,
                     ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan']
                 );
             }
@@ -189,7 +248,9 @@ class Form extends Component
             // Silently continue if notification fails
         }
 
-        session()->flash('success', 'Permohonan berhasil dikirim dan menunggu persetujuan atasan.');
+        session()->flash('success', $isUpdate
+            ? 'Permohonan berhasil diperbarui dan notifikasi ke atasan telah diperbarui.'
+            : 'Permohonan berhasil dikirim dan menunggu persetujuan atasan.');
 
         if ($selectedJenis?->kategori === 'cuti') {
             return redirect()->route('pengajuan-izin.cetak-pdf', $pengajuan);
