@@ -55,6 +55,7 @@ class ListAbsensiHarians extends ListRecords
                     FileUpload::make('file_json')
                         ->label('File JSON Absensi')
                         ->acceptedFileTypes(['application/json', 'text/plain', '.json'])
+                        ->multiple()
                         ->storeFiles(false),
                     Textarea::make('json_text')
                         ->label('Atau Paste JSON Langsung')
@@ -65,10 +66,11 @@ class ListAbsensiHarians extends ListRecords
                         ->default(false),
                 ])
                 ->action(function (array $data): void {
-                    $file = $data['file_json'] ?? null;
+                    $fileInput = $data['file_json'] ?? null;
+                    $files = is_array($fileInput) ? $fileInput : ($fileInput ? [$fileInput] : []);
                     $jsonText = trim((string) ($data['json_text'] ?? ''));
 
-                    if (! $file && $jsonText === '') {
+                    if (empty($files) && $jsonText === '') {
                         Notification::make()
                             ->title('Pilih file JSON atau paste teks JSON terlebih dahulu')
                             ->warning()
@@ -76,21 +78,23 @@ class ListAbsensiHarians extends ListRecords
                         return;
                     }
 
-                    $raw = $jsonText !== ''
-                        ? $jsonText
-                        : (is_string($file) ? @file_get_contents($file) : @file_get_contents($file->getRealPath()));
-
-                    $decoded = json_decode((string) $raw, true);
-                    if (! is_array($decoded)) {
-                        Notification::make()
-                            ->title('Format JSON tidak valid')
-                            ->danger()
-                            ->send();
-                        return;
+                    $rows = [];
+                    if ($jsonText !== '') {
+                        $decoded = json_decode($jsonText, true);
+                        if (is_array($decoded)) {
+                            $rows = array_merge($rows, $decoded['records'] ?? $decoded['data'] ?? $decoded);
+                        }
                     }
 
-                    $rows = $decoded['records'] ?? $decoded['data'] ?? $decoded;
-                    if (! is_array($rows)) {
+                    foreach ($files as $file) {
+                        $raw = is_string($file) ? @file_get_contents($file) : @file_get_contents($file->getRealPath());
+                        $decoded = json_decode((string) $raw, true);
+                        if (is_array($decoded)) {
+                            $rows = array_merge($rows, $decoded['records'] ?? $decoded['data'] ?? $decoded);
+                        }
+                    }
+
+                    if (empty($rows)) {
                         Notification::make()
                             ->title('Data records tidak ditemukan dalam JSON')
                             ->danger()
