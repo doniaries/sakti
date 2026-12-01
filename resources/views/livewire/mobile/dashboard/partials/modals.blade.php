@@ -92,6 +92,24 @@
                 this.drawPreview();
             },
             stopDrag() { this.dragging = false; },
+            editExisting(url) {
+                this.errorMsg = '';
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    this.imgEl = img;
+                    this.zoom = 1;
+                    this.rotation = 0;
+                    this.offsetX = 0;
+                    this.offsetY = 0;
+                    this.cropMode = true;
+                    this.$nextTick(() => this.drawPreview());
+                };
+                img.onerror = () => {
+                    this.errorMsg = 'Gagal memuat foto untuk diedit.';
+                };
+                img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+            },
             async saveCrop() {
                 if (!this.imgEl || this.saving) return;
                 this.saving = true;
@@ -144,16 +162,21 @@
             <p x-show="errorMsg" x-text="errorMsg" class="text-xs font-semibold text-rose-500"></p>
             <p x-show="!cropMode" class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 5MB, min. 200x200px)</p>
 
-            <div class="grid grid-cols-2 gap-2.5 w-full pt-1">
+            <div class="grid gap-2 w-full pt-1" :class="cropMode ? 'grid-cols-2' : 'grid-cols-3'">
                 <button type="button" @click="cropMode ? (cropMode = false) : (avatarPreview = false)"
                     class="h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold cursor-pointer active:scale-95 transition">
                     <span x-text="cropMode ? 'Batal' : 'Tutup'"></span>
                 </button>
+                <button x-show="!cropMode" type="button" @click="editExisting(@js($user->avatar_image_url))"
+                    class="h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition shadow-sm">
+                    <i class="fa-solid fa-crop-simple text-[12px]"></i>
+                    <span>Edit</span>
+                </button>
                 <label x-show="!cropMode"
-                    class="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm">
+                    class="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition shadow-sm">
                     <input type="file" @change="handleFile($event)" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                    <i class="fa-solid fa-camera text-[13px]"></i>
-                    <span>Ganti Foto</span>
+                    <i class="fa-solid fa-camera text-[12px]"></i>
+                    <span>Ganti</span>
                 </label>
                 <button x-show="cropMode" x-cloak type="button" @click="saveCrop()" :disabled="saving"
                     class="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm disabled:opacity-60">
