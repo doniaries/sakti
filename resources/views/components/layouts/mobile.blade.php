@@ -618,6 +618,25 @@
             -webkit-font-smoothing: antialiased;
         }
     </style>
+    <style>
+        /* Optimasi performa mobile: kurangi transisi & efek GPU berat */
+        .android-modal-anim { animation: none !important; }
+        html.sakti-lite *, html.sakti-lite *::before, html.sakti-lite *::after {
+            transition-duration: 0.01ms !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        html.sakti-lite .shadow-lg,
+        html.sakti-lite .shadow-xl,
+        html.sakti-lite .shadow-2xl {
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+        }
+    </style>
+    <script>
+        if (navigator.deviceMemory && navigator.deviceMemory <= 4) {
+            document.documentElement.classList.add('sakti-lite');
+        }
+    </script>
 </head>
 
 <body>
