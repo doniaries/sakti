@@ -58,6 +58,46 @@ class Dashboard extends Component
         ]);
     }
 
+    public function saveCroppedAvatar(string $dataUrl): void
+    {
+        if (! preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $dataUrl, $matches)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'title' => 'Format Tidak Valid',
+                'message' => 'Gambar hasil crop tidak valid.',
+            ]);
+            return;
+        }
+
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || strlen($binary) > 5 * 1024 * 1024) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'title' => 'Gagal Menyimpan',
+                'message' => 'Ukuran foto terlalu besar (maks. 5MB).',
+            ]);
+            return;
+        }
+
+        /** @var User $freshUser */
+        $freshUser = User::findOrFail(Auth::id());
+        $oldAvatar = $freshUser->avatar_url;
+        if (! empty($oldAvatar) && \Illuminate\Support\Facades\Storage::disk('public')->exists($oldAvatar)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldAvatar);
+        }
+
+        $path = 'avatars/' . \Illuminate\Support\Str::random(40) . '.jpg';
+        \Illuminate\Support\Facades\Storage::disk('public')->put($path, $binary);
+        $freshUser->update(['avatar_url' => $path]);
+
+        $this->dispatch('avatar-updated');
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Foto Profil Berhasil Diganti!',
+            'message' => 'Foto profil terbaru telah disimpan dan file lama telah dihapus dari server.',
+        ]);
+    }
+
     /**
      * Ambil presensi masuk atau pulang langsung dari kartu dashboard
      */

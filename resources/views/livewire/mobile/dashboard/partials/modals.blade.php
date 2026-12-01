@@ -21,37 +21,147 @@
 
     <!-- Rhoe UI Modal: Notifikasi -->
     <x-mobile.rhoe-modal model="avatarPreview" title="Foto Profil" maxWidth="max-w-xs">
-        <div class="space-y-4 text-center">
-            <div class="relative w-52 h-52 mx-auto">
+        <div x-data="{
+            cropMode: false,
+            imgEl: null,
+            zoom: 1,
+            rotation: 0,
+            offsetX: 0,
+            offsetY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0,
+            saving: false,
+            errorMsg: '',
+            handleFile(e) {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                this.errorMsg = '';
+                if (file.size > 5 * 1024 * 1024) {
+                    this.errorMsg = 'Ukuran foto maksimal 5MB.';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (img.width < 200 || img.height < 200) {
+                            this.errorMsg = 'Resolusi foto terlalu kecil (minimal 200x200 piksel) agar tidak pecah.';
+                            return;
+                        }
+                        this.imgEl = img;
+                        this.zoom = 1;
+                        this.rotation = 0;
+                        this.offsetX = 0;
+                        this.offsetY = 0;
+                        this.cropMode = true;
+                        this.$nextTick(() => this.drawPreview());
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+            drawPreview() {
+                const canvas = this.$refs.cropCanvas;
+                if (!canvas || !this.imgEl) return;
+                const ctx = canvas.getContext('2d');
+                const size = 220;
+                ctx.clearRect(0, 0, size, size);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+                ctx.save();
+                ctx.translate(size / 2 + this.offsetX, size / 2 + this.offsetY);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                const baseScale = Math.max(size / this.imgEl.width, size / this.imgEl.height);
+                const scale = baseScale * this.zoom;
+                ctx.drawImage(this.imgEl, (-this.imgEl.width * scale) / 2, (-this.imgEl.height * scale) / 2, this.imgEl.width * scale, this.imgEl.height * scale);
+                ctx.restore();
+            },
+            startDrag(e) {
+                if (!this.cropMode) return;
+                this.dragging = true;
+                const pt = e.touches ? e.touches[0] : e;
+                this.startX = pt.clientX - this.offsetX;
+                this.startY = pt.clientY - this.offsetY;
+            },
+            onDrag(e) {
+                if (!this.dragging) return;
+                const pt = e.touches ? e.touches[0] : e;
+                this.offsetX = pt.clientX - this.startX;
+                this.offsetY = pt.clientY - this.startY;
+                this.drawPreview();
+            },
+            stopDrag() { this.dragging = false; },
+            async saveCrop() {
+                if (!this.imgEl || this.saving) return;
+                this.saving = true;
+                try {
+                    const out = document.createElement('canvas');
+                    const size = 512;
+                    const ratio = size / 220;
+                    out.width = size;
+                    out.height = size;
+                    const ctx = out.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, size, size);
+                    ctx.save();
+                    ctx.translate(size / 2 + this.offsetX * ratio, size / 2 + this.offsetY * ratio);
+                    ctx.rotate((this.rotation * Math.PI) / 180);
+                    const baseScale = Math.max(size / this.imgEl.width, size / this.imgEl.height);
+                    const scale = baseScale * this.zoom;
+                    ctx.drawImage(this.imgEl, (-this.imgEl.width * scale) / 2, (-this.imgEl.height * scale) / 2, this.imgEl.width * scale, this.imgEl.height * scale);
+                    ctx.restore();
+                    await $wire.saveCroppedAvatar(out.toDataURL('image/jpeg', 0.85));
+                    this.cropMode = false;
+                    avatarPreview = false;
+                } finally {
+                    this.saving = false;
+                }
+            }
+        }" class="space-y-3 text-center">
+            <div x-show="!cropMode" class="relative w-52 h-52 mx-auto">
                 <img src="{{ $user->avatar_image_url }}" alt="{{ $user->name }}"
                     class="w-52 h-52 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-md">
-                <div wire:loading.flex wire:target="new_avatar"
-                    class="absolute inset-0 rounded-2xl bg-slate-900/60 backdrop-blur-xs flex-col items-center justify-center gap-2 text-white">
-                    <i class="fa-solid fa-spinner fa-spin text-xl"></i>
-                    <span class="text-xs font-bold">Mengunggah foto...</span>
-                </div>
             </div>
-            @error('new_avatar')
-                <p class="text-xs font-semibold text-rose-500">{{ $message }}</p>
-            @enderror
-            <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 2MB)</p>
-        </div>
 
-        <x-slot:footer>
-            <div class="grid grid-cols-2 gap-2.5 w-full">
-                <button type="button" @click="avatarPreview = false"
+            <div x-show="cropMode" x-cloak class="space-y-2.5">
+                <div class="relative w-[220px] h-[220px] mx-auto rounded-2xl overflow-hidden border-2 border-sky-500 touch-none cursor-move shadow-inner"
+                    @mousedown="startDrag($event)" @mousemove.window="onDrag($event)" @mouseup.window="stopDrag()"
+                    @touchstart.passive="startDrag($event)" @touchmove.prevent="onDrag($event)" @touchend="stopDrag()">
+                    <canvas x-ref="cropCanvas" width="220" height="220" class="block w-full h-full"></canvas>
+                </div>
+                <div class="flex items-center gap-2 px-2">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs text-slate-400"></i>
+                    <input type="range" min="1" max="3" step="0.05" x-model.number="zoom" @input="drawPreview()" class="flex-1 accent-sky-600">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs text-slate-400"></i>
+                    <button type="button" @click="rotation = (rotation + 90) % 360; drawPreview()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer" title="Putar 90°">
+                        <i class="fa-solid fa-rotate-right text-xs"></i>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400">Geser foto untuk mengatur posisi</p>
+            </div>
+
+            <p x-show="errorMsg" x-text="errorMsg" class="text-xs font-semibold text-rose-500"></p>
+            <p x-show="!cropMode" class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 5MB, min. 200x200px)</p>
+
+            <div class="grid grid-cols-2 gap-2.5 w-full pt-1">
+                <button type="button" @click="cropMode ? (cropMode = false) : (avatarPreview = false)"
                     class="h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold cursor-pointer active:scale-95 transition">
-                    Tutup
+                    <span x-text="cropMode ? 'Batal' : 'Tutup'"></span>
                 </button>
-                <label
+                <label x-show="!cropMode"
                     class="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm">
-                    <input type="file" wire:model="new_avatar" accept="image/jpeg,image/png,image/webp"
-                        class="sr-only">
-                    <i class="fa-solid fa-circle-check text-sky-500 text-[13px]"></i>
+                    <input type="file" @change="handleFile($event)" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                    <i class="fa-solid fa-camera text-[13px]"></i>
                     <span>Ganti Foto</span>
                 </label>
+                <button x-show="cropMode" x-cloak type="button" @click="saveCrop()" :disabled="saving"
+                    class="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm disabled:opacity-60">
+                    <i class="fa-solid" :class="saving ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                    <span x-text="saving ? 'Menyimpan...' : 'Simpan'"></span>
+                </button>
             </div>
-        </x-slot:footer>
+        </div>
     </x-mobile.rhoe-modal>
 
     <x-mobile.rhoe-modal model="notifSheet" title="Notifikasi ({{ $unreadNotifCount }})"
