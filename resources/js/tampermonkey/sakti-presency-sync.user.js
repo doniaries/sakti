@@ -48,8 +48,9 @@
             </div>
             <div id="sakti-panel-body">
                 <div style="display:flex;gap:4px;margin-bottom:10px;background:#f3f4f6;padding:3px;border-radius:8px;">
-                    <button type="button" id="sakti-tab-import" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;background:#4f46e5;color:#fff;">SAKTI → Presency</button>
-                    <button type="button" id="sakti-tab-export" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;background:transparent;color:#4b5563;">Presency → SAKTI</button>
+                    <button type="button" id="sakti-tab-import" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:10px;font-weight:700;cursor:pointer;background:#4f46e5;color:#fff;">SAKTI → Presency</button>
+                    <button type="button" id="sakti-tab-export" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:10px;font-weight:700;cursor:pointer;background:transparent;color:#4b5563;">Ambil Absen → SAKTI</button>
+                    <button type="button" id="sakti-tab-rekap" style="flex:1;border:none;border-radius:6px;padding:6px;font-size:10px;font-weight:700;cursor:pointer;background:transparent;color:#4b5563;">Rekapitulasi → SAKTI</button>
                 </div>
 
                 <div style="margin-bottom:8px;">
@@ -95,6 +96,15 @@
                     </div>
                 </div>
 
+                <div id="sakti-pane-rekap" style="display:none;">
+                    <div style="margin-bottom:8px;font-size:11px;color:#4b5563;">
+                        Khusus halaman <b>rekapitulasi.asp</b> (mengambil Tanggal, Nama, Jam Masuk, Jam Pulang & Keterangan).
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <button type="button" id="sakti-rekap-btn" style="width:100%;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:600;cursor:pointer;">Export Rekapitulasi → JSON (ke SAKTI)</button>
+                    </div>
+                </div>
+
                 <div id="sakti-log" style="max-height:150px;overflow-y:auto;background:#111827;color:#e5e7eb;padding:8px;border-radius:6px;font-family:monospace;font-size:11px;line-height:1.4;">Siap. Pilih tab SAKTI → Presency (Import) atau Presency → SAKTI (Export).</div>
             </div>
         `;
@@ -108,26 +118,27 @@
 
         const tabImport = document.getElementById('sakti-tab-import');
         const tabExport = document.getElementById('sakti-tab-export');
+        const tabRekap = document.getElementById('sakti-tab-rekap');
         const paneImport = document.getElementById('sakti-pane-import');
         const paneExport = document.getElementById('sakti-pane-export');
+        const paneRekap = document.getElementById('sakti-pane-rekap');
 
-        tabImport.addEventListener('click', () => {
-            paneImport.style.display = 'block';
-            paneExport.style.display = 'none';
-            tabImport.style.background = '#4f46e5';
-            tabImport.style.color = '#fff';
-            tabExport.style.background = 'transparent';
-            tabExport.style.color = '#4b5563';
-        });
+        const activateTab = (activeBtn, activePane, color) => {
+            [paneImport, paneExport, paneRekap].forEach((p) => (p.style.display = 'none'));
+            [tabImport, tabExport, tabRekap].forEach((b) => {
+                b.style.background = 'transparent';
+                b.style.color = '#4b5563';
+            });
+            activePane.style.display = 'block';
+            activeBtn.style.background = color;
+            activeBtn.style.color = '#fff';
+        };
 
-        tabExport.addEventListener('click', () => {
-            paneImport.style.display = 'none';
-            paneExport.style.display = 'block';
-            tabExport.style.background = '#059669';
-            tabExport.style.color = '#fff';
-            tabImport.style.background = 'transparent';
-            tabImport.style.color = '#4b5563';
-        });
+        tabImport.addEventListener('click', () => activateTab(tabImport, paneImport, '#4f46e5'));
+        tabExport.addEventListener('click', () => activateTab(tabExport, paneExport, '#059669'));
+        tabRekap.addEventListener('click', () => activateTab(tabRekap, paneRekap, '#0284c7'));
+
+        document.getElementById('sakti-rekap-btn').addEventListener('click', exportTableToJson);
 
         document.getElementById('sakti-export-mode').addEventListener('change', (e) => {
             document.getElementById('sakti-export-date-wrap').style.display = e.target.value === 'day' ? 'block' : 'none';
