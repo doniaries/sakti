@@ -81,7 +81,7 @@
 
                 $absenTodayMap = \App\Models\AbsensiHarian::query()
                     ->whereDate('tanggal', today())
-                    ->get(['user_id', 'status', 'jam_masuk_aktual', 'jam_pulang_aktual'])
+                    ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
                     ->keyBy('user_id');
 
                 $sumHadir = 0;
@@ -127,8 +127,8 @@
                                     'alpha', 'tidak_hadir' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
                                     default => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500',
                                 };
-                                $jamMasuk = $ab?->jam_masuk_aktual ? \Illuminate\Support\Str::substr((string) $ab->jam_masuk_aktual, 0, 5) : '--:--';
-                                $jamPulang = $ab?->jam_pulang_aktual ? \Illuminate\Support\Str::substr((string) $ab->jam_pulang_aktual, 0, 5) : '--:--';
+                                $jamMasuk = $ab?->jam_masuk ? \Illuminate\Support\Str::substr((string) $ab->jam_masuk, 0, 5) : '--:--';
+                                $jamPulang = $ab?->jam_pulang ? \Illuminate\Support\Str::substr((string) $ab->jam_pulang, 0, 5) : '--:--';
                             @endphp
                             <li class="py-2 flex items-center justify-between gap-2 text-xs">
                                 <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate">{{ $pgw->name }}</span>

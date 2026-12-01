@@ -143,8 +143,8 @@ class ListAbsensiHarians extends ListRecords
 
                         $payload = [
                             'status' => $status,
-                            'jam_masuk_aktual' => $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null,
-                            'jam_pulang_aktual' => $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null,
+                            'jam_masuk' => $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null,
+                            'jam_pulang' => $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null,
                             'keterangan' => $row['keterangan'] ?? 'Import dari Presency / AMOB',
                         ];
 
