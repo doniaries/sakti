@@ -896,14 +896,14 @@ class Profil extends Component
         $user = Auth::user();
         abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']), 403);
 
-        $jadwal = \App\Models\JadwalKerja::query()->where('is_default', true)->first();
+        $jadwal = \App\Models\JadwalKerja::getDefault();
         if ($jadwal) {
             $this->buka_absen_masuk = substr((string) ($jadwal->buka_absen_masuk ?? '06:00'), 0, 5);
-            $this->jam_masuk = substr((string) ($jadwal->jam_masuk ?? '07:30'), 0, 5);
+            $this->jam_masuk = substr((string) ($jadwal->jam_masuk_senin_kamis ?? '07:30'), 0, 5);
             $this->jam_masuk_jumat = substr((string) ($jadwal->jam_masuk_jumat ?? '07:30'), 0, 5);
             $this->tutup_absen_masuk = substr((string) ($jadwal->tutup_absen_masuk ?? '10:30'), 0, 5);
-            $this->toleransi_terlambat = (int) ($jadwal->toleransi_terlambat ?? 0);
-            $this->jam_pulang = substr((string) ($jadwal->jam_pulang ?? '16:00'), 0, 5);
+            $this->toleransi_terlambat = (int) ($jadwal->toleransi_terlambat_menit ?? 0);
+            $this->jam_pulang = substr((string) ($jadwal->jam_pulang_senin_kamis ?? '16:00'), 0, 5);
             $this->jam_pulang_jumat = substr((string) ($jadwal->jam_pulang_jumat ?? '16:30'), 0, 5);
             $this->tutup_absen_pulang = substr((string) ($jadwal->tutup_absen_pulang ?? '23:59'), 0, 5);
         }
@@ -926,13 +926,13 @@ class Profil extends Component
             'tutup_absen_pulang' => 'required|date_format:H:i',
         ]);
 
-        \App\Models\JadwalKerja::query()->where('is_default', true)->update([
+        \App\Models\JadwalKerja::getDefault()?->update([
             'buka_absen_masuk' => $validated['buka_absen_masuk'] . ':00',
-            'jam_masuk' => $validated['jam_masuk'] . ':00',
+            'jam_masuk_senin_kamis' => $validated['jam_masuk'] . ':00',
             'jam_masuk_jumat' => $validated['jam_masuk_jumat'] . ':00',
             'tutup_absen_masuk' => $validated['tutup_absen_masuk'] . ':00',
-            'toleransi_terlambat' => (int) $validated['toleransi_terlambat'],
-            'jam_pulang' => $validated['jam_pulang'] . ':00',
+            'toleransi_terlambat_menit' => (int) $validated['toleransi_terlambat'],
+            'jam_pulang_senin_kamis' => $validated['jam_pulang'] . ':00',
             'jam_pulang_jumat' => $validated['jam_pulang_jumat'] . ':00',
             'tutup_absen_pulang' => $validated['tutup_absen_pulang'] . ':00',
         ]);
