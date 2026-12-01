@@ -8,8 +8,11 @@ use App\Filament\Resources\AbsensiHarians\AbsensiHarianResource;
 use App\Models\AbsensiHarian;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Auth;
 use ZeeshanTariq\FilamentStickyColumns\Concerns\InteractsWithStickyableColumns;
@@ -41,6 +44,116 @@ class ListAbsensiHarians extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('importPresencySync')
+                ->label('Import dari Presency / AMOB (JSON)')
+                ->icon('heroicon-o-arrow-up-tray')
+                ->color('success')
+                ->modalHeading('Import Data Absensi dari Presency / AMOB')
+                ->modalDescription('Unggah file JSON hasil export/scraping dari Presency/AMOB. Pencocokan pegawai menggunakan NIP.')
+                ->schema([
+                    FileUpload::make('file_json')
+                        ->label('File JSON Absensi')
+                        ->acceptedFileTypes(['application/json', 'text/plain', '.json'])
+                        ->storeFiles(false)
+                        ->required(),
+                    Toggle::make('overwrite')
+                        ->label('Timpa data absensi yang sudah ada di SAKTI')
+                        ->default(false),
+                ])
+                ->action(function (array $data): void {
+                    $file = $data['file_json'] ?? null;
+                    if (! $file) {
+                        return;
+                    }
+
+                    $raw = is_string($file)
+                        ? @file_get_contents($file)
+                        : @file_get_contents($file->getRealPath());
+
+                    $decoded = json_decode((string) $raw, true);
+                    if (! is_array($decoded)) {
+                        Notification::make()
+                            ->title('Format JSON tidak valid')
+                            ->danger()
+                            ->send();
+                        return;
+                    }
+
+                    $rows = $decoded['records'] ?? $decoded['data'] ?? $decoded;
+                    if (! is_array($rows)) {
+                        Notification::make()
+                            ->title('Data records tidak ditemukan dalam JSON')
+                            ->danger()
+                            ->send();
+                        return;
+                    }
+
+                    $usersByNip = User::query()
+                        ->whereNotNull('nip')
+                        ->where('nip', '!=', '')
+                        ->get(['id', 'nip'])
+                        ->keyBy(fn (User $u): string => preg_replace('/\D+/', '', (string) $u->nip));
+
+                    $overwrite = (bool) ($data['overwrite'] ?? false);
+                    $imported = 0;
+                    $skipped = 0;
+
+                    foreach ($rows as $row) {
+                        if (! is_array($row)) {
+                            continue;
+                        }
+                        $nip = preg_replace('/\D+/', '', (string) ($row['nip'] ?? ''));
+                        $tanggal = trim((string) ($row['tanggal'] ?? ''));
+                        if ($nip === '' || $tanggal === '' || ! $usersByNip->has($nip)) {
+                            $skipped++;
+                            continue;
+                        }
+
+                        $user = $usersByNip->get($nip);
+                        $statusRaw = strtolower(trim((string) ($row['status'] ?? 'hadir')));
+                        $status = match ($statusRaw) {
+                            'dl', 'dinas luar', 'dinas_luar' => 'dinas_luar',
+                            'telat', 'terlambat' => 'terlambat',
+                            'izin', 'i' => 'izin',
+                            'sakit', 's' => 'sakit',
+                            'cuti', 'c' => 'cuti',
+                            'alpa', 'alpha', 'tidak_hadir', 'a' => 'tidak_hadir',
+                            default => 'hadir',
+                        };
+
+                        $existing = AbsensiHarian::query()
+                            ->where('user_id', $user->id)
+                            ->whereDate('tanggal', $tanggal)
+                            ->first();
+
+                        if ($existing && ! $overwrite) {
+                            $skipped++;
+                            continue;
+                        }
+
+                        $payload = [
+                            'status' => $status,
+                            'jam_masuk_aktual' => $row['jam_masuk'] ?? $row['jam_masuk_aktual'] ?? null,
+                            'jam_pulang_aktual' => $row['jam_pulang'] ?? $row['jam_pulang_aktual'] ?? null,
+                            'keterangan' => $row['keterangan'] ?? 'Import dari Presency / AMOB',
+                        ];
+
+                        if ($existing) {
+                            $existing->update($payload);
+                        } else {
+                            AbsensiHarian::create($payload + [
+                                'user_id' => $user->id,
+                                'tanggal' => $tanggal,
+                            ]);
+                        }
+                        $imported++;
+                    }
+
+                    Notification::make()
+                        ->title("Import Selesai: {$imported} data masuk, {$skipped} dilewati.")
+                        ->success()
+                        ->send();
+                }),
             Action::make('exportPresencySync')
                 ->label('Export Sync Presency (JSON)')
                 ->icon('heroicon-o-arrow-down-tray')
