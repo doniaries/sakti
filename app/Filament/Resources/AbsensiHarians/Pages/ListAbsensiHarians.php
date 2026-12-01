@@ -114,7 +114,8 @@ class ListAbsensiHarians extends ListRecords
 
                     $normalizeName = static function (string $val): string {
                         $base = strtolower(trim(explode(',', $val)[0] ?? $val));
-                        return preg_replace('/[^a-z0-9]/', '', $base) ?? '';
+                        $clean = preg_replace('/[^a-z0-9]/', '', $base) ?? '';
+                        return strtr($clean, ['f' => 'p', 'v' => 'p']);
                     };
 
                     $usersByName = $allUsers
@@ -145,6 +146,17 @@ class ListAbsensiHarians extends ListRecords
                             : ($nama !== '' && $usersByName->has($nama)
                                 ? $usersByName->get($nama)
                                 : ($namaBase !== '' && $usersByBaseName->has($namaBase) ? $usersByBaseName->get($namaBase) : null));
+
+                        if (! $user && $namaBase !== '') {
+                            $bestPct = 0.0;
+                            foreach ($usersByBaseName as $uBase => $candidate) {
+                                similar_text($namaBase, (string) $uBase, $pct);
+                                if ($pct >= 75.0 && $pct > $bestPct) {
+                                    $bestPct = $pct;
+                                    $user = $candidate;
+                                }
+                            }
+                        }
 
                         if (! $user && $autoCreateUser && ($nip !== '' || $namaRaw !== '')) {
                             $emailKey = $nip !== '' ? $nip : \Illuminate\Support\Str::slug($namaRaw, '.');
