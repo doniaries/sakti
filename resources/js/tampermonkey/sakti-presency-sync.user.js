@@ -205,11 +205,15 @@
         const jsonStr = JSON.stringify({ exported_at: new Date().toISOString(), records }, null, 2);
         navigator.clipboard?.writeText(jsonStr).catch(() => {});
 
+        const periodLabel = exportMode === 'day' && filterDate
+            ? filterDate
+            : (records[0]?.tanggal ? records[0].tanggal.slice(0, 7) : new Date().toISOString().slice(0, 7));
+
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `presency-export-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `presency-export-${periodLabel}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
