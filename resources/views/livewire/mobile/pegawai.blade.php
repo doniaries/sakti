@@ -96,6 +96,18 @@
                                     <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Nonaktif</span>
                                 @endif
                             </div>
+                            @if ($canChangeRole && ! empty($roles))
+                                <div class="pt-1.5 flex items-center gap-2" @click.stop>
+                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">Role:</span>
+                                    <select wire:change="updateQuickRole({{ $item->id }}, $event.target.value)"
+                                        class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-sky-500 cursor-pointer">
+                                        @php $currentRole = $item->roles->first()?->name ?? ''; @endphp
+                                        @foreach ($roles as $roleName)
+                                            <option value="{{ $roleName }}" @selected($currentRole === $roleName)>{{ $roleName }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                             @if ($item->email || $item->no_hp)
                                 <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-zinc-400">
                                     @if ($item->email)

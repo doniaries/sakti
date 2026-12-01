@@ -34,6 +34,27 @@ class Pegawai extends Component
     public string $role = '';
     public string $password = '';
 
+    public function updateQuickRole(int $userId, string $roleName): void
+    {
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
+        abort_unless($currentUser?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false, 403);
+
+        $roleExists = \Spatie\Permission\Models\Role::query()->where('name', $roleName)->exists();
+        if (! $roleExists) {
+            return;
+        }
+
+        $target = User::findOrFail($userId);
+        $target->syncRoles([$roleName]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Role Diperbarui',
+            'message' => "Role {$target->name} diubah menjadi {$roleName}.",
+        ]);
+    }
+
     public function loadMore(): void
     {
         $this->perPage += 25;
@@ -157,7 +178,7 @@ class Pegawai extends Component
 
         $baseQuery = User::query()
             ->bukanSuperAdmin()
-            ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name'])
+            ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name'])
             ->when(! $canManage, fn ($q) => $q->where('aktif', true))
             ->when($this->bidangFilter !== '', fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
             ->when(trim($this->search) !== '', function ($q) {
@@ -200,8 +221,8 @@ class Pegawai extends Component
             'bidangs' => $bidangs,
             'totalAktif' => $totalAktif,
             'canManage' => $canManage,
-            'canChangeRole' => $user?->hasAnyRole(['super_admin', 'admin']) ?? false,
-            'roles' => ($canManage && $this->showFormModal) ? \Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name', 'name')->all() : [],
+            'canChangeRole' => $canChangeRole = ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false),
+            'roles' => (($canManage && $this->showFormModal) || $canChangeRole) ? \Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name', 'name')->all() : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
             'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
