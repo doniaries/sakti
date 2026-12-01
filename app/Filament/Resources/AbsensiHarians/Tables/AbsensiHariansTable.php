@@ -126,7 +126,6 @@ class AbsensiHariansTable
                             ->label('Pilih Bulan Sudah Masuk')
                             ->options(fn (): array => self::getAvailableMonthOptions())
                             ->placeholder('Semua Bulan')
-                            ->searchable()
                             ->live()
                             ->afterStateUpdated(function ($state, $livewire): void {
                                 if (filled($state)) {
@@ -523,7 +522,6 @@ class AbsensiHariansTable
                         Select::make('bulan')
                             ->label('Pilih Bulan Absensi (Sudah Masuk)')
                             ->options(fn (): array => self::getAvailableMonthOptions())
-                            ->searchable()
                             ->required()
                             ->helperText('Hanya menampilkan bulan yang sudah memiliki data absensi harian.'),
                         \Filament\Forms\Components\Checkbox::make('hapus_log_mentah')
