@@ -31,9 +31,10 @@ class Dashboard extends Component
     public function updatedNewAvatar()
     {
         $this->validate([
-            'new_avatar' => 'required|image|max:5120',
+            'new_avatar' => 'required|image|dimensions:min_width=200,min_height=200|max:5120',
         ], [
             'new_avatar.image' => 'File harus berupa gambar (JPG, PNG, WEBP).',
+            'new_avatar.dimensions' => 'Resolusi foto terlalu kecil (minimal 200x200 piksel) agar tidak pecah.',
             'new_avatar.max' => 'Ukuran foto maksimal 5MB.',
         ]);
 
