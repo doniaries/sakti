@@ -4,6 +4,7 @@
 // @version      1.1.0
 // @description  Sinkronisasi dua arah data absensi antara SAKTI dan halaman ambil-absen.asp Presency Kominfo Sijunjung.
 // @match        https://absensi.sijunjung.go.id/ambil-absen.asp*
+// @match        https://absensi.sijunjung.go.id/*
 // @grant        none
 // ==/UserScript==
 
@@ -165,37 +166,89 @@
         const filterNip = normalizeNip(document.getElementById('sakti-filter-nip').value);
         const exportMode = document.getElementById('sakti-export-mode').value;
         const filterDate = exportMode === 'day' ? document.getElementById('sakti-export-date').value.trim() : '';
-        const rows = document.querySelectorAll('table.table tbody tr');
-        if (rows.length === 0) {
-            log('Tabel absensi belum dimuat! Pilih Tahun & Bulan lalu klik Masuk dulu.');
-            return;
-        }
 
         const records = [];
-        rows.forEach((tr) => {
-            const tds = tr.querySelectorAll('td');
-            if (tds.length < 3) return;
-            const nip = normalizeNip(tds[1].textContent);
-            const nama = tds[2].textContent.trim();
-            if (!nip) return;
-            if (filterNip && nip !== filterNip) return;
+        const ambilAbsenRows = document.querySelectorAll('table.table tbody tr');
 
-            tr.querySelectorAll('td.modal-ambil-absen').forEach((td) => {
-                const tanggal = td.getAttribute('tanggal');
-                if (filterDate && tanggal !== filterDate) return;
-                const cellText = td.textContent.trim();
-                const status = mapPresencyStatus(cellText);
-                if (!tanggal || !status) return;
+        // Mode 1: Halaman ambil-absen.asp (punya td.modal-ambil-absen)
+        if (document.querySelector('td.modal-ambil-absen')) {
+            ambilAbsenRows.forEach((tr) => {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length < 3) return;
+                const nip = normalizeNip(tds[1].textContent);
+                const nama = tds[2].textContent.trim();
+                if (!nip) return;
+                if (filterNip && nip !== filterNip) return;
 
-                records.push({
-                    nip,
-                    nama,
-                    tanggal,
-                    status,
-                    keterangan: `Presency: ${cellText}`,
+                tr.querySelectorAll('td.modal-ambil-absen').forEach((td) => {
+                    const tanggal = td.getAttribute('tanggal');
+                    if (filterDate && tanggal !== filterDate) return;
+                    const cellText = td.textContent.trim();
+                    const status = mapPresencyStatus(cellText);
+                    if (!tanggal || !status) return;
+
+                    const times = cellText.match(/\b\d{2}:\d{2}(?::\d{2})?\b/g) || [];
+                    const jamMasuk = td.getAttribute('masuk') || td.getAttribute('jam_masuk') || times[0] || null;
+                    const jamPulang = td.getAttribute('pulang') || td.getAttribute('jam_pulang') || times[1] || null;
+
+                    records.push({
+                        nip,
+                        nama,
+                        tanggal,
+                        status,
+                        jam_masuk: jamMasuk,
+                        jam_pulang: jamPulang,
+                        keterangan: `Presency: ${cellText}`,
+                    });
                 });
             });
-        });
+        } else {
+            // Mode 2: Halaman Laporan Absensi (kolom: No | Tanggal | Nama | OPD | Set Masuk | Masuk | Set Pulang | Pulang | Keterangan)
+            const tables = document.querySelectorAll('table');
+            tables.forEach((tbl) => {
+                const headers = Array.from(tbl.querySelectorAll('thead th, tr:first-child th')).map((th) => th.textContent.trim().toLowerCase());
+                const idxTanggal = headers.findIndex((h) => h === 'tanggal');
+                const idxNama = headers.findIndex((h) => h === 'nama');
+                const idxMasuk = headers.findIndex((h) => h === 'masuk');
+                const idxPulang = headers.findIndex((h) => h === 'pulang');
+                const idxKet = headers.findIndex((h) => h === 'keterangan');
+
+                if (idxTanggal === -1 || idxNama === -1) return;
+
+                tbl.querySelectorAll('tbody tr').forEach((tr) => {
+                    const tds = tr.querySelectorAll('td');
+                    if (tds.length <= Math.max(idxTanggal, idxNama)) return;
+
+                    const rawTgl = tds[idxTanggal].textContent.trim();
+                    const tglMatch = rawTgl.match(/\d{4}-\d{2}-\d{2}/);
+                    const tanggal = tglMatch ? tglMatch[0] : '';
+                    if (!tanggal || (filterDate && tanggal !== filterDate)) return;
+
+                    const nama = tds[idxNama].textContent.trim();
+                    const rawMasuk = idxMasuk !== -1 ? tds[idxMasuk].textContent.trim() : '';
+                    const rawPulang = idxPulang !== -1 ? tds[idxPulang].textContent.trim() : '';
+                    const ketText = idxKet !== -1 ? tds[idxKet].textContent.trim() : '';
+
+                    const mMatch = rawMasuk.match(/\b\d{2}:\d{2}:\d{2}\b/);
+                    const pMatch = rawPulang.match(/\b\d{2}:\d{2}:\d{2}\b/);
+                    const jamMasuk = mMatch && mMatch[0] !== '00:00:00' ? mMatch[0] : null;
+                    const jamPulang = pMatch && pMatch[0] !== '00:00:00' ? pMatch[0] : null;
+
+                    const status = mapPresencyStatus(ketText) || (jamMasuk ? 'hadir' : null);
+                    if (!status) return;
+
+                    records.push({
+                        nip: '',
+                        nama,
+                        tanggal,
+                        status,
+                        jam_masuk: jamMasuk,
+                        jam_pulang: jamPulang,
+                        keterangan: ketText ? `Presency: ${ketText}` : 'Presency',
+                    });
+                });
+            });
+        }
 
         if (records.length === 0) {
             log('Tidak ada sel absensi terisi yang ditemukan untuk di-export.');
