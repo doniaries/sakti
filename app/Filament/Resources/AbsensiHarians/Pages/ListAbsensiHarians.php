@@ -110,7 +110,8 @@ class ListAbsensiHarians extends ListRecords
 
                     $overwrite = (bool) ($data['overwrite'] ?? false);
                     $imported = 0;
-                    $skipped = 0;
+                    $alreadyExists = 0;
+                    $nipNotFound = 0;
 
                     foreach ($rows as $row) {
                         if (! is_array($row)) {
@@ -119,7 +120,7 @@ class ListAbsensiHarians extends ListRecords
                         $nip = preg_replace('/\D+/', '', (string) ($row['nip'] ?? ''));
                         $tanggal = trim((string) ($row['tanggal'] ?? ''));
                         if ($nip === '' || $tanggal === '' || ! $usersByNip->has($nip)) {
-                            $skipped++;
+                            $nipNotFound++;
                             continue;
                         }
 
@@ -141,7 +142,7 @@ class ListAbsensiHarians extends ListRecords
                             ->first();
 
                         if ($existing && ! $overwrite) {
-                            $skipped++;
+                            $alreadyExists++;
                             continue;
                         }
 
@@ -164,7 +165,7 @@ class ListAbsensiHarians extends ListRecords
                     }
 
                     Notification::make()
-                        ->title("Import Selesai: {$imported} data masuk, {$skipped} dilewati.")
+                        ->title("Import Selesai: {$imported} masuk | {$alreadyExists} sudah ada | {$nipNotFound} NIP tidak ditemukan.")
                         ->success()
                         ->send();
                 }),
