@@ -26,6 +26,7 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->description('Tip: Geser scrollbar di bagian bawah tabel atau tahan tombol Shift + Scroll Mouse untuk melihat kolom di sebelah kanan.')
             ->modifyQueryUsing(function (\Illuminate\Database\Eloquent\Builder $query) {
                 /** @var \App\Models\User|null $user */
                 $user = \Illuminate\Support\Facades\Auth::user();
