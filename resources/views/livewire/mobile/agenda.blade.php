@@ -92,15 +92,29 @@
                                     ->values()
                                     ->all(),
                             ];
+                            $endDate = ($item->tanggal_selesai ?? $item->tanggal)?->copy();
+                            $isSelesai = false;
+                            if ($endDate) {
+                                $endTime = (! $item->sampai_selesai && $item->jam_selesai)
+                                    ? substr((string) $item->jam_selesai, 0, 5)
+                                    : '23:59';
+                                $isSelesai = \Illuminate\Support\Carbon::parse($endDate->format('Y-m-d') . ' ' . $endTime)->isPast();
+                            }
                         @endphp
                         <div @click="detailItem = {{ Js::from($detailPayload) }}"
                             class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 space-y-2 shadow-sm cursor-pointer active:scale-[0.99] transition {{ $section['cardClass'] }}">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <span
-                                        class="px-2 py-0.5 rounded-md text-xs font-extrabold {{ $section['badgeClass'] }}">
-                                        {{ $section['badge'] }}
-                                    </span>
+                                    @if ($isSelesai)
+                                        <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                            Selesai
+                                        </span>
+                                    @else
+                                        <span
+                                            class="px-2 py-0.5 rounded-md text-xs font-extrabold {{ $section['badgeClass'] }}">
+                                            {{ $section['badge'] }}
+                                        </span>
+                                    @endif
                                     <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                                         {{ $item->tanggal?->translatedFormat('d M Y') }} • {{ $jam }}
                                     </span>
