@@ -20,6 +20,10 @@ class DeviceBindingService
         ?string $deviceName = null,
         ?Request $request = null,
     ): array {
+        if (! \Illuminate\Support\Facades\Cache::get('sakti_device_binding_enabled', false)) {
+            return ['allowed' => true, 'message' => null];
+        }
+
         $platform = $platform === 'android' ? 'android' : 'browser';
         $deviceId = trim((string) $deviceId);
 

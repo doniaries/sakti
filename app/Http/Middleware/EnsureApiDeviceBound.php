@@ -11,7 +11,7 @@ class EnsureApiDeviceBound
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! Cache::get('sakti_device_binding_enabled', true)) {
+        if (! Cache::get('sakti_device_binding_enabled', false)) {
             return $next($request);
         }
 
