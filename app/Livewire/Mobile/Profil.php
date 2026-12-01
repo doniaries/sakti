@@ -452,7 +452,32 @@ class Profil extends Component
             \Illuminate\Support\Facades\Storage::disk('public')->delete($oldAvatar);
         }
 
-        $path = $this->new_avatar->store('avatars', 'public');
+        $raw = @file_get_contents($this->new_avatar->getRealPath());
+        $img = $raw !== false ? @imagecreatefromstring($raw) : false;
+
+        if ($img !== false) {
+            $w = imagesx($img);
+            $h = imagesy($img);
+            $maxDim = 512;
+            if ($w > $maxDim || $h > $maxDim) {
+                $ratio = min($maxDim / $w, $maxDim / $h);
+                $nw = max(1, (int) round($w * $ratio));
+                $nh = max(1, (int) round($h * $ratio));
+                $resized = imagecreatetruecolor($nw, $nh);
+                imagecopyresampled($resized, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                imagedestroy($img);
+                $img = $resized;
+            }
+            ob_start();
+            imagejpeg($img, null, 80);
+            $compressed = ob_get_clean();
+            imagedestroy($img);
+
+            $path = 'avatars/' . \Illuminate\Support\Str::random(40) . '.jpg';
+            \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string) $compressed);
+        } else {
+            $path = $this->new_avatar->store('avatars', 'public');
+        }
         $freshUser->update(['avatar_url' => $path]);
 
         $this->new_avatar = null;
