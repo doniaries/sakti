@@ -170,21 +170,21 @@ class Form extends Component
             'status' => 'menunggu',
         ]);
 
-        // Kirim Notifikasi Database & Push Notification (FCM/WebPush) ke Atasan Langsung dan Admin Kepegawaian
+        // Kirim Push Notification hanya ke Atasan Langsung yang dituju
         try {
             $recipients = collect();
             if ($user->atasan) {
                 $recipients->push($user->atasan);
             }
-            $admins = \App\Models\User::role(['super_admin', 'admin'])->get();
-            $recipients = $recipients->merge($admins)->unique('id');
 
-            \App\Services\PushNotificationService::sendFcmToUsers(
-                $recipients,
-                "Pengajuan Izin Baru: {$user->name}",
-                "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).",
-                ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan']
-            );
+            if ($recipients->isNotEmpty()) {
+                \App\Services\PushNotificationService::sendFcmToUsers(
+                    $recipients,
+                    "Pengajuan Izin Baru: {$user->name}",
+                    "Pegawai {$user->name} mengajukan {$selectedJenis?->nama} ({$this->jumlah_hari} hari: {$this->tanggal_mulai} s.d {$this->tanggal_selesai}).",
+                    ['type' => 'persetujuan', 'id' => (string) $pengajuan->id, 'url' => '/mobile/persetujuan']
+                );
+            }
         } catch (\Throwable $e) {
             // Silently continue if notification fails
         }

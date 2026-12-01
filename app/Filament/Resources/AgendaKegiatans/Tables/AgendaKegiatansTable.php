@@ -57,7 +57,15 @@ class AgendaKegiatansTable
                         return $user?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ?? false;
                     })
                     ->action(function (\App\Models\AgendaKegiatan $record): void {
-                        $users = \App\Models\User::whereNotNull('fcm_token')->get();
+                        $users = $record->disposisis()->with('user')->get()->pluck('user')->filter()->unique('id')->values();
+                        if ($users->isEmpty()) {
+                            \Filament\Notifications\Notification::make()
+                                ->title('Belum ada pegawai yang ditunjuk pada agenda ini')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
                         $tanggal = $record->tanggal?->format('d/m/Y') ?? '-';
                         $jam = $record->jam_mulai ? substr((string) $record->jam_mulai, 0, 5) : '';
                         $tempat = $record->tempat ? " di {$record->tempat}" : '';

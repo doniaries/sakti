@@ -36,12 +36,16 @@ class Agenda extends Component
         $user = Auth::user();
         abort_unless($user && $user->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']), 403);
 
-        $agenda = AgendaKegiatan::find($id);
+        $agenda = AgendaKegiatan::with('disposisis.user')->find($id);
         if (! $agenda) {
             return;
         }
 
-        $users = User::whereNotNull('fcm_token')->get();
+        $users = $agenda->disposisis->pluck('user')->filter()->unique('id')->values();
+        if ($users->isEmpty()) {
+            $this->dispatch('notify', type: 'warning', title: 'Tidak Ada Penerima', message: 'Belum ada pegawai yang ditunjuk pada agenda ini.');
+            return;
+        }
         $tanggal = $agenda->tanggal?->format('d/m/Y') ?? '-';
         $jam = $agenda->jam_mulai ? substr((string) $agenda->jam_mulai, 0, 5) : '';
         $tempat = $agenda->tempat ? " di {$agenda->tempat}" : '';
