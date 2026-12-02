@@ -539,11 +539,9 @@
                                 }"
                                 @click="markSeen()"
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
-                                <div
-                                    style="background: {{ $item['gradient'] ?? 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)' }}; color: #ffffff; border-radius: 16px;"
+                                <div style="background: {{ $item['gradient'] ?? 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)' }}; color: #ffffff; border-radius: 16px;"
                                     class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
-                                    <span
-                                        class="material-symbols-rounded text-[28px] md:text-[32px]"
+                                    <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                         style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
                                 </div>
                                 <span
@@ -555,8 +553,7 @@
                 @if (Route::has('mobile.surat-tugas.index'))
                     <a href="{{ route('mobile.surat-tugas.index') }}" wire:navigate.hover
                         class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
-                        <div
-                            style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #ffffff; border-radius: 16px;"
+                        <div style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #ffffff; border-radius: 16px;"
                             class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
                             <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                 style="font-variation-settings: 'FILL' 1, 'wght' 500;">assignment</span>
@@ -757,428 +754,423 @@
     }"
         class="rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-sky-50/80 dark:from-amber-950/30 dark:via-zinc-900 dark:to-sky-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 shadow-sm space-y-3">
         {{-- 1A. PERLU PERHATIAN HARI INI --}}
-            <div
-                class="rounded-xl bg-amber-100/40 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/30 p-3">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span
-                            class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                        </span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Perlu
-                                Perhatian Hari Ini</div>
-                            <div class="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight">Terlambat • Belum
-                                Absen • Tidak Hadir</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold"
-                            x-text="items.length + ' Org'"></span>
-                        <template x-if="items.length > 1">
-                            <button type="button" @click="showAllToday = !showAllToday"
-                                class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 text-[10px] font-bold transition cursor-pointer"
-                                x-text="showAllToday ? 'Tutup' : 'Semua'"></button>
-                        </template>
+        <div
+            class="rounded-xl bg-amber-100/40 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/30 p-3">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span
+                        class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Ringkasan
+                            Absensi Hari Ini</div>
+                        <div class="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight">Terlambat • Belum
+                            Absen • Tidak Hadir</div>
                     </div>
                 </div>
-
-                <template x-if="items.length === 0">
-                    <div
-                        class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>Seluruh pegawai sudah hadir tepat waktu.</span>
-                    </div>
-                </template>
-
-                <template x-if="items.length > 0 && !showAllToday">
-                    <div class="min-h-[38px] flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3 py-2 transition-opacity duration-200"
-                        :class="visible ? 'opacity-100' : 'opacity-0'">
-                        <span class="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight truncate"
-                            x-text="items[idx].name"></span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0"
-                            :class="items[idx].badge" x-text="items[idx].kategori"></span>
-                    </div>
-                </template>
-
-                <template x-if="items.length > 0 && showAllToday">
-                    <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
-                        <template x-for="(item, i) in items" :key="i">
-                            <div
-                                class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/40 px-3 py-1.5">
-                                <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate"
-                                    x-text="item.name"></span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
-                                    :class="item.badge" x-text="item.kategori"></span>
-                            </div>
-                        </template>
-                    </div>
-                </template>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span
+                        class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold"
+                        x-text="items.length + ' Org'"></span>
+                    <template x-if="items.length > 1">
+                        <button type="button" @click="showAllToday = !showAllToday"
+                            class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 text-[10px] font-bold transition cursor-pointer"
+                            x-text="showAllToday ? 'Tutup' : 'Semua'"></button>
+                    </template>
+                </div>
             </div>
 
-            {{-- 1B. REKAP ABSENSI BULANAN --}}
+            <template x-if="items.length === 0">
                 <div
-                    class="rounded-xl bg-sky-100/40 dark:bg-sky-950/25 border border-sky-200/60 dark:border-sky-800/30 p-3 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-calendar-check text-xs"></i>
-                            </span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Rekap
-                                    Absensi Bulanan</div>
-                            </div>
+                    class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Seluruh pegawai sudah hadir tepat waktu.</span>
+                </div>
+            </template>
+
+            <template x-if="items.length > 0 && !showAllToday">
+                <div class="min-h-[38px] flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3 py-2 transition-opacity duration-200"
+                    :class="visible ? 'opacity-100' : 'opacity-0'">
+                    <span class="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight truncate"
+                        x-text="items[idx].name"></span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0" :class="items[idx].badge"
+                        x-text="items[idx].kategori"></span>
+                </div>
+            </template>
+
+            <template x-if="items.length > 0 && showAllToday">
+                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+                    <template x-for="(item, i) in items" :key="i">
+                        <div
+                            class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/40 px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate"
+                                x-text="item.name"></span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                                :class="item.badge" x-text="item.kategori"></span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <select x-model="rekapYm" @change="rekapIdx = 0"
-                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
-                                @foreach ($rekapBulanMap as $ymKey => $ymVal)
-                                    <option value="{{ $ymKey }}">{{ $ymVal['label'] }}</option>
-                                @endforeach
-                            </select>
-                            <span
-                                class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold"
-                                x-text="rekapItems.length + ' Org'"></span>
-                            <template x-if="rekapItems.length > 1">
-                                <button type="button" @click="showAllRekap = !showAllRekap"
-                                    class="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/15 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition cursor-pointer"
-                                    x-text="showAllRekap ? 'Tutup' : 'Semua'"></button>
-                            </template>
-                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        {{-- 1B. REKAP ABSENSI BULANAN --}}
+        <div
+            class="rounded-xl bg-sky-100/40 dark:bg-sky-950/25 border border-sky-200/60 dark:border-sky-800/30 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span
+                        class="w-7 h-7 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-calendar-check text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Rekap
+                            Absensi Bulanan</div>
                     </div>
-
-                    <template x-if="rekapItems.length === 0">
-                        <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau
-                            tidak ambil absen pulang pada bulan ini.</div>
-                    </template>
-
-                    <template x-if="rekapItems.length > 0 && !showAllRekap">
-                        <div class="min-h-[36px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/60 dark:border-zinc-700/50 px-3 py-2 transition-opacity duration-200"
-                            :class="rekapVisible ? 'opacity-100' : 'opacity-0'">
-                            <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 truncate"
-                                x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
-                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
-                                <template x-if="(rekapItems[rekapIdx]?.telat ?? 0) > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
-                                        x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
-                                </template>
-                                <template x-if="(rekapItems[rekapIdx]?.alpa ?? 0) > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
-                                        x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
-                                </template>
-                                <template x-if="(rekapItems[rekapIdx]?.tdk_pulang ?? 0) > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
-                                        x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Absen Pulang'"></span>
-                                </template>
-                                <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
-                                        x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-
-                    <template x-if="rekapItems.length > 0 && showAllRekap">
-                        <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
-                            <template x-for="(rk, rIdx) in rekapItems" :key="rIdx">
-                                <div
-                                    class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/50 dark:border-zinc-700/40 px-3 py-1.5">
-                                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate"
-                                        x-text="rk.name"></span>
-                                    <div
-                                        class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
-                                        <template x-if="rk.telat > 0">
-                                            <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
-                                                x-text="rk.telat + 'x Telat'"></span>
-                                        </template>
-                                        <template x-if="rk.alpa > 0">
-                                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
-                                                x-text="rk.alpa + 'x Alpa'"></span>
-                                        </template>
-                                        <template x-if="rk.tdk_pulang > 0">
-                                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
-                                                x-text="rk.tdk_pulang + 'x Tdk Absen Pulang'"></span>
-                                        </template>
-                                        <template x-if="rk.izin > 0">
-                                            <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
-                                                x-text="rk.izin + 'x Izin'"></span>
-                                        </template>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <select x-model="rekapYm" @change="rekapIdx = 0"
+                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
+                        @foreach ($rekapBulanMap as $ymKey => $ymVal)
+                            <option value="{{ $ymKey }}">{{ $ymVal['label'] }}</option>
+                        @endforeach
+                    </select>
+                    <span
+                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold"
+                        x-text="rekapItems.length + ' Org'"></span>
+                    <template x-if="rekapItems.length > 1">
+                        <button type="button" @click="showAllRekap = !showAllRekap"
+                            class="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/15 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition cursor-pointer"
+                            x-text="showAllRekap ? 'Tutup' : 'Semua'"></button>
                     </template>
                 </div>
             </div>
 
-            <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
-            @php
-                $pegawaiAktifAll = $pegawaiTickerAll;
-                $absenHariIniAll = $absenTickerAll;
+            <template x-if="rekapItems.length === 0">
+                <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau
+                    tidak ambil absen pulang pada bulan ini.</div>
+            </template>
 
-                $statGroups = [
-                    'masuk' => [
-                        'label' => 'Absen Masuk',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                        'items' => [],
-                    ],
-                    'pulang' => [
-                        'label' => 'Absen Pulang',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
-                        'items' => [],
-                    ],
-                    'terlambat' => [
-                        'label' => 'Terlambat',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
-                        'items' => [],
-                    ],
-                    'belum_absen' => [
-                        'label' => 'Belum Absen',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
-                        'items' => [],
-                    ],
-                    'wfh' => [
-                        'label' => 'WFH',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)',
-                        'items' => [],
-                    ],
-                    'cuti' => [
-                        'label' => 'Cuti',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
-                        'items' => [],
-                    ],
-                    'izin' => [
-                        'label' => 'Izin',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
-                        'items' => [],
-                    ],
-                    'tanpa_keterangan' => [
-                        'label' => 'Tanpa Keterangan',
-                        'bg' => 'text-white shadow-sm',
-                        'gradient' => 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)',
-                        'items' => [],
-                    ],
-                ];
-
-                foreach ($pegawaiAktifAll as $pgw) {
-                    if (strtolower((string) ($pgw->status_kerja ?? '')) === 'wfh') {
-                        $statGroups['wfh']['items'][] = ['name' => $pgw->name, 'info' => 'WFH'];
-                    }
-                    $ab = $absenHariIniAll->get($pgw->id);
-                    $stVal =
-                        $ab?->status instanceof \BackedEnum
-                            ? (string) $ab->status->value
-                            : (string) ($ab?->status ?? '');
-                    $jamMasuk = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '';
-                    $jamPulang = $ab?->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '';
-
-                    if ($jamMasuk !== '' || in_array($stVal, ['hadir', 'terlambat'], true)) {
-                        $statGroups['masuk']['items'][] = [
-                            'name' => $pgw->name,
-                            'info' => $jamMasuk ?: ucfirst($stVal),
-                        ];
-                    }
-                    if ($jamPulang !== '') {
-                        $statGroups['pulang']['items'][] = ['name' => $pgw->name, 'info' => $jamPulang];
-                    }
-                    if ($stVal === 'terlambat') {
-                        $statGroups['terlambat']['items'][] = [
-                            'name' => $pgw->name,
-                            'info' => $jamMasuk ?: 'Terlambat',
-                        ];
-                    }
-
-                    if ($stVal === 'cuti') {
-                        $statGroups['cuti']['items'][] = ['name' => $pgw->name, 'info' => 'Cuti'];
-                    } elseif (in_array($stVal, ['izin', 'sakit', 'dinas_luar', 'dl'], true)) {
-                        $statGroups['izin']['items'][] = [
-                            'name' => $pgw->name,
-                            'info' => ucfirst(str_replace('_', ' ', $stVal)),
-                        ];
-                    } elseif (in_array($stVal, ['alpa', 'alpha', 'tidak_hadir'], true)) {
-                        $statGroups['tanpa_keterangan']['items'][] = [
-                            'name' => $pgw->name,
-                            'info' => 'Tanpa Keterangan',
-                        ];
-                    } elseif ($jamMasuk === '' && !in_array($stVal, ['hadir', 'terlambat'], true)) {
-                        $statGroups['belum_absen']['items'][] = ['name' => $pgw->name, 'info' => 'Belum absen'];
-                    }
-                }
-            @endphp
-            <section x-data="{ activeStatKey: null }" class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-1 px-0.5">
-                    <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Ringkasan Absensi Hari
-                        Ini</span>
-                    <span class="text-[11px] text-slate-400">Ketuk kartu untuk lihat pegawai</span>
+            <template x-if="rekapItems.length > 0 && !showAllRekap">
+                <div class="min-h-[36px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/60 dark:border-zinc-700/50 px-3 py-2 transition-opacity duration-200"
+                    :class="rekapVisible ? 'opacity-100' : 'opacity-0'">
+                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 truncate"
+                        x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
+                    <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
+                        <template x-if="(rekapItems[rekapIdx]?.telat ?? 0) > 0">
+                            <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
+                                x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
+                        </template>
+                        <template x-if="(rekapItems[rekapIdx]?.alpa ?? 0) > 0">
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
+                                x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
+                        </template>
+                        <template x-if="(rekapItems[rekapIdx]?.tdk_pulang ?? 0) > 0">
+                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
+                                x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Absen Pulang'"></span>
+                        </template>
+                        <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
+                            <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
+                                x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
+                        </template>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    @foreach ($statGroups as $key => $grp)
-                        <button type="button" @click="activeStatKey = '{{ $key }}'"
-                            style="background: {{ $grp['gradient'] }}; border-color: transparent; color: #ffffff;"
-                            class="{{ $loop->last ? 'col-span-2' : '' }} rounded-2xl border p-3 text-left shadow-sm active:scale-[0.98] transition cursor-pointer {{ $grp['bg'] }}">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold">{{ $grp['label'] }}</span>
-                                <span class="text-base font-black font-mono">{{ count($grp['items']) }}</span>
+            </template>
+
+            <template x-if="rekapItems.length > 0 && showAllRekap">
+                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                    <template x-for="(rk, rIdx) in rekapItems" :key="rIdx">
+                        <div
+                            class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/50 dark:border-zinc-700/40 px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate"
+                                x-text="rk.name"></span>
+                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
+                                <template x-if="rk.telat > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
+                                        x-text="rk.telat + 'x Telat'"></span>
+                                </template>
+                                <template x-if="rk.alpa > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
+                                        x-text="rk.alpa + 'x Alpa'"></span>
+                                </template>
+                                <template x-if="rk.tdk_pulang > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
+                                        x-text="rk.tdk_pulang + 'x Tdk Absen Pulang'"></span>
+                                </template>
+                                <template x-if="rk.izin > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
+                                        x-text="rk.izin + 'x Izin'"></span>
+                                </template>
                             </div>
-                        </button>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
+    @php
+        $pegawaiAktifAll = $pegawaiTickerAll;
+        $absenHariIniAll = $absenTickerAll;
+
+        $statGroups = [
+            'masuk' => [
+                'label' => 'Absen Masuk',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                'items' => [],
+            ],
+            'pulang' => [
+                'label' => 'Absen Pulang',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
+                'items' => [],
+            ],
+            'terlambat' => [
+                'label' => 'Terlambat',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
+                'items' => [],
+            ],
+            'belum_absen' => [
+                'label' => 'Belum Absen',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
+                'items' => [],
+            ],
+            'wfh' => [
+                'label' => 'WFH',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)',
+                'items' => [],
+            ],
+            'cuti' => [
+                'label' => 'Cuti',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                'items' => [],
+            ],
+            'izin' => [
+                'label' => 'Izin',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
+                'items' => [],
+            ],
+            'tanpa_keterangan' => [
+                'label' => 'Tanpa Keterangan',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)',
+                'items' => [],
+            ],
+        ];
+
+        foreach ($pegawaiAktifAll as $pgw) {
+            if (strtolower((string) ($pgw->status_kerja ?? '')) === 'wfh') {
+                $statGroups['wfh']['items'][] = ['name' => $pgw->name, 'info' => 'WFH'];
+            }
+            $ab = $absenHariIniAll->get($pgw->id);
+            $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
+            $jamMasuk = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '';
+            $jamPulang = $ab?->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '';
+
+            if ($jamMasuk !== '' || in_array($stVal, ['hadir', 'terlambat'], true)) {
+                $statGroups['masuk']['items'][] = [
+                    'name' => $pgw->name,
+                    'info' => $jamMasuk ?: ucfirst($stVal),
+                ];
+            }
+            if ($jamPulang !== '') {
+                $statGroups['pulang']['items'][] = ['name' => $pgw->name, 'info' => $jamPulang];
+            }
+            if ($stVal === 'terlambat') {
+                $statGroups['terlambat']['items'][] = [
+                    'name' => $pgw->name,
+                    'info' => $jamMasuk ?: 'Terlambat',
+                ];
+            }
+
+            if ($stVal === 'cuti') {
+                $statGroups['cuti']['items'][] = ['name' => $pgw->name, 'info' => 'Cuti'];
+            } elseif (in_array($stVal, ['izin', 'sakit', 'dinas_luar', 'dl'], true)) {
+                $statGroups['izin']['items'][] = [
+                    'name' => $pgw->name,
+                    'info' => ucfirst(str_replace('_', ' ', $stVal)),
+                ];
+            } elseif (in_array($stVal, ['alpa', 'alpha', 'tidak_hadir'], true)) {
+                $statGroups['tanpa_keterangan']['items'][] = [
+                    'name' => $pgw->name,
+                    'info' => 'Tanpa Keterangan',
+                ];
+            } elseif ($jamMasuk === '' && !in_array($stVal, ['hadir', 'terlambat'], true)) {
+                $statGroups['belum_absen']['items'][] = ['name' => $pgw->name, 'info' => 'Belum absen'];
+            }
+        }
+    @endphp
+    <section x-data="{ activeStatKey: null }" class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1 px-0.5">
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Ringkasan Absensi Hari
+                Ini</span>
+            <span class="text-[11px] text-slate-400">Ketuk kartu untuk lihat pegawai</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+            @foreach ($statGroups as $key => $grp)
+                <button type="button" @click="activeStatKey = '{{ $key }}'"
+                    style="background: {{ $grp['gradient'] }}; border-color: transparent; color: #ffffff;"
+                    class="{{ $loop->last ? 'col-span-2' : '' }} rounded-2xl border p-3 text-left shadow-sm active:scale-[0.98] transition cursor-pointer {{ $grp['bg'] }}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold">{{ $grp['label'] }}</span>
+                        <span class="text-base font-black font-mono">{{ count($grp['items']) }}</span>
+                    </div>
+                </button>
+            @endforeach
+        </div>
+
+        <div x-show="activeStatKey !== null" x-cloak
+            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+            @click.self="activeStatKey = null">
+            <div
+                class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
+                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfh: 'Pegawai WFH', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''">
+                    </h3>
+                    <button type="button" @click="activeStatKey = null"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800 mt-2">
+                    @foreach ($statGroups as $key => $grp)
+                        <template x-if="activeStatKey === '{{ $key }}'">
+                            <div>
+                                @forelse ($grp['items'] as $row)
+                                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                                        <span
+                                            class="font-bold text-slate-800 dark:text-zinc-200">{{ $row['name'] }}</span>
+                                        <span
+                                            class="font-mono text-[11px] text-slate-500 shrink-0">{{ $row['info'] }}</span>
+                                    </div>
+                                @empty
+                                    <div class="py-6 text-center text-xs text-slate-400">Tidak ada pegawai.
+                                    </div>
+                                @endforelse
+                            </div>
+                        </template>
                     @endforeach
                 </div>
+            </div>
+        </div>
+    </section>
 
-                <div x-show="activeStatKey !== null" x-cloak
-                    class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-                    @click.self="activeStatKey = null">
-                    <div
-                        class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
-                        <div
-                            class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
-                            <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
-                                x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfh: 'Pegawai WFH', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''">
-                            </h3>
-                            <button type="button" @click="activeStatKey = null"
-                                class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                        <div class="overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800 mt-2">
-                            @foreach ($statGroups as $key => $grp)
-                                <template x-if="activeStatKey === '{{ $key }}'">
-                                    <div>
-                                        @forelse ($grp['items'] as $row)
-                                            <div class="py-2 flex items-center justify-between gap-2 text-xs">
-                                                <span
-                                                    class="font-bold text-slate-800 dark:text-zinc-200">{{ $row['name'] }}</span>
-                                                <span
-                                                    class="font-mono text-[11px] text-slate-500 shrink-0">{{ $row['info'] }}</span>
-                                            </div>
-                                        @empty
-                                            <div class="py-6 text-center text-xs text-slate-400">Tidak ada pegawai.
-                                            </div>
-                                        @endforelse
-                                    </div>
-                                </template>
-                            @endforeach
-                        </div>
-                    </div>
+    <!-- 3. STATUS PRESENSI HARI INI -->
+    @if ($infoLiburHariIni['is_libur'] && !$hariIni['sudah_masuk'] && !$modeSimulasi)
+        <div
+            class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 p-4 flex items-center gap-3 shadow-sm">
+            <div
+                class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-sm font-extrabold text-rose-900 dark:text-rose-200">
+                    {{ $infoLiburHariIni['label'] }}
                 </div>
-            </section>
-
-            <!-- 3. STATUS PRESENSI HARI INI -->
-            @if ($infoLiburHariIni['is_libur'] && !$hariIni['sudah_masuk'] && !$modeSimulasi)
+                <div class="text-[13px] text-rose-700/90 dark:text-rose-300/80 font-medium">
+                    {{ $infoLiburHariIni['keterangan'] }}</div>
+            </div>
+        </div>
+    @elseif (!$hariIni['sudah_masuk'])
+        @if ($hariIni['belum_buka_masuk'] && !$modeSimulasi)
+            <div aria-disabled="true"
+                class="rounded-2xl bg-slate-200/80 dark:bg-zinc-800/90 border border-slate-300/80 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 p-4 flex items-center gap-3 opacity-75 cursor-not-allowed select-none">
                 <div
-                    class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 p-4 flex items-center gap-3 shadow-sm">
-                    <div
-                        class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-calendar-xmark"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-sm font-extrabold text-rose-900 dark:text-rose-200">
-                            {{ $infoLiburHariIni['label'] }}
-                        </div>
-                        <div class="text-[13px] text-rose-700/90 dark:text-rose-300/80 font-medium">
-                            {{ $infoLiburHariIni['keterangan'] }}</div>
+                    class="w-11 h-11 rounded-xl bg-slate-300/60 dark:bg-zinc-700/70 flex items-center justify-center text-lg shrink-0 text-slate-500 dark:text-zinc-400">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-extrabold">Absen Masuk Belum Dibuka</div>
+                    <div class="text-[13px] font-medium truncate">
+                        Dibuka pukul {{ $hariIni['buka_masuk'] }} WIB
                     </div>
                 </div>
-            @elseif (!$hariIni['sudah_masuk'])
-                @if ($hariIni['belum_buka_masuk'] && !$modeSimulasi)
-                    <div aria-disabled="true"
-                        class="rounded-2xl bg-slate-200/80 dark:bg-zinc-800/90 border border-slate-300/80 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 p-4 flex items-center gap-3 opacity-75 cursor-not-allowed select-none">
-                        <div
-                            class="w-11 h-11 rounded-xl bg-slate-300/60 dark:bg-zinc-700/70 flex items-center justify-center text-lg shrink-0 text-slate-500 dark:text-zinc-400">
-                            <i class="fa-solid fa-clock"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-extrabold">Absen Masuk Belum Dibuka</div>
-                            <div class="text-[13px] font-medium truncate">
-                                Dibuka pukul {{ $hariIni['buka_masuk'] }} WIB
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-lock text-xs opacity-60"></i>
+                <i class="fa-solid fa-lock text-xs opacity-60"></i>
+            </div>
+        @elseif ($hariIni['lewat_batas_masuk'] && !$modeSimulasi)
+            <div aria-disabled="true"
+                class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 p-4 flex items-center gap-3 opacity-85 cursor-not-allowed select-none">
+                <div
+                    class="w-11 h-11 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg shrink-0 text-rose-600 dark:text-rose-400">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-extrabold">Batas Absen Masuk Terlewat</div>
+                    <div class="text-[13px] font-medium">
+                        Jadwal absen masuk ({{ $hariIni['tutup_masuk'] }} WIB) telah berakhir.
                     </div>
-                @elseif ($hariIni['lewat_batas_masuk'] && !$modeSimulasi)
-                    <div aria-disabled="true"
-                        class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 p-4 flex items-center gap-3 opacity-85 cursor-not-allowed select-none">
-                        <div
-                            class="w-11 h-11 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg shrink-0 text-rose-600 dark:text-rose-400">
-                            <i class="fa-solid fa-lock"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-extrabold">Batas Absen Masuk Terlewat</div>
-                            <div class="text-[13px] font-medium">
-                                Jadwal absen masuk ({{ $hariIni['tutup_masuk'] }} WIB) telah berakhir.
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-ban text-xs opacity-60"></i>
+                </div>
+                <i class="fa-solid fa-ban text-xs opacity-60"></i>
+            </div>
+        @else
+            <a href="{{ route('mobile.absensi') }}" wire:navigate
+                class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 flex items-center gap-3 shadow-md shadow-amber-900/15 active:scale-[0.98] transition-transform">
+                <div
+                    class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg shrink-0 text-white">
+                    <i class="fa-solid fa-fingerprint"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-extrabold">Anda Belum Ambil Absen Masuk</div>
+                    <div class="text-[13px] text-amber-50 font-medium truncate">
+                        Ketuk untuk ambil absen sebelum {{ $hariIni['tutup_masuk'] }} WIB
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-white/80"></i>
+            </a>
+        @endif
+    @elseif (!$hariIni['sudah_pulang'] && now()->format('H:i') >= ($hariIni['jam_pulang_resmi'] ?? '16:00'))
+        <a href="{{ route('mobile.absensi') }}" wire:navigate
+            class="rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#0369A1] to-[#0284C7] text-white p-4 flex items-center gap-3 shadow-md shadow-sky-900/15 active:scale-[0.98] transition-transform">
+            <div
+                class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-lg shrink-0 text-white">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-sm font-extrabold">Belum Ambil Absen Pulang</div>
+                <div class="text-[13px] text-sky-100 font-medium truncate">
+                    Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
+                    {{ $hariIni['jam_pulang_resmi'] }} WIB
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-sky-200"></i>
+        </a>
+    @else
+        <div
+            class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-4 flex items-center gap-3 shadow-sm">
+            <div
+                class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                @if (!empty($hariIni['jam_pulang']))
+                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Presensi Hari
+                        Ini Lengkap
+                    </div>
+                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
+                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Pulang
+                        {{ substr((string) $hariIni['jam_pulang'], 0, 5) }} WIB
                     </div>
                 @else
-                    <a href="{{ route('mobile.absensi') }}" wire:navigate
-                        class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 flex items-center gap-3 shadow-md shadow-amber-900/15 active:scale-[0.98] transition-transform">
-                        <div
-                            class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg shrink-0 text-white">
-                            <i class="fa-solid fa-fingerprint"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-extrabold">Anda Belum Ambil Absen Masuk</div>
-                            <div class="text-[13px] text-amber-50 font-medium truncate">
-                                Ketuk untuk ambil absen sebelum {{ $hariIni['tutup_masuk'] }} WIB
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-chevron-right text-xs text-white/80"></i>
-                    </a>
+                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Sudah Absen
+                        Masuk
+                    </div>
+                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
+                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
+                        {{ $hariIni['jam_pulang_resmi'] ?? '16:00' }} WIB
+                    </div>
                 @endif
-            @elseif (!$hariIni['sudah_pulang'] && now()->format('H:i') >= ($hariIni['jam_pulang_resmi'] ?? '16:00'))
-                <a href="{{ route('mobile.absensi') }}" wire:navigate
-                    class="rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#0369A1] to-[#0284C7] text-white p-4 flex items-center gap-3 shadow-md shadow-sky-900/15 active:scale-[0.98] transition-transform">
-                    <div
-                        class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-lg shrink-0 text-white">
-                        <i class="fa-solid fa-clock"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-sm font-extrabold">Belum Ambil Absen Pulang</div>
-                        <div class="text-[13px] text-sky-100 font-medium truncate">
-                            Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
-                            {{ $hariIni['jam_pulang_resmi'] }} WIB
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-xs text-sky-200"></i>
-                </a>
-            @else
-                <div
-                    class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-4 flex items-center gap-3 shadow-sm">
-                    <div
-                        class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        @if (!empty($hariIni['jam_pulang']))
-                            <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Presensi Hari
-                                Ini Lengkap
-                            </div>
-                            <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
-                                Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Pulang
-                                {{ substr((string) $hariIni['jam_pulang'], 0, 5) }} WIB
-                            </div>
-                        @else
-                            <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Sudah Absen
-                                Masuk
-                            </div>
-                            <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
-                                Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
-                                {{ $hariIni['jam_pulang_resmi'] ?? '16:00' }} WIB
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            @endif
-
-            @include('livewire.mobile.dashboard.partials.riwayat-dan-surat-tugas')
-            @include('livewire.mobile.dashboard.partials.modals')
+            </div>
         </div>
+    @endif
+
+    @include('livewire.mobile.dashboard.partials.riwayat-dan-surat-tugas')
+    @include('livewire.mobile.dashboard.partials.modals')
+</div>
