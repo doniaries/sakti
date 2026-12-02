@@ -549,13 +549,15 @@
     @endphp
     @php
         $todaySnap = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_absensi_hari_ini_v2_' . today()->format('Y-m-d'),
+            'dashboard_absensi_hari_ini_v3_' . today()->format('Y-m-d'),
             60,
             static function (): array {
                 $pegawai = \App\Models\User::query()
                     ->bukanSuperAdmin()
                     ->where('aktif', true)
+                    ->where('name', 'not like', '%Afrineldi%')
                     ->whereDoesntHave('jabatan', fn ($q) => $q->where('nama', 'like', '%Kepala Dinas%'))
+                    ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'pa'))
                     ->orderBy('name')
                     ->get(['id', 'name']);
                 $absen = \App\Models\AbsensiHarian::query()->whereDate('tanggal', today())->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])->keyBy('user_id');
