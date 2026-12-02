@@ -75,10 +75,14 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             ->navigationItems([
+                NavigationItem::make('Halaman Depan')
+                    ->url(fn(): string => route('portal'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-globe-alt')
+                    ->sort(2),
                 NavigationItem::make('Presensi Mobile')
                     ->url(fn(): string => route('mobile.dashboard'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-device-phone-mobile')
-                    ->sort(2),
+                    ->sort(3),
             ])
             ->navigationGroups([
                 'Absensi',
