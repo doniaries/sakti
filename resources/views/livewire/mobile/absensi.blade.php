@@ -538,6 +538,16 @@
 
                         const timer = setTimeout(finishWatch, 6000);
 
+                        const onVisChange = () => {
+                            if (document.hidden && watchId !== null) {
+                                clearTimeout(timer);
+                                navigator.geolocation.clearWatch(watchId);
+                                watchId = null;
+                                document.removeEventListener('visibilitychange', onVisChange);
+                            }
+                        };
+                        document.addEventListener('visibilitychange', onVisChange);
+
                         watchId = navigator.geolocation.watchPosition(
                             (pos) => {
                                 if (!bestPos || (pos.coords.accuracy && pos.coords.accuracy < (bestPos.coords
