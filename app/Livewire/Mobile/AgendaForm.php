@@ -25,7 +25,7 @@ class AgendaForm extends Component
     public string $judul = '';
     public string $tanggal = '';
     public string $tanggal_selesai = '';
-    public string $jam_mulai = '08:00';
+    public string $jam_mulai = '';
     public string $jam_selesai = '';
     public bool $sampai_selesai = false;
     public string $tempat = '';
