@@ -30,21 +30,6 @@
                 </div>
                 <i class="fa-solid fa-lock text-xs opacity-60"></i>
             </div>
-        @elseif (!$hariIni['lewat_batas_masuk'] || $modeSimulasi)
-            <a href="{{ route('mobile.absensi') }}" wire:navigate
-                class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 flex items-center gap-3 shadow-md shadow-amber-900/15 active:scale-[0.98] transition-transform">
-                <div
-                    class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg shrink-0 text-white">
-                    <i class="fa-solid fa-fingerprint"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-sm font-extrabold">Anda Belum Ambil Absen Masuk</div>
-                    <div class="text-[13px] text-amber-50 font-medium truncate">
-                        Ketuk untuk ambil absen sebelum {{ $hariIni['tutup_masuk'] }} WIB
-                    </div>
-                </div>
-                <i class="fa-solid fa-chevron-right text-xs text-white/80"></i>
-            </a>
         @endif
     @elseif (!$hariIni['sudah_pulang'] && now()->format('H:i') >= ($hariIni['jam_pulang_resmi'] ?? '16:00'))
         <a href="{{ route('mobile.absensi') }}" wire:navigate
