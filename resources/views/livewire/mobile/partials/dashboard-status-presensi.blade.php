@@ -30,33 +30,6 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-sky-200"></i>
         </a>
-    @else
-        <div
-            class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-4 flex items-center gap-3 shadow-sm">
-            <div
-                class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-                @if (!empty($hariIni['jam_pulang']))
-                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Presensi Hari
-                        Ini Lengkap
-                    </div>
-                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
-                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Pulang
-                        {{ substr((string) $hariIni['jam_pulang'], 0, 5) }} WIB
-                    </div>
-                @else
-                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Sudah Absen
-                        Masuk
-                    </div>
-                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
-                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
-                        {{ $hariIni['jam_pulang_resmi'] ?? '16:00' }} WIB
-                    </div>
-                @endif
-            </div>
-        </div>
     @endif
 
     @include('livewire.mobile.dashboard.partials.riwayat-dan-surat-tugas')
