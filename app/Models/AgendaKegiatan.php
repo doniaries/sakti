@@ -120,7 +120,7 @@ class AgendaKegiatan extends Model
         $agendaUrl = route('mobile.agenda');
 
         dispatch(function () use ($recipientIds, $judul, $waktu, $tempat, $nomorPrefix, $instruksiTeks, $agendaUrl): void {
-            $recipients = User::query()->whereIntegerInRaw('id', $recipientIds)->where('aktif', true)->get();
+            $recipients = User::whereKey($recipientIds)->where('aktif', true)->get();
             if ($recipients->isEmpty()) {
                 return;
             }
