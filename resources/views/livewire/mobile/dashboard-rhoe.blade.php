@@ -873,12 +873,21 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Presensi Hari Ini Lengkap
-                </div>
-                <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
-                    Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Pulang
-                    {{ substr((string) $hariIni['jam_pulang'], 0, 5) }} WIB
-                </div>
+                @if (!empty($hariIni['jam_pulang']))
+                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Presensi Hari Ini Lengkap
+                    </div>
+                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
+                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Pulang
+                        {{ substr((string) $hariIni['jam_pulang'], 0, 5) }} WIB
+                    </div>
+                @else
+                    <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Sudah Absen Masuk
+                    </div>
+                    <div class="text-[13px] text-emerald-700/90 dark:text-emerald-300/80 font-medium truncate">
+                        Masuk {{ substr((string) $hariIni['jam_masuk'], 0, 5) }} WIB &bull; Jadwal pulang
+                        {{ $hariIni['jam_pulang_resmi'] ?? '16:00' }} WIB
+                    </div>
+                @endif
             </div>
         </div>
     @endif
