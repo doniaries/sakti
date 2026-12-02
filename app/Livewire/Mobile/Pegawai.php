@@ -34,6 +34,51 @@ class Pegawai extends Component
     public string $role = '';
     public string $password = '';
 
+    public bool $showAbsenCepatModal = false;
+    public ?int $absenUserId = null;
+    public string $absenUserName = '';
+    public string $absenTanggal = '';
+    public string $absenJamMasuk = '07:25';
+    public string $absenJamPulang = '16:05';
+    public string $absenStatus = 'hadir';
+
+    public function openAbsenCepat(int $userId, string $userName): void
+    {
+        abort_unless($this->canManage(), 403);
+        $this->absenUserId = $userId;
+        $this->absenUserName = $userName;
+        $this->absenTanggal = now()->format('Y-m-d');
+        $this->absenJamMasuk = '07:25';
+        $this->absenJamPulang = '16:05';
+        $this->absenStatus = 'hadir';
+        $this->showAbsenCepatModal = true;
+    }
+
+    public function saveAbsenCepat(): void
+    {
+        abort_unless($this->canManage(), 403);
+        if (! $this->absenUserId || $this->absenTanggal === '') {
+            return;
+        }
+
+        \App\Models\AbsensiHarian::updateOrCreate(
+            ['user_id' => $this->absenUserId, 'tanggal' => $this->absenTanggal],
+            [
+                'status' => $this->absenStatus ?: 'hadir',
+                'jam_masuk' => $this->absenJamMasuk ?: null,
+                'jam_pulang' => $this->absenJamPulang ?: null,
+                'keterangan' => 'Absen Cepat Pimpinan',
+            ]
+        );
+
+        $this->showAbsenCepatModal = false;
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Absen Tersimpan',
+            'message' => "Absensi {$this->absenUserName} tanggal {$this->absenTanggal} berhasil diperbarui.",
+        ]);
+    }
+
     public function updateQuickRole(int $userId, string $roleName): void
     {
         /** @var User|null $currentUser */

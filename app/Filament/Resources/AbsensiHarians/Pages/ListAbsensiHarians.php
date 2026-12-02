@@ -8,10 +8,12 @@ use App\Filament\Resources\AbsensiHarians\AbsensiHarianResource;
 use App\Models\AbsensiHarian;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
@@ -45,6 +47,75 @@ class ListAbsensiHarians extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('inputAbsenPimpinan')
+                ->label('Absen Cepat Pimpinan')
+                ->icon('heroicon-o-bolt')
+                ->color('warning')
+                ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
+                ->modalHeading('Absen Datang & Pulang Cepat (Pimpinan)')
+                ->modalDescription('Pilih satu atau beberapa pimpinan. Jika sudah absen namun terlambat, data akan langsung diperbarui.')
+                ->schema([
+                    Select::make('user_ids')
+                        ->label('Pilih Pimpinan / Pegawai')
+                        ->multiple()
+                        ->searchable()
+                        ->required()
+                        ->options(fn (): array => User::query()
+                            ->bukanSuperAdmin()
+                            ->where('aktif', true)
+                            ->orderBy('name')
+                            ->pluck('name', 'id')
+                            ->all()),
+                    DatePicker::make('tanggal')
+                        ->label('Tanggal')
+                        ->native(false)
+                        ->displayFormat('d/m/Y')
+                        ->default(today())
+                        ->required(),
+                    TimePicker::make('jam_masuk')
+                        ->label('Jam Masuk')
+                        ->native(true)
+                        ->seconds(false)
+                        ->default('07:25')
+                        ->required(),
+                    TimePicker::make('jam_pulang')
+                        ->label('Jam Pulang (Opsional)')
+                        ->native(true)
+                        ->seconds(false)
+                        ->default('16:05'),
+                    Select::make('status')
+                        ->label('Status Kehadiran')
+                        ->options([
+                            'hadir' => 'Hadir',
+                            'terlambat' => 'Terlambat',
+                            'dinas_luar' => 'Dinas Luar',
+                        ])
+                        ->default('hadir')
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    $userIds = $data['user_ids'] ?? [];
+                    $tanggal = $data['tanggal'];
+                    $count = 0;
+
+                    foreach ($userIds as $uid) {
+                        AbsensiHarian::updateOrCreate(
+                            ['user_id' => (int) $uid, 'tanggal' => $tanggal],
+                            [
+                                'status' => $data['status'],
+                                'jam_masuk' => $data['jam_masuk'],
+                                'jam_pulang' => $data['jam_pulang'] ?: null,
+                                'keterangan' => 'Absen Cepat Pimpinan',
+                            ]
+                        );
+                        $count++;
+                    }
+
+                    Notification::make()
+                        ->title("Berhasil menyimpan/memperbarui absensi untuk {$count} pegawai.")
+                        ->success()
+                        ->send();
+                }),
             Action::make('importPresencySync')
                 ->label('Import dari Presency / AMOB (JSON)')
                 ->icon('heroicon-o-arrow-up-tray')

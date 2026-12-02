@@ -72,10 +72,16 @@
                                     @endif
                                 </div>
                                 @if ($canManage)
-                                    <button type="button" wire:click="openEdit({{ $item->id }})" @click.stop title="Ubah Data Pegawai"
-                                        class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center shrink-0 transition cursor-pointer">
-                                        <span class="material-symbols-rounded text-[18px]">edit_square</span>
-                                    </button>
+                                    <div class="flex items-center gap-1 shrink-0" @click.stop>
+                                        <button type="button" wire:click="openAbsenCepat({{ $item->id }}, @js($item->name))" title="Absen Cepat"
+                                            class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
+                                            <span class="material-symbols-rounded text-[18px]">bolt</span>
+                                        </button>
+                                        <button type="button" wire:click="openEdit({{ $item->id }})" title="Ubah Data Pegawai"
+                                            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition cursor-pointer">
+                                            <span class="material-symbols-rounded text-[18px]">edit_square</span>
+                                        </button>
+                                    </div>
                                 @endif
                             </div>
 
@@ -160,6 +166,55 @@
             @endif
         @endif
     </div>
+
+    @if ($canManage && $showAbsenCepatModal)
+        <div class="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+            @click.self="$wire.set('showAbsenCepatModal', false)">
+            <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">Absen Cepat: {{ $absenUserName }}</h3>
+                    <button type="button" wire:click="$set('showAbsenCepatModal', false)"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="space-y-2.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Tanggal</label>
+                        <input type="date" wire:model="absenTanggal"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Masuk</label>
+                            <input type="time" wire:model="absenJamMasuk"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Pulang</label>
+                            <input type="time" wire:model="absenJamPulang"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Status</label>
+                        <select wire:model="absenStatus"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                            <option value="hadir">Hadir</option>
+                            <option value="terlambat">Terlambat</option>
+                            <option value="dinas_luar">Dinas Luar</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" wire:click="$set('showAbsenCepatModal', false)"
+                        class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="button" wire:click="saveAbsenCepat"
+                        class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">Simpan Absen</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($canManage && $showFormModal)
         <div x-data="{ open: @entangle('showFormModal').live }">
