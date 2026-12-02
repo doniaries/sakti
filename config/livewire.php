@@ -65,7 +65,7 @@ return [
 
     'temporary_file_upload' => [
         'disk' => 'public',        // Explicitly public disk to match Filament default storage
-        'rules' => ['required', 'file', 'max:5120'], // 5MB max
+        'rules' => ['required', 'file', 'max:102400'], // 100MB max
         'directory' => 'livewire-tmp',   // Explicitly livewire-tmp
         'middleware' => [\App\Http\Middleware\SanitizeLivewireUploadFilename::class, 'throttle:60,1'],
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...

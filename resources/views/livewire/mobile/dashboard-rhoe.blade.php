@@ -242,11 +242,20 @@
 
             <!-- Row 1.5: Baris Ikon Aksi Cepat di bawah tombol Notifikasi & Keluar -->
             <div class="mt-2 flex items-center justify-end gap-2 relative z-10">
-                <a href="/admin" target="_blank" rel="noopener"
-                    class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 inline-flex items-center justify-center shadow-sm transition cursor-pointer shrink-0"
-                    title="Panel Admin SAKTI (Proses SPJ)" aria-label="Panel Admin SAKTI (Proses SPJ)">
-                    <i class="fa-solid fa-shield-halved text-xs"></i>
-                </a>
+                @if ($user->hasRole('pengelola_aset'))
+                    <a href="/admin/buku-inventaris" target="_blank" rel="noopener"
+                        class="w-8 h-8 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 inline-flex items-center justify-center shadow-sm transition cursor-pointer shrink-0"
+                        title="Panel Aset & Inventaris" aria-label="Panel Aset & Inventaris">
+                        <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                    </a>
+                @endif
+                @if ($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'admin_keuangan', 'operator_kepegawaian', 'operator_spj', 'pa', 'ppk', 'pptk', 'kabid', 'kepala_bidang', 'sekretaris', 'pimpinan', 'jf', 'bendahara']))
+                    <a href="/admin" target="_blank" rel="noopener"
+                        class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 inline-flex items-center justify-center shadow-sm transition cursor-pointer shrink-0"
+                        title="Panel Admin SAKTI" aria-label="Panel Admin SAKTI">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                    </a>
+                @endif
                 @if ($user->canRemindPegawai())
                     <button type="button" @click="remindConfirmModal = true"
                         class="w-8 h-8 rounded-full bg-rose-500 hover:bg-rose-400 text-white inline-flex items-center justify-center shadow-sm transition cursor-pointer shrink-0"
