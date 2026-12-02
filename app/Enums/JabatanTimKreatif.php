@@ -25,6 +25,9 @@ enum JabatanTimKreatif: string implements HasLabel, HasColor
     case PENERJEMAH = 'penerjemah';
     case ADMINISTRASI = 'administrasi';
     case PENGELOLA_GEOPARK = 'pengelola_geopark';
+    case AJUDAN = 'ajudan';
+    case OPERATOR_KEPEGAWAIAN = 'operator_kepegawaian';
+    case OPERATOR_SPJ_BIDANG = 'operator_spj_bidang';
 
     public function getLabel(): ?string
     {
@@ -45,6 +48,9 @@ enum JabatanTimKreatif: string implements HasLabel, HasColor
             self::PENERJEMAH => 'Penerjemah',
             self::ADMINISTRASI => 'Administrasi',
             self::PENGELOLA_GEOPARK => 'Pengelola Geopark',
+            self::AJUDAN => 'Ajudan',
+            self::OPERATOR_KEPEGAWAIAN => 'Operator Kepegawaian',
+            self::OPERATOR_SPJ_BIDANG => 'Operator SPJ Bidang',
         };
     }
 
@@ -57,7 +63,10 @@ enum JabatanTimKreatif: string implements HasLabel, HasColor
             self::KOORDINATOR_WEBSITE,
             self::KOORDINATOR_DESAIN_GRAFIS,
             self::KOORDINATOR_DOKUMENTASI,
-            self::KOORDINATOR_MEDIA_SOSIAL => 'info',
+            self::KOORDINATOR_MEDIA_SOSIAL,
+            self::AJUDAN,
+            self::OPERATOR_KEPEGAWAIAN,
+            self::OPERATOR_SPJ_BIDANG => 'info',
             self::PELAKSANA_WEBSITE,
             self::PENGELOLA_MEDIA_SOSIAL,
             self::DESAIN_GRAFIS,
