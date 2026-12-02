@@ -303,7 +303,13 @@
             <!-- Row 2: Jam Live & Status Masuk/Pulang -->
             <div class="mt-3 md:mt-1 flex items-center justify-between gap-3 relative z-10">
                 <div class="min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:-top-4 md:text-center bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-2 shadow-lg shadow-sky-950/15">
-                    <div class="text-[12px] text-sky-100/90 font-semibold tracking-wide">{{ now()->translatedFormat('l, d M Y') }}</div>
+                    @php
+                        $statusKerjaLabel = strtoupper((string) ($user->status_kerja instanceof \BackedEnum ? $user->status_kerja->value : ($user->status_kerja ?? 'WFO')));
+                    @endphp
+                    <div class="text-[12px] text-sky-100/90 font-semibold tracking-wide flex items-center gap-1.5 md:justify-center">
+                        <span>{{ now()->translatedFormat('l, d M Y') }}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold {{ $statusKerjaLabel === 'WFH' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/30' : 'bg-sky-400/25 text-white border border-white/25' }}">{{ $statusKerjaLabel }}</span>
+                    </div>
                     <div class="flex items-baseline gap-1 font-sans tabular-nums mt-0.5 md:justify-center">
                         <span x-text="jam" class="text-3xl font-bold tracking-tight leading-none text-white drop-shadow-xs">--:--</span>
                         <span x-text="':' + detik" class="text-sm font-semibold text-sky-100/90"></span>
@@ -559,7 +565,7 @@
                     ->whereDoesntHave('jabatan', fn ($q) => $q->where('nama', 'like', '%Kepala Dinas%'))
                     ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'pa'))
                     ->orderBy('name')
-                    ->get(['id', 'name']);
+                    ->get(['id', 'name', 'status_kerja']);
                 $absen = \App\Models\AbsensiHarian::query()->whereDate('tanggal', today())->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])->keyBy('user_id');
                 return ['pegawai' => $pegawai, 'absen' => $absen];
             }
@@ -714,12 +720,16 @@
             'pulang' => ['label' => 'Absen Pulang', 'bg' => 'bg-teal-50 border-teal-200 text-teal-700', 'items' => []],
             'terlambat' => ['label' => 'Terlambat', 'bg' => 'bg-orange-50 border-orange-200 text-orange-700', 'items' => []],
             'belum_absen' => ['label' => 'Belum Absen', 'bg' => 'bg-amber-50 border-amber-200 text-amber-700', 'items' => []],
+            'wfo' => ['label' => 'WFO', 'bg' => 'bg-cyan-50 border-cyan-200 text-cyan-700', 'items' => []],
             'cuti' => ['label' => 'Cuti', 'bg' => 'bg-violet-50 border-violet-200 text-violet-700', 'items' => []],
             'izin' => ['label' => 'Izin', 'bg' => 'bg-sky-50 border-sky-200 text-sky-700', 'items' => []],
             'tanpa_keterangan' => ['label' => 'Tanpa Keterangan', 'bg' => 'bg-rose-50 border-rose-200 text-rose-700', 'items' => []],
         ];
 
         foreach ($pegawaiAktifAll as $pgw) {
+            if (strtolower((string) ($pgw->status_kerja ?? '')) === 'wfo') {
+                $statGroups['wfo']['items'][] = ['name' => $pgw->name, 'info' => 'WFO'];
+            }
             $ab = $absenHariIniAll->get($pgw->id);
             $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
             $jamMasuk = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '';
@@ -769,7 +779,7 @@
             <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
                     <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
-                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
+                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfo: 'Pegawai WFO', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
                     <button type="button" @click="activeStatKey = null"
                         class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
