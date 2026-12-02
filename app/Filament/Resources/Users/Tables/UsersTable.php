@@ -1026,6 +1026,12 @@ class UsersTable
                         ->label('Ubah Atasan Langsung (Massal)')
                         ->icon('heroicon-o-user-plus')
                         ->color('info')
+                        ->visible(function (): bool {
+                            /** @var \App\Models\User|null $user */
+                            $user = \Illuminate\Support\Facades\Auth::user();
+
+                            return $user?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
+                        })
                         ->modalHeading('Ubah Atasan Langsung (Massal)')
                         ->modalDescription('Pilih atasan langsung baru untuk pegawai yang dipilih. Pegawai tidak akan ditetapkan menjadi atasan bagi dirinya sendiri.')
                         ->form([
@@ -1034,6 +1040,8 @@ class UsersTable
                                 ->options(fn (): array => \App\Models\User::query()
                                     ->bukanSuperAdmin()
                                     ->where('aktif', '=', true)
+                                    ->whereNotNull('eselon')
+                                    ->orderBy('eselon')
                                     ->orderBy('name')
                                     ->pluck('name', 'id')
                                     ->all())
