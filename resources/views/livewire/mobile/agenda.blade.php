@@ -123,7 +123,7 @@
                                 </div>
                                 @php
                                     $canRemind = auth()->user()?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ?? false;
-                                    $canManage = $isKadisOrAdmin || (int) $item->created_by === (int) auth()->id();
+                                    $canManage = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) ?? false;
                                 @endphp
                                 @if ($canRemind || $canManage)
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>

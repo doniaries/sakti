@@ -21,8 +21,7 @@ class Agenda extends Component
             return;
         }
 
-        $isKadisOrAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kadis']);
-        $canManage = $user && ($isKadisOrAdmin || (int) $agenda->created_by === (int) $user->id);
+        $canManage = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']);
         abort_unless($canManage, 403);
 
         $agenda->delete();
