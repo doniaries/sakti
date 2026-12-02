@@ -188,7 +188,7 @@ class AbsensiHariansTable
                             ->options([
                                 'hadir'        => 'Hadir (Tepat Waktu & Terlambat)',
                                 'terlambat'    => 'Terlambat Masuk',
-                                'pulang_cepat' => 'Belum Pulang / Pulang Cepat',
+                                'pulang_cepat' => 'Tidak Ambil Absen Pulang / Pulang Cepat',
                                 'dinas_luar'   => 'Dinas Luar',
                                 'izin'         => 'Izin & Cuti',
                                 'sakit'        => 'Sakit',
@@ -219,7 +219,7 @@ class AbsensiHariansTable
                         $labels = [
                             'hadir'        => 'Status: Hadir',
                             'terlambat'    => 'Status: Terlambat Masuk',
-                            'pulang_cepat' => 'Status: Pulang Cepat / Belum Pulang',
+                            'pulang_cepat' => 'Status: Tidak Ambil Absen Pulang / Pulang Cepat',
                             'dinas_luar'   => 'Status: Dinas Luar',
                             'izin'         => 'Status: Izin & Cuti',
                             'sakit'        => 'Status: Sakit',

@@ -778,7 +778,7 @@
             </div>
 
             <template x-if="rekapItems.length === 0">
-                <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau lupa absen pulang pada bulan ini.</div>
+                <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau tidak ambil absen pulang pada bulan ini.</div>
             </template>
 
             <template x-if="rekapItems.length > 0 && !showAllRekap">
@@ -793,7 +793,7 @@
                             <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700" x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
                         </template>
                         <template x-if="(rekapItems[rekapIdx]?.tdk_pulang ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Pulang'"></span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Absen Pulang'"></span>
                         </template>
                         <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
                             <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700" x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
@@ -815,7 +815,7 @@
                                     <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700" x-text="rk.alpa + 'x Alpa'"></span>
                                 </template>
                                 <template x-if="rk.tdk_pulang > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rk.tdk_pulang + 'x Tdk Pulang'"></span>
+                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rk.tdk_pulang + 'x Tdk Absen Pulang'"></span>
                                 </template>
                                 <template x-if="rk.izin > 0">
                                     <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700" x-text="rk.izin + 'x Izin'"></span>
