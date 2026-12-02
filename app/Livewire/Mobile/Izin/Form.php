@@ -82,7 +82,9 @@ class Form extends Component
             $query->where('kategori', $this->kategoriFilter);
         }
 
-        $first = $query->first();
+        $first = (clone $query)
+            ->where(fn ($q) => $q->where('kode', 'cuti_tahunan')->orWhere('nama', 'like', '%Cuti Tahunan%'))
+            ->first() ?? $query->first();
         $this->jenis_izin_id = $first ? (string) $first->id : '';
     }
 
