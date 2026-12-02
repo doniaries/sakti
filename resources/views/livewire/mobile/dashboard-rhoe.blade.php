@@ -606,6 +606,7 @@
                         $grouped[$uid]['total']++;
                     }
 
+                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 2));
                     usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
                     return array_slice($grouped, 0, 5);
                 };
