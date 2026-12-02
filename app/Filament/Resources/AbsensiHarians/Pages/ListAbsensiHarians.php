@@ -55,17 +55,40 @@ class ListAbsensiHarians extends ListRecords
                 ->modalHeading('Absen Datang & Pulang Cepat (Pimpinan)')
                 ->modalDescription('Pilih satu atau beberapa pimpinan. Jika sudah absen namun terlambat, data akan langsung diperbarui.')
                 ->schema([
+                    Select::make('mode_absen')
+                        ->label('Jenis Absen Cepat')
+                        ->options([
+                            'datang' => 'Absen Datang (Masuk)',
+                            'pulang' => 'Absen Pulang (Keluar)',
+                            'keduanya' => 'Datang & Pulang Sekaligus',
+                        ])
+                        ->default('datang')
+                        ->live()
+                        ->required(),
                     Select::make('user_ids')
                         ->label('Pilih Pimpinan / Pegawai')
                         ->multiple()
                         ->searchable()
                         ->required()
-                        ->options(fn (): array => User::query()
-                            ->bukanSuperAdmin()
-                            ->where('aktif', true)
-                            ->orderBy('name')
-                            ->pluck('name', 'id')
-                            ->all()),
+                        ->options(function (): array {
+                            $todayMap = AbsensiHarian::query()
+                                ->whereDate('tanggal', today())
+                                ->get(['user_id', 'jam_masuk', 'jam_pulang'])
+                                ->keyBy('user_id');
+
+                            return User::query()
+                                ->bukanSuperAdmin()
+                                ->where('aktif', true)
+                                ->orderBy('name')
+                                ->get(['id', 'name'])
+                                ->mapWithKeys(function (User $u) use ($todayMap): array {
+                                    $ab = $todayMap->get($u->id);
+                                    $m = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : 'Belum';
+                                    $p = $ab?->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : 'Belum';
+                                    return [$u->id => "{$u->name} (Masuk: {$m} | Pulang: {$p})"];
+                                })
+                                ->all();
+                        }),
                     DatePicker::make('tanggal')
                         ->label('Tanggal')
                         ->native(false)
@@ -77,12 +100,15 @@ class ListAbsensiHarians extends ListRecords
                         ->native(true)
                         ->seconds(false)
                         ->default('07:25')
-                        ->required(),
+                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
+                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
                     TimePicker::make('jam_pulang')
-                        ->label('Jam Pulang (Opsional)')
+                        ->label('Jam Pulang')
                         ->native(true)
                         ->seconds(false)
-                        ->default('16:05'),
+                        ->default('16:05')
+                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true))
+                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true)),
                     Select::make('status')
                         ->label('Status Kehadiran')
                         ->options([
@@ -91,23 +117,41 @@ class ListAbsensiHarians extends ListRecords
                             'dinas_luar' => 'Dinas Luar',
                         ])
                         ->default('hadir')
-                        ->required(),
+                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
+                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
                 ])
                 ->action(function (array $data): void {
                     $userIds = $data['user_ids'] ?? [];
                     $tanggal = $data['tanggal'];
+                    $mode = $data['mode_absen'] ?? 'datang';
                     $count = 0;
 
                     foreach ($userIds as $uid) {
-                        AbsensiHarian::updateOrCreate(
-                            ['user_id' => (int) $uid, 'tanggal' => $tanggal],
-                            [
-                                'status' => $data['status'],
-                                'jam_masuk' => $data['jam_masuk'],
-                                'jam_pulang' => $data['jam_pulang'] ?: null,
-                                'keterangan' => 'Absen Cepat Pimpinan',
-                            ]
-                        );
+                        $existing = AbsensiHarian::query()
+                            ->where('user_id', (int) $uid)
+                            ->whereDate('tanggal', $tanggal)
+                            ->first();
+
+                        $payload = ['keterangan' => 'Absen Cepat Pimpinan'];
+                        if (in_array($mode, ['datang', 'keduanya'], true)) {
+                            $payload['jam_masuk'] = $data['jam_masuk'];
+                            $payload['status'] = $data['status'] ?? 'hadir';
+                        }
+                        if (in_array($mode, ['pulang', 'keduanya'], true)) {
+                            $payload['jam_pulang'] = $data['jam_pulang'];
+                            if (! $existing && ! isset($payload['status'])) {
+                                $payload['status'] = 'hadir';
+                            }
+                        }
+
+                        if ($existing) {
+                            $existing->update($payload);
+                        } else {
+                            AbsensiHarian::create($payload + [
+                                'user_id' => (int) $uid,
+                                'tanggal' => $tanggal,
+                            ]);
+                        }
                         $count++;
                     }
 
