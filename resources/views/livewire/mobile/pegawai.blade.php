@@ -218,18 +218,29 @@
                         <input type="date" wire:model="absenTanggal"
                             class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                        <button type="button" wire:click="$set('absenTipe', 'masuk')"
+                            class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $absenTipe === 'masuk' ? 'bg-white dark:bg-zinc-900 text-emerald-600 shadow-xs' : 'text-slate-500 dark:text-zinc-400' }}">
+                            Absen Masuk
+                        </button>
+                        <button type="button" wire:click="$set('absenTipe', 'pulang')"
+                            class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $absenTipe === 'pulang' ? 'bg-white dark:bg-zinc-900 text-sky-600 shadow-xs' : 'text-slate-500 dark:text-zinc-400' }}">
+                            Absen Pulang
+                        </button>
+                    </div>
+                    @if ($absenTipe === 'masuk')
                         <div>
                             <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Masuk</label>
                             <input type="time" wire:model="absenJamMasuk"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
                         </div>
+                    @else
                         <div>
                             <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Pulang</label>
                             <input type="time" wire:model="absenJamPulang"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
                         </div>
-                    </div>
+                    @endif
                     <div>
                         <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Status</label>
                         <select wire:model="absenStatus"

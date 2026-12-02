@@ -40,6 +40,7 @@ class Pegawai extends Component
     public string $absenTanggal = '';
     public string $absenJamMasuk = '07:25';
     public string $absenJamPulang = '16:05';
+    public string $absenTipe = 'masuk';
     public string $absenStatus = 'hadir';
 
     public function openAbsenCepat(int $userId, string $userName): void
@@ -48,6 +49,7 @@ class Pegawai extends Component
         $this->absenUserId = $userId;
         $this->absenUserName = $userName;
         $this->absenTanggal = now()->format('Y-m-d');
+        $this->absenTipe = 'masuk';
         $this->absenJamMasuk = '07:25';
         $this->absenJamPulang = '16:05';
         $this->absenStatus = 'hadir';
@@ -61,14 +63,20 @@ class Pegawai extends Component
             return;
         }
 
+        $payload = [
+            'status' => $this->absenStatus ?: 'hadir',
+            'keterangan' => 'Absen Cepat Pimpinan',
+        ];
+
+        if ($this->absenTipe === 'pulang') {
+            $payload['jam_pulang'] = $this->absenJamPulang ?: null;
+        } else {
+            $payload['jam_masuk'] = $this->absenJamMasuk ?: null;
+        }
+
         \App\Models\AbsensiHarian::updateOrCreate(
             ['user_id' => $this->absenUserId, 'tanggal' => $this->absenTanggal],
-            [
-                'status' => $this->absenStatus ?: 'hadir',
-                'jam_masuk' => $this->absenJamMasuk ?: null,
-                'jam_pulang' => $this->absenJamPulang ?: null,
-                'keterangan' => 'Absen Cepat Pimpinan',
-            ]
+            $payload
         );
 
         $this->showAbsenCepatModal = false;
