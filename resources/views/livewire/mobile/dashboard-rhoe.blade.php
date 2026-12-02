@@ -924,34 +924,50 @@
                 $statGroups = [
                     'masuk' => [
                         'label' => 'Absen Masuk',
-                        'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                         'items' => [],
                     ],
                     'pulang' => [
                         'label' => 'Absen Pulang',
-                        'bg' => 'bg-teal-50 border-teal-200 text-teal-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
                         'items' => [],
                     ],
                     'terlambat' => [
                         'label' => 'Terlambat',
-                        'bg' => 'bg-orange-50 border-orange-200 text-orange-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
                         'items' => [],
                     ],
                     'belum_absen' => [
                         'label' => 'Belum Absen',
-                        'bg' => 'bg-amber-50 border-amber-200 text-amber-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
                         'items' => [],
                     ],
-                    'wfh' => ['label' => 'WFH', 'bg' => 'bg-cyan-50 border-cyan-200 text-cyan-700', 'items' => []],
+                    'wfh' => [
+                        'label' => 'WFH',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)',
+                        'items' => [],
+                    ],
                     'cuti' => [
                         'label' => 'Cuti',
-                        'bg' => 'bg-violet-50 border-violet-200 text-violet-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
                         'items' => [],
                     ],
-                    'izin' => ['label' => 'Izin', 'bg' => 'bg-sky-50 border-sky-200 text-sky-700', 'items' => []],
+                    'izin' => [
+                        'label' => 'Izin',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
+                        'items' => [],
+                    ],
                     'tanpa_keterangan' => [
                         'label' => 'Tanpa Keterangan',
-                        'bg' => 'bg-rose-50 border-rose-200 text-rose-700',
+                        'bg' => 'text-white shadow-sm',
+                        'gradient' => 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)',
                         'items' => [],
                     ],
                 ];
@@ -1010,7 +1026,8 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     @foreach ($statGroups as $key => $grp)
                         <button type="button" @click="activeStatKey = '{{ $key }}'"
-                            class="{{ $loop->last ? 'col-span-2' : '' }} rounded-2xl border p-3 text-left shadow-xs active:scale-[0.98] transition cursor-pointer {{ $grp['bg'] }}">
+                            style="background: {{ $grp['gradient'] }}; border-color: transparent; color: #ffffff;"
+                            class="{{ $loop->last ? 'col-span-2' : '' }} rounded-2xl border p-3 text-left shadow-sm active:scale-[0.98] transition cursor-pointer {{ $grp['bg'] }}">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-extrabold">{{ $grp['label'] }}</span>
                                 <span class="text-base font-black font-mono">{{ count($grp['items']) }}</span>
