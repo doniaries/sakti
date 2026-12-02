@@ -75,7 +75,7 @@
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
                                         <button type="button" wire:click="openAbsenCepat({{ $item->id }}, @js($item->name))" title="Absen Cepat"
                                             class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
-                                            <span class="material-symbols-rounded text-[18px]">bolt</span>
+                                            <span class="material-symbols-rounded text-[18px]">fact_check</span>
                                         </button>
                                         <button type="button" wire:click="openEdit({{ $item->id }})" title="Ubah Data Pegawai"
                                             class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition cursor-pointer">
