@@ -588,45 +588,54 @@
             }
         }
 
-        $rekapBulanIni = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_rekap_bulanan_v2_' . today()->format('Y-m-d'),
+        $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
+            'dashboard_rekap_bulanan_v3_' . today()->format('Y-m-d'),
             300,
             static function () use ($pegawaiTickerAll): array {
                 $usersMap = $pegawaiTickerAll->keyBy('id');
-                $rows = \App\Models\AbsensiHarian::query()
-                    ->whereBetween('tanggal', [now()->startOfMonth()->format('Y-m-d'), now()->endOfMonth()->format('Y-m-d')])
-                    ->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir', 'izin', 'sakit'])
-                    ->get(['user_id', 'status']);
+                $out = [];
+                for ($m = 0; $m < 3; $m++) {
+                    $dt = now()->subMonths($m);
+                    $ym = $dt->format('Y-m');
+                    $rows = \App\Models\AbsensiHarian::query()
+                        ->whereBetween('tanggal', [$dt->copy()->startOfMonth()->format('Y-m-d'), $dt->copy()->endOfMonth()->format('Y-m-d')])
+                        ->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir', 'izin', 'sakit'])
+                        ->get(['user_id', 'status']);
 
-                $grouped = [];
-                foreach ($rows as $r) {
-                    $uid = $r->user_id;
-                    if (! $usersMap->has($uid)) {
-                        continue;
+                    $grouped = [];
+                    foreach ($rows as $r) {
+                        $uid = $r->user_id;
+                        if (! $usersMap->has($uid)) {
+                            continue;
+                        }
+                        if (! isset($grouped[$uid])) {
+                            $grouped[$uid] = ['name' => $usersMap->get($uid)->name, 'telat' => 0, 'alpa' => 0, 'izin' => 0, 'total' => 0];
+                        }
+                        $st = $r->status instanceof \BackedEnum ? (string) $r->status->value : (string) $r->status;
+                        if ($st === 'terlambat') {
+                            $grouped[$uid]['telat']++;
+                        } elseif (in_array($st, ['alpa', 'alpha', 'tidak_hadir'], true)) {
+                            $grouped[$uid]['alpa']++;
+                        } else {
+                            $grouped[$uid]['izin']++;
+                        }
+                        $grouped[$uid]['total']++;
                     }
-                    if (! isset($grouped[$uid])) {
-                        $grouped[$uid] = ['name' => $usersMap->get($uid)->name, 'telat' => 0, 'alpa' => 0, 'izin' => 0, 'total' => 0];
-                    }
-                    $st = $r->status instanceof \BackedEnum ? (string) $r->status->value : (string) $r->status;
-                    if ($st === 'terlambat') {
-                        $grouped[$uid]['telat']++;
-                    } elseif (in_array($st, ['alpa', 'alpha', 'tidak_hadir'], true)) {
-                        $grouped[$uid]['alpa']++;
-                    } else {
-                        $grouped[$uid]['izin']++;
-                    }
-                    $grouped[$uid]['total']++;
+
+                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] > 1));
+                    usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
+                    $out[$ym] = ['label' => $dt->translatedFormat('M Y'), 'items' => $grouped];
                 }
-
-                $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] > 1));
-                usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
-                return $grouped;
+                return $out;
             }
         );
+        $defaultRekapYm = now()->format('Y-m');
     @endphp
     <div x-data="{
             items: @js($tickerPegawai),
-            rekapItems: @js($rekapBulanIni),
+            rekapMap: @js($rekapBulanMap),
+            rekapYm: @js($defaultRekapYm),
+            get rekapItems() { return (this.rekapMap[this.rekapYm]?.items) || []; },
             rekapIdx: 0,
             rekapVisible: true,
             idx: 0,
@@ -669,29 +678,40 @@
             </div>
         </template>
 
-        @if (!empty($rekapBulanIni))
-            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekapitulasi Absensi Bulan Ini (&gt; 1 Hari)</span>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekap Absensi (&gt; 1 Hari)</span>
+                <div class="flex items-center gap-1.5">
+                    <select x-model="rekapYm" @change="rekapIdx = 0"
+                        class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
+                        @foreach ($rekapBulanMap as $ymKey => $ymVal)
+                            <option value="{{ $ymKey }}">{{ $ymVal['label'] }}</option>
+                        @endforeach
+                    </select>
                     <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold" x-text="rekapItems.length + ' Pegawai'"></span>
                 </div>
+            </div>
+            <template x-if="rekapItems.length === 0">
+                <div class="text-[11px] text-slate-400">Tidak ada pegawai dengan total &gt; 1 hari pada bulan ini.</div>
+            </template>
+            <template x-if="rekapItems.length > 0">
                 <div class="min-h-[30px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 px-3 py-1.5 transition-opacity duration-200"
                     :class="rekapVisible ? 'opacity-100' : 'opacity-0'">
-                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100" x-text="rekapItems[rekapIdx].name"></span>
+                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100" x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
                     <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
-                        <template x-if="rekapItems[rekapIdx].telat > 0">
+                        <template x-if="(rekapItems[rekapIdx]?.telat ?? 0) > 0">
                             <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700" x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
                         </template>
-                        <template x-if="rekapItems[rekapIdx].alpa > 0">
+                        <template x-if="(rekapItems[rekapIdx]?.alpa ?? 0) > 0">
                             <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700" x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
                         </template>
-                        <template x-if="rekapItems[rekapIdx].izin > 0">
+                        <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
                             <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700" x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
                         </template>
                     </div>
                 </div>
-            </div>
-        @endif
+            </template>
+        </div>
     </div>
 
     <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
