@@ -1054,7 +1054,7 @@ class Profil extends Component
             ->when($this->impersonateSearch, fn($q) => $q->where(fn($sub) => $sub
                 ->where('name', 'like', '%' . $this->impersonateSearch . '%')
                 ->orWhere('nip', 'like', '%' . $this->impersonateSearch . '%')))
-            ->orderBy('id')
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%super%' THEN 0 ELSE 1 END, id ASC")
             ->get(['id', 'name', 'nip'])
             : collect();
 
