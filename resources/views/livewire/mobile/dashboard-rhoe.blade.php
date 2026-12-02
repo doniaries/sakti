@@ -790,7 +790,7 @@
                     </span>
                     <div class="min-w-0">
                         <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Ringkasan
-                            Absensi Hari Ini</div>
+                            Absensi • {{ now()->translatedFormat('d M Y') }}</div>
                         <div class="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight">Terlambat • Belum
                             Absen • Tidak Hadir</div>
                     </div>
@@ -806,14 +806,6 @@
                     </template>
                 </div>
             </div>
-
-            <template x-if="items.length === 0">
-                <div
-                    class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>Seluruh pegawai sudah hadir tepat waktu.</span>
-                </div>
-            </template>
 
             <template x-if="items.length > 0 && !showAllToday">
                 <div class="min-h-[38px] flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3 py-2 transition-opacity duration-200"
