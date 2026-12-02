@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->defaultThemeMode(\Filament\Enums\ThemeMode::Light)
             ->breadcrumbs(false)
-            ->font('Roboto')
+            ->font('MiSans', url: 'https://font.sec.miui.com/font/css?family=MiSans:400,500,600,700:Latin&display=swap')
             ->favicon(asset('favicon.png'))
             // ->topNavigation()
             ->path('admin')

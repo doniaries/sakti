@@ -6,7 +6,7 @@
     <title>@yield('code', '403') — @yield('title', 'Akses Dibatasi') | SAKTI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://font.sec.miui.com/font/css?family=MiSans:400,500,600,700:Latin&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -14,7 +14,7 @@
             padding: 0;
         }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'MiSans', sans-serif;
             min-height: 100vh;
             background: radial-gradient(circle at 15% 20%, #1e293b 0%, #0f172a 55%, #020617 100%);
             color: #f8fafc;
