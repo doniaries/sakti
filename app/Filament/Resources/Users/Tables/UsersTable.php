@@ -1107,13 +1107,16 @@ class UsersTable
                         ->form([
                             Select::make('roles')
                                 ->label('Pilih Role Baru')
-                                ->relationship('roles', 'name', function ($query) {
+                                ->options(function (): array {
                                     /** @var \App\Models\User|null $user */
                                     $user = \Illuminate\Support\Facades\Auth::user();
 
-                                    return $user?->hasRole('super_admin')
-                                        ? $query
-                                        : $query->where('name', '!=', 'super_admin');
+                                    $query = \Spatie\Permission\Models\Role::query()->orderBy('name');
+                                    if (! ($user?->hasRole('super_admin') ?? false)) {
+                                        $query->where('name', '!=', 'super_admin');
+                                    }
+
+                                    return $query->pluck('name', 'name')->all();
                                 })
                                 ->multiple()
                                 ->preload()
@@ -1122,8 +1125,9 @@ class UsersTable
                         ])
                         ->action(function (Collection $records, array $data) {
                             $count = $records->count();
+                            $roles = $data['roles'] ?? [];
                             foreach ($records as $user) {
-                                $user->syncRoles($data['roles']);
+                                $user->syncRoles($roles);
                             }
 
                             Notification::make()
