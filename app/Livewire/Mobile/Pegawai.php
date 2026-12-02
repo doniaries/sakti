@@ -114,6 +114,19 @@ class Pegawai extends Component
         ]);
     }
 
+    public function resetPerangkat(int $userId): void
+    {
+        abort_unless($this->canManage(), 403);
+        $target = User::findOrFail($userId);
+        $target->resetDeviceBinding();
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Perangkat Direset',
+            'message' => "Ikatan perangkat {$target->name} berhasil direset.",
+        ]);
+    }
+
     public function loadMore(): void
     {
         $this->perPage += 25;
