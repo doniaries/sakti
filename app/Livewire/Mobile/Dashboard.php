@@ -140,7 +140,7 @@ class Dashboard extends Component
             return;
         }
 
-        $user->unreadNotifications()->where('id', $id)->update(['read_at' => now()]);
+        $user->notifications()->where('id', $id)->delete();
         $this->dispatch('notif-count-updated', count: $user->unreadNotifications()->count());
     }
 

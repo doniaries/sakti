@@ -590,8 +590,10 @@
             ->keyBy('user_id');
 
         $statGroups = [
-            'masuk_pulang' => ['label' => 'Masuk / Pulang', 'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-700', 'items' => []],
-            'tidak_absen' => ['label' => 'Tidak Absen', 'bg' => 'bg-amber-50 border-amber-200 text-amber-700', 'items' => []],
+            'masuk' => ['label' => 'Absen Masuk', 'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-700', 'items' => []],
+            'pulang' => ['label' => 'Absen Pulang', 'bg' => 'bg-teal-50 border-teal-200 text-teal-700', 'items' => []],
+            'terlambat' => ['label' => 'Terlambat', 'bg' => 'bg-orange-50 border-orange-200 text-orange-700', 'items' => []],
+            'belum_absen' => ['label' => 'Belum Absen', 'bg' => 'bg-amber-50 border-amber-200 text-amber-700', 'items' => []],
             'cuti' => ['label' => 'Cuti', 'bg' => 'bg-violet-50 border-violet-200 text-violet-700', 'items' => []],
             'izin' => ['label' => 'Izin', 'bg' => 'bg-sky-50 border-sky-200 text-sky-700', 'items' => []],
             'tanpa_keterangan' => ['label' => 'Tanpa Keterangan', 'bg' => 'bg-rose-50 border-rose-200 text-rose-700', 'items' => []],
@@ -600,20 +602,27 @@
         foreach ($pegawaiAktifAll as $pgw) {
             $ab = $absenHariIniAll->get($pgw->id);
             $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
-            $jamInfo = $ab?->jam_masuk
-                ? substr((string) $ab->jam_masuk, 0, 5) . ' - ' . ($ab->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '--:--')
-                : '';
+            $jamMasuk = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '';
+            $jamPulang = $ab?->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '';
 
-            if (in_array($stVal, ['hadir', 'terlambat'], true)) {
-                $statGroups['masuk_pulang']['items'][] = ['name' => $pgw->name, 'info' => $jamInfo ?: ucfirst($stVal)];
-            } elseif ($stVal === 'cuti') {
+            if ($jamMasuk !== '' || in_array($stVal, ['hadir', 'terlambat'], true)) {
+                $statGroups['masuk']['items'][] = ['name' => $pgw->name, 'info' => $jamMasuk ?: ucfirst($stVal)];
+            }
+            if ($jamPulang !== '') {
+                $statGroups['pulang']['items'][] = ['name' => $pgw->name, 'info' => $jamPulang];
+            }
+            if ($stVal === 'terlambat') {
+                $statGroups['terlambat']['items'][] = ['name' => $pgw->name, 'info' => $jamMasuk ?: 'Terlambat'];
+            }
+
+            if ($stVal === 'cuti') {
                 $statGroups['cuti']['items'][] = ['name' => $pgw->name, 'info' => 'Cuti'];
             } elseif (in_array($stVal, ['izin', 'sakit', 'dinas_luar', 'dl'], true)) {
                 $statGroups['izin']['items'][] = ['name' => $pgw->name, 'info' => ucfirst(str_replace('_', ' ', $stVal))];
             } elseif (in_array($stVal, ['alpa', 'alpha', 'tidak_hadir'], true)) {
                 $statGroups['tanpa_keterangan']['items'][] = ['name' => $pgw->name, 'info' => 'Tanpa Keterangan'];
-            } else {
-                $statGroups['tidak_absen']['items'][] = ['name' => $pgw->name, 'info' => 'Belum absen'];
+            } elseif ($jamMasuk === '' && ! in_array($stVal, ['hadir', 'terlambat'], true)) {
+                $statGroups['belum_absen']['items'][] = ['name' => $pgw->name, 'info' => 'Belum absen'];
             }
         }
     @endphp
@@ -640,7 +649,7 @@
             <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
                     <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
-                        x-text="activeStatKey ? ({ masuk_pulang: 'Masuk / Pulang', tidak_absen: 'Tidak Absen', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
+                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
                     <button type="button" @click="activeStatKey = null"
                         class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
@@ -652,7 +661,7 @@
                             <div>
                                 @forelse ($grp['items'] as $row)
                                     <div class="py-2 flex items-center justify-between gap-2 text-xs">
-                                        <span class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $row['name'] }}</span>
+                                        <span class="font-bold text-slate-800 dark:text-zinc-200">{{ $row['name'] }}</span>
                                         <span class="font-mono text-[11px] text-slate-500 shrink-0">{{ $row['info'] }}</span>
                                     </div>
                                 @empty
