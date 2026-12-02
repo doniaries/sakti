@@ -24,7 +24,14 @@ class DeviceBindingService
             return ['allowed' => true, 'message' => null];
         }
 
-        $platform = $platform === 'android' ? 'android' : 'browser';
+        if ($platform === 'android') {
+            $slot = 'android';
+        } else {
+            $ua = (string) ($request?->userAgent() ?? '');
+            $isMobileUa = preg_match('/Android|iPhone|iPad|iPod|Mobile/i', $ua) === 1;
+            $slot = $isMobileUa ? 'mobile_browser' : 'desktop';
+        }
+        $platform = $slot;
         $deviceId = trim((string) $deviceId);
 
         if ($deviceId === '') {
@@ -56,7 +63,12 @@ class DeviceBindingService
             ->first();
 
         if (! $isSuperAdmin && $existing && $existing->device_id !== $deviceId) {
-            $label = $platform === 'android' ? 'Android' : 'Browser';
+            $label = match ($platform) {
+                'android' => 'HP Android (APK)',
+                'mobile_browser' => 'Browser HP',
+                'desktop' => 'Laptop / PC',
+                default => 'Perangkat',
+            };
             $nama = $existing->device_name ?: $existing->device_id;
 
             return [

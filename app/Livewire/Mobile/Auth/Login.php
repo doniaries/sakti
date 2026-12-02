@@ -55,7 +55,11 @@ class Login extends Component
             $ua = (string) request()->userAgent();
             $isAndroidApp = request()->hasHeader('X-Device-Id') || str_contains($ua, 'Capacitor');
             $platform = $isAndroidApp ? 'android' : 'browser';
-            $deviceId = request()->header('X-Device-Id') ?: request()->cookie('sakti_device_id') ?: session()->getId();
+            $deviceId = request()->header('X-Device-Id') ?: request()->cookie('sakti_device_id');
+            if (blank($deviceId)) {
+                $deviceId = ($isAndroidApp ? 'app-' : 'web-') . \Illuminate\Support\Str::uuid();
+                cookie()->queue('sakti_device_id', $deviceId, 60 * 24 * 365);
+            }
             $deviceName = request()->header('X-Device-Name');
 
             $binding = \App\Services\DeviceBindingService::validateAndRegister(

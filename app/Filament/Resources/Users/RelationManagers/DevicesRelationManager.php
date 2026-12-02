@@ -45,12 +45,16 @@ class DevicesRelationManager extends RelationManager
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'android' => 'success',
-                        'pwa' => 'info',
+                        'mobile_browser' => 'warning',
+                        'desktop' => 'primary',
+                        'pwa', 'browser' => 'info',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'android' => 'Android APK',
-                        'pwa' => 'Browser / PWA',
+                        'mobile_browser' => 'Browser HP',
+                        'desktop' => 'Laptop / PC',
+                        'pwa', 'browser' => 'Browser / PWA',
                         default => strtoupper($state),
                     }),
 
