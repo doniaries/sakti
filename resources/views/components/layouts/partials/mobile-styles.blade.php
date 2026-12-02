@@ -409,14 +409,66 @@
         .android-modal-anim {
             animation: androidPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-    </style>
+        .center-absen-glass {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+    .center-absen-glass::after {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        width: 55%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+        animation: center-logo-shine 4s ease-in-out infinite;
+        pointer-events: none;
+        border-radius: 9999px;
+    }
+    @keyframes center-logo-shine {
+        0% { transform: translateX(-160%) rotate(15deg); }
+        30%, 100% { transform: translateX(240%) rotate(15deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .center-absen-glass::after { animation: none; display: none; }
+    }
+</style>
     @livewireStyles
     <style>
         html, body, body :not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.fas):not(.far):not(.fab):not(.material-symbols-rounded) {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-    </style>
+        .center-absen-glass {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+    .center-absen-glass::after {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        width: 55%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+        animation: center-logo-shine 4s ease-in-out infinite;
+        pointer-events: none;
+        border-radius: 9999px;
+    }
+    @keyframes center-logo-shine {
+        0% { transform: translateX(-160%) rotate(15deg); }
+        30%, 100% { transform: translateX(240%) rotate(15deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .center-absen-glass::after { animation: none; display: none; }
+    }
+</style>
     <style>
         /* Optimasi performa mobile: kurangi transisi & efek GPU berat */
         .android-modal-anim { animation: none !important; }
@@ -430,4 +482,30 @@
         html.sakti-lite .shadow-2xl {
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
         }
-    </style>
+        .center-absen-glass {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+    .center-absen-glass::after {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        width: 55%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+        animation: center-logo-shine 4s ease-in-out infinite;
+        pointer-events: none;
+        border-radius: 9999px;
+    }
+    @keyframes center-logo-shine {
+        0% { transform: translateX(-160%) rotate(15deg); }
+        30%, 100% { transform: translateX(240%) rotate(15deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .center-absen-glass::after { animation: none; display: none; }
+    }
+</style>
