@@ -343,7 +343,7 @@
                 </nav>
             </div>
         @if (auth()->user()?->hasRole('super_admin') || session()->has('impersonate_original_id'))
-            <div class="fixed top-4 left-0 max-w-3xl w-full pointer-events-none flex justify-end pr-14 z-[70]">
+            <div class="fixed top-3 right-3 pointer-events-none z-[70]">
                 <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
                     title="Pindah Akun Pegawai" aria-label="Pindah Akun Pegawai"
                     class="pointer-events-auto h-8 px-2.5 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white flex items-center gap-1.5 shadow-lg border border-white/15 backdrop-blur-md active:scale-95 transition max-w-[190px]">
