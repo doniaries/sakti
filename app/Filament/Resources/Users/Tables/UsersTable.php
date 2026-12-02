@@ -1022,6 +1022,58 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
+                    BulkAction::make('ubah_atasan_massal')
+                        ->label('Ubah Atasan Langsung (Massal)')
+                        ->icon('heroicon-o-user-plus')
+                        ->color('info')
+                        ->modalHeading('Ubah Atasan Langsung (Massal)')
+                        ->modalDescription('Pilih atasan langsung baru untuk pegawai yang dipilih. Pegawai tidak akan ditetapkan menjadi atasan bagi dirinya sendiri.')
+                        ->form([
+                            Select::make('atasan_id')
+                                ->label('Pilih Atasan Langsung')
+                                ->options(fn (): array => \App\Models\User::query()
+                                    ->bukanSuperAdmin()
+                                    ->where('aktif', '=', true)
+                                    ->orderBy('name')
+                                    ->pluck('name', 'id')
+                                    ->all())
+                                ->searchable()
+                                ->preload()
+                                ->placeholder('Kosongkan (Pimpinan Tertinggi / Tanpa Atasan)')
+                                ->nullable(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $atasanId = ! empty($data['atasan_id']) ? (int) $data['atasan_id'] : null;
+                            $updated = 0;
+                            $skipped = 0;
+
+                            foreach ($records as $record) {
+                                if ($record->hasRole('super_admin')) {
+                                    $skipped++;
+                                    continue;
+                                }
+
+                                if ($atasanId !== null && (int) $record->getKey() === $atasanId) {
+                                    $skipped++;
+                                    continue;
+                                }
+
+                                $record->update(['atasan_id' => $atasanId]);
+                                $updated++;
+                            }
+
+                            $message = "Berhasil memperbarui atasan langsung untuk {$updated} pegawai.";
+                            if ($skipped > 0) {
+                                $message .= " ({$skipped} pegawai dilewati karena tidak bisa menjadi atasan diri sendiri.)";
+                            }
+
+                            Notification::make()
+                                ->title($message)
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
                     BulkAction::make('ubah_role_massal')
                         ->label('Ubah Hak Akses / Role (Massal)')
                         ->icon('heroicon-o-shield-check')
