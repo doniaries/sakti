@@ -38,6 +38,7 @@ class Form extends Component
     public ?int $penandatangan_id = null;
     /** @var array<int, int|string> */
     public array $pegawai_ids = [];
+    public array $peran_tugas = [];
     public string $keterangan = '';
 
     public function mount(?SuratTugas $suratTugas = null): void
@@ -69,6 +70,7 @@ class Form extends Component
             $this->penanggung_jawab_ids = array_map('intval', $suratTugas->penanggung_jawab_ids ?? []);
             $this->penandatangan_id = $suratTugas->penandatangan_id ? (int) $suratTugas->penandatangan_id : null;
             $this->pegawai_ids = $suratTugas->pegawais()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
+            $this->peran_tugas = $suratTugas->pegawais->pluck('pivot.peran_tugas', 'id')->map(fn ($v) => (string) ($v ?? ''))->all();
             $this->keterangan = (string) ($suratTugas->keterangan ?? '');
             return;
         }
@@ -128,7 +130,12 @@ class Form extends Component
             $suratTugas = SuratTugas::findOrFail($this->suratTugasId);
             abort_if($suratTugas->status === 'terbit', 403);
             $suratTugas->update($payload);
-            $suratTugas->pegawais()->sync($validated['pegawai_ids'] ?? []);
+            $syncData = [];
+            foreach ($validated['pegawai_ids'] ?? [] as $uid) {
+                $peran = trim((string) ($this->peran_tugas[$uid] ?? ''));
+                $syncData[(int) $uid] = ['peran_tugas' => $peran !== '' ? $peran : null];
+            }
+            $suratTugas->pegawais()->sync($syncData);
             session()->flash('notify', [
                 'type' => 'success',
                 'title' => 'Surat Tugas Diperbarui',
@@ -142,7 +149,12 @@ class Form extends Component
             ]);
 
             if (! empty($validated['pegawai_ids'])) {
-                $suratTugas->pegawais()->sync($validated['pegawai_ids']);
+                $syncData = [];
+                foreach ($validated['pegawai_ids'] as $uid) {
+                    $peran = trim((string) ($this->peran_tugas[$uid] ?? ''));
+                    $syncData[(int) $uid] = ['peran_tugas' => $peran !== '' ? $peran : null];
+                }
+                $suratTugas->pegawais()->sync($syncData);
             }
             $suratTugas->kirimNotifikasiPengajuan();
             session()->flash('notify', [
