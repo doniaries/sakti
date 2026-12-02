@@ -28,12 +28,8 @@ class AgendaKegiatanForm
                 Section::make('Informasi Jadwal Kegiatan')
                     ->columnSpan(['lg' => 2])
                     ->schema([
-                        Grid::make(['default' => 1, 'md' => 3])
+                        Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
-                                TextInput::make('nomor_surat')
-                                    ->label('Nomor Surat')
-                                    ->placeholder('Contoh: 800/251/BKPSDM-2026')
-                                    ->maxLength(255),
                                 DatePicker::make('tanggal_surat')
                                     ->label('Tanggal Surat')
                                     ->native(false)
@@ -110,10 +106,12 @@ class AgendaKegiatanForm
                             ->schema([
                                 TimePicker::make('jam_mulai')
                                     ->label('Jam Mulai')
+                                    ->native(true)
                                     ->seconds(false)
                                     ->required(),
                                 TimePicker::make('jam_selesai')
                                     ->label('Jam Selesai (Opsional)')
+                                    ->native(true)
                                     ->seconds(false)
                                     ->helperText('Kosongkan jika s.d. Selesai'),
                                 \Filament\Forms\Components\Toggle::make('sampai_selesai')
@@ -127,9 +125,11 @@ class AgendaKegiatanForm
                             ->rows(2)
                             ->columnSpanFull(),
                         FileUpload::make('lampiran_file')
-                            ->label('Lampiran Surat / Undangan')
+                            ->label('Lampiran Surat / Undangan (PDF / Foto)')
                             ->directory('agenda-kegiatan')
                             ->acceptedFileTypes(['application/pdf', 'image/*'])
+                            ->multiple()
+                            ->required()
                             ->maxSize(5120)
                             ->columnSpanFull(),
                         Hidden::make('created_by')
