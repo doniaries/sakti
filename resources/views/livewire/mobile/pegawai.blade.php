@@ -102,6 +102,15 @@
                                     <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Nonaktif</span>
                                 @endif
                             </div>
+                            @if ($canManage)
+                                <div class="pt-1.5 flex items-center gap-2" @click.stop>
+                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">Tugas Tambahan:</span>
+                                    <input type="text" value="{{ $item->jabatan_tim_kreatif ?? '' }}"
+                                        wire:change="updateTugasTambahan({{ $item->id }}, $event.target.value)"
+                                        placeholder="Ketik & Enter..."
+                                        class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-sky-500">
+                                </div>
+                            @endif
                             @if ($canChangeRole && ! empty($roles))
                                 <div class="pt-1.5 flex items-center gap-2" @click.stop>
                                     <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">Role:</span>

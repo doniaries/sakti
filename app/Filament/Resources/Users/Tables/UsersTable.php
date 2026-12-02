@@ -330,6 +330,11 @@ class UsersTable
                     ->sortable(),
                 self::roleToggleColumn('akses_kepegawaian', 'Kelola Absensi & Kepegawaian', 'admin_kepegawaian'),
                 self::roleToggleColumn('akses_keuangan', 'Kelola Keuangan', 'admin_keuangan'),
+                \Filament\Tables\Columns\TextInputColumn::make('jabatan_tim_kreatif')
+                    ->label('Tugas Tambahan')
+                    ->placeholder('Isi tugas tambahan...')
+                    ->disabled(fn(): bool => ! (Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false))
+                    ->sortable(),
                 \Filament\Tables\Columns\TextInputColumn::make('kuota_cuti')
                     ->label('Cuti Tahunan (Hari)')
                     ->type('number')

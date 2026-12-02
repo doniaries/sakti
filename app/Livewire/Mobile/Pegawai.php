@@ -100,6 +100,20 @@ class Pegawai extends Component
         ]);
     }
 
+    public function updateTugasTambahan(int $userId, string $value): void
+    {
+        abort_unless($this->canManage(), 403);
+        $target = User::findOrFail($userId);
+        $val = trim($value);
+        $target->update(['jabatan_tim_kreatif' => $val !== '' ? $val : null]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Tugas Tambahan Diperbarui',
+            'message' => "Tugas tambahan {$target->name} berhasil disimpan.",
+        ]);
+    }
+
     public function loadMore(): void
     {
         $this->perPage += 25;
@@ -251,6 +265,7 @@ class Pegawai extends Component
             'bidang_id',
             'atasan_id',
             'status_kerja',
+            'jabatan_tim_kreatif',
             'aktif',
         ];
 
