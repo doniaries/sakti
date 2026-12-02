@@ -580,7 +580,7 @@
                     <div class="min-w-0">
                         <div class="text-xs font-extrabold leading-tight">Absen Pulang</div>
                         <div class="text-[11px] text-rose-100 font-semibold truncate">
-                            Masuk {{ $hariIni['jam_masuk'] ? \Carbon\Carbon::parse($hariIni['jam_masuk'])->format('H:i') : '-' }} • Ketuk untuk pulang
+                            Masuk {{ $hariIni['jam_masuk'] ? \Carbon\Carbon::parse($hariIni['jam_masuk'])->format('H:i') . ' WIB' : '-' }} • Jadwal pulang {{ $hariIni['jam_pulang_resmi'] ?? '16:00' }} WIB • Ketuk untuk pulang
                         </div>
                     </div>
                 </a>
@@ -747,6 +747,8 @@
         rekapIdx: 0,
         rekapVisible: true,
         showAllToday: false,
+        openRekapModal: false,
+        rekapModalTab: 'bulanan',
         showAllRekap: false,
         idx: 0,
         visible: true,
@@ -835,100 +837,7 @@
             </template>
         </div>
 
-        {{-- 1B. REKAP ABSENSI BULANAN --}}
-        <div
-            class="rounded-xl bg-sky-100/40 dark:bg-sky-950/25 border border-sky-200/60 dark:border-sky-800/30 p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span
-                        class="w-7 h-7 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-calendar-check text-xs"></i>
-                    </span>
-                    <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Rekap
-                            Absensi Bulanan</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <select x-model="rekapYm" @change="rekapIdx = 0"
-                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
-                        @foreach ($rekapBulanMap as $ymKey => $ymVal)
-                            <option value="{{ $ymKey }}">{{ $ymVal['label'] }}</option>
-                        @endforeach
-                    </select>
-                    <span
-                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold"
-                        x-text="rekapItems.length + ' Org'"></span>
-                    <template x-if="rekapItems.length > 1">
-                        <button type="button" @click="showAllRekap = !showAllRekap"
-                            class="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/15 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition cursor-pointer"
-                            x-text="showAllRekap ? 'Tutup' : 'Semua'"></button>
-                    </template>
-                </div>
-            </div>
-
-            <template x-if="rekapItems.length === 0">
-                <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau
-                    tidak ambil absen pulang pada bulan ini.</div>
-            </template>
-
-            <template x-if="rekapItems.length > 0 && !showAllRekap">
-                <div class="min-h-[36px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/60 dark:border-zinc-700/50 px-3 py-2 transition-opacity duration-200"
-                    :class="rekapVisible ? 'opacity-100' : 'opacity-0'">
-                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 truncate"
-                        x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
-                    <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
-                        <template x-if="(rekapItems[rekapIdx]?.telat ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
-                                x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
-                        </template>
-                        <template x-if="(rekapItems[rekapIdx]?.alpa ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
-                                x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
-                        </template>
-                        <template x-if="(rekapItems[rekapIdx]?.tdk_pulang ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
-                                x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Absen Pulang'"></span>
-                        </template>
-                        <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
-                                x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
-                        </template>
-                    </div>
-                </div>
-            </template>
-
-            <template x-if="rekapItems.length > 0 && showAllRekap">
-                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
-                    <template x-for="(rk, rIdx) in rekapItems" :key="rIdx">
-                        <div
-                            class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/50 dark:border-zinc-700/40 px-3 py-1.5">
-                            <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate"
-                                x-text="rk.name"></span>
-                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
-                                <template x-if="rk.telat > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700"
-                                        x-text="rk.telat + 'x Telat'"></span>
-                                </template>
-                                <template x-if="rk.alpa > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
-                                        x-text="rk.alpa + 'x Alpa'"></span>
-                                </template>
-                                <template x-if="rk.tdk_pulang > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800"
-                                        x-text="rk.tdk_pulang + 'x Tdk Absen Pulang'"></span>
-                                </template>
-                                <template x-if="rk.izin > 0">
-                                    <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700"
-                                        x-text="rk.izin + 'x Izin'"></span>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </template>
         </div>
-    </div>
 
     <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
     @if ($user->hasAnyRole(['kabid', 'kepala_bidang', 'sekretaris', 'kadis', 'kepala_dinas', 'pa', 'pimpinan', 'super_admin', 'admin']))
