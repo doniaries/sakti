@@ -384,14 +384,16 @@
                     'route' => 'mobile.absensi',
                     'icon' => 'fingerprint',
                     'label' => 'Presensi',
-                    'color' => 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                    'color' => 'bg-emerald-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                 ],
                 [
                     'route' => 'mobile.lhk.create',
                     'module' => 'lhk',
                     'icon' => 'edit_note',
                     'label' => 'Isi LHK',
-                    'color' => 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                    'color' => 'bg-sky-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
                 ],
                 [
                     'route' => 'mobile.izin.index',
@@ -399,19 +401,22 @@
                     'icon' => 'mark_email_read',
                     'label' => 'Izin & Cuti',
                     'count' => $menuCounts['izin'] ?? 0,
-                    'color' => 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                    'color' => 'bg-amber-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
                 ],
                 [
                     'route' => 'mobile.riwayat',
                     'icon' => 'history',
                     'label' => 'Riwayat',
-                    'color' => 'bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400',
+                    'color' => 'bg-violet-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
                 ],
                 [
                     'route' => 'mobile.hari-libur',
                     'icon' => 'event_busy',
                     'label' => 'Hari Libur',
-                    'color' => 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                    'color' => 'bg-rose-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
                 ],
                 [
                     'route' => 'mobile.lhk.bank-aktivitas',
@@ -419,14 +424,16 @@
                     'icon' => 'inventory_2',
                     'label' => 'Bank Aktivitas',
                     'count' => $menuCounts['bank_aktivitas'] ?? 0,
-                    'color' => 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+                    'color' => 'bg-indigo-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
                 ],
                 [
                     'route' => 'mobile.reputasi',
                     'module' => 'reputasi',
                     'icon' => 'military_tech',
                     'label' => 'Reputasi',
-                    'color' => 'bg-yellow-50 dark:bg-yellow-500/15 text-yellow-600 dark:text-yellow-400',
+                    'color' => 'bg-amber-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)',
                 ],
                 [
                     'route' => 'mobile.agenda',
@@ -434,14 +441,16 @@
                     'icon' => 'event_available',
                     'label' => 'Agenda',
                     'count' => $menuCounts['agenda'] ?? 0,
-                    'color' => 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                    'color' => 'bg-cyan-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
                 ],
                 [
                     'route' => 'mobile.pegawai',
                     'icon' => 'groups',
                     'label' => 'Pegawai',
                     'count' => $menuCounts['pegawai'] ?? 0,
-                    'color' => 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+                    'color' => 'bg-teal-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
                 ],
                 [
                     'route' => 'mobile.persetujuan',
@@ -531,42 +540,30 @@
                                 @click="markSeen()"
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div
-                                    class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
+                                    style="background: {{ $item['gradient'] ?? 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)' }}; color: #ffffff; border-radius: 16px;"
+                                    class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
                                     <span
-                                        class="material-symbols-rounded text-[24px] md:text-[28px]">{{ $item['icon'] }}</span>
-                                    @php
-                                        $hasCount = ($item['count'] ?? 0) > 0;
-                                    @endphp
+                                        class="material-symbols-rounded text-[28px] md:text-[32px]"
+                                        style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
                                 </div>
                                 <span
-                                    class="text-[13px] md:text-sm font-bold text-zinc-700 dark:text-zinc-300 text-center leading-tight">{{ $item['label'] }}</span>
-                                @if ($hasCount)
-                                    <span
-                                        class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] leading-none font-bold">
-                                        {{ $item['count'] > 99 ? '99+' : $item['count'] }}
-                                    </span>
-                                @endif
+                                    class="text-xs md:text-sm font-bold text-slate-700 dark:text-zinc-200 text-center leading-tight">{{ $item['label'] }}</span>
                             </a>
                         @endif
                     @endif
                 @endforeach
                 @if (Route::has('mobile.surat-tugas.index'))
-                    @php $stCount = $menuCounts['surat_tugas'] ?? 0; @endphp
                     <a href="{{ route('mobile.surat-tugas.index') }}" wire:navigate.hover
                         class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                         <div
-                            class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
-                            <span class="material-symbols-rounded text-[24px] md:text-[28px]">assignment</span>
+                            style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #ffffff; border-radius: 16px;"
+                            class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
+                            <span class="material-symbols-rounded text-[28px] md:text-[32px]"
+                                style="font-variation-settings: 'FILL' 1, 'wght' 500;">assignment</span>
                         </div>
                         <span
-                            class="text-[13px] md:text-sm font-bold text-zinc-700 dark:text-zinc-300 text-center leading-tight">Surat
+                            class="text-xs md:text-sm font-bold text-slate-700 dark:text-zinc-200 text-center leading-tight">Surat
                             Tugas</span>
-                        @if ($stCount > 0)
-                            <span
-                                class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] leading-none font-bold">
-                                {{ $stCount > 99 ? '99+' : $stCount }}
-                            </span>
-                        @endif
                     </a>
                 @endif
             </div>
