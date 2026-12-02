@@ -41,6 +41,37 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super_admin') ? true : null;
         });
 
+        // Batasi login Filament (/admin) dengan DeviceBindingService (1 Laptop + 1 HP)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $event): void {
+            if (! request()->is('admin*') || ! $event->user instanceof \App\Models\User) {
+                return;
+            }
+
+            $deviceId = request()->cookie('sakti_device_id');
+            if (blank($deviceId)) {
+                $deviceId = 'web-' . \Illuminate\Support\Str::uuid();
+                cookie()->queue('sakti_device_id', $deviceId, 60 * 24 * 365);
+            }
+
+            $binding = \App\Services\DeviceBindingService::validateAndRegister(
+                $event->user,
+                'browser',
+                $deviceId,
+                null,
+                request()
+            );
+
+            if (! $binding['allowed']) {
+                \Illuminate\Support\Facades\Auth::logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'data.email' => $binding['message'] ?? 'Perangkat tidak diizinkan.',
+                ]);
+            }
+        });
+
         // Daftarkan RolePolicy secara eksplisit untuk mencegah kegagalan resolusi PSR-4 di server production
         \Illuminate\Support\Facades\Gate::policy(
             \Spatie\Permission\Models\Role::class,
