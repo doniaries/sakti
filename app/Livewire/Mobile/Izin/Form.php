@@ -57,8 +57,8 @@ class Form extends Component
             $this->kategoriFilter = $kategoriParam;
         }
 
-        $this->tanggal_mulai = now()->format('Y-m-d');
-        $this->tanggal_selesai = now()->format('Y-m-d');
+        $this->tanggal_mulai = now()->addDay()->format('Y-m-d');
+        $this->tanggal_selesai = now()->addDay()->format('Y-m-d');
 
         $this->autoSelectJenisIzin();
         $this->hitungJumlahHari();
@@ -168,6 +168,7 @@ class Form extends Component
         $this->validate($rules, [
             'jenis_izin_id.required' => 'Pilih jenis izin/cuti terlebih dahulu.',
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
+            'tanggal_mulai.after' => 'Tanggal mulai minimal besok (tidak boleh hari ini atau hari kemarin).',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'alasan.required' => 'Alasan / keterangan permohonan wajib diisi.',
             'lampiran.required' => 'Wajib mengunggah Surat Keterangan Sakit dari Dokter.',

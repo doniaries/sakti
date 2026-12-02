@@ -230,7 +230,7 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_mulai"
-                        :min="now()->format('Y-m-d')"
+                        :min="now()->addDay()->format('Y-m-d')"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
@@ -241,11 +241,15 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_selesai"
-                        :min="$tanggal_mulai && $tanggal_mulai >= now()->format('Y-m-d') ? $tanggal_mulai : now()->format('Y-m-d')"
+                        :min="$tanggal_mulai && $tanggal_mulai >= now()->addDay()->format('Y-m-d') ? $tanggal_mulai : now()->addDay()->format('Y-m-d')"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
             </div>
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info text-amber-500 shrink-0"></i>
+                <span>Pengajuan hanya dapat memilih tanggal mulai <strong>besok (H+1)</strong>. Hari ini dan tanggal sebelumnya tidak dapat dipilih.</span>
+            </p>
 
             <!-- Summary Hari Kerja Badge -->
             <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-3 flex items-center justify-between">
