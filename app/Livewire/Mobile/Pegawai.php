@@ -104,8 +104,8 @@ class Pegawai extends Component
     {
         abort_unless($this->canManage(), 403);
         $target = User::findOrFail($userId);
-        $val = trim($value);
-        $target->update(['jabatan_tim_kreatif' => $val !== '' ? $val : null]);
+        $enum = \App\Enums\JabatanTimKreatif::tryFrom(trim($value));
+        $target->update(['jabatan_tim_kreatif' => $enum?->value]);
 
         $this->dispatch('notify', [
             'type' => 'success',
