@@ -130,3 +130,15 @@ jobs:
             package.json
             package-lock.json
             vite.config.js
+
+      - name: 🧹 Clear Laravel Cache via SSH (Opsional jika SSH_HOST diset)
+        if: ${{ secrets.SSH_HOST != '' }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            cd ${{ secrets.SSH_PROJECT_DIR || '~/sakti.sijunjung.cloud' }}
+            php artisan optimize:clear
