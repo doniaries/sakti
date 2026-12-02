@@ -720,15 +720,15 @@
             'pulang' => ['label' => 'Absen Pulang', 'bg' => 'bg-teal-50 border-teal-200 text-teal-700', 'items' => []],
             'terlambat' => ['label' => 'Terlambat', 'bg' => 'bg-orange-50 border-orange-200 text-orange-700', 'items' => []],
             'belum_absen' => ['label' => 'Belum Absen', 'bg' => 'bg-amber-50 border-amber-200 text-amber-700', 'items' => []],
-            'wfo' => ['label' => 'WFO', 'bg' => 'bg-cyan-50 border-cyan-200 text-cyan-700', 'items' => []],
+            'wfh' => ['label' => 'WFH', 'bg' => 'bg-cyan-50 border-cyan-200 text-cyan-700', 'items' => []],
             'cuti' => ['label' => 'Cuti', 'bg' => 'bg-violet-50 border-violet-200 text-violet-700', 'items' => []],
             'izin' => ['label' => 'Izin', 'bg' => 'bg-sky-50 border-sky-200 text-sky-700', 'items' => []],
             'tanpa_keterangan' => ['label' => 'Tanpa Keterangan', 'bg' => 'bg-rose-50 border-rose-200 text-rose-700', 'items' => []],
         ];
 
         foreach ($pegawaiAktifAll as $pgw) {
-            if (strtolower((string) ($pgw->status_kerja ?? '')) === 'wfo') {
-                $statGroups['wfo']['items'][] = ['name' => $pgw->name, 'info' => 'WFO'];
+            if (strtolower((string) ($pgw->status_kerja ?? '')) === 'wfh') {
+                $statGroups['wfh']['items'][] = ['name' => $pgw->name, 'info' => 'WFH'];
             }
             $ab = $absenHariIniAll->get($pgw->id);
             $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
@@ -779,7 +779,7 @@
             <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
                     <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
-                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfo: 'Pegawai WFO', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
+                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfh: 'Pegawai WFH', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''"></h3>
                     <button type="button" @click="activeStatKey = null"
                         class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
