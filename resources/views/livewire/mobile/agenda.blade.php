@@ -95,10 +95,13 @@
                             $endDate = ($item->tanggal_selesai ?? $item->tanggal)?->copy();
                             $isSelesai = false;
                             if ($endDate) {
-                                $endTime = (! $item->sampai_selesai && $item->jam_selesai)
-                                    ? substr((string) $item->jam_selesai, 0, 5)
-                                    : '23:59';
-                                $isSelesai = \Illuminate\Support\Carbon::parse($endDate->format('Y-m-d') . ' ' . $endTime)->isPast();
+                                $endTime =
+                                    !$item->sampai_selesai && $item->jam_selesai
+                                        ? substr((string) $item->jam_selesai, 0, 5)
+                                        : '23:59';
+                                $isSelesai = \Illuminate\Support\Carbon::parse(
+                                    $endDate->format('Y-m-d') . ' ' . $endTime,
+                                )->isPast();
                             }
                         @endphp
                         <div @click="detailItem = {{ Js::from($detailPayload) }}"
@@ -106,7 +109,8 @@
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
                                     @if ($isSelesai)
-                                        <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                        <span
+                                            class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                                             Selesai
                                         </span>
                                     @else
@@ -122,8 +126,15 @@
                                     </template>
                                 </div>
                                 @php
-                                    $canRemind = auth()->user()?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ?? false;
-                                    $canManage = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) ?? false;
+                                    $canRemind =
+                                        auth()
+                                            ->user()
+                                            ?->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']) ??
+                                        false;
+                                    $canManage =
+                                        auth()
+                                            ->user()
+                                            ?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) ?? false;
                                 @endphp
                                 @if ($canRemind || $canManage)
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
@@ -131,7 +142,8 @@
                                             <button type="button" title="Ingatkan Agenda"
                                                 @click="$dispatch('open-remind-confirm', { id: {{ $item->id }}, title: @js($item->judul) })"
                                                 class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
-                                                <span class="material-symbols-rounded text-[18px]">notifications_active</span>
+                                                <span
+                                                    class="material-symbols-rounded text-[18px]">notifications_active</span>
                                             </button>
                                         @endif
                                         @if ($canManage)
@@ -199,7 +211,7 @@
                                 <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
                                     <div
                                         class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                                        Penerima Disposisi ({{ $item->disposisis->count() }})
+                                        Dihadiri Oleh ({{ $item->disposisis->count() }})
                                         <template x-if="detailItem">
                                         </template>
                                     </div>
@@ -245,8 +257,10 @@
         @open-remind-confirm.window="open = true; agendaId = $event.detail.id; agendaTitle = $event.detail.title"
         x-show="open" x-cloak
         class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
-        <div @click.outside="open = false" class="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 p-5 shadow-2xl text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+        <div @click.outside="open = false"
+            class="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 p-5 shadow-2xl text-center space-y-3">
+            <div
+                class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <span class="material-symbols-rounded text-2xl">notifications_active</span>
             </div>
             <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Kirim Pengingat Agenda?</h3>
@@ -266,4 +280,3 @@
         </div>
     </div>
 </div>
-

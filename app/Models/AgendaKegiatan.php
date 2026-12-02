@@ -51,15 +51,15 @@ class AgendaKegiatan extends Model
     }
 
     /**
-     * Sinkronisasi daftar penerima disposisi beserta instruksi seragam.
+     * Sinkronisasi daftar Dihadiri Oleh beserta instruksi seragam.
      *
      * @param  array<int, int|string>  $userIds
      */
     public function syncDisposisis(array $userIds, ?string $instruksi = null): void
     {
         $ids = collect($userIds)
-            ->map(fn ($id): int => (int) $id)
-            ->filter(fn (int $id): bool => $id > 0)
+            ->map(fn($id): int => (int) $id)
+            ->filter(fn(int $id): bool => $id > 0)
             ->unique()
             ->values();
 
@@ -67,7 +67,7 @@ class AgendaKegiatan extends Model
 
         $this->disposisis()->whereNotIn('user_id', $ids->all())->delete();
 
-        $existingIds = $this->disposisis()->pluck('user_id')->map(fn ($id): int => (int) $id);
+        $existingIds = $this->disposisis()->pluck('user_id')->map(fn($id): int => (int) $id);
 
         $existingToUpdate = $ids->intersect($existingIds);
         if ($existingToUpdate->isNotEmpty()) {
@@ -79,7 +79,7 @@ class AgendaKegiatan extends Model
         $newIds = $ids->diff($existingIds)->values();
         if ($newIds->isNotEmpty()) {
             $now = now();
-            $rows = $newIds->map(fn (int $uid): array => [
+            $rows = $newIds->map(fn(int $uid): array => [
                 'agenda_kegiatan_id' => $this->id,
                 'user_id' => $uid,
                 'instruksi' => $cleanInstruksi,

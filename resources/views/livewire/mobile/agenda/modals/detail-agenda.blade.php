@@ -3,8 +3,8 @@
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
                             <div><span class="text-slate-400">Tanggal:</span> <strong
                                     class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
-                            <div><span class="text-slate-400">Waktu:</span> <strong
-                                    class="text-slate-800 dark:text-white" x-text="detailItem.jam"></strong></div>
+                            <div><span class="text-slate-400">Waktu:</span> <strong class="text-slate-800 dark:text-white"
+                                    x-text="detailItem.jam"></strong></div>
                             <div><span class="text-slate-400">Tempat:</span> <strong
                                     class="text-slate-800 dark:text-white" x-text="detailItem.tempat"></strong></div>
                             <div><span class="text-slate-400">Asal Undangan:</span> <strong
@@ -24,7 +24,7 @@
                             </div>
                         </div>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                            <div class="text-[11px] text-slate-400 mb-1">Penerima Disposisi</div>
+                            <div class="text-[11px] text-slate-400 mb-1">Dihadiri Oleh</div>
                             <div class="flex flex-wrap gap-1.5">
                                 <template x-for="nama in detailItem.disposisi" :key="nama">
                                     <span
