@@ -59,16 +59,20 @@ class SidebarNavigationService
                 ->icon('heroicon-o-home')
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.dashboard'))
                 ->sort(1),
+            NavigationItem::make('Halaman Depan')
+                ->url(fn (): string => route('portal'), shouldOpenInNewTab: true)
+                ->icon('heroicon-o-globe-alt')
+                ->sort(2),
             NavigationItem::make('Presensi Mobile')
                 ->url(fn (): string => route('mobile.dashboard'), shouldOpenInNewTab: true)
                 ->icon('heroicon-o-device-phone-mobile')
-                ->sort(2),
+                ->sort(3),
             NavigationItem::make('Profil Pegawai')
                 ->url(fn (): string => ProfilPegawai::getUrl())
                 ->icon('heroicon-o-user-circle')
                 ->visible(fn (): bool => ProfilPegawai::canAccess())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.profil-pegawai'))
-                ->sort(3),
+                ->sort(4),
         ];
 
         if (! Schema::hasTable('menus') || ! Schema::hasTable('menu_items')) {
