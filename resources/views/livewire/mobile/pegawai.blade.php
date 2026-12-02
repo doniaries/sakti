@@ -105,9 +105,9 @@
                             @if ($canManage)
                                 <div class="pt-1.5 flex items-center gap-2" @click.stop>
                                     <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">Tugas Tambahan:</span>
-                                    <input type="text" value="{{ $item->jabatan_tim_kreatif ?? '' }}"
+                                    <input type="text" list="list-tugas-tambahan" value="{{ $item->jabatan_tim_kreatif ?? '' }}"
                                         wire:change="updateTugasTambahan({{ $item->id }}, $event.target.value)"
-                                        placeholder="Ketik & Enter..."
+                                        placeholder="Pilih / ketik (mis. Kepegawaian, SPJ, Agenda)..."
                                         class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-sky-500">
                                 </div>
                             @endif
@@ -175,6 +175,15 @@
             @endif
         @endif
     </div>
+
+    <datalist id="list-tugas-tambahan">
+        <option value="Kepegawaian"></option>
+        <option value="SPJ / Keuangan"></option>
+        <option value="Agenda / Ajudan"></option>
+        <option value="Tim Kreatif"></option>
+        <option value="Pembina"></option>
+        <option value="Pengarah"></option>
+    </datalist>
 
     @if ($canManage && $showAbsenCepatModal)
         <div class="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
