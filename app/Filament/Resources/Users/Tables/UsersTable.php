@@ -388,6 +388,18 @@ class UsersTable
                 SelectFilter::make('status_kepegawaian')
                     ->label('Status Kepegawaian')
                     ->options(\App\Enums\StatusKepegawaian::class),
+                SelectFilter::make('atasan_id')
+                    ->label('Atasan Langsung')
+                    ->options(fn (): array => \App\Models\User::query()
+                        ->bukanSuperAdmin()
+                        ->where('aktif', '=', true)
+                        ->whereNotNull('eselon')
+                        ->orderBy('eselon')
+                        ->orderBy('name')
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('jabatan_tim_kreatif')
                     ->label('Tim Kreatif Dinas')
                     ->options(\App\Enums\JabatanTimKreatif::class)
