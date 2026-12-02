@@ -80,8 +80,9 @@
                         <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-snug">{{ $user->name }}
                         </h1>
                         @php
-                            $jabatanNama = $user->jabatan?->nama;
-                            $bidangNama = $user->bidang?->nama;
+                            $isSuperAdmin = $user->hasRole('super_admin');
+                            $jabatanNama = $isSuperAdmin ? null : $user->jabatan?->nama;
+                            $bidangNama = $isSuperAdmin ? null : $user->bidang?->nama;
                             $jabatanBidang =
                                 strcasecmp((string) $jabatanNama, 'Sekretaris') === 0 &&
                                 strcasecmp((string) $bidangNama, 'Sekretariat') === 0
@@ -598,18 +599,28 @@
         }
 
         $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_rekap_bulanan_v3_' . today()->format('Y-m-d'),
-            300,
+            'dashboard_rekap_bulanan_v4_' . today()->format('Y-m-d'),
+            120,
             static function () use ($pegawaiTickerAll): array {
                 $usersMap = $pegawaiTickerAll->keyBy('id');
                 $out = [];
                 for ($m = 0; $m < 3; $m++) {
                     $dt = now()->subMonths($m);
                     $ym = $dt->format('Y-m');
+                    $start = $dt->copy()->startOfMonth()->format('Y-m-d');
+                    $end = $dt->copy()->endOfMonth()->format('Y-m-d');
+
                     $rows = \App\Models\AbsensiHarian::query()
-                        ->whereBetween('tanggal', [$dt->copy()->startOfMonth()->format('Y-m-d'), $dt->copy()->endOfMonth()->format('Y-m-d')])
-                        ->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir', 'izin', 'sakit'])
-                        ->get(['user_id', 'status']);
+                        ->whereBetween('tanggal', [$start, $end])
+                        ->where(function ($q) {
+                            $q->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir', 'izin', 'sakit'])
+                                ->orWhere(function ($sub) {
+                                    $sub->whereNotNull('jam_masuk')
+                                        ->whereNull('jam_pulang')
+                                        ->whereDate('tanggal', '<', today());
+                                });
+                        })
+                        ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang', 'tanggal']);
 
                     $grouped = [];
                     foreach ($rows as $r) {
@@ -618,17 +629,30 @@
                             continue;
                         }
                         if (! isset($grouped[$uid])) {
-                            $grouped[$uid] = ['name' => $usersMap->get($uid)->name, 'telat' => 0, 'alpa' => 0, 'izin' => 0, 'total' => 0];
+                            $grouped[$uid] = [
+                                'name' => $usersMap->get($uid)->name,
+                                'telat' => 0,
+                                'alpa' => 0,
+                                'izin' => 0,
+                                'tdk_pulang' => 0,
+                                'total' => 0,
+                            ];
                         }
                         $st = $r->status instanceof \BackedEnum ? (string) $r->status->value : (string) $r->status;
                         if ($st === 'terlambat') {
                             $grouped[$uid]['telat']++;
+                            $grouped[$uid]['total']++;
                         } elseif (in_array($st, ['alpa', 'alpha', 'tidak_hadir'], true)) {
                             $grouped[$uid]['alpa']++;
-                        } else {
+                            $grouped[$uid]['total']++;
+                        } elseif (in_array($st, ['izin', 'sakit'], true)) {
                             $grouped[$uid]['izin']++;
+                            $grouped[$uid]['total']++;
                         }
-                        $grouped[$uid]['total']++;
+                        if ($r->jam_masuk !== null && $r->jam_pulang === null && $r->tanggal < today()->format('Y-m-d')) {
+                            $grouped[$uid]['tdk_pulang']++;
+                            $grouped[$uid]['total']++;
+                        }
                     }
 
                     $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 1));
@@ -647,77 +671,158 @@
             get rekapItems() { return (this.rekapMap[this.rekapYm]?.items) || []; },
             rekapIdx: 0,
             rekapVisible: true,
+            showAllToday: false,
+            showAllRekap: false,
             idx: 0,
             visible: true,
             init() {
                 if (this.items.length > 1) {
                     setInterval(() => {
+                        if (this.showAllToday) return;
                         this.visible = false;
                         setTimeout(() => {
                             this.idx = (this.idx + 1) % this.items.length;
                             this.visible = true;
                         }, 200);
-                    }, 1800);
+                    }, 2000);
                 }
                 if (this.rekapItems.length > 1) {
                     setInterval(() => {
+                        if (this.showAllRekap) return;
                         this.rekapVisible = false;
                         setTimeout(() => {
                             this.rekapIdx = (this.rekapIdx + 1) % this.rekapItems.length;
                             this.rekapVisible = true;
                         }, 200);
-                    }, 2200);
+                    }, 2400);
                 }
             }
         }"
-        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs">
-        <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-extrabold text-slate-800 dark:text-white">Perlu Perhatian Hari Ini (Terlambat / Belum Absen / Tidak Hadir)</span>
-            <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-extrabold shrink-0" x-text="items.length"></span>
-        </div>
-        <template x-if="items.length === 0">
-            <div class="text-xs text-emerald-600 font-semibold">Seluruh pegawai sudah hadir tepat waktu.</div>
-        </template>
-        <template x-if="items.length > 0">
-            <div class="min-h-[34px] flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3 py-1.5 transition-opacity duration-200"
-                :class="visible ? 'opacity-100' : 'opacity-0'">
-                <span class="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight" x-text="items[idx].name"></span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0"
-                    :class="items[idx].badge" x-text="items[idx].kategori"></span>
+        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs space-y-3.5">
+        {{-- 1A. PERLU PERHATIAN HARI INI --}}
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Perlu Perhatian Hari Ini</div>
+                        <div class="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight">Terlambat • Belum Absen • Tidak Hadir</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold" x-text="items.length"></span>
+                    <template x-if="items.length > 1">
+                        <button type="button" @click="showAllToday = !showAllToday"
+                            class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 text-[10px] font-bold transition cursor-pointer"
+                            x-text="showAllToday ? 'Tutup' : 'Semua'"></button>
+                    </template>
+                </div>
             </div>
-        </template>
 
-        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+            <template x-if="items.length === 0">
+                <div class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Seluruh pegawai sudah hadir tepat waktu.</span>
+                </div>
+            </template>
+
+            <template x-if="items.length > 0 && !showAllToday">
+                <div class="min-h-[38px] flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3 py-2 transition-opacity duration-200"
+                    :class="visible ? 'opacity-100' : 'opacity-0'">
+                    <span class="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight truncate" x-text="items[idx].name"></span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                        :class="items[idx].badge" x-text="items[idx].kategori"></span>
+                </div>
+            </template>
+
+            <template x-if="items.length > 0 && showAllToday">
+                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+                    <template x-for="(item, i) in items" :key="i">
+                        <div class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/40 px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate" x-text="item.name"></span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" :class="item.badge" x-text="item.kategori"></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        {{-- 1B. REKAP ABSENSI BULANAN --}}
+        <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekap Absensi Bulanan</span>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-calendar-check text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-800 dark:text-white leading-tight">Rekap Absensi Bulanan</div>
+                        <div class="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight">Data aktual dari database absensi</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
                     <select x-model="rekapYm" @change="rekapIdx = 0"
-                        class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
+                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
                         @foreach ($rekapBulanMap as $ymKey => $ymVal)
                             <option value="{{ $ymKey }}">{{ $ymVal['label'] }}</option>
                         @endforeach
                     </select>
-                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold" x-text="rekapItems.length + ' Pegawai'"></span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-extrabold" x-text="rekapItems.length + ' Org'"></span>
+                    <template x-if="rekapItems.length > 1">
+                        <button type="button" @click="showAllRekap = !showAllRekap"
+                            class="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/15 hover:bg-sky-100 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition cursor-pointer"
+                            x-text="showAllRekap ? 'Tutup' : 'Semua'"></button>
+                    </template>
                 </div>
             </div>
+
             <template x-if="rekapItems.length === 0">
-                <div class="text-[11px] text-slate-400">Tidak ada catatan izin, tanpa keterangan, atau terlambat pada bulan ini.</div>
+                <div class="text-[11px] text-slate-400 px-1">Tidak ada catatan terlambat, alpa, izin, atau lupa absen pulang pada bulan ini.</div>
             </template>
-            <template x-if="rekapItems.length > 0">
-                <div class="min-h-[30px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 px-3 py-1.5 transition-opacity duration-200"
+
+            <template x-if="rekapItems.length > 0 && !showAllRekap">
+                <div class="min-h-[36px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/60 dark:border-zinc-700/50 px-3 py-2 transition-opacity duration-200"
                     :class="rekapVisible ? 'opacity-100' : 'opacity-0'">
-                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100" x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
-                    <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
+                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 truncate" x-text="rekapItems[rekapIdx]?.name ?? ''"></span>
+                    <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
                         <template x-if="(rekapItems[rekapIdx]?.telat ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700" x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700" x-text="rekapItems[rekapIdx].telat + 'x Telat'"></span>
                         </template>
                         <template x-if="(rekapItems[rekapIdx]?.alpa ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700" x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700" x-text="rekapItems[rekapIdx].alpa + 'x Alpa'"></span>
+                        </template>
+                        <template x-if="(rekapItems[rekapIdx]?.tdk_pulang ?? 0) > 0">
+                            <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rekapItems[rekapIdx].tdk_pulang + 'x Tdk Pulang'"></span>
                         </template>
                         <template x-if="(rekapItems[rekapIdx]?.izin ?? 0) > 0">
-                            <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700" x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700" x-text="rekapItems[rekapIdx].izin + 'x Izin'"></span>
                         </template>
                     </div>
+                </div>
+            </template>
+
+            <template x-if="rekapItems.length > 0 && showAllRekap">
+                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                    <template x-for="(rk, rIdx) in rekapItems" :key="rIdx">
+                        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/50 dark:border-zinc-700/40 px-3 py-1.5">
+                            <span class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate" x-text="rk.name"></span>
+                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 text-[10px] font-bold">
+                                <template x-if="rk.telat > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700" x-text="rk.telat + 'x Telat'"></span>
+                                </template>
+                                <template x-if="rk.alpa > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700" x-text="rk.alpa + 'x Alpa'"></span>
+                                </template>
+                                <template x-if="rk.tdk_pulang > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800" x-text="rk.tdk_pulang + 'x Tdk Pulang'"></span>
+                                </template>
+                                <template x-if="rk.izin > 0">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700" x-text="rk.izin + 'x Izin'"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </template>
         </div>
