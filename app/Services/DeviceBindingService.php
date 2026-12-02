@@ -38,23 +38,27 @@ class DeviceBindingService
             return ['allowed' => true, 'message' => null];
         }
 
-        $isSuperAdmin = $user->hasRole('super_admin');
+        $isSuperAdmin = $user->hasAnyRole(['super_admin', 'superadmin']);
         $resolvedName = self::resolveDeviceName($request, $deviceName, $platform);
 
-        if (! $isSuperAdmin && $platform === 'android') {
-            $otherBinding = UserDevice::query()
-                ->where('platform', 'android')
-                ->where('device_id', $deviceId)
-                ->where('user_id', '!=', $user->id)
-                ->with('user:id,name')
-                ->first();
+        if ($isSuperAdmin) {
+            return ['allowed' => true, 'message' => null];
+        }
 
-            if ($otherBinding && ! $otherBinding->user?->hasRole('super_admin')) {
-                return [
-                    'allowed' => false,
-                    'message' => 'Perangkat Android ini sudah terikat ke akun ' . ($otherBinding->user?->name ?? 'pegawai lain') . '. Hubungi Admin untuk reset perangkat.',
-                ];
-            }
+        // Anti-titip absen: 1 perangkat (HP APK, Browser HP, atau Laptop) tidak boleh dipakai akun lain
+        $otherBinding = UserDevice::query()
+            ->where('device_id', $deviceId)
+            ->where('user_id', '!=', $user->id)
+            ->with('user:id,name')
+            ->first();
+
+        if ($otherBinding && ! $otherBinding->user?->hasAnyRole(['super_admin', 'superadmin'])) {
+            $ownerName = $otherBinding->user?->name ?? 'pegawai lain';
+
+            return [
+                'allowed' => false,
+                'message' => "Perangkat ini sudah terikat ke akun {$ownerName}. Satu perangkat tidak dapat digunakan untuk akun lain. Hubungi Admin untuk reset perangkat.",
+            ];
         }
 
         $existing = UserDevice::query()
