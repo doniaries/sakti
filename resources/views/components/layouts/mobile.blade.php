@@ -212,7 +212,7 @@
 
         body {
             background-color: #E2E8F0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
             margin: 0;
             padding: 0;
             min-height: 100vh;
