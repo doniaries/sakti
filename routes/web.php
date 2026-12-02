@@ -18,7 +18,7 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
 })->name('portal');
 
 Route::get('/panduan', fn () => view('panduan'))->name('panduan');
-Route::get('/mobile', fn () => redirect()->route('mobile.dashboard'));
+Route::get('/mobile', fn () => redirect()->route('mobile.absensi'));
 
 Route::post('/portal/logout', function () {
     \Illuminate\Support\Facades\Auth::logout();
