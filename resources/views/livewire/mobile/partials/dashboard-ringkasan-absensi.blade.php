@@ -1,5 +1,5 @@
     <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
-    @if ($user->hasAnyRole(['kabid', 'kepala_bidang', 'sekretaris', 'kadis', 'kepala_dinas', 'pa', 'pimpinan', 'super_admin', 'admin']))
+    @if ($user->hasAnyRole(['kabid', 'kepala_bidang', 'sekretaris', 'kadis', 'kepala_dinas', 'pa', 'pimpinan', 'super_admin', 'admin']) && now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30'))
     @php
         $pegawaiAktifAll = $pegawaiTickerAll;
         $absenHariIniAll = $absenTickerAll;
