@@ -1,11 +1,17 @@
 <div x-data="{ detailItem: null }" class="pb-24">
     <x-mobile.page-header title="Agenda Kegiatan" subtitle="Jadwal kegiatan &amp; disposisi Anda">
         <x-slot:actions>
-            <a href="{{ route('mobile.agenda.create') }}" wire:navigate.hover
-                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm active:scale-95 transition-all cursor-pointer">
-                <span class="material-symbols-rounded text-[16px]">add</span>
-                <span>Tambah Agenda</span>
-            </a>
+            @php
+                $uAgenda = auth()->user();
+                $canManageAgenda = $uAgenda && ($uAgenda->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) || str_contains(strtolower((string) $uAgenda->jabatan_tim_kreatif), 'ajudan'));
+            @endphp
+            @if ($canManageAgenda)
+                <a href="{{ route('mobile.agenda.create') }}" wire:navigate.hover
+                    class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm active:scale-95 transition-all cursor-pointer">
+                    <span class="material-symbols-rounded text-[16px]">add</span>
+                    <span>Tambah Agenda</span>
+                </a>
+            @endif
         </x-slot:actions>
     </x-mobile.page-header>
 

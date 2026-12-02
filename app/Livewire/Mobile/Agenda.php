@@ -21,7 +21,7 @@ class Agenda extends Component
             return;
         }
 
-        $canManage = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']);
+        $canManage = $user && ($user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) || str_contains(strtolower((string) $user->jabatan_tim_kreatif), 'ajudan'));
         abort_unless($canManage, 403);
 
         $agenda->delete();
