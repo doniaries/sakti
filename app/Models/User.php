@@ -564,24 +564,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return (bool) $this->aktif && $this->hasAnyRole([
-            'super_admin',
-            'admin',
-            'admin_kepegawaian',
-            'admin_keuangan',
-            'pegawai',
-            'pegawai_kontrak',
-            'panel_user',
-            'pa',
-            'ppk',
-            'pptk',
-            'kabid',
-            'kepala_bidang',
-            'sekretaris',
-            'pimpinan',
-            'jf',
-            'bendahara',
-        ]);
+        return (bool) $this->aktif;
     }
 
     /**
