@@ -1,17 +1,5 @@
                     <x-mobile.detail-modal show="detailItem" close="detailItem = null" badge="x:detailItem.badge"
                         title="x:detailItem.judul">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                                <div class="text-[11px] text-slate-400">Nomor Surat</div>
-                                <div class="font-bold text-slate-800 dark:text-white" x-text="detailItem.nomor_surat">
-                                </div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
-                                <div class="text-[11px] text-slate-400">Tanggal &amp; Sifat</div>
-                                <div class="font-bold text-slate-800 dark:text-white"
-                                    x-text="detailItem.tanggal_surat + ' • ' + detailItem.sifat_surat"></div>
-                            </div>
-                        </div>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 space-y-1">
                             <div><span class="text-slate-400">Tanggal:</span> <strong
                                     class="text-slate-800 dark:text-white" x-text="detailItem.tanggal"></strong></div>
