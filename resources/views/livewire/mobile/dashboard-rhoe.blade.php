@@ -622,7 +622,7 @@
                         $grouped[$uid]['total']++;
                     }
 
-                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] > 1));
+                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 1));
                     usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
                     $out[$ym] = ['label' => $dt->translatedFormat('M Y'), 'items' => $grouped];
                 }
@@ -680,7 +680,7 @@
 
         <div class="mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekap Absensi (&gt; 1 Hari)</span>
+                <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekap Absensi Bulanan</span>
                 <div class="flex items-center gap-1.5">
                     <select x-model="rekapYm" @change="rekapIdx = 0"
                         class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold border-0 focus:ring-1 focus:ring-sky-500 cursor-pointer">
@@ -692,7 +692,7 @@
                 </div>
             </div>
             <template x-if="rekapItems.length === 0">
-                <div class="text-[11px] text-slate-400">Tidak ada pegawai dengan total &gt; 1 hari pada bulan ini.</div>
+                <div class="text-[11px] text-slate-400">Tidak ada catatan izin, tanpa keterangan, atau terlambat pada bulan ini.</div>
             </template>
             <template x-if="rekapItems.length > 0">
                 <div class="min-h-[30px] flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-zinc-800/70 px-3 py-1.5 transition-opacity duration-200"
