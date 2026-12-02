@@ -211,7 +211,7 @@ class AbsensiHariansTable
                             'izin'         => $query->whereIn('status', ['izin', 'cuti']),
                             'sakit'        => $query->where('status', 'sakit'),
                             'cuti'         => $query->where('status', 'cuti'),
-                            'tidak_hadir'  => $query->where(fn ($q) => $q->where('status', 'tidak_hadir')->orWhere(fn ($sq) => $sq->whereNull('jam_masuk')->whereNull('jam_pulang')->whereNotIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar']))),
+                            'tidak_hadir'  => $query->whereIn('status', ['tidak_hadir', 'alpa', 'alpha']),
                             default        => $query,
                         };
                     })
