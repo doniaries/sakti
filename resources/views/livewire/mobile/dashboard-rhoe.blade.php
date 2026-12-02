@@ -599,7 +599,7 @@
         }
 
         $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_rekap_bulanan_v4_' . today()->format('Y-m-d'),
+            'dashboard_rekap_bulanan_v5_' . today()->format('Y-m-d'),
             120,
             static function () use ($pegawaiTickerAll): array {
                 $usersMap = $pegawaiTickerAll->keyBy('id');
@@ -655,7 +655,7 @@
                         }
                     }
 
-                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 1));
+                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 2));
                     usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
                     $out[$ym] = ['label' => $dt->translatedFormat('M Y'), 'items' => $grouped];
                 }
