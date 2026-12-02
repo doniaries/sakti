@@ -197,6 +197,12 @@ class UsersTable
                     ->copyable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                \Filament\Tables\Columns\TextColumn::make('atasan.name')
+                    ->label('Atasan Langsung')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('Tidak ada'),
+
                 \Filament\Tables\Columns\TextColumn::make('jabatan.nama')
                     ->label('Jabatan')
                     ->badge()
