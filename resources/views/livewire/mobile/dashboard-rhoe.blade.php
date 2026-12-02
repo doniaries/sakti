@@ -547,34 +547,58 @@
             $dashMissing = [];
         }
     @endphp
-    @if ($dashUser)
-        <a href="{{ route('mobile.profil') }}" wire:navigate
-            class="block rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs hover:border-sky-300 active:scale-[0.99] transition">
-            <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div
-                        class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ $dashPct === 100 ? 'bg-emerald-50 text-emerald-600' : 'bg-sky-50 text-sky-600' }}">
-                        <i class="fa-solid fa-user-check text-xs"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-slate-800 dark:text-white">Kelengkapan Data ASN</div>
-                        <div class="text-[11px] text-slate-400 truncate">
-                            {{ empty($dashMissing) ? 'Seluruh data kepegawaian sudah lengkap' : 'Belum: ' . implode(', ', $dashMissing) }}
-                        </div>
-                    </div>
-                </div>
-                <span
-                    class="px-2 py-0.5 rounded-lg text-xs font-extrabold shrink-0 {{ $dashPct === 100 ? 'bg-emerald-100 text-emerald-700' : ($dashPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
-                    {{ $dashPct }}%
-                </span>
+    @php
+        $tickerPegawai = [];
+        $pegawaiTickerAll = \App\Models\User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']);
+        $absenTickerAll = \App\Models\AbsensiHarian::query()->whereDate('tanggal', today())->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])->keyBy('user_id');
+
+        foreach ($pegawaiTickerAll as $pgw) {
+            $ab = $absenTickerAll->get($pgw->id);
+            $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
+            $jamMasuk = $ab?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '';
+
+            if ($stVal === 'terlambat') {
+                $tickerPegawai[] = ['name' => $pgw->name, 'kategori' => 'Terlambat', 'badge' => 'bg-orange-100 text-orange-700'];
+            } elseif (in_array($stVal, ['alpa', 'alpha', 'tidak_hadir'], true)) {
+                $tickerPegawai[] = ['name' => $pgw->name, 'kategori' => 'Tidak Hadir', 'badge' => 'bg-rose-100 text-rose-700'];
+            } elseif ($jamMasuk === '' && ! in_array($stVal, ['hadir', 'terlambat', 'cuti', 'izin', 'sakit', 'dinas_luar', 'dl'], true)) {
+                $tickerPegawai[] = ['name' => $pgw->name, 'kategori' => 'Belum Absen Masuk/Pulang', 'badge' => 'bg-amber-100 text-amber-700'];
+            }
+        }
+    @endphp
+    <div x-data="{
+            items: @js($tickerPegawai),
+            idx: 0,
+            visible: true,
+            init() {
+                if (this.items.length > 1) {
+                    setInterval(() => {
+                        this.visible = false;
+                        setTimeout(() => {
+                            this.idx = (this.idx + 1) % this.items.length;
+                            this.visible = true;
+                        }, 300);
+                    }, 3200);
+                }
+            }
+        }"
+        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-slate-800 dark:text-white">Perlu Perhatian Hari Ini (Terlambat / Belum Absen / Tidak Hadir)</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-extrabold shrink-0" x-text="items.length"></span>
+        </div>
+        <template x-if="items.length === 0">
+            <div class="text-xs text-emerald-600 font-semibold">Seluruh pegawai sudah hadir tepat waktu.</div>
+        </template>
+        <template x-if="items.length > 0">
+            <div class="min-h-[28px] flex items-center justify-between gap-2 transition-opacity duration-300"
+                :class="visible ? 'opacity-100' : 'opacity-0'">
+                <span class="text-xs font-bold text-slate-800 dark:text-zinc-100" x-text="items[idx].name"></span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0"
+                    :class="items[idx].badge" x-text="items[idx].kategori"></span>
             </div>
-            <div
-                class="w-full h-2 rounded-full {{ $dashPct < 50 ? 'bg-rose-100 dark:bg-rose-950/40' : 'bg-slate-100 dark:bg-zinc-800' }} overflow-hidden">
-                <div class="h-full rounded-full transition-all {{ $dashPct === 100 ? 'bg-emerald-500' : ($dashPct >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"
-                    style="width: {{ max($dashPct, 6) }}%"></div>
-            </div>
-        </a>
-    @endif
+        </template>
+    </div>
 
     <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
     @php
