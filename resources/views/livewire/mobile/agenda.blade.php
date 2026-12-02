@@ -3,7 +3,7 @@
         <x-slot:actions>
             @php
                 $uAgenda = auth()->user();
-                $canManageAgenda = $uAgenda && ($uAgenda->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) || str_contains(strtolower((string) $uAgenda->jabatan_tim_kreatif), 'ajudan'));
+                $canManageAgenda = $uAgenda && ($uAgenda->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) || str_contains(strtolower($uAgenda->jabatan_tim_kreatif?->value ?? ''), 'ajudan'));
             @endphp
             @if ($canManageAgenda)
                 <a href="{{ route('mobile.agenda.create') }}" wire:navigate.hover
