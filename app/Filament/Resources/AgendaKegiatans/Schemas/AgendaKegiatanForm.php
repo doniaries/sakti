@@ -106,12 +106,12 @@ class AgendaKegiatanForm
                             ->schema([
                                 TimePicker::make('jam_mulai')
                                     ->label('Jam Mulai')
-                                    ->native(true)
+                                    ->native(false)
                                     ->seconds(false)
                                     ->required(),
                                 TimePicker::make('jam_selesai')
                                     ->label('Jam Selesai (Opsional)')
-                                    ->native(true)
+                                    ->native(false)
                                     ->seconds(false)
                                     ->helperText('Kosongkan jika s.d. Selesai'),
                                 \Filament\Forms\Components\Toggle::make('sampai_selesai')
