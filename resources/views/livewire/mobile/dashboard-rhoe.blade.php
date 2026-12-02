@@ -579,16 +579,28 @@
             .absen-icon-bounce {
                 animation: absen-icon-bounce 1.6s ease-in-out infinite;
             }
+            @keyframes absen-nudge {
+                0%, 78%, 100% { transform: translateX(0); }
+                81% { transform: translateX(-4px); }
+                84% { transform: translateX(4px); }
+                87% { transform: translateX(-3px); }
+                90% { transform: translateX(3px); }
+                93% { transform: translateX(-2px); }
+                96% { transform: translateX(0); }
+            }
+            .absen-nudge {
+                animation: absen-nudge 3s ease-in-out infinite;
+            }
             @media (prefers-reduced-motion: reduce) {
                 .absen-shimmer::after { animation: none; display: none; }
-                .absen-icon-bounce { animation: none; }
+                .absen-icon-bounce, .absen-nudge { animation: none; }
             }
         </style>
         <div class="grid {{ $bisaAbsenMasuk && $bisaAbsenPulang ? 'grid-cols-2' : 'grid-cols-1' }} gap-2.5">
             @if ($bisaAbsenMasuk)
                 <a href="{{ route('mobile.absensi') }}" wire:navigate
                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff;"
-                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform absen-shimmer">
+                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform absen-shimmer absen-nudge">
                     <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                         <span class="material-symbols-rounded text-[20px] absen-icon-bounce" style="font-variation-settings: 'FILL' 1, 'wght' 500;">login</span>
                     </span>
