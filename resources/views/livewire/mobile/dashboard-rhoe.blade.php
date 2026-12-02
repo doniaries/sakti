@@ -583,7 +583,7 @@
                 $buildRekap = static function ($start, $end) use ($usersMap): array {
                     $rows = \App\Models\AbsensiHarian::query()
                         ->whereBetween('tanggal', [$start, $end])
-                        ->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir', 'izin', 'sakit'])
+                        ->whereIn('status', ['terlambat', 'alpa', 'alpha', 'tidak_hadir'])
                         ->get(['user_id', 'status']);
 
                     $grouped = [];
@@ -606,7 +606,7 @@
                         $grouped[$uid]['total']++;
                     }
 
-                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 2));
+                    $grouped = array_values(array_filter($grouped, static fn ($g) => $g['total'] >= 1));
                     usort($grouped, static fn ($a, $b) => $b['total'] <=> $a['total']);
                     return array_slice($grouped, 0, 5);
                 };
