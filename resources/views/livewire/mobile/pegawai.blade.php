@@ -42,6 +42,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ubah kata kunci pencarian atau filter bidang.</p>
             </div>
         @else
+            @php $canSeeSensitive = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false; @endphp
             <div class="space-y-2.5">
                 @foreach ($pegawais as $item)
                     @php
@@ -114,7 +115,7 @@
                                     </select>
                                 </div>
                             @endif
-                            @if ($item->email || $item->no_hp)
+                            @if ($canSeeSensitive && ($item->email || $item->no_hp))
                                 <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-zinc-400">
                                     @if ($item->email)
                                         <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->email)); $el.dataset.copied='1'; setTimeout(() => delete $el.dataset.copied, 1500)"
@@ -135,6 +136,7 @@
                                 </div>
                             @endif
 
+                            @if ($canSeeSensitive)
                             <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-xs space-y-1 text-slate-700 dark:text-zinc-300">
                                 <div class="flex justify-between gap-2">
                                     <span class="text-slate-500 dark:text-zinc-400">Status Kerja:</span>
@@ -171,6 +173,7 @@
                                     </button>
                                 @endif
                             </div>
+                            @endif
                         </div>
                     </div>
                 @endforeach
