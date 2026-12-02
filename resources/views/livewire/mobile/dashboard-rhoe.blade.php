@@ -654,7 +654,7 @@
         @if (!empty($rekapKedisiplinan['minggu']) || !empty($rekapKedisiplinan['bulan']))
             <div class="mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekap Peringatan Pegawai</span>
+                    <span class="text-[11px] font-extrabold text-slate-600 dark:text-zinc-300 uppercase tracking-wide">Rekapitulasi Absensi Pegawai</span>
                     <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 text-[10px] font-bold">
                         <button type="button" @click="rekapTab = 'minggu'"
                             :class="rekapTab === 'minggu' ? 'bg-white dark:bg-zinc-700 text-rose-600 shadow-xs' : 'text-slate-500'"
