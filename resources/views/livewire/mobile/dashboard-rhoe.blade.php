@@ -87,25 +87,6 @@
                         <div class="text-[13px] sm:text-sm text-sky-100 font-medium">{{ $sapaan }},</div>
                         <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-snug">{{ $user->name }}
                         </h1>
-                        @php
-                            $isSuperAdmin = $user->hasRole('super_admin');
-                            $jabatanNama = $isSuperAdmin ? null : $user->jabatan?->nama;
-                            $bidangNama = $isSuperAdmin ? null : $user->bidang?->nama;
-                            $jabatanBidang =
-                                strcasecmp((string) $jabatanNama, 'Sekretaris') === 0 &&
-                                strcasecmp((string) $bidangNama, 'Sekretariat') === 0
-                                    ? 'Sekretaris'
-                                    : collect([$jabatanNama, $bidangNama])
-                                        ->filter()
-                                        ->implode(' | ');
-                        @endphp
-                        @if ($jabatanBidang)
-                            <div class="text-xs text-sky-100/90 font-medium leading-tight mt-0.5">{{ $jabatanBidang }}
-                            </div>
-                        @endif
-                        <div class="text-[11px] text-sky-200/85 font-medium leading-tight mt-0.5 truncate">
-                            {{ $pengaturan->nama_dinas ?? 'Dinas Pariwisata, Pemuda dan Olah Raga' }}
-                        </div>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -566,6 +547,46 @@
             </div>
         </div>
     </section>
+
+    <!-- Tombol Cepat Absen Masuk & Absen Pulang -->
+    @php
+        $bisaAbsenMasuk = ! ($hariIni['sudah_masuk'] ?? false) && (! ($hariIni['lewat_batas_masuk'] ?? false) || ($modeSimulasi ?? false));
+        $bisaAbsenPulang = ($hariIni['sudah_masuk'] ?? false) && ! ($hariIni['sudah_pulang'] ?? false);
+    @endphp
+    @if ($bisaAbsenMasuk || $bisaAbsenPulang)
+        <div class="grid {{ $bisaAbsenMasuk && $bisaAbsenPulang ? 'grid-cols-2' : 'grid-cols-1' }} gap-2.5">
+            @if ($bisaAbsenMasuk)
+                <a href="{{ route('mobile.absensi') }}" wire:navigate
+                    style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff;"
+                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform">
+                    <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: 'FILL' 1, 'wght' 500;">login</span>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold leading-tight">Absen Masuk</div>
+                        <div class="text-[11px] text-emerald-100 font-semibold truncate">
+                            Ketuk untuk absen sebelum {{ $hariIni['tutup_masuk'] ?? '-' }} WIB
+                        </div>
+                    </div>
+                </a>
+            @endif
+            @if ($bisaAbsenPulang)
+                <a href="{{ route('mobile.absensi') }}" wire:navigate
+                    style="background: linear-gradient(135deg, #ec4899 0%, #e11d48 100%); color: #ffffff;"
+                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform">
+                    <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: 'FILL' 1, 'wght' 500;">logout</span>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold leading-tight">Absen Pulang</div>
+                        <div class="text-[11px] text-rose-100 font-semibold truncate">
+                            Masuk {{ $hariIni['jam_masuk'] ? \Carbon\Carbon::parse($hariIni['jam_masuk'])->format('H:i') : '-' }} • Ketuk untuk pulang
+                        </div>
+                    </div>
+                </a>
+            @endif
+        </div>
+    @endif
 
     @php
         /** @var \App\Models\User|null $dashUser */
@@ -1095,22 +1116,7 @@
                 </div>
                 <i class="fa-solid fa-lock text-xs opacity-60"></i>
             </div>
-        @elseif ($hariIni['lewat_batas_masuk'] && !$modeSimulasi)
-            <div aria-disabled="true"
-                class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 p-4 flex items-center gap-3 opacity-85 cursor-not-allowed select-none">
-                <div
-                    class="w-11 h-11 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg shrink-0 text-rose-600 dark:text-rose-400">
-                    <i class="fa-solid fa-lock"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-sm font-extrabold">Batas Absen Masuk Terlewat</div>
-                    <div class="text-[13px] font-medium">
-                        Jadwal absen masuk ({{ $hariIni['tutup_masuk'] }} WIB) telah berakhir.
-                    </div>
-                </div>
-                <i class="fa-solid fa-ban text-xs opacity-60"></i>
-            </div>
-        @else
+        @elseif (!$hariIni['lewat_batas_masuk'] || $modeSimulasi)
             <a href="{{ route('mobile.absensi') }}" wire:navigate
                 class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 flex items-center gap-3 shadow-md shadow-amber-900/15 active:scale-[0.98] transition-transform">
                 <div
