@@ -261,8 +261,36 @@ class SuratTugasForm
                                         ->multiple()
                                         ->searchable()
                                         ->preload()
+                                        ->live()
                                         ->required()
+                                        ->saveRelationshipsUsing(function (\App\Models\SuratTugas $record, array $state, \Filament\Schemas\Components\Utilities\Get $get): void {
+                                            $peranMap = $get('peran_tugas_map') ?? [];
+                                            $syncData = [];
+                                            foreach ($state as $uid) {
+                                                $peran = trim((string) ($peranMap[$uid] ?? ''));
+                                                $syncData[(int) $uid] = ['peran_tugas' => $peran !== '' ? $peran : null];
+                                            }
+                                            $record->pegawais()->sync($syncData);
+                                        })
                                         ->columnSpanFull(),
+                                    \Filament\Schemas\Components\Group::make()
+                                        ->columnSpanFull()
+                                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => ! empty($get('pegawais')))
+                                        ->schema(function (\Filament\Schemas\Components\Utilities\Get $get, ?\App\Models\SuratTugas $record): array {
+                                            $ids = array_map('intval', (array) ($get('pegawais') ?? []));
+                                            if (empty($ids)) {
+                                                return [];
+                                            }
+                                            $users = User::whereIn('id', $ids)->orderBy('name')->get(['id', 'name']);
+                                            $existingPeran = $record?->pegawais?->pluck('pivot.peran_tugas', 'id')->all() ?? [];
+
+                                            return $users->map(fn (User $u) => \Filament\Forms\Components\TextInput::make("peran_tugas_map.{$u->id}")
+                                                ->label("Tugas: {$u->name}")
+                                                ->placeholder('Contoh: Videografer, Fotografer, MC...')
+                                                ->default($existingPeran[$u->id] ?? null)
+                                                ->dehydrated(false)
+                                            )->all();
+                                        }),
 
                                     Textarea::make('keterangan')
                                         ->label('Catatan Tambahan (Opsional)')

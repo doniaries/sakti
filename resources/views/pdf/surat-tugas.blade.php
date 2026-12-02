@@ -387,6 +387,9 @@
                         <td style="text-align: center;">{{ $index + 1 }}.</td>
                         <td>
                             <strong>{{ $pegawai->name }}</strong>
+                            @if ($pegawai->pivot?->peran_tugas)
+                                <span style="font-size: 8.5pt;">({{ $pegawai->pivot->peran_tugas }})</span>
+                            @endif
                             @if ($pegawai->nip)
                                 <br><span style="font-size: 8.5pt;">NIP. {{ $pegawai->nip }}</span>
                             @endif
