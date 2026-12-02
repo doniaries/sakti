@@ -599,12 +599,12 @@
         }
 
         $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_rekap_bulanan_v5_' . today()->format('Y-m-d'),
+            'dashboard_rekap_bulanan_v6_' . today()->format('Y-m-d'),
             120,
             static function () use ($pegawaiTickerAll): array {
                 $usersMap = $pegawaiTickerAll->keyBy('id');
                 $out = [];
-                for ($m = 0; $m < 3; $m++) {
+                for ($m = 0; $m < 12; $m++) {
                     $dt = now()->subMonths($m);
                     $ym = $dt->format('Y-m');
                     $start = $dt->copy()->startOfMonth()->format('Y-m-d');
