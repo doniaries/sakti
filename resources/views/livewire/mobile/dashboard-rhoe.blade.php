@@ -2,7 +2,7 @@
     $aksiUtama = !$hariIni['sudah_masuk'] ? 'masuk' : (!$hariIni['sudah_pulang'] ? 'pulang' : 'selesai');
 @endphp
 
-<div wire:poll.10s x-data="{
+<div wire:poll.visible.60s x-data="{
     avatarPreview: false,
     notifSheet: false,
     suratTugasSheet: false,
