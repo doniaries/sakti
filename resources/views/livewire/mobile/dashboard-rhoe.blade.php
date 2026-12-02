@@ -778,7 +778,7 @@
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span
                             class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold"
-                            x-text="items.length"></span>
+                            x-text="items.length + ' Org'"></span>
                         <template x-if="items.length > 1">
                             <button type="button" @click="showAllToday = !showAllToday"
                                 class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 text-[10px] font-bold transition cursor-pointer"
