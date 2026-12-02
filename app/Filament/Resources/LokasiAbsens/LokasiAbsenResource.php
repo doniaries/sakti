@@ -20,6 +20,10 @@ class LokasiAbsenResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Absensi';
+
+    protected static ?int $navigationSort = 98;
+
     public static function form(Schema $schema): Schema
     {
         return LokasiAbsenForm::configure($schema);
