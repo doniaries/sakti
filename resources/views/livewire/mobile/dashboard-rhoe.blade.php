@@ -548,9 +548,18 @@
         }
     @endphp
     @php
+        $todaySnap = \Illuminate\Support\Facades\Cache::remember(
+            'dashboard_absensi_hari_ini_' . today()->format('Y-m-d'),
+            60,
+            static function (): array {
+                $pegawai = \App\Models\User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']);
+                $absen = \App\Models\AbsensiHarian::query()->whereDate('tanggal', today())->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])->keyBy('user_id');
+                return ['pegawai' => $pegawai, 'absen' => $absen];
+            }
+        );
+        $pegawaiTickerAll = $todaySnap['pegawai'];
+        $absenTickerAll = $todaySnap['absen'];
         $tickerPegawai = [];
-        $pegawaiTickerAll = \App\Models\User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']);
-        $absenTickerAll = \App\Models\AbsensiHarian::query()->whereDate('tanggal', today())->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])->keyBy('user_id');
 
         foreach ($pegawaiTickerAll as $pgw) {
             $ab = $absenTickerAll->get($pgw->id);
@@ -577,8 +586,8 @@
                         setTimeout(() => {
                             this.idx = (this.idx + 1) % this.items.length;
                             this.visible = true;
-                        }, 300);
-                    }, 3200);
+                        }, 200);
+                    }, 1800);
                 }
             }
         }"
@@ -602,16 +611,8 @@
 
     <!-- 2. RINGKASAN ABSENSI HARI INI (SEMUA PEGAWAI) -->
     @php
-        $pegawaiAktifAll = \App\Models\User::query()
-            ->bukanSuperAdmin()
-            ->where('aktif', true)
-            ->orderBy('name')
-            ->get(['id', 'name']);
-
-        $absenHariIniAll = \App\Models\AbsensiHarian::query()
-            ->whereDate('tanggal', today())
-            ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
-            ->keyBy('user_id');
+        $pegawaiAktifAll = $pegawaiTickerAll;
+        $absenHariIniAll = $absenTickerAll;
 
         $statGroups = [
             'masuk' => ['label' => 'Absen Masuk', 'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-700', 'items' => []],
