@@ -183,18 +183,6 @@
                     </div>
                     <i class="fa-solid fa-chevron-down text-xs text-zinc-400 shrink-0"></i>
                 </button>
-                @if (!empty($pegawai_ids))
-                    <div class="mt-2 space-y-1.5">
-                        @foreach ($timKreatif->whereIn('id', $pegawai_ids) as $selectedTim)
-                            <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 w-36 truncate shrink-0">{{ $selectedTim->name }}</span>
-                                <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
-                                    placeholder="Tugas (mis. Videografer, Fotografer)..."
-                                    class="flex-1 min-w-0 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
                 <div x-show="open"
                     x-effect="if (open) $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'center' }))"
                     x-transition.opacity.duration.150ms style="display: none;"
@@ -303,18 +291,6 @@
                     </div>
                     <i class="fa-solid fa-chevron-down text-xs text-zinc-400 shrink-0"></i>
                 </button>
-                @if (!empty($pegawai_ids))
-                    <div class="mt-2 space-y-1.5">
-                        @foreach ($timKreatif->whereIn('id', $pegawai_ids) as $selectedTim)
-                            <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 w-36 truncate shrink-0">{{ $selectedTim->name }}</span>
-                                <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
-                                    placeholder="Tugas (mis. Videografer, Fotografer)..."
-                                    class="flex-1 min-w-0 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
                 <div x-show="open"
                     x-effect="if (open) $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'center' }))"
                     x-transition.opacity.duration.150ms style="display: none;"
