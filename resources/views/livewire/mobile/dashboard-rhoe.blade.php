@@ -554,11 +554,27 @@
         $bisaAbsenPulang = ($hariIni['sudah_masuk'] ?? false) && ! ($hariIni['sudah_pulang'] ?? false);
     @endphp
     @if ($bisaAbsenMasuk || $bisaAbsenPulang)
+        <style>
+            @keyframes absen-nudge {
+                0%, 82%, 100% { transform: translateX(0); }
+                85% { transform: translateX(-3px); }
+                88% { transform: translateX(3px); }
+                91% { transform: translateX(-2px); }
+                94% { transform: translateX(2px); }
+                97% { transform: translateX(0); }
+            }
+            .animate-absen-nudge {
+                animation: absen-nudge 3.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .animate-absen-nudge { animation: none; }
+            }
+        </style>
         <div class="grid {{ $bisaAbsenMasuk && $bisaAbsenPulang ? 'grid-cols-2' : 'grid-cols-1' }} gap-2.5">
             @if ($bisaAbsenMasuk)
                 <a href="{{ route('mobile.absensi') }}" wire:navigate
                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff;"
-                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform">
+                    class="rounded-2xl p-3.5 shadow-sm flex items-center gap-2.5 active:scale-[0.98] transition-transform animate-absen-nudge">
                     <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                         <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: 'FILL' 1, 'wght' 500;">login</span>
                     </span>
