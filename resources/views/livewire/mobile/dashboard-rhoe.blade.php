@@ -818,6 +818,21 @@
                 </div>
                 <i class="fa-solid fa-lock text-xs opacity-60"></i>
             </div>
+        @elseif ($hariIni['lewat_batas_masuk'] && !$modeSimulasi)
+            <div aria-disabled="true"
+                class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 p-4 flex items-center gap-3 opacity-85 cursor-not-allowed select-none">
+                <div
+                    class="w-11 h-11 rounded-xl bg-rose-500/15 flex items-center justify-center text-lg shrink-0 text-rose-600 dark:text-rose-400">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-extrabold">Batas Absen Masuk Terlewat</div>
+                    <div class="text-[13px] font-medium">
+                        Jadwal absen masuk ({{ $hariIni['tutup_masuk'] }} WIB) telah berakhir.
+                    </div>
+                </div>
+                <i class="fa-solid fa-ban text-xs opacity-60"></i>
+            </div>
         @else
             <a href="{{ route('mobile.absensi') }}" wire:navigate
                 class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-4 flex items-center gap-3 shadow-md shadow-amber-900/15 active:scale-[0.98] transition-transform">
@@ -828,11 +843,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="text-sm font-extrabold">Anda Belum Ambil Absen Masuk</div>
                     <div class="text-[13px] text-amber-50 font-medium truncate">
-                        @if ($hariIni['lewat_batas_masuk'])
-                            Batas absen ({{ $hariIni['tutup_masuk'] }} WIB) terlewat &bull; Ketuk untuk presensi
-                        @else
-                            Ketuk untuk ambil absen sebelum {{ $hariIni['tutup_masuk'] }} WIB
-                        @endif
+                        Ketuk untuk ambil absen sebelum {{ $hariIni['tutup_masuk'] }} WIB
                     </div>
                 </div>
                 <i class="fa-solid fa-chevron-right text-xs text-white/80"></i>
