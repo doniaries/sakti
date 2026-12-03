@@ -392,76 +392,55 @@
         @endif
         x-cloak>
 
-        <!-- Backdrop Blur -->
-        <div x-show="open" x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
-            x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100]"
+        <!-- Backdrop -->
+        <div x-show="open" x-transition.opacity.duration.150ms
+            class="fixed inset-0 bg-slate-900/50 z-[100]"
             @click="close()"></div>
 
         <!-- Popup Box -->
-        <div x-show="open" x-transition:enter="transition cubic-bezier(0.34, 1.56, 0.64, 1) duration-300"
-            x-transition:enter-start="opacity-0 scale-75 translate-y-6"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-            x-transition:leave="transition ease-in duration-200"
-            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-            x-transition:leave-end="opacity-0 scale-75 translate-y-6"
+        <div x-show="open" x-transition.opacity.duration.150ms
             class="fixed inset-0 z-[101] flex items-center justify-center p-5 pointer-events-none">
 
             <div
-                class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 text-center pointer-events-auto transform transition-all relative overflow-hidden">
-                <!-- Ambient Top Glow -->
-                <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-2xl pointer-events-none"
-                    :class="{
-                        'bg-rose-400/20': type === 'error',
-                        'bg-emerald-400/20': type === 'success',
-                        'bg-amber-400/20': type === 'warning',
-                        'bg-sky-400/20': type === 'info'
-                    }">
-                </div>
+                class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-zinc-800 text-center pointer-events-auto">
 
-                <!-- Animated Icon Ring -->
-                <div class="relative mx-auto w-16 h-16 mb-4 flex items-center justify-center">
-                    <template x-if="type === 'success'">
-                        <span class="absolute inset-0 rounded-full bg-emerald-400/35 animate-ping"></span>
+                <!-- Icon -->
+                <div class="mx-auto w-12 h-12 mb-3 rounded-full flex items-center justify-center text-xl"
+                    :class="{
+                        'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400': type === 'error',
+                        'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400': type === 'success',
+                        'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400': type === 'warning',
+                        'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400': type === 'info'
+                    }">
+                    <template x-if="type === 'error'">
+                        <i class="fa-solid fa-xmark"></i>
                     </template>
-                    <div class="relative w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-lg transition-transform duration-300"
-                        :class="{
-                            'bg-rose-50 text-rose-500 ring-8 ring-rose-500/10 shadow-rose-500/20': type === 'error',
-                            'bg-gradient-to-br from-emerald-500 to-teal-600 text-white ring-8 ring-emerald-500/20 shadow-emerald-500/30 animate-bounce': type === 'success',
-                            'bg-amber-50 text-amber-500 ring-8 ring-amber-500/10 shadow-amber-500/20': type === 'warning',
-                            'bg-sky-50 text-sky-500 ring-8 ring-sky-500/10 shadow-sky-500/20': type === 'info'
-                        }">
-                        <template x-if="type === 'error'">
-                            <i class="fa-solid fa-xmark"></i>
-                        </template>
-                        <template x-if="type === 'success'">
-                            <i class="fa-solid fa-check"></i>
-                        </template>
-                        <template x-if="type === 'warning'">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                        </template>
-                        <template x-if="type === 'info'">
-                            <i class="fa-solid fa-info"></i>
-                        </template>
-                    </div>
+                    <template x-if="type === 'success'">
+                        <i class="fa-solid fa-check"></i>
+                    </template>
+                    <template x-if="type === 'warning'">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </template>
+                    <template x-if="type === 'info'">
+                        <i class="fa-solid fa-info"></i>
+                    </template>
                 </div>
 
                 <!-- Title & Message -->
-                <h3 class="text-lg font-extrabold text-slate-800 tracking-tight" x-text="title">Peringatan!</h3>
+                <h3 class="text-base font-bold text-slate-800 dark:text-slate-100" x-text="title">Peringatan!</h3>
 
-                <p class="text-sm text-slate-600 mt-3 px-1 leading-7 font-medium tracking-wide"
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 px-1 leading-relaxed"
                     x-html="formattedMessage()"></p>
 
                 <!-- Action Button -->
-                <div class="mt-6">
+                <div class="mt-5">
                     <button @click="close()"
-                        class="w-full py-3 px-5 rounded-2xl font-bold text-sm text-white shadow-lg active:scale-95 transition-all"
+                        class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-white active:opacity-90 transition-colors cursor-pointer"
                         :class="{
-                            'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30': type === 'error',
-                            'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/30': type === 'success',
-                            'bg-amber-500 hover:bg-amber-600 shadow-amber-500/30': type === 'warning',
-                            'bg-sky-600 hover:bg-sky-700 shadow-sky-600/30': type === 'info'
+                            'bg-rose-600 hover:bg-rose-700': type === 'error',
+                            'bg-emerald-600 hover:bg-emerald-700': type === 'success',
+                            'bg-amber-500 hover:bg-amber-600': type === 'warning',
+                            'bg-sky-600 hover:bg-sky-700': type === 'info'
                         }">
                         <span x-text="buttonText">Mengerti</span>
                     </button>
