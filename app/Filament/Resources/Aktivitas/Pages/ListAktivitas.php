@@ -32,7 +32,7 @@ class ListAktivitas extends ListRecords
 
     public function getTabs(): array
     {
-        $tabs = [
+        return [
             'semua' => Tab::make('Semua')
                 ->badge(Aktivitas::count()),
             'global' => Tab::make('Global')
@@ -42,20 +42,6 @@ class ListAktivitas extends ListRecords
                 ->badge(Aktivitas::whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', 'Tugas Tambahan'))->count())
                 ->modifyQueryUsing(fn (Builder $q): Builder => $q->whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', 'Tugas Tambahan'))),
         ];
-
-        $subKegiatans = RencanaAksi::query()
-            ->whereNotNull('sasaran_sub_kegiatan')
-            ->where('sasaran_sub_kegiatan', '!=', 'Tugas Tambahan')
-            ->distinct()
-            ->orderBy('sasaran_sub_kegiatan')
-            ->pluck('sasaran_sub_kegiatan');
-
-        foreach ($subKegiatans as $sub) {
-            $tabs['sub_' . md5($sub)] = Tab::make(Str::limit($sub, 28))
-                ->modifyQueryUsing(fn (Builder $q): Builder => $q->whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', $sub)));
-        }
-
-        return $tabs;
     }
 
     protected function getHeaderActions(): array
