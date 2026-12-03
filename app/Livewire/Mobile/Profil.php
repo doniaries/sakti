@@ -676,7 +676,8 @@ class Profil extends Component
         }
 
         $this->editingGolonganId = null;
-        $this->gol_pangkat_golongan = '';
+        $this->gol_golongan = '';
+        $this->gol_nama_pangkat = '';
         $this->gol_nomor_sk = '';
         $this->gol_tanggal_sk = '';
         $this->gol_tmt_golongan = '';

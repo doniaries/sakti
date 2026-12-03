@@ -64,12 +64,12 @@ class PengaturanAplikasi extends Model
         return $this->nama_dinas;
     }
 
-    public function setNamaInstansiAttribute($value): void
+    public function setNamaInstansiAttribute(mixed $value): void
     {
         $this->attributes['nama_dinas'] = $value;
     }
 
-    public function getNamaDinasAttribute($value): ?string
+    public function getNamaDinasAttribute(mixed $value): ?string
     {
         if (!empty($value)) {
             return $value;
@@ -78,7 +78,7 @@ class PengaturanAplikasi extends Model
         return \App\Models\Instansi::query()->value('nama_dinas') ?? 'DINAS PARIWISATA, PEMUDA DAN OLAH RAGA';
     }
 
-    public function getLogoAttribute($value): ?string
+    public function getLogoAttribute(mixed $value): ?string
     {
         if (!empty($value)) {
             return $value;
@@ -87,7 +87,7 @@ class PengaturanAplikasi extends Model
         return \App\Models\Instansi::query()->value('logo');
     }
 
-    public function getAlamatKantorAttribute($value): ?string
+    public function getAlamatKantorAttribute(mixed $value): ?string
     {
         if (!empty($value)) {
             return $value;
@@ -96,7 +96,7 @@ class PengaturanAplikasi extends Model
         return \App\Models\Instansi::query()->value('alamat');
     }
 
-    public function getKodeInstansiAttribute($value): ?string
+    public function getKodeInstansiAttribute(mixed $value): ?string
     {
         if (!empty($value)) {
             return $value;
@@ -105,7 +105,7 @@ class PengaturanAplikasi extends Model
         return \App\Models\Instansi::query()->value('kode_instansi') ?? '3.26.2.19.0.00.01.0000';
     }
 
-    public function getNamaKepalaDinasAttribute($value): ?string
+    public function getNamaKepalaDinasAttribute(mixed $value): ?string
     {
         if (!empty($value)) {
             return $value;
@@ -114,7 +114,7 @@ class PengaturanAplikasi extends Model
         return \App\Models\Instansi::query()->value('nama_kepala_dinas');
     }
 
-    public function getKepalaIdAttribute($value): ?int
+    public function getKepalaIdAttribute(mixed $value): ?int
     {
         if (!empty($value)) {
             return (int) $value;
