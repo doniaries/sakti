@@ -47,6 +47,12 @@
                 'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
                 'items' => [],
             ],
+            'sakit' => [
+                'label' => 'Sakit',
+                'bg' => 'text-white shadow-sm',
+                'gradient' => 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
+                'items' => [],
+            ],
             'tanpa_keterangan' => [
                 'label' => 'Tanpa Keterangan',
                 'bg' => 'text-white shadow-sm',
@@ -82,7 +88,9 @@
 
             if ($stVal === 'cuti') {
                 $statGroups['cuti']['items'][] = ['name' => $pgw->name, 'info' => 'Cuti'];
-            } elseif (in_array($stVal, ['izin', 'sakit', 'dinas_luar', 'dl'], true)) {
+            } elseif ($stVal === 'sakit') {
+                $statGroups['sakit']['items'][] = ['name' => $pgw->name, 'info' => 'Sakit'];
+            } elseif (in_array($stVal, ['izin', 'dinas_luar', 'dl'], true)) {
                 $statGroups['izin']['items'][] = [
                     'name' => $pgw->name,
                     'info' => ucfirst(str_replace('_', ' ', $stVal)),
@@ -123,7 +131,7 @@
                 class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 p-4 shadow-xl border border-slate-200 dark:border-zinc-800 max-h-[75vh] flex flex-col">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
                     <h3 class="text-sm font-extrabold text-slate-800 dark:text-white"
-                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfh: 'Pegawai WFH', cuti: 'Cuti', izin: 'Izin', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''">
+                        x-text="activeStatKey ? ({ masuk: 'Absen Masuk', pulang: 'Absen Pulang', terlambat: 'Terlambat', belum_absen: 'Belum Absen', wfh: 'Pegawai WFH', cuti: 'Cuti', izin: 'Izin', sakit: 'Sakit', tanpa_keterangan: 'Tanpa Keterangan' }[activeStatKey]) : ''">
                     </h3>
                     <button type="button" @click="activeStatKey = null"
                         class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 flex items-center justify-center text-xs cursor-pointer">
