@@ -61,7 +61,7 @@ class TimKreatifSeeder extends Seeder
 
         User::query()->whereNotNull('jabatan_tim_kreatif')->update(['jabatan_tim_kreatif' => null]);
 
-        $users = User::query()->bukanSuperAdmin()->get(['id', 'name']);
+        $users = User::query()->get(['id', 'name']);
 
         $matched = 0;
         $unmatched = [];
