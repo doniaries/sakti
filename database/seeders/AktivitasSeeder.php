@@ -151,7 +151,12 @@ class AktivitasSeeder extends Seeder
             };
 
             foreach ($list as $item) {
-                $raKey = $level . '|' . ($item['sub_kegiatan'] ?? 'Umum');
+                $subKegiatan = $item['sub_kegiatan'] ?? 'Umum';
+                if ($subKegiatan === 'Umum') {
+                    continue;
+                }
+
+                $raKey = $level . '|' . $subKegiatan;
                 $rencanaAksiId = $rencanaAksiByLevelSub->get($raKey)?->first()?->id;
 
                 Aktivitas::updateOrCreate(
