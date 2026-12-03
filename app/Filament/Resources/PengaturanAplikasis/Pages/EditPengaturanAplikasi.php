@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\PengaturanAplikasis\Pages;
 
 use App\Filament\Resources\PengaturanAplikasis\PengaturanAplikasiResource;
-use Filament\Actions\DeleteAction;
+use App\Models\PengaturanAplikasi;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPengaturanAplikasi extends EditRecord
@@ -12,7 +14,22 @@ class EditPengaturanAplikasi extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            Action::make('syncAppInfo')
+                ->label('Sync Info Aplikasi')
+                ->icon('heroicon-o-arrow-path')
+                ->color('info')
+                ->action(function (): void {
+                    $result = PengaturanAplikasi::syncAppInfo();
+                    $this->fillForm();
+
+                    Notification::make()
+                        ->title('Informasi Aplikasi Disinkronkan')
+                        ->body("Versi {$result['versi']} dan catatan pembaruan berhasil diperbarui.")
+                        ->success()
+                        ->send();
+                }),
+        ];
     }
 
     public function getMaxContentWidth(): \Filament\Support\Enums\Width|string|null

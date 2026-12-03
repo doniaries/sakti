@@ -265,4 +265,42 @@ class PengaturanAplikasi extends Model
             return $pengaturan;
         });
     }
+
+    /**
+     * Sinkronkan versi aplikasi dari pubspec.yaml (sakti_mobile) dan catatan rilis dari git log.
+     *
+     * @return array{versi: string, info_update: string}
+     */
+    public static function syncAppInfo(): array
+    {
+        $pengaturan = static::getPengaturan();
+        $versi = $pengaturan->versi_aplikasi ?: 'v1.0.0';
+
+        $pubspecPath = base_path('../sakti_mobile/pubspec.yaml');
+        if (is_file($pubspecPath)) {
+            $pubspec = (string) file_get_contents($pubspecPath);
+            if (preg_match('/^version:\s*(\d+\.\d+\.\d+)\+\d+/m', $pubspec, $m)) {
+                $versi = 'v' . $m[1];
+            }
+        }
+
+        $logOutput = @shell_exec('git -C ' . escapeshellarg(base_path()) . ' log -n 15 --pretty=format:"%s" 2>&1');
+        $lines = array_values(array_filter(array_map('trim', explode("\n", (string) $logOutput))));
+        $majorLines = array_values(array_filter($lines, fn (string $line): bool => (bool) preg_match('/^(feat|major|release|perf|fix)(\([^)]+\))?[!:]/i', $line)));
+        $picked = array_slice($majorLines !== [] ? $majorLines : $lines, 0, 5);
+
+        $infoUpdate = $picked !== []
+            ? $versi . " — Pembaruan Terbaru:\n• " . implode("\n• ", $picked)
+            : ($pengaturan->info_update ?: 'Belum ada catatan pembaruan.');
+
+        $pengaturan->update([
+            'versi_aplikasi' => $versi,
+            'info_update' => $infoUpdate,
+        ]);
+
+        return [
+            'versi' => $versi,
+            'info_update' => $infoUpdate,
+        ];
+    }
 }

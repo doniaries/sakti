@@ -531,12 +531,21 @@
                             </div>
                             <div
                                 class="rounded-2xl bg-slate-50 dark:bg-zinc-950 p-3.5 text-xs text-slate-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">
-                                {{ trim($appInfo->update_notes ?? ($appInfo->catatan_rilis ?? 'Belum ada catatan pembaruan.')) }}
+                                {{ trim($appInfo->info_update ?? ($appInfo->update_notes ?? ($appInfo->catatan_rilis ?? 'Belum ada catatan pembaruan.'))) }}
                             </div>
-                            <button type="button" @click="openUpdateModal = false"
-                                class="w-full h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
-                                Tutup
-                            </button>
+                            <div class="flex items-center gap-2">
+                                @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
+                                    <button type="button" wire:click="syncAppInfo" wire:loading.attr="disabled"
+                                        class="flex-1 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-rotate text-[11px]" wire:loading.class="fa-spin" wire:target="syncAppInfo"></i>
+                                        <span>Sync Info</span>
+                                    </button>
+                                @endif
+                                <button type="button" @click="openUpdateModal = false"
+                                    class="flex-1 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                                    Tutup
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </template>

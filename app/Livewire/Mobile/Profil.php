@@ -419,6 +419,16 @@ class Profil extends Component
         }
     }
 
+    public function syncAppInfo(): void
+    {
+        /** @var User|null $auth */
+        $auth = Auth::user();
+        abort_unless($auth && $auth->hasAnyRole(['super_admin', 'admin']), 403);
+
+        $result = \App\Models\PengaturanAplikasi::syncAppInfo();
+        $this->dispatch('toast', message: "Info aplikasi disinkronkan ({$result['versi']}).");
+    }
+
     public function updatedGolGolongan(?string $value): void
     {
         if (blank($value)) {
