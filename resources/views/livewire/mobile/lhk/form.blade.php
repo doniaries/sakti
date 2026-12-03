@@ -277,9 +277,7 @@
                                                 return 'Tim Kreatif';
                                             }
 
-                                            return $a->rencanaAksi?->sasaran_sub_kegiatan ?:
-                                                ($a->bidang?->nama ?:
-                                                    'Aktivitas Pegawai');
+                                            return $a->bidang?->nama ?: 'Aktivitas Pegawai';
                                         })
                                         ->map(
                                             fn($aktItems, $aktGroup) => [
