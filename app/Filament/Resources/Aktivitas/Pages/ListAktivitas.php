@@ -39,8 +39,8 @@ class ListAktivitas extends ListRecords
                 ->badge(Aktivitas::whereNull('user_id')->whereNull('jabatan_id')->count())
                 ->modifyQueryUsing(fn (Builder $q): Builder => $q->whereNull('user_id')->whereNull('jabatan_id')),
             'tim_kreatif' => Tab::make('Tim Kreatif')
-                ->badge(Aktivitas::whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', 'Tugas Tambahan'))->count())
-                ->modifyQueryUsing(fn (Builder $q): Builder => $q->whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', 'Tugas Tambahan'))),
+                ->badge(Aktivitas::whereIn('rencana_aksi_id', RencanaAksi::query()->where('sasaran_sub_kegiatan', 'Tugas Tambahan')->select('id'))->count())
+                ->modifyQueryUsing(fn (Builder $q): Builder => $q->whereIn('rencana_aksi_id', RencanaAksi::query()->where('sasaran_sub_kegiatan', 'Tugas Tambahan')->select('id'))),
         ];
     }
 
