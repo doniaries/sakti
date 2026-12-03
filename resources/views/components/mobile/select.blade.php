@@ -48,6 +48,7 @@
 <div x-data="{
         open: false,
         search: '',
+        activeGroup: 'all',
         value: @js($value !== null ? (string) $value : ''),
         options: @js($normalized),
         groups: @js($normalizedGroups),
@@ -68,12 +69,14 @@
             return this.options.filter(o => o.label.toLowerCase().includes(q));
         },
         get filteredGroups() {
-            if (!this.search.trim()) return this.groups;
-            const q = this.search.toLowerCase();
+            const q = this.search.trim().toLowerCase();
             return this.groups
+                .filter(g => this.activeGroup === 'all' || g.label === this.activeGroup)
                 .map(g => ({
                     label: g.label,
-                    options: g.options.filter(o => o.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q))
+                    options: !q
+                        ? g.options
+                        : g.options.filter(o => o.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q))
                 }))
                 .filter(g => g.options.length > 0);
         },
@@ -103,6 +106,22 @@
                     class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-sky-500">
             </div>
         @endif
+        <template x-if="groups.length > 1">
+            <div class="flex items-center gap-1.5 px-2 py-1.5 border-b border-slate-100 dark:border-slate-700/70 overflow-x-auto no-scrollbar">
+                <button type="button" @click="activeGroup = 'all'"
+                    :class="activeGroup === 'all' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors">
+                    Semua
+                </button>
+                <template x-for="grp in groups" :key="'tab-' + grp.label">
+                    <button type="button" @click="activeGroup = grp.label"
+                        :class="activeGroup === grp.label ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 max-w-[160px] truncate cursor-pointer transition-colors"
+                        x-text="grp.label">
+                    </button>
+                </template>
+            </div>
+        </template>
         <div class="max-h-60 overflow-y-auto p-1 space-y-0.5">
             <button type="button" @click="choose('')"
                 :class="String(value ?? '') === '' ? 'bg-sky-50 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-bold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5'"
