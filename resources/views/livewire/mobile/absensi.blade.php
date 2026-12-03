@@ -513,7 +513,7 @@
                                         {
                                             type: 'warning',
                                             title: 'Di Luar Radius Kantor',
-                                            message: `Jarak Anda ${this.currentDistanceText} (maksimal radius ${this.maxRadius} meter). Silakan mendekat ke area kantor sesuai aturan.`
+                                            message: `Jarak Anda ${this.currentDistanceText} (maksimal radius ${this.maxRadius} meter, akurasi ±${this.gpsAccuracy ?? '-'}m).${(this.gpsAccuracy && this.gpsAccuracy > 50) ? ' Pastikan GPS & Lokasi Tepat (Precise Location) aktif.' : ' Silakan mendekat ke area kantor sesuai aturan.'}`
                                         } :
                                         {
                                             type: 'success',
@@ -536,7 +536,7 @@
                             }
                         };
 
-                        const timer = setTimeout(finishWatch, 6000);
+                        const timer = setTimeout(finishWatch, 10000);
 
                         const onVisChange = () => {
                             if (document.hidden && watchId !== null) {
@@ -659,9 +659,9 @@
                                 console.warn('[ABSEN] GPS error fallback:', err);
                                 executeCall(this.lastLat ?? this.officeLat, this.lastLng ?? this.officeLng);
                             }, {
-                                enableHighAccuracy: false,
-                                timeout: 4000,
-                                maximumAge: 30000
+                                enableHighAccuracy: true,
+                                timeout: 8000,
+                                maximumAge: 15000
                             }
                         );
                     }
