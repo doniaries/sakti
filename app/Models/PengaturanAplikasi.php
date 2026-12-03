@@ -284,7 +284,9 @@ class PengaturanAplikasi extends Model
             }
         }
 
-        $logOutput = @shell_exec('git -C ' . escapeshellarg(base_path()) . ' log -n 15 --pretty=format:"%s" 2>&1');
+        $logOutput = function_exists('shell_exec')
+            ? @shell_exec('git -C ' . escapeshellarg(base_path()) . ' log -n 15 --pretty=format:"%s" 2>&1')
+            : null;
         $lines = array_values(array_filter(array_map('trim', explode("\n", (string) $logOutput))));
         $majorLines = array_values(array_filter($lines, fn (string $line): bool => (bool) preg_match('/^(feat|major|release|perf|fix)(\([^)]+\))?[!:]/i', $line)));
         $picked = array_slice($majorLines !== [] ? $majorLines : $lines, 0, 5);
