@@ -77,7 +77,7 @@ class PengaturanAplikasiForm
                     ->icon('heroicon-o-information-circle')
                     ->compact()
                     ->schema([
-                        Grid::make(['default' => 1, 'md' => 3])
+                        Grid::make(['default' => 1, 'sm' => 2])
                             ->schema([
                                 TextInput::make('versi_aplikasi')
                                     ->label('Versi Aplikasi')
@@ -86,6 +86,19 @@ class PengaturanAplikasiForm
                                     ->required()
                                     ->default('v1.0.0'),
 
+                                TextInput::make('max_devices_per_user')
+                                    ->label('Maksimal Perangkat / User')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxValue(10)
+                                    ->default(3)
+                                    ->required()
+                                    ->prefixIcon('heroicon-m-device-phone-mobile')
+                                    ->helperText('Disarankan minimal 3 perangkat (APK, PWA, PC).'),
+                            ]),
+
+                        Grid::make(['default' => 1, 'sm' => 2])
+                            ->schema([
                                 TextInput::make('pembuat_aplikasi')
                                     ->label('Pengembang Aplikasi')
                                     ->placeholder('Contoh: Diskominfotik')
@@ -103,17 +116,6 @@ class PengaturanAplikasiForm
                             ->rows(3)
                             ->placeholder('Contoh: v1.0.1 — Penambahan wizard pengenalan, push notifikasi, dan perbaikan performa.')
                             ->helperText('Ditampilkan di halaman Profil semua user pada aplikasi Android SAKTI Mobile.')
-                            ->columnSpanFull(),
-
-                        TextInput::make('max_devices_per_user')
-                            ->label('Maksimal Perangkat Terdaftar per User')
-                            ->numeric()
-                            ->minValue(1)
-                            ->maxValue(10)
-                            ->default(3)
-                            ->required()
-                            ->prefixIcon('heroicon-m-device-phone-mobile')
-                            ->helperText('Disarankan minimal 3 perangkat (HP Android APK, Browser PWA, dan PC). Satu HP Android tetap tidak bisa dipakai login akun pegawai lain.')
                             ->columnSpanFull(),
                     ]),
 
