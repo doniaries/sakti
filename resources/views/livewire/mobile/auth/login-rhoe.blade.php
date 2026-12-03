@@ -55,19 +55,6 @@
                     allowDeviceCredential: true,
                 });
                 verified = true;
-            } else if (window.PublicKeyCredential && creds.cid) {
-                const cidBytes = Uint8Array.from(atob(creds.cid), c => c.charCodeAt(0));
-                const challenge = new Uint8Array(32);
-                crypto.getRandomValues(challenge);
-                await navigator.credentials.get({
-                    publicKey: {
-                        challenge,
-                        allowCredentials: [{ id: cidBytes, type: 'public-key' }],
-                        userVerification: 'required',
-                        timeout: 60000,
-                    }
-                });
-                verified = true;
             }
             if (!verified) {
                 this.loginSheet = true;
@@ -106,34 +93,6 @@
 
         localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
         this.hasBioCreds = true;
-
-        if (!cid && window.PublicKeyCredential && !window.Capacitor?.Plugins?.BiometricAuth) {
-            try {
-                const challenge = new Uint8Array(32);
-                crypto.getRandomValues(challenge);
-                const cred = await navigator.credentials.create({
-                    publicKey: {
-                        challenge,
-                        rp: { name: 'SAKTI Mobile' },
-                        user: {
-                            id: new TextEncoder().encode(e),
-                            name: e,
-                            displayName: e,
-                        },
-                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-                        authenticatorSelection: {
-                            authenticatorAttachment: 'platform',
-                            userVerification: 'required',
-                        },
-                        timeout: 60000,
-                    }
-                });
-                if (cred && cred.rawId) {
-                    cid = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-                    localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
-                }
-            } catch (err) {}
-        }
     },
     init() {
         const savedRaw = localStorage.getItem('sakti_saved_login');
