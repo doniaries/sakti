@@ -233,6 +233,24 @@
         </div>
     @endif
 
+    @if ($recentLhkList->isNotEmpty())
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Riwayat LHK Hari Ini</div>
+            @foreach ($recentLhkList as $rLhk)
+                <div class="rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 px-3 py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $rLhk->lhk?->user?->name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-500 truncate">{{ $rLhk->nama_kegiatan ?? 'Kegiatan LHK' }} • <span class="uppercase font-semibold">{{ $rLhk->status_verifikasi }}</span></div>
+                    </div>
+                    <button type="button" wire:click="resetLhkStatus({{ $rLhk->id }})"
+                        class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-100">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
+                    </button>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <!-- Tab SPJ Keuangan -->
     @if ($tab === 'spj')
         <div class="space-y-3">
@@ -273,6 +291,24 @@
                     <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Tidak ada SPJ yang menunggu persetujuan Anda.</p>
                 </div>
             @endforelse
+        </div>
+    @endif
+
+    @if ($recentSpjList->isNotEmpty())
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Riwayat SPJ Hari Ini</div>
+            @foreach ($recentSpjList as $rSpj)
+                <div class="rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 px-3 py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $rSpj->nomor_pengajuan }} — {{ $rSpj->user?->name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-500 truncate uppercase font-semibold">{{ $rSpj->status }}</div>
+                    </div>
+                    <button type="button" wire:click="resetSpjStatus({{ $rSpj->id }})"
+                        class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-100">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
+                    </button>
+                </div>
+            @endforeach
         </div>
     @endif
 
@@ -403,6 +439,23 @@
                 </div>
             @endforelse
         </div>
+        @if ($recentSuratTugasList->isNotEmpty())
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Riwayat Surat Tugas Hari Ini</div>
+            @foreach ($recentSuratTugasList as $rSt)
+                <div class="rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 px-3 py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $rSt->nomor_surat }} — {{ $rSt->nama_kegiatan }}</div>
+                        <div class="text-[11px] text-slate-500 truncate uppercase font-semibold">{{ $rSt->status }}</div>
+                    </div>
+                    <button type="button" wire:click="resetSuratTugasStatus({{ $rSt->id }})"
+                        class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-100">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
+                    </button>
+                </div>
+            @endforeach
+        </div>
     @endif
+@endif
 </div>
 

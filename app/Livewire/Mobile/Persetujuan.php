@@ -254,6 +254,30 @@ class Persetujuan extends Component
         ]);
     }
 
+    public function resetLhkStatus(int $id): void
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $pekerjaan = LhkPekerjaan::with('lhk.user:id,atasan_id')->find($id);
+        if (! $pekerjaan || $pekerjaan->status_verifikasi === 'pending') {
+            return;
+        }
+
+        $isAuthorized = $user && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'kasi'])
+            || (int) $pekerjaan->lhk?->user?->atasan_id === (int) $user->id
+        );
+        abort_unless($isAuthorized, 403);
+
+        $pekerjaan->update(['status_verifikasi' => 'pending']);
+
+        $this->dispatch('persetujuan-toast', [
+            'type' => 'info',
+            'title' => 'LHK Dikembalikan',
+            'message' => 'Kegiatan LHK dikembalikan ke antrean menunggu persetujuan.',
+        ]);
+    }
+
     public function approveSpj(int $id): void
     {
         $spj = PengajuanSpj::find($id);
@@ -316,6 +340,30 @@ class Persetujuan extends Component
         $spj->user?->sendWebPush('SPJ Dikembalikan', "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.", route('mobile.dashboard'));
     }
 
+    public function resetSpjStatus(int $id): void
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $spj = PengajuanSpj::find($id);
+        if (! $spj || $spj->status === 'diajukan') {
+            return;
+        }
+
+        $isAuthorized = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'pptk', 'bendahara']);
+        abort_unless($isAuthorized, 403);
+
+        $spj->update([
+            'status' => 'diajukan',
+            'catatan_revisi' => null,
+        ]);
+
+        $this->dispatch('persetujuan-toast', [
+            'type' => 'info',
+            'title' => 'SPJ Dikembalikan',
+            'message' => 'SPJ dikembalikan ke antrean persetujuan.',
+        ]);
+    }
+
     public function approveSuratTugas(int $id): void
     {
         /** @var User|null $user */
@@ -347,6 +395,34 @@ class Persetujuan extends Component
             'type' => 'success',
             'title' => 'Surat Tugas Diterbitkan',
             'message' => "Surat Tugas {$suratTugas->nomor_surat} berhasil disetujui & diterbitkan.",
+        ]);
+    }
+
+    public function resetSuratTugasStatus(int $id): void
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $surat = SuratTugas::find($id);
+        if (! $surat || $surat->status === 'draft') {
+            return;
+        }
+
+        $isAuthorized = $user && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kadis', 'kepala_dinas', 'sekretaris', 'kabid'])
+            || (int) $surat->penandatangan_id === (int) $user->id
+        );
+        abort_unless($isAuthorized, 403);
+
+        $surat->update([
+            'status' => 'draft',
+            'disetujui_oleh' => null,
+            'disetujui_at' => null,
+        ]);
+
+        $this->dispatch('persetujuan-toast', [
+            'type' => 'info',
+            'title' => 'Surat Tugas Dikembalikan',
+            'message' => 'Surat Tugas dikembalikan ke status draft.',
         ]);
     }
 
@@ -457,8 +533,31 @@ class Persetujuan extends Component
                     ->get()
                 : collect(),
             'lhkList' => $lhkList,
+            'recentLhkList' => $lhkEnabled
+                ? LhkPekerjaan::with('lhk.user:id,name')
+                    ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
+                    ->whereDate('updated_at', today())
+                    ->latest('updated_at')
+                    ->limit(5)
+                    ->get()
+                : collect(),
             'spjList' => $spjList,
+            'recentSpjList' => $spjEnabled
+                ? PengajuanSpj::with('user:id,name')
+                    ->whereIn('status', ['disetujui', 'revisi', 'ditolak'])
+                    ->whereDate('updated_at', today())
+                    ->latest('updated_at')
+                    ->limit(5)
+                    ->get()
+                : collect(),
             'suratTugasList' => $suratTugasList,
+            'recentSuratTugasList' => $stEnabled
+                ? SuratTugas::whereIn('status', ['terbit', 'koreksi'])
+                    ->whereDate('updated_at', today())
+                    ->latest('updated_at')
+                    ->limit(5)
+                    ->get()
+                : collect(),
             'izinEnabled' => $izinEnabled,
             'lhkEnabled' => $lhkEnabled,
             'spjEnabled' => $spjEnabled,
