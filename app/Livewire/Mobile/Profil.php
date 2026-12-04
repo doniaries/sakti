@@ -1061,7 +1061,6 @@ class Profil extends Component
 
         $impersonateCandidates = ($this->showImpersonateModal && ($user->hasRole('super_admin') || session()->has('impersonate_original_id')))
             ? User::query()
-            ->where('id', '!=', $user->id)
             ->when($this->impersonateSearch, fn($q) => $q->where(fn($sub) => $sub
                 ->where('name', 'like', '%' . $this->impersonateSearch . '%')
                 ->orWhere('nip', 'like', '%' . $this->impersonateSearch . '%')))
