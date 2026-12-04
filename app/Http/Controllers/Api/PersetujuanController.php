@@ -109,4 +109,35 @@ class PersetujuanController extends Controller
             'message' => 'Pengajuan berhasil ditolak.',
         ]);
     }
+
+    public function returnIzin(Request $request, PengajuanIzin $pengajuanIzin): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $catatan = trim((string) $request->input('catatan', ''));
+        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $pesan = $catatan !== '' ? "{$catatan} ({$oleh})" : $oleh;
+
+        $pengajuanIzin->update([
+            'status' => 'menunggu',
+            'disetujui_oleh' => null,
+            'disetujui_at' => null,
+            'catatan_atasan' => $pesan,
+        ]);
+
+        if ($pengajuanIzin->user) {
+            PushNotificationService::sendToUsers(
+                [$pengajuanIzin->user],
+                'Pengajuan Izin Dikembalikan',
+                "Pengajuan izin Anda dikembalikan: {$pesan}",
+                ['type' => 'persetujuan', 'id' => (string) $pengajuanIzin->id],
+                'warning'
+            );
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengajuan berhasil dikembalikan.',
+        ]);
+    }
 }

@@ -66,6 +66,7 @@ Route::middleware(['auth:sanctum', EnsureApiDeviceBound::class, 'throttle:120,1'
         Route::get('/', [PersetujuanController::class, 'index']);
         Route::post('/{pengajuanIzin}/approve', [PersetujuanController::class, 'approve']);
         Route::post('/{pengajuanIzin}/reject', [PersetujuanController::class, 'reject']);
+        Route::post('/{pengajuanIzin}/return', [PersetujuanController::class, 'returnIzin']);
     });
 
     // Notifikasi
