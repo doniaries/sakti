@@ -28,6 +28,20 @@ class StatistikAbsensi extends Component
 
     public ?int $selectedUserId = null;
 
+    public function updatedBulan(): void
+    {
+        $this->sortBy = 'semua';
+        $this->bidangId = null;
+        $this->selectedUserId = null;
+    }
+
+    public function updatedTahun(): void
+    {
+        $this->sortBy = 'semua';
+        $this->bidangId = null;
+        $this->selectedUserId = null;
+    }
+
     public function updatedSelectedUserId(mixed $value): void
     {
         if ($value) {
