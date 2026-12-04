@@ -550,8 +550,14 @@
 
     <!-- Tombol Cepat Absen Masuk & Absen Pulang -->
     @php
-        $bisaAbsenMasuk = ! ($hariIni['sudah_masuk'] ?? false) && (! ($hariIni['lewat_batas_masuk'] ?? false) || ($modeSimulasi ?? false));
-        $bisaAbsenPulang = ($hariIni['sudah_masuk'] ?? false) && ! ($hariIni['sudah_pulang'] ?? false);
+        $dalamJadwalKerja = (($hariIni['is_hari_kerja'] ?? true) && ! ($hariIni['is_libur'] ?? false)) || ($modeSimulasi ?? false);
+        $bisaAbsenMasuk = $dalamJadwalKerja
+            && ! ($hariIni['sudah_masuk'] ?? false)
+            && ((! ($hariIni['belum_buka_masuk'] ?? false) && ! ($hariIni['lewat_batas_masuk'] ?? false)) || ($modeSimulasi ?? false));
+        $bisaAbsenPulang = $dalamJadwalKerja
+            && ($hariIni['sudah_masuk'] ?? false)
+            && ! ($hariIni['sudah_pulang'] ?? false)
+            && (! ($hariIni['lewat_batas_pulang'] ?? false) || ($modeSimulasi ?? false));
     @endphp
     @if ($bisaAbsenMasuk || $bisaAbsenPulang)
         <style>
