@@ -441,7 +441,7 @@ class ListAbsensiHarians extends ListRecords
                             $status = $row->status;
                             $jenis = $row->jenis_kehadiran;
 
-                            if ($status === StatusKehadiran::LIBUR) {
+                            if ($status === StatusKehadiran::LIBUR || $status === StatusKehadiran::CUTI) {
                                 return null;
                             }
 
@@ -482,7 +482,9 @@ class ListAbsensiHarians extends ListRecords
                         ->values()
                         ->all();
 
-                    $periodeLabel = $tanggalFilter ?: sprintf('%04d-%02d', $tahun, $bulan);
+                    $periodeLabel = ($tanggalDari && $tanggalSampai)
+                        ? "{$tanggalDari}_sd_{$tanggalSampai}"
+                        : ($tanggalDari ?: ($tanggalSampai ?: sprintf('%04d-%02d', $tahun, $bulan)));
                     $payload = [
                         'generated_at' => now()->toIso8601String(),
                         'periode' => $periodeLabel,
