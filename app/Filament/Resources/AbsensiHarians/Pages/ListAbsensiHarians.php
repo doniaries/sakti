@@ -382,6 +382,15 @@ class ListAbsensiHarians extends ListRecords
                         ->minValue(2020)
                         ->maxValue(2100)
                         ->required(),
+                    DatePicker::make('tanggal')
+                        ->label('Filter 1 Tanggal / Per Hari (Opsional)')
+                        ->displayFormat('d/m/Y')
+                        ->placeholder('Semua tanggal dalam bulan terpilih')
+                        ->helperText('Isi jika ingin export 1 hari tertentu saja.'),
+                    Toggle::make('timpa_data')
+                        ->label('Timpa Data di Presency?')
+                        ->helperText('Aktifkan jika ingin menimpa sel yang sudah terisi di Presency, atau nonaktifkan untuk hanya mengisi sel kosong.')
+                        ->default(false),
                     Select::make('user_id')
                         ->label('Filter 1 Pegawai (Opsional / Uji Coba)')
                         ->placeholder('Semua Pegawai yang memiliki NIP')
@@ -398,12 +407,17 @@ class ListAbsensiHarians extends ListRecords
                 ->action(function (array $data) {
                     $bulan = (int) $data['bulan'];
                     $tahun = (int) $data['tahun'];
+                    $tanggalFilter = ! empty($data['tanggal']) ? \Carbon\Carbon::parse($data['tanggal'])->format('Y-m-d') : null;
+                    $timpaData = (bool) ($data['timpa_data'] ?? false);
                     $userId = $data['user_id'] ?? null;
 
                     $query = AbsensiHarian::query()
                         ->with('user:id,name,nip,email_resmi')
-                        ->whereYear('tanggal', $tahun)
-                        ->whereMonth('tanggal', $bulan)
+                        ->when(
+                            $tanggalFilter,
+                            fn ($q) => $q->whereDate('tanggal', $tanggalFilter),
+                            fn ($q) => $q->whereYear('tanggal', $tahun)->whereMonth('tanggal', $bulan)
+                        )
                         ->whereHas('user', fn ($q) => $q->whereNotNull('nip')->where('nip', '!=', ''));
 
                     if (filled($userId)) {
@@ -456,14 +470,16 @@ class ListAbsensiHarians extends ListRecords
                         ->values()
                         ->all();
 
+                    $periodeLabel = $tanggalFilter ?: sprintf('%04d-%02d', $tahun, $bulan);
                     $payload = [
                         'generated_at' => now()->toIso8601String(),
-                        'periode' => sprintf('%04d-%02d', $tahun, $bulan),
+                        'periode' => $periodeLabel,
+                        'timpa_data' => $timpaData,
                         'total' => count($records),
                         'records' => $records,
                     ];
 
-                    $filename = sprintf('presency-sync-%04d-%02d.json', $tahun, $bulan);
+                    $filename = sprintf('presency-sync-%s.json', $periodeLabel);
 
                     return response()->streamDownload(
                         function () use ($payload): void {
