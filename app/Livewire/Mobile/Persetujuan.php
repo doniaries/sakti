@@ -416,7 +416,7 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function resetSuratTugasStatus(int $id): void
+    public function resetSuratTugasStatus(int $id, string $catatan = ''): void
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
@@ -431,16 +431,20 @@ class Persetujuan extends Component
         );
         abort_unless($isAuthorized, 403);
 
+        $catatanTrim = trim($catatan);
+        $koreksiOleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $catatanFinal = $catatanTrim !== '' ? "{$catatanTrim} ({$koreksiOleh})" : $koreksiOleh;
+
         $surat->update([
             'status' => 'koreksi',
-            'catatan_koreksi' => 'Dikembalikan oleh pimpinan untuk diperbaiki.',
+            'catatan_koreksi' => $catatanFinal,
             'disetujui_oleh' => null,
             'disetujui_at' => null,
         ]);
 
         $surat->creator?->sendWebPush(
             'Surat Tugas Dikembalikan',
-            "Surat Tugas {$surat->nomor_surat} dikembalikan untuk diperbaiki.",
+            "Surat Tugas {$surat->nomor_surat}: {$catatanFinal}",
             route('mobile.surat-tugas.index')
         );
 

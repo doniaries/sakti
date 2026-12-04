@@ -442,7 +442,7 @@
             @endforelse
         </div>
         @if ($recentSuratTugasList->isNotEmpty())
-        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div x-data="{ koreksiId: null, catatanKoreksi: '' }" class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Riwayat Surat Tugas Hari Ini</div>
             @foreach ($recentSuratTugasList as $rSt)
                 <div class="rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 px-3 py-2.5 flex items-center justify-between gap-2">
@@ -450,12 +450,32 @@
                         <div class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $rSt->nomor_surat }} — {{ $rSt->nama_kegiatan }}</div>
                         <div class="text-[11px] text-slate-500 truncate uppercase font-semibold">{{ $rSt->status }}</div>
                     </div>
-                    <button type="button" wire:click="resetSuratTugasStatus({{ $rSt->id }})"
+                    <button type="button" @click="koreksiId = {{ $rSt->id }}; catatanKoreksi = ''"
                         class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-100">
                         <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
                     </button>
                 </div>
             @endforeach
+
+            <div x-show="!!koreksiId" x-cloak wire:ignore.self
+                class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+                <div @click.outside="koreksiId = null"
+                    class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+                    <h3 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">Catatan Koreksi Surat Tugas</h3>
+                    <textarea x-model="catatanKoreksi" rows="3" placeholder="Tuliskan bagian yang perlu diperbaiki (opsional)..."
+                        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-amber-500"></textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" @click="koreksiId = null"
+                            class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" @click="$wire.resetSuratTugasStatus(koreksiId, catatanKoreksi); koreksiId = null"
+                            class="py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                            Kembalikan
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     @endif
 @endif
