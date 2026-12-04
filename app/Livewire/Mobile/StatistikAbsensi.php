@@ -25,11 +25,20 @@ class StatistikAbsensi extends Component
 
     public ?int $selectedUserId = null;
 
-    public function updatedSelectedUserId($value): void
+    public function updatedSelectedUserId(mixed $value): void
     {
         if ($value) {
             $this->bidangId = null;
         }
+    }
+
+    public function resetFilter(): void
+    {
+        $this->tahun = (int) now()->format('Y');
+        $this->bulan = (int) now()->format('n');
+        $this->sortBy = 'semua';
+        $this->bidangId = null;
+        $this->selectedUserId = null;
     }
 
     public function mount(): void
@@ -136,8 +145,12 @@ class StatistikAbsensi extends Component
 
         $summary = [
             'pegawai' => $rows->count(),
+            'hadir' => $rows->sum('hadir'),
             'terlambat' => $rows->sum('terlambat'),
             'izin' => $rows->sum('izin'),
+            'sakit' => $rows->sum('sakit'),
+            'cuti' => $rows->sum('cuti'),
+            'dinas_luar' => $rows->sum('dinas_luar'),
             'tidak_hadir' => $rows->sum('tidak_hadir'),
         ];
 
