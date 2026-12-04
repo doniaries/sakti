@@ -1,0 +1,121 @@
+<div class="pb-24">
+    <x-mobile.page-header
+        title="Statistik Absensi"
+        subtitle="Rekap kehadiran bulanan &amp; tahunan"
+        :backUrl="route('mobile.dashboard')"
+    />
+
+    <div class="p-4 space-y-4">
+        {{-- Filter Card --}}
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
+                    <select wire:model.live="bulan"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                        <option value="0">Semua Bulan (Tahunan)</option>
+                        @foreach ([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $mNum => $mName)
+                            <option value="{{ $mNum }}">{{ $mName }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
+                    <select wire:model.live="tahun"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                        @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+
+            @if ($isPimpinan)
+                <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
+                        <select wire:model.live="sortBy"
+                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                            <option value="terlambat">Sering Terlambat</option>
+                            <option value="tidak_hadir">Sering Tidak Hadir</option>
+                            <option value="izin">Sering Izin</option>
+                            <option value="hadir">Kehadiran Tertinggi</option>
+                        </select>
+                    </div>
+                    @if ($isAllAccess)
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
+                            <select wire:model.live="bidangId"
+                                class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                                <option value="">Semua Bidang</option>
+                                @foreach ($bidangs as $b)
+                                    <option value="{{ $b->id }}">{{ $b->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                </div>
+
+                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIP pegawai..."
+                    class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
+            @endif
+        </div>
+
+        {{-- Ringkasan KPI --}}
+        <div class="grid grid-cols-4 gap-2">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-2.5 text-center shadow-xs">
+                <div class="text-[10px] font-bold text-zinc-400 uppercase">Pegawai</div>
+                <div class="text-base font-extrabold text-zinc-900 dark:text-white">{{ $summary['pegawai'] }}</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 p-2.5 text-center">
+                <div class="text-[10px] font-bold text-amber-600 uppercase">Telat</div>
+                <div class="text-base font-extrabold text-amber-700 dark:text-amber-300">{{ $summary['terlambat'] }}</div>
+            </div>
+            <div class="rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/30 p-2.5 text-center">
+                <div class="text-[10px] font-bold text-sky-600 uppercase">Izin</div>
+                <div class="text-base font-extrabold text-sky-700 dark:text-sky-300">{{ $summary['izin'] }}</div>
+            </div>
+            <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30 p-2.5 text-center">
+                <div class="text-[10px] font-bold text-rose-600 uppercase">Alpa</div>
+                <div class="text-base font-extrabold text-rose-700 dark:text-rose-300">{{ $summary['tidak_hadir'] }}</div>
+            </div>
+        </div>
+
+        {{-- Daftar Statistik Per Pegawai --}}
+        <div class="space-y-2.5">
+            @forelse ($rows as $row)
+                <div wire:key="stat-user-{{ $row['id'] }}"
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $row['name'] }}</div>
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{{ $row['bidang'] }}</div>
+                        </div>
+                        <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $row['persen'] >= 90 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : ($row['persen'] >= 75 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300') }}">
+                            {{ $row['persen'] }}% Hadir
+                        </span>
+                    </div>
+
+                    <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                        <div class="h-full rounded-full {{ $row['persen'] >= 90 ? 'bg-emerald-500' : ($row['persen'] >= 75 ? 'bg-amber-500' : 'bg-rose-500') }}"
+                            style="width: {{ $row['persen'] }}%"></div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Hadir: {{ $row['hadir'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">Telat: {{ $row['terlambat'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300">Izin: {{ $row['izin'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300">Sakit: {{ $row['sakit'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">Cuti: {{ $row['cuti'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">DL: {{ $row['dinas_luar'] }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">Alpa: {{ $row['tidak_hadir'] }}</span>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+                    Tidak ada data pegawai ditemukan.
+                </div>
+            @endforelse
+        </div>
+    </div>
+</div>

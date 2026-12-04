@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Livewire\Mobile;
+
+use App\Models\AbsensiHarian;
+use App\Models\Bidang;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('components.layouts.mobile')]
+#[Title('Statistik Absensi - SAKTI')]
+class StatistikAbsensi extends Component
+{
+    public int $tahun;
+
+    public int $bulan = 0;
+
+    public string $sortBy = 'terlambat';
+
+    public ?int $bidangId = null;
+
+    public string $search = '';
+
+    public function mount(): void
+    {
+        $this->tahun = (int) now()->format('Y');
+        $this->bulan = (int) now()->format('n');
+    }
+
+    public function render(): View
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null, 403);
+
+        $isAllAccess = $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas']);
+        $isBidangAccess = ! $isAllAccess && ($user->hasAnyRole(['kabid', 'sekretaris']) || $user->isKepalaBidang());
+
+        $userQuery = User::query()
+            ->bukanSuperAdmin()
+            ->with('bidang:id,nama')
+            ->where('aktif', true);
+
+        if ($isAllAccess) {
+            if ($this->bidangId) {
+                $userQuery->where('bidang_id', $this->bidangId);
+            }
+        } elseif ($isBidangAccess) {
+            $bidangId = (int) ($user->bidang_id ?: (Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
+            $userQuery->where('bidang_id', $bidangId);
+        } else {
+            $userQuery->whereKey($user->id);
+        }
+
+        if (trim($this->search) !== '') {
+            $q = '%' . trim($this->search) . '%';
+            $userQuery->where(fn ($sub) => $sub->where('name', 'like', $q)->orWhere('nip', 'like', $q));
+        }
+
+        $pegawais = $userQuery->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id']);
+        $userIds = $pegawais->pluck('id')->all();
+
+        $statsByUser = empty($userIds)
+            ? collect()
+            : AbsensiHarian::query()
+                ->selectRaw("
+                    user_id,
+                    SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir,
+                    SUM(CASE WHEN status = 'terlambat' THEN 1 ELSE 0 END) as terlambat,
+                    SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END) as izin,
+                    SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END) as sakit,
+                    SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END) as cuti,
+                    SUM(CASE WHEN status = 'dinas_luar' THEN 1 ELSE 0 END) as dinas_luar,
+                    SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir,
+                    COUNT(*) as total
+                ")
+                ->whereIn('user_id', $userIds)
+                ->whereYear('tanggal', $this->tahun)
+                ->when($this->bulan > 0, fn ($q) => $q->whereMonth('tanggal', $this->bulan))
+                ->groupBy('user_id')
+                ->get()
+                ->keyBy('user_id');
+
+        $rows = $pegawais->map(function (User $pegawai) use ($statsByUser): array {
+            $s = $statsByUser->get($pegawai->id);
+            $hadir = (int) ($s->hadir ?? 0);
+            $terlambat = (int) ($s->terlambat ?? 0);
+            $izin = (int) ($s->izin ?? 0);
+            $sakit = (int) ($s->sakit ?? 0);
+            $cuti = (int) ($s->cuti ?? 0);
+            $dl = (int) ($s->dinas_luar ?? 0);
+            $alpa = (int) ($s->tidak_hadir ?? 0);
+            $total = (int) ($s->total ?? 0);
+            $masukEfektif = $hadir + $terlambat + $dl;
+            $persen = $total > 0 ? (int) round(($masukEfektif / $total) * 100) : 0;
+
+            return [
+                'id' => $pegawai->id,
+                'name' => $pegawai->name,
+                'nip' => $pegawai->nip,
+                'bidang' => $pegawai->bidang?->nama ?? '-',
+                'hadir' => $hadir,
+                'terlambat' => $terlambat,
+                'izin' => $izin,
+                'sakit' => $sakit,
+                'cuti' => $cuti,
+                'dinas_luar' => $dl,
+                'tidak_hadir' => $alpa,
+                'total' => $total,
+                'persen' => $persen,
+            ];
+        });
+
+        $rows = match ($this->sortBy) {
+            'tidak_hadir' => $rows->sortByDesc('tidak_hadir')->values(),
+            'izin' => $rows->sortByDesc('izin')->values(),
+            'hadir' => $rows->sortByDesc('persen')->values(),
+            default => $rows->sortByDesc('terlambat')->values(),
+        };
+
+        $summary = [
+            'pegawai' => $rows->count(),
+            'terlambat' => $rows->sum('terlambat'),
+            'izin' => $rows->sum('izin'),
+            'tidak_hadir' => $rows->sum('tidak_hadir'),
+        ];
+
+        $bidangs = $isAllAccess ? Bidang::query()->orderBy('nama')->get(['id', 'nama']) : collect();
+
+        return view('livewire.mobile.statistik-absensi', [
+            'rows' => $rows,
+            'summary' => $summary,
+            'bidangs' => $bidangs,
+            'isAllAccess' => $isAllAccess,
+            'isPimpinan' => $isAllAccess || $isBidangAccess,
+        ]);
+    }
+}
