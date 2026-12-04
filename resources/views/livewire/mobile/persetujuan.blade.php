@@ -335,9 +335,9 @@
                             - {{ $item->tanggal_selesai->format('d/m/Y') }}
                         @endif
                     </p>
-                    <div x-data="{ previewOpen: false, confirmApproveOpen: false }">
+                    <div x-data="{ confirmApproveOpen: false }" @click.stop>
                         <div class="grid {{ $item->status === 'draft' ? 'grid-cols-1' : 'grid-cols-3' }} gap-2">
-                            <button type="button" @click="previewOpen = true"
+                            <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$item, 'preview' => 1]) }}' })"
                                 class="py-2 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold text-center transition cursor-pointer">
                                 <i class="fa-solid fa-eye mr-1"></i> Preview
                             </button>
@@ -483,6 +483,33 @@
                     class="py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
                     Kembalikan
                 </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Preview PDF Ringan (HTML) --}}
+    <div x-data="{ previewPdfUrl: null, pdfLoading: false }"
+        @open-pdf-preview.window="pdfLoading = true; previewPdfUrl = $event.detail.url"
+        x-show="!!previewPdfUrl" x-cloak wire:ignore.self
+        class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+        <div @click.outside="previewPdfUrl = null"
+            class="w-full max-w-3xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                    <span>Preview Dokumen</span>
+                </div>
+                <button type="button" @click="previewPdfUrl = null"
+                    class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
+                <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-teal-600"></i>
+                    <span class="text-xs font-semibold">Memuat preview...</span>
+                </div>
+                <iframe :src="previewPdfUrl" @load="if (previewPdfUrl) pdfLoading = false" class="w-full h-full relative z-10" frameborder="0"></iframe>
             </div>
         </div>
     </div>
