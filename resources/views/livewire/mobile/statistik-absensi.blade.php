@@ -148,7 +148,7 @@
                     <span>Preview Statistik Absensi</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a :href="previewUrl ? previewUrl.replace('preview=1', '') : '#'" target="_blank"
+                    <a :href="previewUrl ? previewUrl.replace('preview=1', 'download=1') : '#'" target="_blank"
                         class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5">
                         <i class="fa-solid fa-download"></i>
                         <span>Simpan PDF</span>

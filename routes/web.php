@@ -108,7 +108,8 @@ Route::prefix('mobile')->group(function () {
             }
 
             $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.statistik-absensi', $viewData)->setPaper('a4', 'landscape');
-            return $pdf->stream("Statistik-Absensi-{$tahun}" . ($bulan > 0 ? "-{$bulan}" : '') . '.pdf');
+            $filename = "Statistik-Absensi-{$tahun}" . ($bulan > 0 ? "-{$bulan}" : '') . '.pdf';
+            return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
         })->name('mobile.statistik-absensi.cetak');
         Route::get('/riwayat/cetak-pdf', [\App\Http\Controllers\CetakLaporanController::class, 'cetakRiwayat'])->name('mobile.riwayat.cetak-pdf');
         Route::middleware('module:lhk')->group(function () {
