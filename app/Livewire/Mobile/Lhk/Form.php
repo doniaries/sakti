@@ -327,6 +327,8 @@ class Form extends Component
             'hasil_pekerjaan' => '',
             'bukti_url' => '',
         ];
+
+        $this->dispatch('open-kegiatan-modal', index: $nextIndex);
     }
 
     public function removePekerjaan($index)

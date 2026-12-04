@@ -161,9 +161,10 @@
                         atau Umum</p>
                 </div>
                 @if (collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null)))
-                    <button type="button" @click="$dispatch('open-kegiatan-modal', { index: {{ count($pekerjaans) }} })" wire:click="addPekerjaan" wire:loading.attr="disabled" wire:target="addPekerjaan"
+                    <button type="button" wire:click="addPekerjaan" wire:loading.attr="disabled" wire:target="addPekerjaan"
                         class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
-                        <i class="fa-solid fa-plus text-[13px]"></i>
+                        <i class="fa-solid fa-plus text-[13px]" wire:loading.remove wire:target="addPekerjaan"></i>
+                        <i class="fa-solid fa-circle-notch fa-spin text-[13px]" wire:loading wire:target="addPekerjaan"></i>
                         <span>Tambah</span>
                     </button>
                 @else
@@ -340,6 +341,7 @@
                                             ->map(fn($aktItems, $aktGroup) => [
                                                 'label' => $aktGroup,
                                                 'options' => $aktItems
+                                                    ->unique(fn($a) => mb_strtolower(trim((string) ($a->nama_aktivitas ?? $a->nama))))
                                                     ->map(function ($a) {
                                                         $jamLabel = $a->menit
                                                             ? str_replace(
@@ -593,15 +595,5 @@
                 </div>
             @endif
         </section>
-
-        <!-- Simpan -->
-        <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save"
-            @disabled(!$bisaIsiLhk)
-            class="w-full bg-gradient-to-r from-[#1B6CA8] to-sky-600 hover:from-[#155685] hover:to-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-sm py-4 rounded-2xl shadow-lg shadow-sky-600/20 active:scale-[0.99] transition flex justify-center items-center gap-2 cursor-pointer">
-            <span wire:loading.remove wire:target="save"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
-                LHK</span>
-            <span wire:loading wire:target="save"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>
-                Menyimpan...</span>
-        </button>
     @endif
 </div>
