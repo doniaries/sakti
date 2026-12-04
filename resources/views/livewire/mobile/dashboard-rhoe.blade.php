@@ -393,6 +393,13 @@
                     'gradient' => 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
                 ],
                 [
+                    'route' => 'mobile.statistik-absensi',
+                    'icon' => 'bar_chart',
+                    'label' => 'Statistik',
+                    'color' => 'bg-teal-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
+                ],
+                [
                     'route' => 'mobile.hari-libur',
                     'icon' => 'event_busy',
                     'label' => 'Hari Libur',
