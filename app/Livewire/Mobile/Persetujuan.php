@@ -176,7 +176,7 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function resetIzinStatus(int $id): void
+    public function resetIzinStatus(int $id, string $catatan = ''): void
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
@@ -197,9 +197,13 @@ class Persetujuan extends Component
             'disetujui_at' => null,
         ]);
 
+        $catatanTrim = trim($catatan);
+        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
+
         $izin->user?->sendWebPush(
             'Pengajuan Izin Dikembalikan',
-            'Pengajuan izin Anda dikembalikan untuk diperiksa/diperbaiki.',
+            "Pengajuan izin Anda dikembalikan: {$pesan}",
             route('mobile.izin')
         );
 
@@ -260,7 +264,7 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function resetLhkStatus(int $id): void
+    public function resetLhkStatus(int $id, string $catatan = ''): void
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
@@ -277,9 +281,13 @@ class Persetujuan extends Component
 
         $pekerjaan->update(['status_verifikasi' => 'pending']);
 
+        $catatanTrim = trim($catatan);
+        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
+
         $pekerjaan->lhk?->user?->sendWebPush(
             'LHK Dikembalikan',
-            'Kegiatan LHK Anda dikembalikan oleh pimpinan untuk diperbaiki.',
+            "Kegiatan LHK Anda dikembalikan: {$pesan}",
             route('mobile.lhk')
         );
 
@@ -352,7 +360,7 @@ class Persetujuan extends Component
         $spj->user?->sendWebPush('SPJ Dikembalikan', "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.", route('mobile.dashboard'));
     }
 
-    public function resetSpjStatus(int $id): void
+    public function resetSpjStatus(int $id, string $catatan = ''): void
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
@@ -364,14 +372,18 @@ class Persetujuan extends Component
         $isAuthorized = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'pptk', 'bendahara']);
         abort_unless($isAuthorized, 403);
 
+        $catatanTrim = trim($catatan);
+        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
+
         $spj->update([
             'status' => 'diajukan',
-            'catatan_revisi' => null,
+            'catatan_revisi' => $pesan,
         ]);
 
         $spj->user?->sendWebPush(
             'SPJ Dikembalikan',
-            "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk diperbaiki.",
+            "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan: {$pesan}",
             route('mobile.dashboard')
         );
 
