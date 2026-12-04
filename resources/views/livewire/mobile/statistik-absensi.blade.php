@@ -7,35 +7,31 @@
             class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
-                    <div class="relative">
-                        <select wire:model.live="bulan"
-                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                            <option value="0">Semua Bulan (Tahunan)</option>
-                            @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
-                                <option value="{{ $mNum }}">{{ $mName }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
+                    <select wire:model.live="tahun"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                        @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endfor
+                    </select>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
-                    <div class="relative">
-                        <select wire:model.live="tahun"
-                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                            @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
-                                <option value="{{ $y }}">{{ $y }}</option>
-                            @endfor
-                        </select>
-                    </div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
+                    <select wire:model.live="bulan"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                        <option value="0">Semua Bulan (Tahunan)</option>
+                        @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
+                            <option value="{{ $mNum }}">{{ $mName }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 
             @if ($isPimpinan)
-                @if ($isAllAccess)
-                    <div>
-                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
-                        <div class="relative">
+                <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                    @if ($isAllAccess)
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
                             <select wire:model.live="bidangId"
                                 class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                                 <option value="">Semua Bidang</option>
@@ -44,49 +40,48 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
-                @endif
+                    @endif
 
-                <div wire:key="pegawai-picker-{{ $bidangId ?? 'all' }}" x-data="{
-                        open: false,
-                        search: '',
-                        selectedId: @entangle('selectedUserId').live,
-                        options: {{ Js::from($pegawaiOptions->map(fn ($o) => ['id' => (string) $o->id, 'name' => $o->name])->values()) }},
-                        get selectedName() {
-                            if (!this.selectedId) return '';
-                            const found = this.options.find(o => o.id === String(this.selectedId));
-                            return found ? found.name : '';
-                        },
-                        get filteredOptions() {
-                            const q = this.search.trim().toLowerCase();
-                            if (!q) return this.options;
-                            return this.options.filter(o => o.name.toLowerCase().includes(q));
-                        },
-                        toggle() {
-                            this.open = !this.open;
-                            if (this.open) {
-                                this.$nextTick(() => this.$refs.pegawaiSearch?.focus());
+                    <div wire:key="pegawai-picker-{{ $bidangId ?? 'all' }}" x-data="{
+                            open: false,
+                            search: '',
+                            selectedId: @entangle('selectedUserId').live,
+                            options: {{ Js::from($pegawaiOptions->map(fn ($o) => ['id' => (string) $o->id, 'name' => $o->name])->values()) }},
+                            get selectedName() {
+                                if (!this.selectedId) return '';
+                                const found = this.options.find(o => o.id === String(this.selectedId));
+                                return found ? found.name : '';
+                            },
+                            get filteredOptions() {
+                                const q = this.search.trim().toLowerCase();
+                                if (!q) return this.options;
+                                return this.options.filter(o => o.name.toLowerCase().includes(q));
+                            },
+                            toggle() {
+                                this.open = !this.open;
+                                if (this.open) {
+                                    this.$nextTick(() => this.$refs.pegawaiSearch?.focus());
+                                }
+                            },
+                            selectOption(id) {
+                                this.selectedId = id;
+                                this.search = '';
+                                this.open = false;
                             }
-                        },
-                        selectOption(id) {
-                            this.selectedId = id;
-                            this.search = '';
-                            this.open = false;
-                        }
-                    }" @click.outside="open = false" class="relative">
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
-                    <button type="button" @click="toggle()"
-                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-left flex items-center justify-between focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                        <span class="truncate" :class="selectedName ? 'text-zinc-800 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400'"
-                            x-text="selectedName || 'Semua Pegawai'"></span>
-                        <span class="flex items-center gap-1 shrink-0">
-                            <span x-show="selectedId" @click.stop="selectOption('')"
-                                class="w-4 h-4 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center text-[11px] font-bold leading-none">&times;</span>
-                        </span>
-                    </button>
-                    <svg class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-2.5 bottom-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
+                        }" @click.outside="open = false" class="relative">
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
+                        <button type="button" @click="toggle()"
+                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-left flex items-center justify-between gap-1 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            <span class="truncate" :class="selectedName ? 'text-zinc-800 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400'"
+                                x-text="selectedName || 'Semua Pegawai'"></span>
+                            <span class="flex items-center gap-1 shrink-0">
+                                <span x-show="selectedId" @click.stop="selectOption('')"
+                                    class="w-4 h-4 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center text-[11px] font-bold leading-none">&times;</span>
+                                <svg class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </span>
+                        </button>
 
                     <div x-show="open" x-cloak x-transition
                         class="absolute z-30 mt-1.5 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
@@ -118,6 +113,7 @@
                             <div x-show="filteredOptions.length === 0" class="px-3 py-4 text-center text-zinc-400">
                                 Pegawai tidak ditemukan
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>
