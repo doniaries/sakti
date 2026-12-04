@@ -48,6 +48,7 @@
                             <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
                             <select wire:model.live="sortBy"
                                 class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                                <option value="semua">Semua Status</option>
                                 <option value="terlambat">Sering Terlambat</option>
                                 <option value="tidak_hadir">Sering Tidak Hadir</option>
                                 <option value="izin">Sering Izin</option>

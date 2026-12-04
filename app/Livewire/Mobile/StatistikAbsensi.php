@@ -19,7 +19,7 @@ class StatistikAbsensi extends Component
 
     public int $bulan = 0;
 
-    public string $sortBy = 'terlambat';
+    public string $sortBy = 'semua';
 
     public ?int $bidangId = null;
 
@@ -124,13 +124,14 @@ class StatistikAbsensi extends Component
         });
 
         $rows = match ($this->sortBy) {
+            'terlambat' => $rows->sortByDesc('terlambat')->values(),
             'tidak_hadir' => $rows->sortByDesc('tidak_hadir')->values(),
             'izin' => $rows->sortByDesc('izin')->values(),
             'sakit' => $rows->sortByDesc('sakit')->values(),
             'cuti' => $rows->sortByDesc('cuti')->values(),
             'dinas_luar' => $rows->sortByDesc('dinas_luar')->values(),
             'hadir' => $rows->sortByDesc('persen')->values(),
-            default => $rows->sortByDesc('terlambat')->values(),
+            default => $rows->values(),
         };
 
         $summary = [
