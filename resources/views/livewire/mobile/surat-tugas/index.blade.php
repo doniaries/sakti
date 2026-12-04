@@ -1,4 +1,4 @@
-<div class="pb-24">
+<div class="pb-24" x-data="{ previewPdfUrl: null }">
     <x-mobile.page-header title="Surat Tugas" subtitle="Daftar Penugasan Tim Kreatif">
         @if ($canCreate)
             <x-slot:actions>
@@ -143,11 +143,11 @@
                             <span>Simpan PDF</span>
                         </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold">
+                        <button type="button" @click="previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', $surat) }}'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Preview PDF</span>
-                        </a>
+                        </button>
                         <a href="{{ route('mobile.surat-tugas.edit', $surat) }}" wire:navigate
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-semibold">
                             <i class="fa-solid fa-pen-to-square"></i>
@@ -307,6 +307,25 @@
                     </div>
                 </div>
             </x-mobile.rhoe-modal>
+
+            {{-- Modal Preview PDF --}}
+            <div x-show="previewPdfUrl" x-cloak
+                class="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+                <div @click.outside="previewPdfUrl = null"
+                    class="w-full max-w-3xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+                    <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                            <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                            <span>Preview Surat Tugas</span>
+                        </div>
+                        <button type="button" @click="previewPdfUrl = null"
+                            class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <iframe :src="previewPdfUrl" class="w-full flex-1 bg-zinc-100 dark:bg-zinc-950" frameborder="0"></iframe>
+                </div>
+            </div>
         </div>
     @endif
 </div>
