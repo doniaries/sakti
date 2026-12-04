@@ -336,15 +336,17 @@
                         @endif
                     </p>
                     <div x-data="{ previewOpen: false, confirmApproveOpen: false }">
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid {{ $item->status === 'draft' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2">
                             <button type="button" @click="previewOpen = true"
                                 class="py-2 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold text-center transition cursor-pointer">
                                 <i class="fa-solid fa-eye mr-1"></i> Preview
                             </button>
-                            <button type="button" @click="confirmApproveOpen = true"
-                                class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
-                                <i class="fa-solid fa-check mr-1"></i> Setujui & Terbitkan
-                            </button>
+                            @if ($item->status !== 'draft')
+                                <button type="button" @click="confirmApproveOpen = true"
+                                    class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                                    <i class="fa-solid fa-check mr-1"></i> Setujui & Terbitkan
+                                </button>
+                            @endif
                         </div>
 
                         <div x-show="confirmApproveOpen" x-cloak
