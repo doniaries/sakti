@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class SaktiLhkSeeder extends Seeder
 {
@@ -18,5 +19,10 @@ class SaktiLhkSeeder extends Seeder
             AktivitasEkrafSeeder::class,
             AktivitasPemudaOlahragaSeeder::class,
         ]);
+
+        DB::table('aktivitas')->updateOrInsert(
+            ['nama_aktivitas' => 'Mengikuti apel pagi', 'user_id' => null, 'bidang_id' => null, 'jabatan_id' => null],
+            ['rencana_aksi_id' => null, 'menit' => 30, 'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
+        );
     }
 }

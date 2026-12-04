@@ -216,13 +216,10 @@ class AktivitasPariwisataSeeder extends Seeder
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pemasaran pariwisata', 'Melayani permintaan data dan informasi destinasi pariwisata', 60],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pemasaran pariwisata', 'Mengikuti sosialisasi/bimtek/rapat secara daring (zoom/google meet)', 180],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pemasaran pariwisata', 'Menghadiri rapat internal bidang', 120],
-            ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal bidang pariwisata', 'Mengikuti apel pagi', 30],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal bidang pariwisata', 'Memeriksa dan memberikan disposisi surat masuk', 30],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal bidang pariwisata', 'Memvalidasi laporan kinerja harian (LHK) bawahan', 30],
-            ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan bidang pariwisata', 'Mengikuti apel pagi', 30],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan bidang pariwisata', 'Menyiapkan bahan rapat dan menyusun notulensi rapat', 90],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan bidang pariwisata', 'Menginput dan memutakhirkan data kegiatan pada aplikasi', 60],
-            ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pariwisata', 'Mengikuti apel pagi', 30],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pariwisata', 'Menyiapkan kelengkapan rapat (ruang rapat, daftar hadir, dan konsumsi)', 45],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip bidang pariwisata', 'Melayani tamu dan pihak yang berkoordinasi ke bidang', 30],
         ];

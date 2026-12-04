@@ -48,7 +48,6 @@ class AktivitasSekretariatSeeder extends Seeder
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 300],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 60],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 120],
-            ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Mengikuti apel pagi', 30],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Memeriksa dan memberikan disposisi surat masuk', 30],
             ['Umum', 'kabid', 'Terlaksananya koordinasi dan pembinaan internal sekretariat', 'Memvalidasi laporan kinerja harian (LHK) bawahan', 30],
             ['Umum', 'kabid', 'Terlaksananya tugas direktif/penugasan khusus dari pimpinan sesuai arahan dan ketentuan yang berlaku', 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 180],
@@ -93,7 +92,6 @@ class AktivitasSekretariatSeeder extends Seeder
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara daring (zoom/google meet)', 180],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 180],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Menyusun bahan paparan dan laporan capaian kinerja sub kegiatan', 120],
-            ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Mengikuti apel pagi', 30],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Menyiapkan bahan rapat dan menyusun notulensi rapat', 90],
             ['Umum', 'jf', 'Terlaksananya koordinasi teknis dan penyusunan bahan pimpinan sekretariat', 'Menginput dan memutakhirkan data kegiatan pada aplikasi', 60],
             ['Umum', 'jf', 'Terlaksananya tugas direktif/penugasan khusus dari pimpinan sesuai arahan dan ketentuan yang berlaku', 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 180],
@@ -137,7 +135,6 @@ class AktivitasSekretariatSeeder extends Seeder
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Menginput realisasi kegiatan dan capaian kinerja bidang', 90],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Mengikuti sosialisasi/bimtek/rapat secara daring (zoom/google meet)', 180],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Menghadiri rapat internal bidang', 120],
-            ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Mengikuti apel pagi', 30],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Menyiapkan kelengkapan rapat (ruang rapat, daftar hadir, dan konsumsi)', 45],
             ['Umum', 'staf', 'Terlaksananya pelayanan administrasi dan pengelolaan arsip dinas', 'Melayani tamu dan pihak yang berkoordinasi ke bidang', 30],
             ['Umum', 'staf', 'Terlaksananya tugas direktif/penugasan khusus dari pimpinan sesuai arahan dan ketentuan yang berlaku', 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 180],
@@ -155,7 +152,6 @@ class AktivitasSekretariatSeeder extends Seeder
             ['Umum', 'kasubbag', 'Terlaksananya pembinaan dan koordinasi internal subbagian umum dan kepegawaian', 'Menyusun program dan kegiatan Subbagian Umum dan Kepegawaian', 120],
             ['Umum', 'kasubbag', 'Terlaksananya pembinaan dan koordinasi internal subbagian umum dan kepegawaian', 'Memimpin rapat internal dan membina staf subbagian', 60],
             ['Umum', 'kasubbag', 'Terlaksananya pembinaan dan koordinasi internal subbagian umum dan kepegawaian', 'Memvalidasi LHK staf subbagian', 30],
-            ['Umum', 'kasubbag', 'Terlaksananya pembinaan dan koordinasi internal subbagian umum dan kepegawaian', 'Mengikuti apel pagi', 30],
             ['Terlaksananya Pelaporan keuangan yang dilaksanakan sesuai standar', 'jf', 'Terlaksananya rekonsiliasi dan verifikasi data keuangan', 'Memverifikasi SPJ belanja seluruh bidang sebelum ditandatangani Kepala Dinas', 120],
         ];
         foreach ($rows as $r) {
