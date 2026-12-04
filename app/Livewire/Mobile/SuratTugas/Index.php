@@ -78,7 +78,7 @@ class Index extends Component
         }
 
         $surat->kirimNotifikasiPengajuan();
-        $this->dispatch('notify', type: 'success', title: 'Surat Tugas Dikirim', message: 'Notifikasi pengajuan surat tugas telah dikirim ke personil & penandatangan.');
+        $this->dispatch('notify', type: 'success', title: 'Surat Tugas Dikirim', message: 'Permohonan persetujuan surat tugas telah dikirim ke pimpinan/penandatangan.');
     }
 
     public function render(): View
