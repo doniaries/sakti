@@ -239,7 +239,7 @@
                                             @endif
                                             @if ($hasBukti)
                                                 <span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-                                                    Bukti
+                                                    Evidence: Ada
                                                 </span>
                                             @endif
                                         </div>
