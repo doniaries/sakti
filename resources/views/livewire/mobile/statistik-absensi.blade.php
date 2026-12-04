@@ -1,4 +1,4 @@
-<div class="pb-24" x-data="{ previewUrl: null, pdfLoading: false }">
+<div class="pb-24" x-data="{ previewOpen: false, previewUrl: null, pdfLoading: false }">
     <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran bulanan &amp; tahunan" :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
@@ -85,7 +85,7 @@
             @endphp
             <div class="flex items-center gap-2 pt-1">
                 <button type="button"
-                    @click="pdfLoading = true; previewUrl = '{{ route('mobile.statistik-absensi.cetak', $cetakParams + ['preview' => 1]) }}'"
+                    @click="previewOpen = true; pdfLoading = true; previewUrl = '{{ route('mobile.statistik-absensi.cetak', $cetakParams + ['preview' => 1]) }}'"
                     class="flex-1 h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-file-pdf"></i>
                     <span>Cetak / Preview PDF</span>
@@ -205,10 +205,11 @@
     </div>
 
     {{-- Modal Print Preview --}}
-    <div x-show="!!previewUrl" x-cloak wire:ignore.self
+    <div x-show="previewOpen" x-cloak
+        x-effect="if (previewOpen) { pdfLoading = true; previewUrl = '{{ route('mobile.statistik-absensi.cetak', $cetakParams + ['preview' => 1]) }}'; }"
         class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
-        <div @click.outside="previewUrl = null"
-            class="w-full max-w-4xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+        <div @click.outside="previewOpen = false; previewUrl = null"
+            class="w-full max-w-4xl h-[88vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
             <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
                 <div class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     <i class="fa-solid fa-file-pdf text-rose-500"></i>
@@ -220,11 +221,50 @@
                         <i class="fa-solid fa-download"></i>
                         <span>Simpan PDF</span>
                     </a>
-                    <button type="button" @click="previewUrl = null"
+                    <button type="button" @click="previewOpen = false; previewUrl = null"
                         class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
+            </div>
+            <div class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <select wire:model.live="bulan" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    <option value="0">Semua Bulan</option>
+                    @foreach ([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $mNum => $mName)
+                        <option value="{{ $mNum }}">{{ $mName }}</option>
+                    @endforeach
+                </select>
+                <select wire:model.live="tahun" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
+                        <option value="{{ $y }}">{{ $y }}</option>
+                    @endfor
+                </select>
+                @if ($isPimpinan)
+                    <select wire:model.live="sortBy" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                        <option value="semua">Semua Status</option>
+                        <option value="terlambat">Sering Terlambat</option>
+                        <option value="tidak_hadir">Sering Tidak Hadir</option>
+                        <option value="izin">Sering Izin</option>
+                        <option value="sakit">Sering Sakit</option>
+                        <option value="cuti">Sering Cuti</option>
+                        <option value="dinas_luar">Sering Dinas Luar</option>
+                        <option value="hadir">Kehadiran Tertinggi</option>
+                    </select>
+                    @if ($isAllAccess && ! $selectedUserId)
+                        <select wire:model.live="bidangId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                            <option value="">Semua Bidang</option>
+                            @foreach ($bidangs as $b)
+                                <option value="{{ $b->id }}">{{ $b->nama }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <select wire:model.live="selectedUserId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                        <option value="">Semua Pegawai</option>
+                        @foreach ($pegawaiOptions as $opt)
+                            <option value="{{ $opt->id }}">{{ $opt->name }}</option>
+                        @endforeach
+                    </select>
+                @endif
             </div>
             <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
                 <div x-show="pdfLoading"
