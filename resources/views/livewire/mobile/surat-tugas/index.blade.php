@@ -160,10 +160,7 @@
                             <span>Kirim</span>
                         </button>
                     @endif
-                    @if (auth()->user()?->canManageSuratTugas() &&
-                            ($surat->status !== 'terbit' ||
-                                auth()->user()
-                                    ?->hasAnyRole(['super_admin', 'superadmin', 'admin'])))
+                    @if (auth()->user()?->canManageSuratTugas() && $surat->status !== 'terbit')
                         <button type="button"
                             @click.prevent="$dispatch('sakti-confirm', { message: 'Yakin ingin menghapus surat tugas ini?', wireId: '{{ $this->getId() }}', method: 'hapus', params: [{{ $surat->id }}] })"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer">
