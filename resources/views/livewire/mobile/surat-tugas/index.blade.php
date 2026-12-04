@@ -108,7 +108,7 @@
                             {{ $surat->nama_kegiatan }}</h3>
                     </div>
                     <span
-                        class="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold uppercase {{ $surat->status === 'terbit' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300' }}">
+                        class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $surat->status === 'terbit' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : ($surat->status === 'koreksi' ? 'bg-rose-600 text-white animate-pulse' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300') }}">
                         {{ $surat->status ?? 'draft' }}
                     </span>
                 </div>
@@ -127,6 +127,12 @@
                     <div class="text-[13px] text-zinc-400 dark:text-zinc-500">
                         <i class="fa-regular fa-paper-plane mr-1"></i>Dibuat:
                         {{ $surat->created_at->format('d/m/Y H:i') }} WIB
+                    </div>
+                @endif
+                @if ($surat->status === 'koreksi' && filled($surat->catatan_koreksi))
+                    <div class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                        <strong>Keterangan Koreksi:</strong> {{ $surat->catatan_koreksi }}
                     </div>
                 @endif
 
