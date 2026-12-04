@@ -527,6 +527,7 @@
                         const finishWatch = () => {
                             if (settled) return;
                             settled = true;
+                            document.removeEventListener('visibilitychange', onVisChange);
                             if (watchId !== null) {
                                 navigator.geolocation.clearWatch(watchId);
                                 watchId = null;
@@ -640,28 +641,58 @@
                             });
                         };
 
-                        const hasFreshCoords = this.lastLat !== null && this.lastLng !== null && (Date.now() - this
-                            .lastCoordsAt) < 120000;
-
-                        if (this.modeSimulasi || hasFreshCoords || !navigator.geolocation) {
+                        if (this.modeSimulasi) {
                             executeCall(this.lastLat ?? this.officeLat, this.lastLng ?? this.officeLng);
+                            return;
+                        }
+
+                        if (!navigator.geolocation) {
+                            resetBtn();
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    type: 'warning',
+                                    title: 'GPS Tidak Didukung',
+                                    message: 'Perangkat Anda tidak mendukung fitur geolokasi.'
+                                }
+                            }));
                             return;
                         }
 
                         navigator.geolocation.getCurrentPosition(
                             (pos) => {
-                                this.lastLat = pos.coords.latitude;
-                                this.lastLng = pos.coords.longitude;
+                                const uLat = pos.coords.latitude;
+                                const uLng = pos.coords.longitude;
+                                this.lastLat = uLat;
+                                this.lastLng = uLng;
                                 this.lastCoordsAt = Date.now();
-                                executeCall(pos.coords.latitude, pos.coords.longitude);
+                                this.gpsAccuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+                                this.userCoordsText = `${uLat.toFixed(5)}, ${uLng.toFixed(5)}`;
+                                const d = this.calcDistance(this.officeLat, this.officeLng, uLat, uLng);
+                                this.currentDistance = Math.round(d);
+                                this.currentDistanceText = `${this.currentDistance} meter`;
+                                this.isWithinRadius = this.isWfh || (this.currentDistance <= this.maxRadius);
+                                this.updateUserMarker(uLat, uLng);
+                                executeCall(uLat, uLng);
                             },
                             (err) => {
-                                console.warn('[ABSEN] GPS error fallback:', err);
-                                executeCall(this.lastLat ?? this.officeLat, this.lastLng ?? this.officeLng);
+                                console.warn('[ABSEN] GPS error:', err);
+                                const hasRecentFix = this.lastLat !== null && this.lastLng !== null && (Date.now() - this.lastCoordsAt) < 30000;
+                                if (hasRecentFix) {
+                                    executeCall(this.lastLat, this.lastLng);
+                                    return;
+                                }
+                                resetBtn();
+                                window.dispatchEvent(new CustomEvent('notify', {
+                                    detail: {
+                                        type: 'warning',
+                                        title: 'Gagal Mendapatkan Lokasi',
+                                        message: 'Pastikan GPS/Lokasi perangkat aktif dan izinkan akses lokasi, lalu coba lagi.'
+                                    }
+                                }));
                             }, {
                                 enableHighAccuracy: true,
-                                timeout: 8000,
-                                maximumAge: 15000
+                                timeout: 10000,
+                                maximumAge: 0
                             }
                         );
                     }
