@@ -35,6 +35,8 @@ class Form extends Component
     public $bukti_surat_undangan = null;
     /** @var array<int, int|string> */
     public array $penanggung_jawab_ids = [];
+
+    public array $koordinator_ids = [];
     public ?int $penandatangan_id = null;
     /** @var array<int, int|string> */
     public array $pegawai_ids = [];
@@ -70,6 +72,7 @@ class Form extends Component
             $this->tanggal_mulai = $suratTugas->tanggal_mulai ? $suratTugas->tanggal_mulai->toDateString() : now()->addDay()->toDateString();
             $this->tanggal_selesai = $suratTugas->tanggal_selesai ? $suratTugas->tanggal_selesai->toDateString() : $this->tanggal_mulai;
             $this->penanggung_jawab_ids = array_map('intval', $suratTugas->penanggung_jawab_ids ?? []);
+            $this->koordinator_ids = array_map('intval', $suratTugas->koordinator_ids ?? []);
             $this->penandatangan_id = $suratTugas->penandatangan_id ? (int) $suratTugas->penandatangan_id : null;
             $this->pegawai_ids = $suratTugas->pegawais()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
             $this->peran_tugas = $suratTugas->pegawais->pluck('pivot.peran_tugas', 'id')->map(fn ($v) => (string) ($v ?? ''))->all();
@@ -105,6 +108,7 @@ class Form extends Component
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'bukti_surat_undangan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
             'penanggung_jawab_ids' => ['required', 'array', 'min:1'],
+            'koordinator_ids' => ['nullable', 'array'],
             'penanggung_jawab_ids.*' => ['integer', 'exists:users,id'],
             'penandatangan_id' => ['nullable', 'integer', 'exists:users,id'],
             'pegawai_ids' => ['nullable', 'array'],
@@ -130,6 +134,7 @@ class Form extends Component
             'tanggal_selesai' => $validated['tanggal_selesai'],
             'bukti_surat_undangan' => $buktiPath,
             'penanggung_jawab_ids' => array_map('intval', $validated['penanggung_jawab_ids']),
+            'koordinator_ids' => array_map('intval', $validated['koordinator_ids'] ?? []),
             'penandatangan_id' => $validated['penandatangan_id'] ?: null,
             'keterangan' => $validated['keterangan'] ?: null,
         ];

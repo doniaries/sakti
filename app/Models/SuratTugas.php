@@ -35,6 +35,7 @@ class SuratTugas extends Model
         'lokasi',
         'penanggung_jawab_id',
         'penanggung_jawab_ids',
+        'koordinator_ids',
         'koordinator_acara',
         'koordinator_acara_ids',
         'keterangan',
@@ -59,6 +60,7 @@ class SuratTugas extends Model
             'ditandatangani_at' => 'datetime',
             'dikoreksi_at' => 'datetime',
             'penanggung_jawab_ids' => 'array',
+        'koordinator_ids' => 'array',
             'koordinator_acara_ids' => 'array',
         ];
     }
