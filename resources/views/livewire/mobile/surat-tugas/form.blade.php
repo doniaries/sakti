@@ -325,16 +325,25 @@
                 @if (!empty($pegawai_ids))
                     <div class="mt-2 space-y-1.5">
                         @foreach ($timKreatif->whereIn('id', $pegawai_ids) as $selectedTim)
-                            <div wire:key="peran-tugas-{{ $selectedTim->id }}" class="flex items-center gap-2">
-                                <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 w-36 truncate shrink-0">{{ $selectedTim->name }}</span>
-                                <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
-                                    placeholder="Tugas (mis. Videografer, Fotografer)..."
-                                    class="flex-1 min-w-0 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
-                                <input type="text" wire:model="alat_digunakan.{{ $selectedTim->id }}"
-                                    placeholder="Alat (mis. HP, Kamera)..."
-                                    class="w-32 sm:w-40 min-w-0 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
+                            <div wire:key="peran-tugas-{{ $selectedTim->id }}"
+                                class="p-2.5 sm:p-0 rounded-xl sm:rounded-none bg-zinc-50/70 sm:bg-transparent dark:bg-zinc-800/40 sm:dark:bg-transparent border border-zinc-200/70 sm:border-0 dark:border-zinc-700/60 flex flex-col sm:flex-row sm:items-center gap-2">
+                                <div class="flex items-center justify-between gap-2 sm:w-44 shrink-0">
+                                    <span class="text-xs sm:text-[11px] font-bold text-zinc-700 dark:text-zinc-300 truncate">{{ $selectedTim->name }}</span>
+                                    <button type="button" wire:click="removePersonil({{ $selectedTim->id }})" title="Hapus personil"
+                                        class="sm:hidden w-8 h-8 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 flex-1 min-w-0">
+                                    <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
+                                        placeholder="Tugas (mis. Foto, Video)..."
+                                        class="w-full h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white sm:bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
+                                    <input type="text" wire:model="alat_digunakan.{{ $selectedTim->id }}"
+                                        placeholder="Alat (mis. HP, Kamera)..."
+                                        class="w-full h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white sm:bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
+                                </div>
                                 <button type="button" wire:click="removePersonil({{ $selectedTim->id }})" title="Hapus personil"
-                                    class="w-9 h-9 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 flex items-center justify-center shrink-0 transition-colors">
+                                    class="hidden sm:flex w-9 h-9 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 items-center justify-center shrink-0 transition-colors">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
