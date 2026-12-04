@@ -199,27 +199,41 @@
                                 if (! $isFilled) {
                                     continue;
                                 }
-                                $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Sudah dipilih';
+                                $aktItem = ! empty($pekerjaan['aktivitas_id'])
+                                    ? collect($aktivitasList)->firstWhere('id', (int) $pekerjaan['aktivitas_id'])
+                                    : null;
+                                $aktName = $aktItem?->nama_aktivitas;
+                                $uraianText = trim((string) ($pekerjaan['uraian'] ?? ''));
                                 $jamRange = trim((string) ($pekerjaan['jam_mulai'] ?? '')) . ' - ' . trim((string) ($pekerjaan['jam_selesai'] ?? ''));
+                                $hasBukti = filled($pekerjaan['drive_link'] ?? null) || filled($pekerjaan['bukti_url'] ?? null);
                             @endphp
                             <div wire:key="pekerjaan-list-{{ $index }}"
                                 class="bg-white dark:bg-[#132338]/95 rounded-2xl p-3.5 shadow-xs border border-slate-200/85 dark:border-slate-700/75 flex items-center justify-between gap-3">
                                 <div @click="modalIndex = {{ $index }}; modalOpen = true"
-                                    class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                                    class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer">
                                     <span
-                                        class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-sky-600 text-white text-xs font-extrabold shrink-0">
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-sky-600 text-white text-xs font-extrabold shrink-0 mt-0.5">
                                         {{ $index + 1 }}
                                     </span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-xs font-extrabold text-slate-800 dark:text-white">Kegiatan {{ $index + 1 }}</span>
+                                    <div class="min-w-0 flex-1 space-y-0.5">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-xs font-extrabold text-slate-800 dark:text-white">
+                                                {{ $aktName ?: 'Kegiatan ' . ($index + 1) }}
+                                            </span>
                                             @if (trim($jamRange, ' -') !== '')
                                                 <span class="text-[11px] font-semibold text-sky-600 dark:text-cyan-400">{{ $jamRange }}</span>
                                             @endif
+                                            @if ($hasBukti)
+                                                <span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                                    Bukti
+                                                </span>
+                                            @endif
                                         </div>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                            {{ $summaryTitle }}
-                                        </p>
+                                        @if ($uraianText !== '')
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                                                {{ $uraianText }}
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
