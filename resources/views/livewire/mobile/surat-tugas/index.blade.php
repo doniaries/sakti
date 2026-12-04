@@ -309,8 +309,8 @@
             </x-mobile.rhoe-modal>
 
             {{-- Modal Preview PDF --}}
-            <div x-show="previewPdfUrl" x-cloak
-                class="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+            <div x-show="!!previewPdfUrl" x-cloak wire:ignore.self
+                class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
                 <div @click.outside="previewPdfUrl = null"
                     class="w-full max-w-3xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
                     <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
