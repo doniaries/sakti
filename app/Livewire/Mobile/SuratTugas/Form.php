@@ -167,6 +167,15 @@ class Form extends Component
         $this->redirectRoute('mobile.surat-tugas.index');
     }
 
+    public function removePersonil(int $id): void
+    {
+        $this->pegawai_ids = array_values(array_filter(
+            $this->pegawai_ids,
+            fn ($pid) => (int) $pid !== $id
+        ));
+        unset($this->peran_tugas[$id]);
+    }
+
     public function render(): View
     {
         $penanggungJawabs = User::query()

@@ -328,6 +328,10 @@
                                 <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
                                     placeholder="Tugas (mis. Videografer, Fotografer)..."
                                     class="flex-1 min-w-0 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-teal-500 outline-none">
+                                <button type="button" wire:click="removePersonil({{ $selectedTim->id }})" title="Hapus personil"
+                                    class="w-9 h-9 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 flex items-center justify-center shrink-0 transition-colors">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
                             </div>
                         @endforeach
                     </div>
