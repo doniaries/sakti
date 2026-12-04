@@ -68,12 +68,10 @@
                 style="background: {{ $pieBg }};"></div>
             <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                 @foreach ($segments as $seg)
-                    @if ($seg['count'] > 0)
-                        <span class="inline-flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full {{ $seg['color'] }}"></span>
-                            {{ $seg['label'] }} ({{ round(($seg['count'] / $chartTotal) * 100) }}%)
-                        </span>
-                    @endif
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full {{ $seg['color'] }}"></span>
+                        {{ $seg['label'] }} ({{ round(($seg['count'] / $chartTotal) * 100) }}%)
+                    </span>
                 @endforeach
             </div>
         </div>
