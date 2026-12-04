@@ -27,13 +27,13 @@
                 <th style="width: 4%;">No</th>
                 <th style="width: 26%;">Nama / NIP</th>
                 <th style="width: 18%;">Bidang</th>
-                <th>Hadir</th>
-                <th>Telat</th>
-                <th>Izin</th>
-                <th>Sakit</th>
-                <th>Cuti</th>
-                <th>DL</th>
-                <th>Alpa</th>
+                <th style="background-color: #ecfdf5; color: #047857;">Hadir</th>
+                <th style="background-color: #fffbeb; color: #b45309;">Telat</th>
+                <th style="background-color: #f0f9ff; color: #0369a1;">Izin</th>
+                <th style="background-color: #faf5ff; color: #7e22ce;">Sakit</th>
+                <th style="background-color: #f0fdfa; color: #0f766e;">Cuti</th>
+                <th style="background-color: #eef2ff; color: #4338ca;">DL</th>
+                <th style="background-color: #fff1f2; color: #be123c;">Alpa</th>
                 <th>% Hadir</th>
             </tr>
         </thead>
@@ -48,14 +48,14 @@
                         @endif
                     </td>
                     <td class="left">{{ $row['bidang'] }}</td>
-                    <td>{{ $row['hadir'] }}</td>
-                    <td>{{ $row['terlambat'] }}</td>
-                    <td>{{ $row['izin'] }}</td>
-                    <td>{{ $row['sakit'] }}</td>
-                    <td>{{ $row['cuti'] }}</td>
-                    <td>{{ $row['dinas_luar'] }}</td>
-                    <td>{{ $row['tidak_hadir'] }}</td>
-                    <td class="badge">{{ $row['persen'] }}%</td>
+                    <td style="font-weight: bold; color: {{ $row['hadir'] > 0 ? '#047857' : '#94a3b8' }};">{{ $row['hadir'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['terlambat'] > 0 ? '#b45309' : '#94a3b8' }};">{{ $row['terlambat'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['izin'] > 0 ? '#0369a1' : '#94a3b8' }};">{{ $row['izin'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['sakit'] > 0 ? '#7e22ce' : '#94a3b8' }};">{{ $row['sakit'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['cuti'] > 0 ? '#0f766e' : '#94a3b8' }};">{{ $row['cuti'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['dinas_luar'] > 0 ? '#4338ca' : '#94a3b8' }};">{{ $row['dinas_luar'] }}</td>
+                    <td style="font-weight: bold; color: {{ $row['tidak_hadir'] > 0 ? '#be123c' : '#94a3b8' }};">{{ $row['tidak_hadir'] }}</td>
+                    <td class="badge" style="color: {{ $row['persen'] >= 90 ? '#047857' : ($row['persen'] >= 75 ? '#b45309' : '#be123c') }};">{{ $row['persen'] }}%</td>
                 </tr>
             @empty
                 <tr>
