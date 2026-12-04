@@ -34,6 +34,10 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
 
     public function sendWebPush(string $title, string $body, string $url = '/mobile/dashboard'): void
     {
+        if (app()->environment('local', 'testing')) {
+            return;
+        }
+
         if (\App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi && ! $this->hasAnyRole(['super_admin', 'superadmin'])) {
             return;
         }
