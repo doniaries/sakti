@@ -12,6 +12,54 @@
     </x-mobile.page-header>
 
     <div class="p-4 space-y-3">
+        @if ($canCreate)
+            <div x-data="{
+                    draftKey: 'sakti_surat_tugas_draft_{{ auth()->id() }}',
+                    draft: null,
+                    init() {
+                        try {
+                            const raw = localStorage.getItem(this.draftKey);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed && (parsed.perihal_surat_undangan || parsed.tempat_acara || parsed.dasar_surat_undangan || (Array.isArray(parsed.pegawai_ids) && parsed.pegawai_ids.length))) {
+                                    this.draft = parsed;
+                                }
+                            }
+                        } catch (e) {}
+                    },
+                    removeDraft() {
+                        localStorage.removeItem(this.draftKey);
+                        this.draft = null;
+                    }
+                }"
+                x-show="draft" x-cloak
+                class="rounded-2xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3.5 shadow-xs space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                            Draft Belum Selesai
+                        </span>
+                        <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate"
+                            x-text="draft?.perihal_surat_undangan || 'Surat Tugas (Tanpa Judul)'"></div>
+                        <div class="text-xs text-zinc-600 dark:text-zinc-400 truncate mt-0.5"
+                            x-text="[draft?.tanggal_acara, draft?.jam_acara ? draft.jam_acara + ' WIB' : null, draft?.tempat_acara].filter(Boolean).join(' • ') || 'Ketuk Lanjutkan Edit untuk melengkapi isian'"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <a href="{{ route('mobile.surat-tugas.create') }}" wire:navigate.hover
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Lanjutkan Edit</span>
+                    </a>
+                    <button type="button" @click="removeDraft()"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Hapus Draft</span>
+                    </button>
+                </div>
+            </div>
+        @endif
+
         {{-- Ringkasan Penugasan Pribadi --}}
         <div class="grid grid-cols-2 gap-2.5">
             <div
