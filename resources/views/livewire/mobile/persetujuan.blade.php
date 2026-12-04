@@ -2,9 +2,10 @@
     {{-- Lightweight Auto-Dismiss Toast --}}
     <div x-data="{ show: false, title: '', message: '', type: 'success', timer: null }"
         @persetujuan-toast.window="
-            title = $event.detail.title || 'Berhasil';
-            message = $event.detail.message || '';
-            type = $event.detail.type || 'success';
+            const d = Array.isArray($event.detail) ? ($event.detail[0] || {}) : ($event.detail || {});
+            title = d.title || 'Berhasil';
+            message = d.message || '';
+            type = d.type || 'success';
             show = true;
             clearTimeout(timer);
             timer = setTimeout(() => show = false, 2500);
