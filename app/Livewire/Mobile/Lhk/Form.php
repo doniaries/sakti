@@ -36,6 +36,7 @@ class Form extends Component
     {
         return [
             'tanggal' => 'required|date',
+            'pekerjaans.*.aktivitas_id' => 'required|integer|exists:aktivitas,id',
             'pekerjaans.*.jam_mulai' => 'required',
             'pekerjaans.*.jam_selesai' => 'required',
             'pekerjaans.*.rencana_aksi_id' => 'nullable|integer|exists:rencana_aksis,id',
