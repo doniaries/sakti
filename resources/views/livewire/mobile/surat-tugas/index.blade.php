@@ -1,4 +1,4 @@
-<div class="pb-24" x-data="{ previewPdfUrl: null }">
+<div class="pb-24" x-data="{ previewPdfUrl: null, pdfLoading: false }">
     <x-mobile.page-header title="Surat Tugas" subtitle="Daftar Penugasan Tim Kreatif">
         @if ($canCreate)
             <x-slot:actions>
@@ -143,7 +143,7 @@
                             <span>Simpan PDF</span>
                         </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <button type="button" @click="previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', $surat) }}'"
+                        <button type="button" @click="pdfLoading = true; previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', $surat) }}'"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Preview PDF</span>
@@ -323,7 +323,13 @@
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
-                    <iframe :src="previewPdfUrl" class="w-full flex-1 bg-zinc-100 dark:bg-zinc-950" frameborder="0"></iframe>
+                    <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
+                        <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
+                            <i class="fa-solid fa-spinner fa-spin text-2xl text-teal-600"></i>
+                            <span class="text-xs font-semibold">Memuat preview PDF...</span>
+                        </div>
+                        <iframe :src="previewPdfUrl" @load="if (previewPdfUrl) pdfLoading = false" class="w-full h-full relative z-10" frameborder="0"></iframe>
+                    </div>
                 </div>
             </div>
         </div>
