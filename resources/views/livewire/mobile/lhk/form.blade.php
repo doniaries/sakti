@@ -325,34 +325,19 @@
                                     </a>
                                 </div>
                                 @php
-                                    $selectedRaId = $pekerjaan['rencana_aksi_id'] ?? null;
-                                    $selectedAktId = $pekerjaan['aktivitas_id'] ?? null;
-                                    $filteredAktivitas = collect($aktivitasList)->filter(function ($a) use (
-                                        $selectedRaId,
-                                        $selectedAktId,
-                                    ) {
-                                        if ($selectedAktId && (int) $a->id === (int) $selectedAktId) {
-                                            return true;
-                                        }
-                                        if (empty($selectedRaId)) {
-                                            return true;
-                                        }
+                                    $buildAktGroups = function ($items) {
+                                        return $items
+                                            ->groupBy(function ($a) {
+                                                if (is_null($a->user_id) && is_null($a->jabatan_id)) {
+                                                    return 'Umum (Semua Pegawai)';
+                                                }
+                                                if ($a->rencanaAksi?->sasaran_sub_kegiatan === 'Tugas Tambahan') {
+                                                    return 'Tim Kreatif';
+                                                }
 
-                                        return (int) $a->rencana_aksi_id === (int) $selectedRaId;
-                                    });
-                                    $aktGroups = $filteredAktivitas
-                                        ->groupBy(function ($a) {
-                                            if (is_null($a->user_id) && is_null($a->jabatan_id)) {
-                                                return 'Umum (Semua Pegawai)';
-                                            }
-                                            if ($a->rencanaAksi?->sasaran_sub_kegiatan === 'Tugas Tambahan') {
-                                                return 'Tim Kreatif';
-                                            }
-
-                                            return $a->bidang?->nama ?: 'Aktivitas Pegawai';
-                                        })
-                                        ->map(
-                                            fn($aktItems, $aktGroup) => [
+                                                return $a->bidang?->nama ?: 'Aktivitas Pegawai';
+                                            })
+                                            ->map(fn($aktItems, $aktGroup) => [
                                                 'label' => $aktGroup,
                                                 'options' => $aktItems
                                                     ->map(function ($a) {
@@ -372,35 +357,40 @@
                                                     })
                                                     ->values()
                                                     ->all(),
-                                            ],
-                                        )
-                                        ->sortBy(function ($group) {
-                                            $label = mb_strtolower((string) ($group['label'] ?? ''));
-                                            if ($label === 'umum') {
-                                                return 0;
-                                            }
-                                            if (str_contains($label, 'tugas tambahan') || str_contains($label, 'tim')) {
-                                                return 1;
-                                            }
-                                            return 2;
-                                        })
-                                        ->sortBy(function ($group) {
-                                            $label = mb_strtolower((string) ($group['label'] ?? ''));
-                                            if (str_contains($label, 'umum')) {
-                                                return 0;
-                                            }
-                                            if (str_contains($label, 'tim')) {
-                                                return 1;
-                                            }
-                                            return 2;
-                                        })
-                                        ->values()
-                                        ->all();
+                                            ])
+                                            ->values()
+                                            ->all();
+                                    };
+
+                                    $aktAll = collect($aktivitasList);
+                                    $aktGroupsUmum = $buildAktGroups(
+                                        $aktAll->filter(fn($a) => is_null($a->rencana_aksi_id) || mb_strtolower((string) $a->rencanaAksi?->sasaran_sub_kegiatan) === 'umum')
+                                    );
+                                    $aktGroupsTambahan = $buildAktGroups(
+                                        $aktAll->filter(fn($a) => $a->rencanaAksi?->sasaran_sub_kegiatan === 'Tugas Tambahan')
+                                    );
+                                    $aktGroupsKegiatan = $buildAktGroups(
+                                        $aktAll->filter(fn($a) => ! is_null($a->rencana_aksi_id) && mb_strtolower((string) $a->rencanaAksi?->sasaran_sub_kegiatan) !== 'umum' && $a->rencanaAksi?->sasaran_sub_kegiatan !== 'Tugas Tambahan')
+                                    );
                                 @endphp
-                                <x-mobile.select :wire-model="'pekerjaans.' . $index . '.aktivitas_id'" :value="$pekerjaan['aktivitas_id'] ?? ''"
-                                    placeholder="- Pilih Aktivitas (Jam Terisi Otomatis) -"
-                                    empty-label="- Pilih Aktivitas (Jam Terisi Otomatis) -"
-                                    search-placeholder="Cari aktivitas..." :groups="$aktGroups" />
+                                <div x-show="raKategori === 'umum'">
+                                    <x-mobile.select :wire-model="'pekerjaans.' . $index . '.aktivitas_id'" :value="$pekerjaan['aktivitas_id'] ?? ''"
+                                        placeholder="- Pilih Aktivitas Umum -"
+                                        empty-label="- Pilih Aktivitas Umum -"
+                                        search-placeholder="Cari aktivitas umum..." :groups="$aktGroupsUmum" />
+                                </div>
+                                <div x-show="raKategori === 'kegiatan'" x-cloak>
+                                    <x-mobile.select :wire-model="'pekerjaans.' . $index . '.aktivitas_id'" :value="$pekerjaan['aktivitas_id'] ?? ''"
+                                        placeholder="- Pilih Aktivitas Sesuai Kegiatan -"
+                                        empty-label="- Pilih Aktivitas Sesuai Kegiatan -"
+                                        search-placeholder="Cari aktivitas kegiatan..." :groups="$aktGroupsKegiatan" />
+                                </div>
+                                <div x-show="raKategori === 'tambahan'" x-cloak>
+                                    <x-mobile.select :wire-model="'pekerjaans.' . $index . '.aktivitas_id'" :value="$pekerjaan['aktivitas_id'] ?? ''"
+                                        placeholder="- Pilih Aktivitas Tugas Tambahan -"
+                                        empty-label="- Pilih Aktivitas Tugas Tambahan -"
+                                        search-placeholder="Cari aktivitas tugas tambahan..." :groups="$aktGroupsTambahan" />
+                                </div>
                             </div>
 
                             <!-- Jam Mulai, Jam Selesai, Lama -->
