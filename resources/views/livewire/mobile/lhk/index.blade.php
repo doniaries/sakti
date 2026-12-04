@@ -92,17 +92,33 @@
 
                     <div
                         class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-700/60 gap-2">
-                        <div
-                            class="flex items-center text-xs font-semibold {{ $item['sudah_ada_lhk'] ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' }}">
-                            <i class="fa-solid fa-briefcase mr-1.5 text-[13px]"></i>
-                            <span>{{ $item['jumlah_kegiatan'] }} Kegiatan</span>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+                            @if ($item['lhk_status'] === 'lengkap')
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                                    <i class="fa-solid fa-circle-check text-[11px]"></i>
+                                    Lengkap ({{ str_replace('.', ',', (string) $item['total_jam']) }} jam)
+                                </span>
+                            @elseif ($item['lhk_status'] === 'belum_selesai')
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                                    <i class="fa-solid fa-clock text-[11px]"></i>
+                                    Belum Selesai ({{ str_replace('.', ',', (string) $item['total_jam']) }} / 7,5 jam)
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+                                    <i class="fa-solid fa-circle-exclamation text-[11px]"></i>
+                                    Belum Diisi
+                                </span>
+                            @endif
+                            <span class="text-slate-500 dark:text-slate-400 text-[11px]">
+                                &bull; {{ $item['jumlah_kegiatan'] }} Kegiatan
+                            </span>
                         </div>
 
                         <a href="{{ route('mobile.lhk.create', ['tanggal' => $item['tanggal']]) }}" wire:navigate
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 shadow-xs {{ $item['sudah_ada_lhk'] ? 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30' : 'bg-[#1B6CA8] hover:bg-[#155685] text-white shadow-[#1B6CA8]/25' }}">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 shadow-xs shrink-0 {{ $item['lhk_status'] === 'lengkap' ? 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30' : ($item['lhk_status'] === 'belum_selesai' ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/25' : 'bg-[#1B6CA8] hover:bg-[#155685] text-white shadow-[#1B6CA8]/25') }}">
                             <i
-                                class="fa-solid {{ $item['sudah_ada_lhk'] ? 'fa-pen-to-square' : 'fa-plus' }} text-[13px]"></i>
-                            <span>{{ $item['sudah_ada_lhk'] ? 'Edit LHK' : 'Buat LHK' }}</span>
+                                class="fa-solid {{ $item['lhk_status'] === 'lengkap' ? 'fa-pen-to-square' : ($item['lhk_status'] === 'belum_selesai' ? 'fa-play' : 'fa-plus') }} text-[13px]"></i>
+                            <span>{{ $item['lhk_status'] === 'lengkap' ? 'Edit LHK' : ($item['lhk_status'] === 'belum_selesai' ? 'Lanjutkan' : 'Buat LHK') }}</span>
                         </a>
                     </div>
                 </div>

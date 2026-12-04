@@ -60,6 +60,12 @@ class Index extends Component
             $jamMasuk = $absen?->jam_masuk ?? $lhk?->jam_masuk;
             $jamPulang = $absen?->jam_pulang ?? $lhk?->jam_pulang;
             $jumlahKegiatan = $lhk ? $lhk->pekerjaans->count() : 0;
+            $totalJam = $lhk ? (float) $lhk->pekerjaans->sum('durasi_jam') : 0.0;
+            $lhkStatus = match (true) {
+                $jumlahKegiatan === 0 => 'belum_diisi',
+                $totalJam < 7.5 => 'belum_selesai',
+                default => 'lengkap',
+            };
 
             return [
                 'tanggal' => $tgl,
@@ -67,6 +73,8 @@ class Index extends Component
                 'jam_masuk' => $jamMasuk ? substr((string) $jamMasuk, 0, 5) : null,
                 'jam_pulang' => $jamPulang ? substr((string) $jamPulang, 0, 5) : null,
                 'jumlah_kegiatan' => $jumlahKegiatan,
+                'total_jam' => round($totalJam, 1),
+                'lhk_status' => $lhkStatus,
                 'sudah_ada_lhk' => $lhk !== null && $jumlahKegiatan > 0,
             ];
         });
