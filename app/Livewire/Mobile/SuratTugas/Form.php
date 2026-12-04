@@ -39,6 +39,8 @@ class Form extends Component
     /** @var array<int, int|string> */
     public array $pegawai_ids = [];
     public array $peran_tugas = [];
+
+    public array $alat_digunakan = [];
     public string $keterangan = '';
 
     public function mount(?SuratTugas $suratTugas = null): void
@@ -71,6 +73,7 @@ class Form extends Component
             $this->penandatangan_id = $suratTugas->penandatangan_id ? (int) $suratTugas->penandatangan_id : null;
             $this->pegawai_ids = $suratTugas->pegawais()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
             $this->peran_tugas = $suratTugas->pegawais->pluck('pivot.peran_tugas', 'id')->map(fn ($v) => (string) ($v ?? ''))->all();
+            $this->alat_digunakan = $suratTugas->pegawais->pluck('pivot.alat_digunakan', 'id')->map(fn ($v) => (string) ($v ?? ''))->all();
             $this->keterangan = (string) ($suratTugas->keterangan ?? '');
             return;
         }
@@ -138,7 +141,11 @@ class Form extends Component
             $syncData = [];
             foreach ($validated['pegawai_ids'] ?? [] as $uid) {
                 $peran = trim((string) ($this->peran_tugas[$uid] ?? ''));
-                $syncData[(int) $uid] = ['peran_tugas' => $peran !== '' ? $peran : null];
+                $alat = trim((string) ($this->alat_digunakan[$uid] ?? ''));
+                $syncData[(int) $uid] = [
+                    'peran_tugas' => $peran !== '' ? $peran : null,
+                    'alat_digunakan' => $alat !== '' ? $alat : null,
+                ];
             }
             $suratTugas->pegawais()->sync($syncData);
             session()->flash('notify', [
@@ -178,6 +185,7 @@ class Form extends Component
             fn ($pid) => (int) $pid !== $id
         ));
         unset($this->peran_tugas[$id]);
+        unset($this->alat_digunakan[$id]);
     }
 
     public function render(): View

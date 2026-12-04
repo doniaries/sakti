@@ -381,9 +381,10 @@
             <thead>
                 <tr>
                     <th style="width: 6%;">No.</th>
-                    <th style="width: 30%;">Nama / NIP</th>
-                    <th style="width: 24%;">Pangkat / Golongan</th>
-                    <th style="width: 40%;">Tugas</th>
+                    <th style="width: 28%;">Nama / NIP</th>
+                    <th style="width: 22%;">Pangkat / Golongan</th>
+                    <th style="width: 24%;">Tugas</th>
+                    <th style="width: 20%;">Alat</th>
                 </tr>
             </thead>
             <tbody>
@@ -398,6 +399,7 @@
                         </td>
                         <td>{{ $pegawai->pangkat_golongan?->getLabel() ?? '-' }}</td>
                         <td>{{ $pegawai->pivot?->peran_tugas ?: '-' }}</td>
+                        <td>{{ $pegawai->pivot?->alat_digunakan ?: '-' }}</td>
                     </tr>
                 @endforeach
             </tbody>

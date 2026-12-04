@@ -88,6 +88,7 @@ class SuratTugas extends Model
         return $this->belongsToMany(User::class, 'surat_tugas_user')
             ->withPivot([
                 'peran_tugas',
+                'alat_digunakan',
                 'dibaca_at',
                 'status_kehadiran',
                 'catatan_kehadiran',
