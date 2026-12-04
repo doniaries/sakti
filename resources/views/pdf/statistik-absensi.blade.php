@@ -27,6 +27,7 @@
                 <th style="width: 4%;">No</th>
                 <th style="width: 26%;">Nama / NIP</th>
                 <th style="width: 18%;">Bidang</th>
+                <th style="background-color: #f8fafc; color: #334155;">Hari Kerja</th>
                 <th style="background-color: #ecfdf5; color: #047857;">Hadir</th>
                 <th style="background-color: #fffbeb; color: #b45309;">Telat</th>
                 <th style="background-color: #f0f9ff; color: #0369a1;">Izin</th>
@@ -48,6 +49,7 @@
                         @endif
                     </td>
                     <td class="left">{{ $row['bidang'] }}</td>
+                    <td style="font-weight: bold; color: #334155;">{{ $hariKerja ?? '-' }}</td>
                     <td style="font-weight: bold; color: {{ $row['hadir'] > 0 ? '#047857' : '#94a3b8' }};">{{ $row['hadir'] }}</td>
                     <td style="font-weight: bold; color: {{ $row['terlambat'] > 0 ? '#b45309' : '#94a3b8' }};">{{ $row['terlambat'] }}</td>
                     <td style="font-weight: bold; color: {{ $row['izin'] > 0 ? '#0369a1' : '#94a3b8' }};">{{ $row['izin'] }}</td>

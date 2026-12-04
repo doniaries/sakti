@@ -99,6 +99,7 @@ Route::prefix('mobile')->group(function () {
 
             $viewData = [
                 'rows' => $data['rows'],
+                'hariKerja' => $data['hariKerja'],
                 'instansi' => \App\Models\Instansi::first(),
                 'periodeLabel' => $periodeLabel,
             ];

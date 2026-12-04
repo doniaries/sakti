@@ -185,6 +185,7 @@ class StatistikAbsensi extends Component
         return view('livewire.mobile.statistik-absensi', [
             'rows' => $rows,
             'summary' => $summary,
+            'hariKerja' => $hariKerja,
             'bidangs' => $bidangs,
             'pegawaiOptions' => $allPegawaiOptions,
             'isAllAccess' => $isAllAccess,

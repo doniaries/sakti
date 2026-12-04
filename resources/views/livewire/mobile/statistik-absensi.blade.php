@@ -111,9 +111,15 @@
                 <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Cakupan Data</div>
                 <div class="text-sm font-extrabold text-zinc-900 dark:text-white truncate">{{ $filterLabel }}</div>
             </div>
-            <div class="shrink-0 text-right">
-                <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Jumlah Pegawai</div>
-                <div class="text-base font-extrabold text-teal-600 dark:text-teal-400">{{ $summary['pegawai'] }} <span class="text-xs font-semibold text-zinc-500">org</span></div>
+            <div class="flex items-center gap-4 shrink-0 text-right">
+                <div>
+                    <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Hari Kerja</div>
+                    <div class="text-base font-extrabold text-zinc-800 dark:text-zinc-100">{{ $hariKerja }} <span class="text-xs font-semibold text-zinc-500">hr</span></div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Jumlah Pegawai</div>
+                    <div class="text-base font-extrabold text-teal-600 dark:text-teal-400">{{ $summary['pegawai'] }} <span class="text-xs font-semibold text-zinc-500">org</span></div>
+                </div>
             </div>
         </div>
 
