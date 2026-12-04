@@ -31,34 +31,6 @@
             </div>
 
             @if ($isPimpinan)
-                <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
-                    <div>
-                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
-                        <select wire:model.live="sortBy"
-                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
-                            <option value="terlambat">Sering Terlambat</option>
-                            <option value="tidak_hadir">Sering Tidak Hadir</option>
-                            <option value="izin">Sering Izin</option>
-                            <option value="sakit">Sering Sakit</option>
-                            <option value="cuti">Sering Cuti</option>
-                            <option value="dinas_luar">Sering Dinas Luar</option>
-                            <option value="hadir">Kehadiran Tertinggi</option>
-                        </select>
-                    </div>
-                    @if ($isAllAccess && ! $selectedUserId)
-                        <div>
-                            <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
-                            <select wire:model.live="bidangId"
-                                class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
-                                <option value="">Semua Bidang</option>
-                                @foreach ($bidangs as $b)
-                                    <option value="{{ $b->id }}">{{ $b->nama }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
-                </div>
-
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
                     <select wire:model.live="selectedUserId"
@@ -69,6 +41,36 @@
                         @endforeach
                     </select>
                 </div>
+
+                @if (! $selectedUserId)
+                    <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
+                            <select wire:model.live="sortBy"
+                                class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                                <option value="terlambat">Sering Terlambat</option>
+                                <option value="tidak_hadir">Sering Tidak Hadir</option>
+                                <option value="izin">Sering Izin</option>
+                                <option value="sakit">Sering Sakit</option>
+                                <option value="cuti">Sering Cuti</option>
+                                <option value="dinas_luar">Sering Dinas Luar</option>
+                                <option value="hadir">Kehadiran Tertinggi</option>
+                            </select>
+                        </div>
+                        @if ($isAllAccess)
+                            <div>
+                                <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
+                                <select wire:model.live="bidangId"
+                                    class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                                    <option value="">Semua Bidang</option>
+                                    @foreach ($bidangs as $b)
+                                        <option value="{{ $b->id }}">{{ $b->nama }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                    </div>
+                @endif
             @endif
 
             @php
