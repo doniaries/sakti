@@ -304,6 +304,8 @@
                     </div>
                 </div>
             </x-mobile.rhoe-modal>
+        </div>
+    @endif
 
             {{-- Modal Preview PDF --}}
             <div x-data="{ previewPdfUrl: null, pdfLoading: false }"
@@ -331,6 +333,5 @@
                     </div>
                 </div>
             </div>
-        </div>
-    @endif
+</div>
 </div>
