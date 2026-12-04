@@ -433,7 +433,7 @@ class Form extends Component
         $user = Auth::user();
         $rencanaAksiOptions = RencanaAksi::untukUser($user)
             ->get()
-            ->groupBy(fn (RencanaAksi $ra): string => $ra->sasaran_sub_kegiatan ?: 'Umum');
+            ->groupBy(fn(RencanaAksi $ra): string => $ra->sasaran_sub_kegiatan ?: 'Umum');
 
         $isHariLibur = $this->tanggal ? HariLibur::isHariLibur($this->tanggal) : false;
         $infoLibur = $this->tanggal ? HariLibur::getLibur($this->tanggal) : null;
