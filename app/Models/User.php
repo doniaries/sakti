@@ -392,6 +392,58 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return max(0, $this->total_kuota_cuti - $this->cuti_terpakai);
     }
 
+    public function isPa(): bool
+    {
+        return strtoupper((string) $this->anggaran_role) === 'PA';
+    }
+
+    public function isPpk(): bool
+    {
+        return strtoupper((string) $this->anggaran_role) === 'PPK';
+    }
+
+    public function isBendahara(): bool
+    {
+        return strtoupper((string) $this->anggaran_role) === 'BENDAHARA';
+    }
+
+    public function getRencanaAksiLevel(): string
+    {
+        $jabatanId = (int) $this->jabatan_id;
+
+        if (in_array($jabatanId, [7, 8, 9, 10, 24], true)) {
+            return 'kabid';
+        }
+
+        if ($jabatanId === 11) {
+            return 'kasubbag';
+        }
+
+        if (in_array($jabatanId, [1, 2, 3, 4, 5, 6, 14, 18, 22, 23], true)) {
+            return 'jf';
+        }
+
+        return 'staf';
+    }
+
+    /**
+     * @return array<int, User>
+     */
+    public function getApprovalChain(): array
+    {
+        $chain = [];
+        $visited = [$this->id => true];
+        $current = $this->atasan;
+
+        while ($current && ! isset($visited[$current->id])) {
+            $chain[] = $current;
+            $visited[$current->id] = true;
+            $current = $current->atasan;
+        }
+
+        return $chain;
+    }
+
     /**
      * Scope untuk mengecualikan akun murni IT/SuperAdmin & Admin Sistem (yang bukan pegawai dinas).
      * Pegawai definitif yang juga memegang role manajerial tetap disertakan sebagai pegawai.

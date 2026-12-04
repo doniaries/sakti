@@ -6,9 +6,39 @@ namespace App\Observers;
 
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Spatie\Permission\Models\Role;
 
 class UserObserver
 {
+    public function saved(User $user): void
+    {
+        $anggaranMap = [
+            'PA' => 'pa',
+            'PPK' => 'ppk',
+            'PPTK' => 'pptk',
+            'BENDAHARA' => 'bendahara',
+        ];
+
+        $targetAnggaranRole = $anggaranMap[strtoupper((string) $user->anggaran_role)] ?? null;
+
+        foreach ($anggaranMap as $roleName) {
+            if ($roleName === $targetAnggaranRole) {
+                if (! $user->hasRole($roleName) && Role::where('name', $roleName)->exists()) {
+                    $user->assignRole($roleName);
+                }
+            } elseif ($user->hasRole($roleName)) {
+                $user->removeRole($roleName);
+            }
+        }
+
+        if ($user->is_pengelola_aset) {
+            if (! $user->hasRole('pengelola_aset') && Role::where('name', 'pengelola_aset')->exists()) {
+                $user->assignRole('pengelola_aset');
+            }
+        } elseif ($user->hasRole('pengelola_aset')) {
+            $user->removeRole('pengelola_aset');
+        }
+    }
     public function created(User $user): void
     {
         ActivityLogger::log(

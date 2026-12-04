@@ -168,4 +168,14 @@ class Aktivitas extends Model
 
         return $parsed;
     }
+
+    public function scopeBank($query)
+    {
+        return $query->whereNull('user_id');
+    }
+
+    public function scopePersonal($query)
+    {
+        return $query->whereNotNull('user_id');
+    }
 }

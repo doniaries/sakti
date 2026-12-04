@@ -6,6 +6,7 @@ Dokumentasi proyek **SAKTI (Sistem Administrasi Kinerja Terintegrasi)** tersusun
 2. [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — Standar UI, palet warna resmi Filament, badge, Mobile PWA, dan format PDF.
 3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Stack teknologi, struktur folder, dan alur data sistem.
 4. [docs/AGENTS.md](docs/AGENTS.md) — SOP lengkap aturan koding AI Agent.
+5. [docs/ROLE_JABATAN_GUIDE.md](docs/ROLE_JABATAN_GUIDE.md) — Panduan resmi Role, Jabatan, Bidang, `anggaran_role`, dan Pembagian Tugas.
 
 ---
 
