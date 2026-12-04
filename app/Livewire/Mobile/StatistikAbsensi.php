@@ -118,6 +118,9 @@ class StatistikAbsensi extends Component
         $rows = match ($this->sortBy) {
             'tidak_hadir' => $rows->sortByDesc('tidak_hadir')->values(),
             'izin' => $rows->sortByDesc('izin')->values(),
+            'sakit' => $rows->sortByDesc('sakit')->values(),
+            'cuti' => $rows->sortByDesc('cuti')->values(),
+            'dinas_luar' => $rows->sortByDesc('dinas_luar')->values(),
             'hadir' => $rows->sortByDesc('persen')->values(),
             default => $rows->sortByDesc('terlambat')->values(),
         };
