@@ -169,11 +169,16 @@
                         <tr>
                             <td>2.</td>
                             <td>
-                                Surat Undangan
-                                @if (filled($surat->asal_surat_undangan)) dari {{ $surat->asal_surat_undangan }}@endif
-                                @if (filled($surat->dasar_surat_undangan)) Nomor {{ $surat->dasar_surat_undangan }}@endif
-                                @if (filled($surat->tanggal_surat_undangan)) tanggal {{ $surat->tanggal_surat_undangan->translatedFormat('d F Y') }}@endif
-                                @if (filled($surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan)) perihal {{ $surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan }}@endif.
+                                @if (blank($surat->asal_surat_undangan) && blank($surat->tanggal_surat_undangan))
+                                    {{ $surat->dasar_surat_undangan }}
+                                    @if (filled($surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan)) perihal {{ $surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan }}@endif.
+                                @else
+                                    Surat Undangan
+                                    @if (filled($surat->asal_surat_undangan)) dari {{ $surat->asal_surat_undangan }}@endif
+                                    @if (filled($surat->dasar_surat_undangan)) Nomor {{ $surat->dasar_surat_undangan }}@endif
+                                    @if (filled($surat->tanggal_surat_undangan)) tanggal {{ $surat->tanggal_surat_undangan->translatedFormat('d F Y') }}@endif
+                                    @if (filled($surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan)) perihal {{ $surat->perihal_surat_undangan ?: $surat->ringkasan_isi_undangan }}@endif.
+                                @endif
                             </td>
                         </tr>
                     </table>
@@ -378,7 +383,7 @@
                     <th style="width: 6%;">No.</th>
                     <th style="width: 30%;">Nama / NIP</th>
                     <th style="width: 24%;">Pangkat / Golongan</th>
-                    <th style="width: 40%;">Jabatan</th>
+                    <th style="width: 40%;">Tugas</th>
                 </tr>
             </thead>
             <tbody>
@@ -387,15 +392,12 @@
                         <td style="text-align: center;">{{ $index + 1 }}.</td>
                         <td>
                             <strong>{{ $pegawai->name }}</strong>
-                            @if ($pegawai->pivot?->peran_tugas)
-                                <span style="font-size: 8.5pt;">({{ $pegawai->pivot->peran_tugas }})</span>
-                            @endif
                             @if ($pegawai->nip)
                                 <br><span style="font-size: 8.5pt;">NIP. {{ $pegawai->nip }}</span>
                             @endif
                         </td>
                         <td>{{ $pegawai->pangkat_golongan?->getLabel() ?? '-' }}</td>
-                        <td>{{ $pegawai->jabatan_tim_kreatif?->getLabel() ?? '-' }}</td>
+                        <td>{{ $pegawai->pivot?->peran_tugas ?: '-' }}</td>
                     </tr>
                 @endforeach
             </tbody>

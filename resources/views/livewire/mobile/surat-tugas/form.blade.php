@@ -198,8 +198,10 @@
             </div>
 
             @if ($jenis_dasar === 'lisan')
-                <div class="rounded-xl bg-teal-50/70 dark:bg-teal-500/10 border border-teal-200/70 dark:border-teal-800/50 px-3.5 py-2.5 text-xs text-teal-800 dark:text-teal-200">
-                    <i class="fa-solid fa-circle-info mr-1"></i> Dasar surat akan dicatat sebagai <strong>Perintah Lisan Pimpinan</strong>.
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Dasar Lisan / Manual (Opsional)</label>
+                    <input type="text" wire:model="dasar_surat_undangan" placeholder="Perintah Lisan Pimpinan (atau ketik manual, mis. Hasil Rapat...)"
+                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
                 </div>
             @else
                 <div class="space-y-4">
@@ -370,12 +372,7 @@
 
             <div x-data="{
                 isiTemplateSop() {
-                    const tpl = [
-                        '1. Personil yang ditunjuk wajib mempersiapkan perlengkapan liputan (menggunakan HP pribadi atau peralatan kantor yang tersedia) sebelum kegiatan dimulai.',
-                        '2. Pastikan kondisi baterai, memori penyimpanan, dan kelengkapan alat dalam keadaan siap pakai.',
-                        '3. Hadir tepat waktu di lokasi kegiatan sesuai jadwal yang telah ditetapkan.',
-                        '4. Segera unggah seluruh hasil dokumentasi (foto/video) setelah kegiatan selesai ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).'
-                    ].join('\n');
+                    const tpl = 'Gunakan HP pribadi atau peralatan kantor yang siap pakai, hadir tepat waktu, dan segera unggah hasil dokumentasi ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).';
                     const current = ($wire.keterangan || '').trim();
                     $wire.set('keterangan', current ? current + '\n\n' + tpl : tpl);
                 }

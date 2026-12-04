@@ -110,7 +110,7 @@ class Form extends Component
 
         $payload = [
             'dasar_surat_undangan' => $this->jenis_dasar === 'lisan'
-                ? 'Perintah Lisan Pimpinan'
+                ? (filled($validated['dasar_surat_undangan']) ? $validated['dasar_surat_undangan'] : 'Perintah Lisan Pimpinan')
                 : ($validated['dasar_surat_undangan'] ?: null),
             'asal_surat_undangan' => $this->jenis_dasar === 'ada_surat' ? ($validated['asal_surat_undangan'] ?: null) : null,
             'perihal_surat_undangan' => $validated['perihal_surat_undangan'],
