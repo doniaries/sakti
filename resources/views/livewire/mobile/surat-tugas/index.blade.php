@@ -98,7 +98,7 @@
         @endif
 
         @forelse ($suratTugasList as $surat)
-            <div wire:key="surat-tugas-{{ $surat->id }}"
+            <div wire:key="surat-tugas-{{ $surat->id }}" wire:click="showDetail({{ $surat->id }})"
                 class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-2.5 shadow-xs cursor-pointer active:scale-[0.99] transition">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">

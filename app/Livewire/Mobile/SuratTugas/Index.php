@@ -88,7 +88,7 @@ class Index extends Component
 
         $query = SuratTugas::query()
             ->with(['pegawais:id,name'])
-            ->latest('tanggal_mulai');
+            ->latest('id');
 
         if (! $user->canManageSuratTugas()) {
             $query->where(function ($q) use ($user): void {
