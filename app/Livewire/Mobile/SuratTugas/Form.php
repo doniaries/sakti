@@ -191,11 +191,19 @@ class Form extends Component
         ));
 
         $timKreatif = User::query()
-            ->whereNotNull('jabatan_tim_kreatif')
-            ->where('jabatan_tim_kreatif', '!=', '')
-            ->whereNotIn('jabatan_tim_kreatif', ['pembina', 'pengarah', 'penanggung_jawab'])
-            ->orderBy('id')
-            ->get(['id', 'name', 'jabatan_tim_kreatif']);
+            ->bukanSuperAdmin()
+            ->with('bidang:id,nama')
+            ->where('aktif', true)
+            ->where(fn ($q) => $q->whereNull('eselon')->orWhereNotIn('eselon', [
+                Eselon::II_A->value,
+                Eselon::II_B->value,
+                Eselon::III_A->value,
+                Eselon::III_B->value,
+                Eselon::IV_A->value,
+                Eselon::IV_B->value,
+            ]))
+            ->orderBy('name')
+            ->get(['id', 'name', 'jabatan_tim_kreatif', 'bidang_id']);
 
         $jamOptions = [
             '07:30', '08:00', '08:30', '09:00', '09:30',

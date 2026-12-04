@@ -54,31 +54,11 @@
                 </div>
             </div>
 
-            <div x-data="{ open: false }" @click.outside="open = false" class="relative">
+            <div>
                 <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Jam Acara</label>
-                <button type="button" @click="open = !open"
-                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 text-sm flex items-center justify-between text-left transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20">
-                    <span class="{{ $jam_acara ? 'text-zinc-900 dark:text-zinc-100 font-medium' : 'text-zinc-400' }}">
-                        {{ $jam_acara ? $jam_acara . ' WIB' : 'Pilih jam...' }}
-                    </span>
-                    <i class="fa-regular fa-clock text-sky-500 text-sm"></i>
-                </button>
-                <div x-show="open" x-transition.opacity.duration.150ms style="display: none;"
-                    class="absolute left-0 right-0 z-30 mt-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2.5 shadow-xl">
-                    <div class="grid grid-cols-4 gap-1.5">
-                        @foreach ($jamOptions as $jam)
-                            <button type="button" wire:click="$set('jam_acara', '{{ $jam }}')" @click="open = false"
-                                class="py-2 px-1 rounded-lg text-xs font-semibold transition-colors {{ $jam_acara === $jam ? 'bg-teal-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-teal-50 dark:hover:bg-teal-500/20' }}">
-                                {{ $jam }}
-                            </button>
-                        @endforeach
-                    </div>
-                    @if ($jam_acara)
-                        <button type="button" wire:click="$set('jam_acara', '')" @click="open = false"
-                            class="mt-2 w-full py-1.5 rounded-lg text-[13px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">
-                            Hapus Pilihan Jam
-                        </button>
-                    @endif
+                <div class="relative flex items-center">
+                    <input type="time" wire:model="jam_acara"
+                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
                 </div>
                 @error('jam_acara') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
@@ -246,13 +226,22 @@
                         class="w-full h-9 mb-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
                     <div class="max-h-48 overflow-y-auto space-y-1">
                         @forelse ($timKreatif as $anggota)
-                            <label x-show="!q || '{{ strtolower($anggota->name . ' ' . ($anggota->jabatan_tim_kreatif?->value ?? '')) }}'.includes(q.toLowerCase())"
+                            @php
+                                $timLabel = $anggota->jabatan_tim_kreatif?->getLabel() ?? $anggota->jabatan_tim_kreatif?->value;
+                                $bidangNama = $anggota->bidang?->nama;
+                                $ketParts = array_filter([
+                                    $timLabel ? 'Tim Kreatif: ' . $timLabel : null,
+                                    $bidangNama ? 'Bidang: ' . $bidangNama : null,
+                                ]);
+                                $ketText = ! empty($ketParts) ? implode(' • ', $ketParts) : 'Pegawai';
+                            @endphp
+                            <label x-show="!q || '{{ strtolower($anggota->name . ' ' . $ketText) }}'.includes(q.toLowerCase())"
                                 class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer">
                                 <input type="checkbox" wire:model.live="pegawai_ids" value="{{ $anggota->id }}"
                                     class="rounded border-zinc-300 text-teal-600 focus:ring-teal-500">
                                 <div class="min-w-0">
                                     <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">{{ $anggota->name }}</div>
-                                    <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $anggota->jabatan_tim_kreatif?->value }}</div>
+                                    <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $ketText }}</div>
                                 </div>
                             </label>
                         @empty
