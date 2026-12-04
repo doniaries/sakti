@@ -135,8 +135,9 @@ class GoogleDriveEvidenceService
             ]);
 
         if (! $createRes->successful() || blank($createRes->json('id'))) {
-            Log::warning('Google Drive folder creation failed', ['body' => $createRes->body()]);
-            throw new RuntimeException("Gagal membuat folder {$folderName} di Google Drive.");
+            $apiError = $createRes->json('error.message') ?: ('HTTP ' . $createRes->status());
+            Log::warning('Google Drive folder creation failed', ['status' => $createRes->status(), 'body' => $createRes->body()]);
+            throw new RuntimeException("Gagal membuat folder {$folderName} di Google Drive ({$apiError}). Silakan klik 'Ganti akun Drive' untuk hubungkan ulang.");
         }
 
         $folderId = (string) $createRes->json('id');
