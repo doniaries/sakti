@@ -180,11 +180,18 @@
                 </div>
             @else
                 <div x-data="{ modalOpen: false, modalIndex: 0 }">
-                    {{-- Compact List of Kegiatan --}}
+                    {{-- Compact List of Kegiatan (hanya tampilkan yang sudah diisi) --}}
+                    @php
+                        $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));
+                    @endphp
                     <div class="space-y-2.5">
                         @foreach ($pekerjaans as $index => $pekerjaan)
                             @php
-                                $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Belum ada uraian hasil pekerjaan';
+                                $isFilled = filled($pekerjaan['uraian'] ?? null) || filled($pekerjaan['aktivitas_id'] ?? null) || filled($pekerjaan['rencana_aksi_id'] ?? null);
+                                if (! $isFilled) {
+                                    continue;
+                                }
+                                $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Sudah dipilih';
                                 $jamRange = trim((string) ($pekerjaan['jam_mulai'] ?? '')) . ' - ' . trim((string) ($pekerjaan['jam_selesai'] ?? ''));
                             @endphp
                             <div wire:key="pekerjaan-list-{{ $index }}"
@@ -554,11 +561,18 @@
                         </div>
                     </div>
 
-                    <button type="button" @click="modalIndex = {{ count($pekerjaans) }}; modalOpen = true" wire:click="addPekerjaan" wire:loading.attr="disabled"
-                    wire:target="addPekerjaan"
-                    class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan Lain
-                </button>
+                    @if ($hasAnyFilled)
+                        <button type="button" @click="modalIndex = {{ count($pekerjaans) }}; modalOpen = true" wire:click="addPekerjaan" wire:loading.attr="disabled"
+                            wire:target="addPekerjaan"
+                            class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan Lain
+                        </button>
+                    @else
+                        <button type="button" @click="modalIndex = 0; modalOpen = true"
+                            class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan
+                        </button>
+                    @endif
                 </div>
             @endif
         </section>
