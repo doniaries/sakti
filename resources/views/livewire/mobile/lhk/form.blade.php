@@ -259,32 +259,27 @@
                                                 (is_null($a->user_id) && is_null($a->jabatan_id)),
                                         )
                                         ->count();
-                                    $raGroups = $rencanaAksiOptions
-                                        ->map(
-                                            fn($raItems, $subKegGroup) => [
-                                                'label' => $subKegGroup,
-                                                'options' => $raItems
-                                                    ->map(
-                                                        fn($ra) => [
-                                                            'value' => $ra->id,
-                                                            'label' => $ra->rencana_aksi,
-                                                            'badge' => $aktCountByRa->get($ra->id, 0) . ' aktivitas',
-                                                        ],
-                                                    )
-                                                    ->values()
-                                                    ->all(),
+                                    $umumOptions = collect();
+                                    $kegiatanOptions = collect();
+                                    foreach ($rencanaAksiOptions as $subKegGroup => $raItems) {
+                                        $mapped = $raItems->map(
+                                            fn($ra) => [
+                                                'value' => $ra->id,
+                                                'label' => $ra->rencana_aksi,
+                                                'badge' => $aktCountByRa->get($ra->id, 0) . ' aktivitas',
                                             ],
-                                        )
-                                        ->sortBy(function ($group) {
-                                            $label = mb_strtolower((string) ($group['label'] ?? ''));
-                                            if ($label === 'umum') {
-                                                return 0;
-                                            }
-                                            if (str_contains($label, 'tugas tambahan') || str_contains($label, 'tim')) {
-                                                return 1;
-                                            }
-                                            return 2;
-                                        })
+                                        );
+                                        if (mb_strtolower((string) $subKegGroup) === 'umum') {
+                                            $umumOptions = $umumOptions->merge($mapped);
+                                        } else {
+                                            $kegiatanOptions = $kegiatanOptions->merge($mapped);
+                                        }
+                                    }
+                                    $raGroups = collect([
+                                        ['label' => 'Umum', 'options' => $umumOptions->values()->all()],
+                                        ['label' => 'Sesuai Kegiatan', 'options' => $kegiatanOptions->values()->all()],
+                                    ])
+                                        ->filter(fn($g) => count($g['options']) > 0)
                                         ->values()
                                         ->all();
                                 @endphp
