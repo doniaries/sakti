@@ -154,8 +154,12 @@
                             class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                             <i class="fa-solid fa-check mr-1"></i> Setujui
                         </button>
-                        <button type="button" wire:click="rejectIzin({{ $item->id }})"
-                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
+                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'resetIzinStatus', id: {{ $item->id }}, title: 'Catatan Pengembalian Izin', btn: 'Kembalikan' })"
+                            class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Kembalikan
+                        </button>
+                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'rejectIzin', id: {{ $item->id }}, title: 'Alasan Penolakan Izin', btn: 'Tolak' })"
+                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition cursor-pointer">
                             <i class="fa-solid fa-xmark mr-1"></i> Tolak
                         </button>
                     </x-slot:actions>
@@ -473,14 +477,14 @@
 @endif
 
     {{-- Modal Catatan Koreksi / Pengembalian (Global untuk Izin, LHK, SPJ, Surat Tugas) --}}
-    <div x-data="{ open: false, method: '', itemId: null, catatan: '' }"
-        @open-koreksi-modal.window="method = $event.detail.method; itemId = $event.detail.id; catatan = ''; open = true"
+    <div x-data="{ open: false, method: '', itemId: null, catatan: '', modalTitle: 'Catatan Koreksi / Pengembalian', btnLabel: 'Kembalikan' }"
+        @open-koreksi-modal.window="method = $event.detail.method; itemId = $event.detail.id; catatan = ''; modalTitle = $event.detail.title || 'Catatan Koreksi / Pengembalian'; btnLabel = $event.detail.btn || 'Kembalikan'; open = true"
         x-show="open" x-cloak wire:ignore.self
         class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
         <div @click.outside="open = false"
             class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
-            <h3 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">Catatan Koreksi / Pengembalian</h3>
-            <textarea x-model="catatan" rows="3" placeholder="Tuliskan bagian yang perlu diperbaiki (opsional)..."
+            <h3 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100" x-text="modalTitle"></h3>
+            <textarea x-model="catatan" rows="3" placeholder="Tuliskan catatan / alasan (opsional)..."
                 class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-amber-500"></textarea>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" @click="open = false"
@@ -488,8 +492,8 @@
                     Batal
                 </button>
                 <button type="button" @click="$wire[method](itemId, catatan); open = false"
-                    class="py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
-                    Kembalikan
+                    :class="btnLabel === 'Tolak' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-amber-600 hover:bg-amber-700'"
+                    class="py-2 rounded-xl text-white text-xs font-bold cursor-pointer" x-text="btnLabel">
                 </button>
             </div>
         </div>

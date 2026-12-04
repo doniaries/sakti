@@ -154,20 +154,23 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function rejectIzin(int $id): void
+    public function rejectIzin(int $id, string $catatan = ''): void
     {
         $izin = PengajuanIzin::find($id);
         if (! $izin || ! in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
             return;
         }
 
+        $catatanTrim = trim($catatan);
+        $catatanFinal = $catatanTrim !== '' ? $catatanTrim : 'Ditolak melalui persetujuan cepat mobile.';
+
         $izin->update([
             'status' => 'ditolak',
             'disetujui_oleh' => Auth::id(),
-            'catatan_atasan' => 'Ditolak melalui persetujuan cepat mobile.',
+            'catatan_atasan' => $catatanFinal,
         ]);
 
-        $izin->user?->sendWebPush('Izin Ditolak', 'Pengajuan izin Anda ditolak melalui persetujuan cepat.', route('mobile.dashboard'));
+        $izin->user?->sendWebPush('Izin Ditolak', "Pengajuan izin Anda ditolak: {$catatanFinal}", route('mobile.dashboard'));
 
         $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
