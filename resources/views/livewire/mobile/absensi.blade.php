@@ -658,40 +658,73 @@
                             return;
                         }
 
-                        navigator.geolocation.getCurrentPosition(
+                        let bestPos = null;
+                        let watchId = null;
+                        let settled = false;
+
+                        const commitPos = (pos) => {
+                            const uLat = pos.coords.latitude;
+                            const uLng = pos.coords.longitude;
+                            this.lastLat = uLat;
+                            this.lastLng = uLng;
+                            this.lastCoordsAt = Date.now();
+                            this.gpsAccuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+                            this.userCoordsText = `${uLat.toFixed(5)}, ${uLng.toFixed(5)}`;
+                            const d = this.calcDistance(this.officeLat, this.officeLng, uLat, uLng);
+                            this.currentDistance = Math.round(d);
+                            this.currentDistanceText = `${this.currentDistance} meter`;
+                            this.isWithinRadius = this.isWfh || (this.currentDistance <= this.maxRadius);
+                            this.updateUserMarker(uLat, uLng);
+                            executeCall(uLat, uLng);
+                        };
+
+                        const finishPunchWatch = () => {
+                            if (settled) return;
+                            settled = true;
+                            clearTimeout(punchTimer);
+                            if (watchId !== null) {
+                                navigator.geolocation.clearWatch(watchId);
+                                watchId = null;
+                            }
+                            if (bestPos) {
+                                commitPos(bestPos);
+                                return;
+                            }
+                            const hasRecentFix = this.lastLat !== null && this.lastLng !== null && (Date.now() - this.lastCoordsAt) < 30000;
+                            if (hasRecentFix) {
+                                executeCall(this.lastLat, this.lastLng);
+                                return;
+                            }
+                            resetBtn();
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    type: 'warning',
+                                    title: 'Gagal Mendapatkan Lokasi',
+                                    message: 'Pastikan GPS/Lokasi perangkat aktif dan izinkan akses lokasi, lalu coba lagi.'
+                                }
+                            }));
+                        };
+
+                        const punchTimer = setTimeout(finishPunchWatch, 5000);
+
+                        watchId = navigator.geolocation.watchPosition(
                             (pos) => {
-                                const uLat = pos.coords.latitude;
-                                const uLng = pos.coords.longitude;
-                                this.lastLat = uLat;
-                                this.lastLng = uLng;
-                                this.lastCoordsAt = Date.now();
-                                this.gpsAccuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
-                                this.userCoordsText = `${uLat.toFixed(5)}, ${uLng.toFixed(5)}`;
-                                const d = this.calcDistance(this.officeLat, this.officeLng, uLat, uLng);
-                                this.currentDistance = Math.round(d);
-                                this.currentDistanceText = `${this.currentDistance} meter`;
-                                this.isWithinRadius = this.isWfh || (this.currentDistance <= this.maxRadius);
-                                this.updateUserMarker(uLat, uLng);
-                                executeCall(uLat, uLng);
+                                if (!bestPos || (pos.coords.accuracy && pos.coords.accuracy < (bestPos.coords.accuracy || 9999))) {
+                                    bestPos = pos;
+                                }
+                                const d = this.calcDistance(this.officeLat, this.officeLng, pos.coords.latitude, pos.coords.longitude);
+                                const inRadius = this.isWfh || (Math.round(d) <= this.maxRadius);
+                                if (inRadius || (pos.coords.accuracy && pos.coords.accuracy <= 25)) {
+                                    bestPos = pos;
+                                    finishPunchWatch();
+                                }
                             },
                             (err) => {
                                 console.warn('[ABSEN] GPS error:', err);
-                                const hasRecentFix = this.lastLat !== null && this.lastLng !== null && (Date.now() - this.lastCoordsAt) < 30000;
-                                if (hasRecentFix) {
-                                    executeCall(this.lastLat, this.lastLng);
-                                    return;
-                                }
-                                resetBtn();
-                                window.dispatchEvent(new CustomEvent('notify', {
-                                    detail: {
-                                        type: 'warning',
-                                        title: 'Gagal Mendapatkan Lokasi',
-                                        message: 'Pastikan GPS/Lokasi perangkat aktif dan izinkan akses lokasi, lalu coba lagi.'
-                                    }
-                                }));
+                                finishPunchWatch();
                             }, {
                                 enableHighAccuracy: true,
-                                timeout: 10000,
+                                timeout: 8000,
                                 maximumAge: 0
                             }
                         );
