@@ -20,3 +20,14 @@ Dokumentasi proyek **SAKTI (Sistem Administrasi Kinerja Terintegrasi)** tersusun
 - **Lokalisasi Indonesia**: `DatePicker::displayFormat('d/m/Y')`, `DateTimePicker::displayFormat('d/m/Y H:i')`, `TextColumn::date('d/m/Y')`.
 - **Query & Type Hinting**: Gunakan `Model::query()`, `modifyQueryUsing()` dengan eager loading, `->all()` pada `Select::options()`, serta anotasi `/** @var \App\Models\User|null $user */` saat memakai `Auth::user()`.
 - **Verifikasi & Respon**: Jalankan `php -l` dan `php artisan optimize:clear`, commit perubahan, lalu jawab ringkas (Ringkasan Poin Perubahan, File yang Diubah, Command, Git Commit).
+
+---
+
+## Standar Skill Wajib (Otomatis)
+
+Tanpa perlu memanggil `/nama-skill`, AI Agent wajib selalu mempedomani standar berikut:
+
+- **Anti-Slop (`antislop`, `antislop-code`, `antislop-human`)**: Tulis kode bersih tanpa komentar generik/AI-slop, tanpa abstraksi berlebihan, dan berikan penjelasan yang ringkas serta natural.
+- **UI/UX & Mobile (`ryux`, `better-ui`, `mobile-design`)**: Desain modern, bersih, mobile-first, konsisten dalam spacing, radius, kontras, serta nyaman digunakan di layar sentuh.
+- **Filament Pro & Livewire (`filament-pro`, `livewire-development`)**: Gunakan pola Filament 4/5 & Livewire 3/4 terbaru, pisahkan `Schemas/`, `Tables/`, `Pages/`, `Widgets/`, dan hindari N+1 query.
+- **Tailwind CSS (`tailwind-patterns`)**: Gunakan utility Tailwind CSS v4 secara konsisten untuk styling komponen web maupun mobile PWA tanpa CSS custom yang tidak perlu.
