@@ -84,7 +84,7 @@ class StatistikAbsensi extends Component
         $statsByUser = empty($userIds)
             ? collect()
             : AbsensiHarian::query()
-                ->selectRaw("
+            ->selectRaw("
                     user_id,
                     SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir,
                     SUM(CASE WHEN status = 'terlambat' THEN 1 ELSE 0 END) as terlambat,
@@ -95,12 +95,12 @@ class StatistikAbsensi extends Component
                     SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir,
                     COUNT(*) as total
                 ")
-                ->whereIn('user_id', $userIds)
-                ->whereYear('tanggal', $this->tahun)
-                ->when($this->bulan > 0, fn ($q) => $q->whereMonth('tanggal', $this->bulan))
-                ->groupBy('user_id')
-                ->get()
-                ->keyBy('user_id');
+            ->whereIn('user_id', $userIds)
+            ->whereYear('tanggal', $this->tahun)
+            ->when($this->bulan > 0, fn($q) => $q->whereMonth('tanggal', $this->bulan))
+            ->groupBy('user_id')
+            ->get()
+            ->keyBy('user_id');
 
         $rows = $pegawais->map(function (User $pegawai) use ($statsByUser): array {
             $s = $statsByUser->get($pegawai->id);
