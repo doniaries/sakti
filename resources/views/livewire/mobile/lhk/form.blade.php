@@ -590,9 +590,12 @@
                             </div>
 
                             <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
-                                <button type="button" @click="modalOpen = false"
-                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold cursor-pointer">
-                                    Selesai
+                                <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save"
+                                    @click="modalOpen = false"
+                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span wire:loading.remove wire:target="save">Simpan</span>
+                                    <span wire:loading wire:target="save">Menyimpan...</span>
                                 </button>
                             </div>
                         </div>
