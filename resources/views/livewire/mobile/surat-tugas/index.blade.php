@@ -143,7 +143,7 @@
                             <span>Simpan PDF</span>
                         </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <button type="button" @click="pdfLoading = true; previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}'"
+                        <button type="button" @click.stop="pdfLoading = true; previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}'"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Preview PDF</span>
