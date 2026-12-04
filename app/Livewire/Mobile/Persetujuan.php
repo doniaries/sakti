@@ -197,6 +197,12 @@ class Persetujuan extends Component
             'disetujui_at' => null,
         ]);
 
+        $izin->user?->sendWebPush(
+            'Pengajuan Izin Dikembalikan',
+            'Pengajuan izin Anda dikembalikan untuk diperiksa/diperbaiki.',
+            route('mobile.izin')
+        );
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'info',
             'title' => 'Status Diperbarui',
@@ -270,6 +276,12 @@ class Persetujuan extends Component
         abort_unless($isAuthorized, 403);
 
         $pekerjaan->update(['status_verifikasi' => 'pending']);
+
+        $pekerjaan->lhk?->user?->sendWebPush(
+            'LHK Dikembalikan',
+            'Kegiatan LHK Anda dikembalikan oleh pimpinan untuk diperbaiki.',
+            route('mobile.lhk')
+        );
 
         $this->dispatch('persetujuan-toast', [
             'type' => 'info',
@@ -357,6 +369,12 @@ class Persetujuan extends Component
             'catatan_revisi' => null,
         ]);
 
+        $spj->user?->sendWebPush(
+            'SPJ Dikembalikan',
+            "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk diperbaiki.",
+            route('mobile.dashboard')
+        );
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'info',
             'title' => 'SPJ Dikembalikan',
@@ -414,15 +432,22 @@ class Persetujuan extends Component
         abort_unless($isAuthorized, 403);
 
         $surat->update([
-            'status' => 'draft',
+            'status' => 'koreksi',
+            'catatan_koreksi' => 'Dikembalikan oleh pimpinan untuk diperbaiki.',
             'disetujui_oleh' => null,
             'disetujui_at' => null,
         ]);
 
+        $surat->creator?->sendWebPush(
+            'Surat Tugas Dikembalikan',
+            "Surat Tugas {$surat->nomor_surat} dikembalikan untuk diperbaiki.",
+            route('mobile.surat-tugas.index')
+        );
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'info',
             'title' => 'Surat Tugas Dikembalikan',
-            'message' => 'Surat Tugas dikembalikan ke status draft.',
+            'message' => 'Surat Tugas dikembalikan ke pengusul untuk diperbaiki.',
         ]);
     }
 
