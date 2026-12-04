@@ -188,7 +188,9 @@
                         aktivitas.</p>
                 </div>
             @else
-                <div x-data="{ modalOpen: false, modalIndex: 0 }" @open-kegiatan-modal.window="modalIndex = $event.detail.index; modalOpen = true">
+                <div x-data="{ modalOpen: false, modalIndex: 0 }"
+                    @open-kegiatan-modal.window="modalIndex = $event.detail.index; modalOpen = true"
+                    @close-kegiatan-modal.window="modalOpen = false">
                     {{-- Compact List of Kegiatan (hanya tampilkan yang sudah diisi) --}}
                     @php
                         $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['hasil_pekerjaan'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));

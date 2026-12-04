@@ -421,7 +421,8 @@ class Form extends Component
             'message' => 'LHK Berhasil disimpan!',
         ]);
 
-        return $this->redirect(route('mobile.lhk.index'), navigate: true);
+        $this->dispatch('close-kegiatan-modal');
+        session()->flash('success', 'Kegiatan LHK berhasil disimpan.');
     }
 
     public function render()
