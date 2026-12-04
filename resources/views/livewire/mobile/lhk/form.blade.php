@@ -179,44 +179,70 @@
                         aktivitas.</p>
                 </div>
             @else
-                <div class="space-y-3" x-data="{ activeIndex: {{ max(0, count($pekerjaans) - 1) }} }">
-                    @foreach ($pekerjaans as $index => $pekerjaan)
-                        @php
-                            $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Belum diisi';
-                        @endphp
-                        <div wire:key="pekerjaan-{{ $index }}"
-                            class="bg-white dark:bg-[#132338]/95 rounded-2xl p-4 md:p-5 shadow-xs border border-slate-200/85 dark:border-slate-700/75">
-                            <!-- Card Header -->
-                            <div @click="activeIndex = (activeIndex === {{ $index }} ? -1 : {{ $index }})"
-                                class="flex items-center justify-between gap-2 cursor-pointer select-none"
-                                :class="activeIndex === {{ $index }} ? 'pb-3 border-b border-slate-100 dark:border-slate-800 mb-4' : ''">
-                                <div class="flex items-center gap-2 min-w-0">
+                <div x-data="{ modalOpen: false, modalIndex: 0 }">
+                    {{-- Compact List of Kegiatan --}}
+                    <div class="space-y-2.5">
+                        @foreach ($pekerjaans as $index => $pekerjaan)
+                            @php
+                                $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Belum ada uraian hasil pekerjaan';
+                                $jamRange = trim((string) ($pekerjaan['jam_mulai'] ?? '')) . ' - ' . trim((string) ($pekerjaan['jam_selesai'] ?? ''));
+                            @endphp
+                            <div wire:key="pekerjaan-list-{{ $index }}"
+                                class="bg-white dark:bg-[#132338]/95 rounded-2xl p-3.5 shadow-xs border border-slate-200/85 dark:border-slate-700/75 flex items-center justify-between gap-3">
+                                <div @click="modalIndex = {{ $index }}; modalOpen = true"
+                                    class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                                     <span
-                                        class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-[13px] font-extrabold shrink-0">
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-sky-600 text-white text-xs font-extrabold shrink-0">
                                         {{ $index + 1 }}
                                     </span>
-                                    <div class="min-w-0">
-                                        <span class="text-xs font-extrabold text-slate-800 dark:text-white">Kegiatan
-                                            {{ $index + 1 }}</span>
-                                        <p x-show="activeIndex !== {{ $index }}" x-cloak
-                                            class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-extrabold text-slate-800 dark:text-white">Kegiatan {{ $index + 1 }}</span>
+                                            @if (trim($jamRange, ' -') !== '')
+                                                <span class="text-[11px] font-semibold text-sky-600 dark:text-cyan-400">{{ $jamRange }}</span>
+                                            @endif
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                             {{ $summaryTitle }}
                                         </p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" @click.stop wire:click="removePekerjaan({{ $index }})"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[13px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition cursor-pointer"
+                                    <button type="button" @click="modalIndex = {{ $index }}; modalOpen = true"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-cyan-300 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer">
+                                        Edit
+                                    </button>
+                                    <button type="button" wire:click="removePekerjaan({{ $index }})"
+                                        class="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition cursor-pointer"
                                         title="Hapus kegiatan">
                                         <i class="fa-solid fa-trash-can text-xs"></i>
-                                        <span class="hidden sm:inline">Hapus</span>
                                     </button>
-                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"
-                                        :class="activeIndex === {{ $index }} ? 'rotate-180' : ''"></i>
                                 </div>
                             </div>
+                        @endforeach
+                    </div>
 
-                            <div x-show="activeIndex === {{ $index }}" x-cloak class="space-y-4">
+                    {{-- Modal Form Kegiatan (tidak menutup saat klik luar modal) --}}
+                    <div x-show="modalOpen" x-cloak
+                        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[1px] p-0 sm:p-4">
+                        <div class="w-full max-w-lg bg-white dark:bg-[#132338] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[90vh]">
+                            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-extrabold"
+                                        x-text="modalIndex + 1"></span>
+                                    <span class="text-sm font-extrabold text-slate-800 dark:text-white">
+                                        Isi Kegiatan <span x-text="modalIndex + 1"></span>
+                                    </span>
+                                </div>
+                                <button type="button" @click="modalOpen = false"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 cursor-pointer">
+                                    Tutup
+                                </button>
+                            </div>
+
+                            <div class="overflow-y-auto p-4 space-y-4">
+                    @foreach ($pekerjaans as $index => $pekerjaan)
+                        <div wire:key="pekerjaan-{{ $index }}" x-show="modalIndex === {{ $index }}" class="space-y-4">
 
                             <!-- 1. Rencana Aksi -->
                             <div>
@@ -515,16 +541,25 @@
                                     </div>
                                 @endif
                             </div>
-                            </div>
                         </div>
                     @endforeach
-                </div>
+                            </div>
 
-                <button type="button" @click="activeIndex = {{ count($pekerjaans) }}" wire:click="addPekerjaan" wire:loading.attr="disabled"
+                            <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
+                                <button type="button" @click="modalOpen = false"
+                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold cursor-pointer">
+                                    Selesai
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" @click="modalIndex = {{ count($pekerjaans) }}; modalOpen = true" wire:click="addPekerjaan" wire:loading.attr="disabled"
                     wire:target="addPekerjaan"
                     class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan Lain
                 </button>
+                </div>
             @endif
         </section>
 
