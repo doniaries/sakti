@@ -370,21 +370,9 @@
                 @error('pegawai_ids') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <div x-data="{
-                isiTemplateSop() {
-                    const tpl = 'Gunakan HP pribadi atau peralatan kantor yang siap pakai, hadir tepat waktu, dan segera unggah hasil dokumentasi ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).';
-                    const current = ($wire.keterangan || '').trim();
-                    $wire.set('keterangan', current ? current + '\n\n' + tpl : tpl);
-                }
-            }">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Keterangan Tambahan</label>
-                    <button type="button" @click="isiTemplateSop()"
-                        class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[11px] font-bold hover:bg-teal-100 transition-colors">
-                        + Template SOP &amp; Drive
-                    </button>
-                </div>
-                <textarea wire:model="keterangan" rows="3" placeholder="Catatan tambahan (opsional)..."
+            <div>
+                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Keterangan Tambahan</label>
+                <textarea wire:model="keterangan" rows="5" placeholder="Catatan tambahan (opsional)..."
                     class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 p-3 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"></textarea>
                 @error('keterangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>

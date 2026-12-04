@@ -78,6 +78,11 @@ class Form extends Component
         $tomorrow = now()->addDay()->toDateString();
         $this->tanggal_mulai = $tomorrow;
         $this->tanggal_selesai = $tomorrow;
+        $this->keterangan = implode("\n", [
+            '1. Personil yang ditunjuk wajib mempersiapkan perlengkapan liputan (HP pribadi atau peralatan kantor yang tersedia) sebelum kegiatan dimulai.',
+            '2. Hadir tepat waktu di lokasi kegiatan sesuai jadwal yang telah ditetapkan.',
+            '3. Segera unggah seluruh hasil dokumentasi ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).',
+        ]);
     }
 
     public function save(): void
