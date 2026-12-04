@@ -39,8 +39,7 @@
                     </select>
                 </div>
 
-                @if (!$selectedUserId)
-                    <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                    <div class="grid {{ ($isAllAccess && ! $selectedUserId) ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
                             <select wire:model.live="sortBy"
@@ -55,7 +54,7 @@
                                 <option value="hadir">Kehadiran Tertinggi</option>
                             </select>
                         </div>
-                        @if ($isAllAccess)
+                        @if ($isAllAccess && ! $selectedUserId)
                             <div>
                                 <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
                                 <select wire:model.live="bidangId"
@@ -68,7 +67,6 @@
                             </div>
                         @endif
                     </div>
-                @endif
 
             @endif
 
