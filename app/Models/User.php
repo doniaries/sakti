@@ -392,19 +392,26 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return max(0, $this->total_kuota_cuti - $this->cuti_terpakai);
     }
 
+    private function anggaranRoleValue(): string
+    {
+        return $this->anggaran_role instanceof \BackedEnum
+            ? strtoupper((string) $this->anggaran_role->value)
+            : strtoupper((string) $this->anggaran_role);
+    }
+
     public function isPa(): bool
     {
-        return strtoupper((string) $this->anggaran_role) === 'PA';
+        return $this->anggaranRoleValue() === 'PA';
     }
 
     public function isPpk(): bool
     {
-        return strtoupper((string) $this->anggaran_role) === 'PPK';
+        return $this->anggaranRoleValue() === 'PPK';
     }
 
     public function isBendahara(): bool
     {
-        return strtoupper((string) $this->anggaran_role) === 'BENDAHARA';
+        return $this->anggaranRoleValue() === 'BENDAHARA';
     }
 
     public function getRencanaAksiLevel(): string

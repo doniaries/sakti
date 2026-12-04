@@ -19,7 +19,10 @@ class UserObserver
             'BENDAHARA' => 'bendahara',
         ];
 
-        $targetAnggaranRole = $anggaranMap[strtoupper((string) $user->anggaran_role)] ?? null;
+        $rawAnggaran = $user->anggaran_role instanceof \BackedEnum
+            ? $user->anggaran_role->value
+            : (string) $user->anggaran_role;
+        $targetAnggaranRole = $anggaranMap[strtoupper($rawAnggaran)] ?? null;
 
         foreach ($anggaranMap as $roleName) {
             if ($roleName === $targetAnggaranRole) {
