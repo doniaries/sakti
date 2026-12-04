@@ -275,34 +275,41 @@
                             </table>
                         </td>
                     </tr>
-                    @if (filled($surat->keterangan))
+                    @php
+                        $noUntuk = 2;
+                        $ketLines = filled($surat->keterangan)
+                            ? collect(preg_split('/\r\n|\r|\n/', trim($surat->keterangan)))
+                                ->map(fn ($line) => trim(preg_replace('/^\d+[\.\)]\s*/', '', trim($line))))
+                                ->filter()
+                                ->values()
+                            : collect();
+                    @endphp
+                    @foreach ($ketLines as $ketLine)
                         <tr>
-                            <td>2.</td>
-                            <td>
-                                {{ $surat->keterangan }}
-                            </td>
+                            <td>{{ $noUntuk++ }}.</td>
+                            <td>{{ $ketLine }}</td>
                         </tr>
-                    @endif
+                    @endforeach
                     <tr>
-                        <td>{{ filled($surat->keterangan) ? '3.' : '2.' }}</td>
+                        <td>{{ $noUntuk++ }}.</td>
                         <td>
                             Mempersiapkan peralatan peliputan dan dokumentasi sebelum kegiatan berlangsung.
                         </td>
                     </tr>
                     <tr>
-                        <td>{{ filled($surat->keterangan) ? '4.' : '3.' }}</td>
+                        <td>{{ $noUntuk++ }}.</td>
                         <td>
                             Hadir di lokasi setengah jam sebelum acara dimulai.
                         </td>
                     </tr>
                     <tr>
-                        <td>{{ filled($surat->keterangan) ? '5.' : '4.' }}</td>
+                        <td>{{ $noUntuk++ }}.</td>
                         <td>
                             Membuat laporan kegiatan di Aplikasi SAKTI.
                         </td>
                     </tr>
                     <tr>
-                        <td>{{ filled($surat->keterangan) ? '6.' : '5.' }}</td>
+                        <td>{{ $noUntuk++ }}.</td>
                         <td>
                             Melaksanakan tugas dengan penuh tanggung jawab dan saling mendukung lintas peran sesuai kebutuhan kegiatan di lapangan.
                         </td>
