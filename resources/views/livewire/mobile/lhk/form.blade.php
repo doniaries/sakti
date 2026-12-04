@@ -160,11 +160,19 @@
                     <p class="text-[13px] text-slate-500 dark:text-slate-400">Isi kegiatan harian sesuai Rencana Aksi
                         atau Umum</p>
                 </div>
-                <button type="button" wire:click="addPekerjaan" wire:loading.attr="disabled" wire:target="addPekerjaan"
-                    class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
-                    <i class="fa-solid fa-plus text-[13px]"></i>
-                    <span>Tambah</span>
-                </button>
+                @if (collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null)))
+                    <button type="button" @click="$dispatch('open-kegiatan-modal', { index: {{ count($pekerjaans) }} })" wire:click="addPekerjaan" wire:loading.attr="disabled" wire:target="addPekerjaan"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                        <i class="fa-solid fa-plus text-[13px]"></i>
+                        <span>Tambah</span>
+                    </button>
+                @else
+                    <button type="button" @click="$dispatch('open-kegiatan-modal', { index: 0 })"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                        <i class="fa-solid fa-plus text-[13px]"></i>
+                        <span>Tambah</span>
+                    </button>
+                @endif
             </div>
 
             @if (empty($pekerjaans))
@@ -179,7 +187,7 @@
                         aktivitas.</p>
                 </div>
             @else
-                <div x-data="{ modalOpen: false, modalIndex: 0 }">
+                <div x-data="{ modalOpen: false, modalIndex: 0 }" @open-kegiatan-modal.window="modalIndex = $event.detail.index; modalOpen = true">
                     {{-- Compact List of Kegiatan (hanya tampilkan yang sudah diisi) --}}
                     @php
                         $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));
@@ -249,54 +257,31 @@
 
                             <div class="overflow-y-auto p-4 space-y-4">
                     @foreach ($pekerjaans as $index => $pekerjaan)
-                        <div wire:key="pekerjaan-{{ $index }}" x-show="modalIndex === {{ $index }}" class="space-y-4">
+                        <div wire:key="pekerjaan-{{ $index }}" x-show="modalIndex === {{ $index }}"
+                            x-data="{ raKategori: 'umum' }" class="space-y-4">
 
-                            <!-- 1. Rencana Aksi -->
+                            <!-- 1. Rencana Aksi (3 Kategori) -->
                             <div>
                                 <label class="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
                                     <span class="text-sky-600 dark:text-cyan-400">1.</span> Rencana Aksi
                                 </label>
-                                @php
-                                    $aktCountByRa = collect($aktivitasList)
-                                        ->whereNotNull('rencana_aksi_id')
-                                        ->countBy('rencana_aksi_id');
-                                    $umumAktCount = collect($aktivitasList)
-                                        ->filter(
-                                            fn($a) => is_null($a->rencana_aksi_id) ||
-                                                (is_null($a->user_id) && is_null($a->jabatan_id)),
-                                        )
-                                        ->count();
-                                    $umumOptions = collect();
-                                    $kegiatanOptions = collect();
-                                    $tambahanOptions = collect();
-                                    foreach ($rencanaAksiOptions as $subKegGroup => $raItems) {
-                                        $mapped = $raItems->map(
-                                            fn($ra) => [
-                                                'value' => $ra->id,
-                                                'label' => $ra->rencana_aksi,
-                                                'badge' => $aktCountByRa->get($ra->id, 0) . ' aktivitas',
-                                            ],
-                                        );
-                                        $lowerGroup = mb_strtolower((string) $subKegGroup);
-                                        if ($lowerGroup === 'umum') {
-                                            $umumOptions = $umumOptions->merge($mapped);
-                                        } elseif (str_contains($lowerGroup, 'tugas tambahan') || str_contains($lowerGroup, 'tim')) {
-                                            $tambahanOptions = $tambahanOptions->merge($mapped);
-                                        } else {
-                                            $kegiatanOptions = $kegiatanOptions->merge($mapped);
-                                        }
-                                    }
-                                    $raGroups = collect([
-                                        ['label' => 'Umum', 'options' => $umumOptions->values()->all()],
-                                        ['label' => 'Sesuai Kegiatan', 'options' => $kegiatanOptions->values()->all()],
-                                        ['label' => 'Tugas Tambahan', 'options' => $tambahanOptions->values()->all()],
-                                    ])
-                                        ->filter(fn($g) => count($g['options']) > 0)
-                                        ->values()
-                                        ->all();
-                                @endphp
-                                <x-mobile.select :wire-model="'pekerjaans.' . $index . '.rencana_aksi_id'" :value="$pekerjaan['rencana_aksi_id'] ?? ''" empty-label="Umum"
-                                    :empty-label="'Umum (' . $umumAktCount . ' aktivitas)'" search-placeholder="Cari rencana aksi..." :groups="$raGroups" />
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" @click="raKategori = 'umum'"
+                                        :class="raKategori === 'umum' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
+                                        Umum
+                                    </button>
+                                    <button type="button" @click="raKategori = 'kegiatan'"
+                                        :class="raKategori === 'kegiatan' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
+                                        Sesuai Kegiatan
+                                    </button>
+                                    <button type="button" @click="raKategori = 'tambahan'"
+                                        :class="raKategori === 'tambahan' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
+                                        Tugas Tambahan
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- 2. Aktivitas -->
@@ -560,19 +545,6 @@
                             </div>
                         </div>
                     </div>
-
-                    @if ($hasAnyFilled)
-                        <button type="button" @click="modalIndex = {{ count($pekerjaans) }}; modalOpen = true" wire:click="addPekerjaan" wire:loading.attr="disabled"
-                            wire:target="addPekerjaan"
-                            class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan Lain
-                        </button>
-                    @else
-                        <button type="button" @click="modalIndex = 0; modalOpen = true"
-                            class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan
-                        </button>
-                    @endif
                 </div>
             @endif
         </section>
