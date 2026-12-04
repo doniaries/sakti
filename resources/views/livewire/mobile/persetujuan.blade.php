@@ -28,7 +28,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'izin' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>Izin</span>
             @if ($izinList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-700 dark:text-amber-300">{{ $izinList->count() }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $izinList->count() }}</span>
             @endif
         </button>
         @endif
@@ -37,7 +37,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'lhk' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>LHK</span>
             @if ($lhkList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-700 dark:text-amber-300">{{ $lhkList->count() }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $lhkList->count() }}</span>
             @endif
         </button>
         @endif
@@ -46,7 +46,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'spj' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>SPJ</span>
             @if ($spjList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-700 dark:text-amber-300">{{ $spjList->count() }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $spjList->count() }}</span>
             @endif
         </button>
         @endif
@@ -55,7 +55,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'surat_tugas' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>Tugas</span>
             @if ($suratTugasList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-700 dark:text-amber-300">{{ $suratTugasList->count() }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $suratTugasList->count() }}</span>
             @endif
         </button>
         @endif
