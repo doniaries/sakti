@@ -56,7 +56,7 @@
                     </div>
                 @endif
 
-                <div x-data="{
+                <div wire:key="pegawai-picker-{{ $bidangId ?? 'all' }}" x-data="{
                         open: false,
                         search: '',
                         selectedId: @entangle('selectedUserId').live,

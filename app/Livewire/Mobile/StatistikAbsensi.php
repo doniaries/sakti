@@ -28,6 +28,11 @@ class StatistikAbsensi extends Component
 
     public ?int $selectedUserId = null;
 
+    public function updatedBidangId(): void
+    {
+        $this->selectedUserId = null;
+    }
+
     public function updatedSelectedUserId(mixed $value): void
     {
         if ($value) {
