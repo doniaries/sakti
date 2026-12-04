@@ -28,7 +28,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'izin' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>Izin</span>
             @if ($izinList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $izinList->count() }}</span>
+                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
             @endif
         </button>
         @endif
@@ -37,7 +37,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'lhk' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>LHK</span>
             @if ($lhkList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $lhkList->count() }}</span>
+                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
             @endif
         </button>
         @endif
@@ -46,7 +46,7 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'spj' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>SPJ</span>
             @if ($spjList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $spjList->count() }}</span>
+                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
             @endif
         </button>
         @endif
@@ -55,11 +55,34 @@
             class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'surat_tugas' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
             <span>Tugas</span>
             @if ($suratTugasList->count() > 0)
-                <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-extrabold shadow-xs animate-pulse">{{ $suratTugasList->count() }}</span>
+                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
             @endif
         </button>
         @endif
     </div>
+
+    @php
+        $activeCount = match ($tab) {
+            'izin' => $izinList->count(),
+            'lhk' => $lhkList->count(),
+            'spj' => $spjList->count(),
+            'surat_tugas' => $suratTugasList->count(),
+            default => 0,
+        };
+        $activeLabel = match ($tab) {
+            'izin' => 'Izin',
+            'lhk' => 'LHK',
+            'spj' => 'SPJ',
+            'surat_tugas' => 'Surat Tugas',
+            default => '',
+        };
+    @endphp
+    @if ($activeCount > 0)
+        <div class="mb-3 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/30 flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">
+            <span class="font-semibold">Menunggu Persetujuan {{ $activeLabel }}</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[11px]">{{ $activeCount }} data</span>
+        </div>
+    @endif
 
     <!-- Tab Izin & Cuti -->
     @if ($tab === 'izin')
