@@ -58,7 +58,7 @@ class Persetujuan extends Component
 
         if (PengaturanAplikasi::isModuleEnabled('surat_tugas')) {
             $count += SuratTugas::query()
-                ->where('status', 'draft')
+                ->whereIn('status', ['diajukan', 'menunggu'])
                 ->when(
                     ! $user->hasAnyRole(['super_admin', 'admin', 'pa']),
                     fn ($q) => $q->where(function ($sub) use ($user): void {
@@ -510,7 +510,7 @@ class Persetujuan extends Component
         $canSeeSuratTugas = $stEnabled && $user !== null && ($user->canSignSuratTugas() || $user->isKepalaBidang());
         $suratTugasList = ($stEnabled && ($canSeeSuratTugas || $user))
             ? SuratTugas::with(['creator', 'penandatangan', 'pegawais'])
-                ->where('status', 'draft')
+                ->whereIn('status', ['diajukan', 'menunggu'])
                 ->when(
                     ! ($user?->hasAnyRole(['super_admin', 'admin', 'pa']) ?? false) && $user,
                     fn ($q) => $q->where(function ($sub) use ($user): void {

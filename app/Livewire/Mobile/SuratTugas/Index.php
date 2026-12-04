@@ -77,6 +77,7 @@ class Index extends Component
             return;
         }
 
+        $surat->update(['status' => 'diajukan']);
         $surat->kirimNotifikasiPengajuan();
         $this->dispatch('notify', type: 'success', title: 'Surat Tugas Dikirim', message: 'Permohonan persetujuan surat tugas telah dikirim ke pimpinan/penandatangan.');
     }
