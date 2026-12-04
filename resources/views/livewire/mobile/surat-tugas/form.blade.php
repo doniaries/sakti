@@ -1,9 +1,64 @@
-<div class="pb-28">
+<div class="pb-28"
+    @if (! $suratTugasId)
+        x-data="{
+            draftKey: 'sakti_surat_tugas_draft_{{ auth()->id() }}',
+            hasDraft: false,
+            init() {
+                const raw = localStorage.getItem(this.draftKey);
+                if (raw) {
+                    try {
+                        const d = JSON.parse(raw);
+                        if (d && typeof d === 'object') {
+                            Object.entries(d).forEach(([k, v]) => {
+                                if (v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)) {
+                                    $wire.set(k, v, false);
+                                    this.hasDraft = true;
+                                }
+                            });
+                        }
+                    } catch (e) {}
+                }
+            },
+            saveDraft() {
+                const data = {
+                    perihal_surat_undangan: $wire.perihal_surat_undangan,
+                    tempat_acara: $wire.tempat_acara,
+                    tanggal_acara: $wire.tanggal_acara,
+                    jam_acara: $wire.jam_acara,
+                    jenis_dasar: $wire.jenis_dasar,
+                    dasar_surat_undangan: $wire.dasar_surat_undangan,
+                    asal_surat_undangan: $wire.asal_surat_undangan,
+                    penanggung_jawab_id: $wire.penanggung_jawab_id,
+                    pegawai_ids: $wire.pegawai_ids,
+                    keterangan: $wire.keterangan,
+                    penandatangan_id: $wire.penandatangan_id,
+                };
+                localStorage.setItem(this.draftKey, JSON.stringify(data));
+                this.hasDraft = true;
+            },
+            clearDraft() {
+                localStorage.removeItem(this.draftKey);
+                this.hasDraft = false;
+                window.location.reload();
+            }
+        }"
+        @input.debounce.400ms="saveDraft()"
+        @change="saveDraft()"
+        @submit="localStorage.removeItem(draftKey)"
+    @endif
+>
     <x-mobile.page-header
         :title="$suratTugasId ? 'Ubah Surat Tugas' : 'Buat Surat Tugas'"
         subtitle="Lengkapi 3 langkah singkat di bawah ini"
         :backUrl="route('mobile.surat-tugas.index')"
     />
+
+    @if (! $suratTugasId)
+        <div x-show="hasDraft" x-cloak class="mx-4 mt-3 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300">
+            <span><i class="fa-solid fa-floppy-disk mr-1"></i> Draft isian tersimpan otomatis.</span>
+            <button type="button" @click="clearDraft()" class="font-bold underline text-rose-600 dark:text-rose-400 shrink-0">Hapus Draft</button>
+        </div>
+    @endif
 
     <form wire:submit="save" class="p-4 space-y-4">
         {{-- Langkah 1: Informasi Utama Kegiatan --}}
