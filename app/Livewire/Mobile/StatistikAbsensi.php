@@ -33,13 +33,6 @@ class StatistikAbsensi extends Component
         $this->selectedUserId = null;
     }
 
-    public function updatedSelectedUserId(mixed $value): void
-    {
-        if ($value) {
-            $this->bidangId = null;
-        }
-    }
-
     public function resetFilter(): void
     {
         $this->tahun = (int) now()->format('Y');
