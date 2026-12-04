@@ -323,7 +323,7 @@
                 @if (!empty($pegawai_ids))
                     <div class="mt-2 space-y-1.5">
                         @foreach ($timKreatif->whereIn('id', $pegawai_ids) as $selectedTim)
-                            <div class="flex items-center gap-2">
+                            <div wire:key="peran-tugas-{{ $selectedTim->id }}" class="flex items-center gap-2">
                                 <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 w-36 truncate shrink-0">{{ $selectedTim->name }}</span>
                                 <input type="text" wire:model="peran_tugas.{{ $selectedTim->id }}"
                                     placeholder="Tugas (mis. Videografer, Fotografer)..."
