@@ -111,39 +111,56 @@ class GoogleDriveEvidenceService
      */
     private static function findOrCreatePublicFolder(string $accessToken, string $folderName): string
     {
-        $escapedName = str_replace("'", "\\'", $folderName);
-        $query = "name='{$escapedName}' and mimeType='application/vnd.google-apps.folder' and trashed=false";
-
-        $searchRes = Http::withToken($accessToken)
-            ->timeout(10)
-            ->get('https://www.googleapis.com/drive/v3/files', [
-                'q' => $query,
-                'fields' => 'files(id,name)',
-                'pageSize' => 1,
-            ]);
-
-        $existingId = $searchRes->successful() ? (string) ($searchRes->json('files.0.id') ?? '') : '';
-        if ($existingId !== '') {
-            return $existingId;
+        if (preg_match('/^sakti-lhk-evidence-(\d{4})-(\d{2})-(\d{2})$/', $folderName, $m)) {
+            $date = \Carbon\Carbon::createFromFormat('Y-m-d', "{$m[1]}-{$m[2]}-{$m[3]}")->locale('id');
+            $segments = ['Sakti', 'Evidence', $m[1], $date->translatedFormat('m - F'), $m[3]];
+        } else {
+            $segments = array_values(array_filter(explode('/', trim($folderName, '/'))));
         }
 
-        $createRes = Http::withToken($accessToken)
-            ->timeout(10)
-            ->post('https://www.googleapis.com/drive/v3/files?fields=id', [
-                'name' => $folderName,
+        $parentId = null;
+        foreach ($segments as $segment) {
+            $escapedName = str_replace("'", "\\'", $segment);
+            $parentClause = $parentId ? "'{$parentId}' in parents" : "'root' in parents";
+            $query = "name='{$escapedName}' and mimeType='application/vnd.google-apps.folder' and trashed=false and {$parentClause}";
+
+            $searchRes = Http::withToken($accessToken)
+                ->timeout(10)
+                ->get('https://www.googleapis.com/drive/v3/files', [
+                    'q' => $query,
+                    'fields' => 'files(id,name)',
+                    'pageSize' => 1,
+                ]);
+
+            $existingId = $searchRes->successful() ? (string) ($searchRes->json('files.0.id') ?? '') : '';
+            if ($existingId !== '') {
+                $parentId = $existingId;
+                continue;
+            }
+
+            $payload = [
+                'name' => $segment,
                 'mimeType' => 'application/vnd.google-apps.folder',
-            ]);
+            ];
+            if ($parentId) {
+                $payload['parents'] = [$parentId];
+            }
 
-        if (! $createRes->successful() || blank($createRes->json('id'))) {
-            $apiError = $createRes->json('error.message') ?: ('HTTP ' . $createRes->status());
-            Log::warning('Google Drive folder creation failed', ['status' => $createRes->status(), 'body' => $createRes->body()]);
-            throw new RuntimeException("Gagal membuat folder {$folderName} di Google Drive ({$apiError}). Silakan klik 'Ganti akun Drive' untuk hubungkan ulang.");
+            $createRes = Http::withToken($accessToken)
+                ->timeout(10)
+                ->post('https://www.googleapis.com/drive/v3/files?fields=id', $payload);
+
+            if (! $createRes->successful() || blank($createRes->json('id'))) {
+                $apiError = $createRes->json('error.message') ?: ('HTTP ' . $createRes->status());
+                Log::warning('Google Drive folder creation failed', ['status' => $createRes->status(), 'body' => $createRes->body()]);
+                throw new RuntimeException("Gagal membuat folder {$segment} di Google Drive ({$apiError}). Silakan klik 'Ganti akun Drive' untuk hubungkan ulang.");
+            }
+
+            $parentId = (string) $createRes->json('id');
+            self::makeAnyoneReader($accessToken, $parentId);
         }
 
-        $folderId = (string) $createRes->json('id');
-        self::makeAnyoneReader($accessToken, $folderId);
-
-        return $folderId;
+        return (string) $parentId;
     }
 
     /**

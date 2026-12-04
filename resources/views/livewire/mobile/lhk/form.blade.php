@@ -501,11 +501,15 @@
                                         </div>
                                         <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                             <i class="fa-regular fa-folder-open text-sky-600 dark:text-cyan-400"></i>
+                                            @php
+                                                $tglObj = \Carbon\Carbon::parse($tanggal)->locale('id');
+                                                $driveFolderPath = 'Sakti/Evidence/' . $tglObj->format('Y') . '/' . $tglObj->translatedFormat('m - F') . '/' . $tglObj->format('d');
+                                            @endphp
                                             <span>Folder Drive:
-                                                <a href="https://drive.google.com/drive/search?q={{ urlencode('sakti-lhk-evidence-' . $tanggal) }}"
+                                                <a href="https://drive.google.com/drive/search?q={{ urlencode($tglObj->format('d')) }}"
                                                     target="_blank" rel="noopener noreferrer"
                                                     class="font-mono font-bold text-sky-600 dark:text-cyan-400 hover:underline">
-                                                    sakti-lhk-evidence-{{ $tanggal }}
+                                                    {{ $driveFolderPath }}
                                                 </a>
                                             </span>
                                         </div>
