@@ -356,6 +356,16 @@
                                             }
                                             return 2;
                                         })
+                                        ->sortBy(function ($group) {
+                                            $label = mb_strtolower((string) ($group['label'] ?? ''));
+                                            if (str_contains($label, 'umum')) {
+                                                return 0;
+                                            }
+                                            if (str_contains($label, 'tim')) {
+                                                return 1;
+                                            }
+                                            return 2;
+                                        })
                                         ->values()
                                         ->all();
                                 @endphp
