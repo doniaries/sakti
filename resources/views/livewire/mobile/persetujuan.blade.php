@@ -336,12 +336,16 @@
                         @endif
                     </p>
                     <div x-data="{ previewOpen: false, confirmApproveOpen: false }">
-                        <div class="grid {{ $item->status === 'draft' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2">
+                        <div class="grid {{ $item->status === 'draft' ? 'grid-cols-1' : 'grid-cols-3' }} gap-2">
                             <button type="button" @click="previewOpen = true"
                                 class="py-2 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold text-center transition cursor-pointer">
                                 <i class="fa-solid fa-eye mr-1"></i> Preview
                             </button>
                             @if ($item->status !== 'draft')
+                                <button type="button" @click="$dispatch('open-st-koreksi', { id: {{ $item->id }} })"
+                                    class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition cursor-pointer">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Koreksi
+                                </button>
                                 <button type="button" @click="confirmApproveOpen = true"
                                     class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-check mr-1"></i> Setujui & Terbitkan
@@ -442,7 +446,9 @@
             @endforelse
         </div>
         @if ($recentSuratTugasList->isNotEmpty())
-        <div x-data="{ koreksiId: null, catatanKoreksi: '' }" class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div x-data="{ koreksiId: null, catatanKoreksi: '' }"
+            @open-st-koreksi.window="koreksiId = $event.detail.id; catatanKoreksi = ''"
+            class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Riwayat Surat Tugas Hari Ini</div>
             @foreach ($recentSuratTugasList as $rSt)
                 <div class="rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 px-3 py-2.5 flex items-center justify-between gap-2">
