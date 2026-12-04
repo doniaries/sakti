@@ -392,17 +392,16 @@ class ListAbsensiHarians extends ListRecords
                         ->helperText('Aktifkan jika ingin menimpa sel yang sudah terisi di Presency, atau nonaktifkan untuk hanya mengisi sel kosong.')
                         ->default(false),
                     Select::make('user_id')
-                        ->label('Filter 1 Pegawai (Opsional / Uji Coba)')
-                        ->placeholder('Semua Pegawai yang memiliki NIP')
+                        ->label('Filter Pegawai (Per Nama / Semua)')
+                        ->placeholder('Semua Pegawai')
                         ->searchable()
                         ->options(fn (): array => User::query()
                             ->whereNotNull('nip')
                             ->where('nip', '!=', '')
-                            ->orderBy('id')
+                            ->orderBy('name')
                             ->get()
                             ->mapWithKeys(fn (User $u): array => [$u->id => "{$u->name} ({$u->nip})"])
-                            ->all())
-                        ->default(fn () => Auth::id()),
+                            ->all()),
                 ])
                 ->action(function (array $data) {
                     $bulan = (int) $data['bulan'];
