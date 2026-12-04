@@ -28,15 +28,62 @@
             </div>
 
             @if ($isPimpinan)
-                <div>
+                <div x-data="{
+                        open: false,
+                        search: '',
+                        selectedId: @entangle('selectedUserId').live,
+                        options: {{ Js::from($pegawaiOptions->map(fn ($o) => ['id' => (string) $o->id, 'name' => $o->name])->values()) }},
+                        get selectedName() {
+                            if (!this.selectedId) return '';
+                            const found = this.options.find(o => o.id === String(this.selectedId));
+                            return found ? found.name : '';
+                        },
+                        get filteredOptions() {
+                            const q = this.search.trim().toLowerCase();
+                            if (!q) return this.options;
+                            return this.options.filter(o => o.name.toLowerCase().includes(q));
+                        },
+                        selectOption(id) {
+                            this.selectedId = id;
+                            this.search = '';
+                            this.open = false;
+                        }
+                    }" @click.outside="open = false" class="relative">
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
-                    <select wire:model.live="selectedUserId"
-                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
-                        <option value="">Semua Pegawai</option>
-                        @foreach ($pegawaiOptions as $opt)
-                            <option value="{{ $opt->id }}">{{ $opt->name }}</option>
-                        @endforeach
-                    </select>
+                    <div class="relative">
+                        <input type="text"
+                            x-model="search"
+                            @focus="open = true"
+                            @input="open = true"
+                            :placeholder="selectedName || 'Semua Pegawai (ketik untuk cari)...'"
+                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-2.5 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400" />
+                        <button type="button"
+                            x-show="selectedId || search"
+                            @click="selectOption('')"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-sm font-bold px-1">
+                            &times;
+                        </button>
+                    </div>
+                    <div x-show="open" x-transition
+                        class="absolute z-30 mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg text-xs">
+                        <button type="button"
+                            @click="selectOption('')"
+                            :class="!selectedId ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-bold' : 'text-zinc-700 dark:text-zinc-200'"
+                            class="w-full text-left px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 border-b border-zinc-100 dark:border-zinc-800">
+                            Semua Pegawai
+                        </button>
+                        <template x-for="opt in filteredOptions" :key="opt.id">
+                            <button type="button"
+                                @click="selectOption(opt.id)"
+                                :class="String(selectedId) === opt.id ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-bold' : 'text-zinc-700 dark:text-zinc-200'"
+                                class="w-full text-left px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                                x-text="opt.name">
+                            </button>
+                        </template>
+                        <div x-show="filteredOptions.length === 0" class="px-3 py-2 text-zinc-400 italic">
+                            Pegawai tidak ditemukan
+                        </div>
+                    </div>
                 </div>
 
                     <div class="grid {{ ($isAllAccess && ! $selectedUserId) ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
