@@ -154,8 +154,7 @@
                             <span>Edit</span>
                         </a>
                         <button type="button"
-                            wire:click.stop="kirim({{ $surat->id }})"
-                            wire:confirm="Kirim permohonan persetujuan surat tugas ini ke pimpinan?"
+                            @click.stop="$dispatch('open-kirim-confirm', { id: {{ $surat->id }} })"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-paper-plane"></i>
                             <span>Kirim</span>
@@ -331,6 +330,35 @@
                             <span class="text-xs font-semibold">Memuat preview PDF...</span>
                         </div>
                         <iframe :src="previewPdfUrl" @load="if (previewPdfUrl) pdfLoading = false" class="w-full h-full relative z-10" frameborder="0"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Modal Konfirmasi Kirim --}}
+            <div x-data="{ kirimId: null }"
+                @open-kirim-confirm.window="kirimId = $event.detail.id"
+                x-show="!!kirimId" x-cloak wire:ignore.self
+                class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+                <div @click.outside="kirimId = null"
+                    class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-center space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto">
+                        <i class="fa-solid fa-paper-plane text-lg"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-base font-extrabold text-zinc-900 dark:text-zinc-100">Konfirmasi Kirim</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                            Kirim permohonan persetujuan surat tugas ini ke pimpinan (Kadis/Penandatangan)?
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" @click="kirimId = null"
+                            class="py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" @click="$wire.kirim(kirimId); kirimId = null"
+                            class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+                            Ya, Kirim
+                        </button>
                     </div>
                 </div>
             </div>
