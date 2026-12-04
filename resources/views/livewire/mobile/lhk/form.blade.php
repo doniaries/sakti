@@ -160,7 +160,7 @@
                     <p class="text-[13px] text-slate-500 dark:text-slate-400">Isi kegiatan harian sesuai Rencana Aksi
                         atau Umum</p>
                 </div>
-                @if (collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null)))
+                @if (collect($pekerjaans)->contains(fn ($p) => filled($p['hasil_pekerjaan'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null)))
                     <button type="button" wire:click="addPekerjaan" wire:loading.attr="disabled" wire:target="addPekerjaan"
                         class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
                         <i class="fa-solid fa-plus text-[13px]" wire:loading.remove wire:target="addPekerjaan"></i>
@@ -191,12 +191,12 @@
                 <div x-data="{ modalOpen: false, modalIndex: 0 }" @open-kegiatan-modal.window="modalIndex = $event.detail.index; modalOpen = true">
                     {{-- Compact List of Kegiatan (hanya tampilkan yang sudah diisi) --}}
                     @php
-                        $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['uraian'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));
+                        $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['hasil_pekerjaan'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));
                     @endphp
                     <div class="space-y-2.5">
                         @foreach ($pekerjaans as $index => $pekerjaan)
                             @php
-                                $isFilled = filled($pekerjaan['uraian'] ?? null) || filled($pekerjaan['aktivitas_id'] ?? null) || filled($pekerjaan['rencana_aksi_id'] ?? null);
+                                $isFilled = filled($pekerjaan['hasil_pekerjaan'] ?? null) || filled($pekerjaan['aktivitas_id'] ?? null) || filled($pekerjaan['rencana_aksi_id'] ?? null);
                                 if (! $isFilled) {
                                     continue;
                                 }
@@ -204,7 +204,7 @@
                                     ? collect($aktivitasList)->firstWhere('id', (int) $pekerjaan['aktivitas_id'])
                                     : null;
                                 $aktName = $aktItem?->nama_aktivitas;
-                                $uraianText = trim((string) ($pekerjaan['uraian'] ?? ''));
+                                $uraianText = trim((string) ($pekerjaan['hasil_pekerjaan'] ?? ''));
                                 $jamMulai = trim((string) ($pekerjaan['jam_mulai'] ?? ''));
                                 $jamSelesai = trim((string) ($pekerjaan['jam_selesai'] ?? ''));
                                 $jamRange = ($jamMulai !== '' && $jamSelesai !== '') ? "{$jamMulai} - {$jamSelesai}" : trim("{$jamMulai} - {$jamSelesai}", ' -');
@@ -583,7 +583,6 @@
 
                             <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
                                 <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save"
-                                    @click="modalOpen = false"
                                     class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-floppy-disk"></i>
                                     <span wire:loading.remove wire:target="save">Simpan</span>
