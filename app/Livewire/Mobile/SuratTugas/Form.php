@@ -156,11 +156,10 @@ class Form extends Component
                 }
                 $suratTugas->pegawais()->sync($syncData);
             }
-            $suratTugas->kirimNotifikasiPengajuan();
             session()->flash('notify', [
                 'type' => 'success',
-                'title' => 'Surat Tugas Dibuat',
-                'message' => 'Surat Tugas berhasil dibuat dan diajukan.',
+                'title' => 'Draft Surat Tugas Disimpan',
+                'message' => 'Surat Tugas berhasil disimpan sebagai draft. Anda dapat mengedit atau mengirimnya dari daftar Surat Tugas.',
             ]);
         }
 

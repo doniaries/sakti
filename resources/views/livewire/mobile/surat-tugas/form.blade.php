@@ -370,7 +370,12 @@
 
             <div x-data="{
                 isiTemplateSop() {
-                    const tpl = 'Personil yang ditunjuk wajib mempersiapkan perlengkapan (HP pribadi atau peralatan kantor) sebelum kegiatan, hadir tepat waktu di lokasi, serta segera mengunggah seluruh hasil dokumentasi ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).';
+                    const tpl = [
+                        '1. Personil yang ditunjuk wajib mempersiapkan perlengkapan liputan (menggunakan HP pribadi atau peralatan kantor yang tersedia) sebelum kegiatan dimulai.',
+                        '2. Pastikan kondisi baterai, memori penyimpanan, dan kelengkapan alat dalam keadaan siap pakai.',
+                        '3. Hadir tepat waktu di lokasi kegiatan sesuai jadwal yang telah ditetapkan.',
+                        '4. Segera unggah seluruh hasil dokumentasi (foto/video) setelah kegiatan selesai ke Google Drive: https://drive.google.com/drive/folders/1yt9pvbf5QJUQDq8CfEmN_PgzZzVsAlQ- (Folder: Bank Data / CFD / Bulan berjalan).'
+                    ].join('\n');
                     const current = ($wire.keterangan || '').trim();
                     $wire.set('keterangan', current ? current + '\n\n' + tpl : tpl);
                 }

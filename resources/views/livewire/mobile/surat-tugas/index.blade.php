@@ -143,6 +143,12 @@
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>Edit</span>
                         </a>
+                        <button type="button"
+                            @click.prevent="$dispatch('sakti-confirm', { message: 'Kirim notifikasi surat tugas ini ke personil dan penandatangan?', wireId: '{{ $this->getId() }}', method: 'kirim', params: [{{ $surat->id }}] })"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim</span>
+                        </button>
                     @endif
                     @if (auth()->user()?->canManageSuratTugas() &&
                             ($surat->status !== 'terbit' ||

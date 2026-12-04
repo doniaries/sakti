@@ -66,6 +66,21 @@ class Index extends Component
         $this->dispatch('notify', type: 'success', title: 'Berhasil', message: 'Surat tugas berhasil dihapus.');
     }
 
+    public function kirim(int $id): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->canManageSuratTugas(), 403);
+
+        $surat = SuratTugas::find($id);
+        if (! $surat || $surat->status === 'terbit') {
+            return;
+        }
+
+        $surat->kirimNotifikasiPengajuan();
+        $this->dispatch('notify', type: 'success', title: 'Surat Tugas Dikirim', message: 'Notifikasi pengajuan surat tugas telah dikirim ke personil & penandatangan.');
+    }
+
     public function render(): View
     {
         /** @var User $user */
