@@ -54,11 +54,72 @@
                 </div>
             </div>
 
-            <div>
+            <div x-data="{
+                open: false,
+                jam: '{{ $jam_acara ? substr($jam_acara, 0, 2) : '08' }}',
+                menit: '{{ $jam_acara ? substr($jam_acara, 3, 2) : '00' }}',
+                apply() {
+                    $wire.set('jam_acara', `${this.jam}:${this.menit}`);
+                    this.open = false;
+                },
+                clear() {
+                    $wire.set('jam_acara', '');
+                    this.open = false;
+                }
+            }" @click.outside="open = false" class="relative">
                 <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Jam Acara</label>
-                <div class="relative flex items-center">
-                    <input type="time" wire:model="jam_acara"
-                        class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                <button type="button" @click="open = !open"
+                    class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 text-sm flex items-center justify-between text-left transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20">
+                    <span class="{{ $jam_acara ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400' }}">
+                        {{ $jam_acara ? $jam_acara . ' WIB' : 'Pilih jam acara...' }}
+                    </span>
+                    <i class="fa-regular fa-clock text-sky-500 text-sm"></i>
+                </button>
+
+                <div x-show="open" x-transition.opacity.duration.150ms style="display: none;"
+                    class="absolute left-0 right-0 z-30 mt-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 shadow-xl">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
+                        <span class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Pilih Waktu</span>
+                        <span class="text-base font-extrabold text-teal-600 dark:text-teal-400" x-text="`${jam}:${menit} WIB`"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="text-[11px] font-bold text-zinc-400 text-center mb-1">JAM</div>
+                            <div class="max-h-44 overflow-y-auto space-y-1 pr-1">
+                                @for ($h = 0; $h < 24; $h++)
+                                    @php $hh = str_pad((string) $h, 2, '0', STR_PAD_LEFT); @endphp
+                                    <button type="button" @click="jam = '{{ $hh }}'"
+                                        :class="jam === '{{ $hh }}' ? 'bg-teal-600 text-white' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-teal-50 dark:hover:bg-teal-500/20'"
+                                        class="w-full py-1.5 rounded-lg text-xs font-semibold transition-colors">
+                                        {{ $hh }}
+                                    </button>
+                                @endfor
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-zinc-400 text-center mb-1">MENIT</div>
+                            <div class="max-h-44 overflow-y-auto space-y-1 pr-1">
+                                @for ($m = 0; $m < 60; $m += 5)
+                                    @php $mm = str_pad((string) $m, 2, '0', STR_PAD_LEFT); @endphp
+                                    <button type="button" @click="menit = '{{ $mm }}'"
+                                        :class="menit === '{{ $mm }}' ? 'bg-teal-600 text-white' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-teal-50 dark:hover:bg-teal-500/20'"
+                                        class="w-full py-1.5 rounded-lg text-xs font-semibold transition-colors">
+                                        {{ $mm }}
+                                    </button>
+                                @endfor
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                        <button type="button" @click="clear()"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                            Hapus
+                        </button>
+                        <button type="button" @click="apply()"
+                            class="px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">
+                            OK
+                        </button>
+                    </div>
                 </div>
                 @error('jam_acara') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
