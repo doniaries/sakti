@@ -143,7 +143,7 @@
                             <span>Simpan PDF</span>
                         </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <button type="button" @click.stop="pdfLoading = true; previewPdfUrl = '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}'"
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Preview PDF</span>
@@ -306,7 +306,9 @@
             </x-mobile.rhoe-modal>
 
             {{-- Modal Preview PDF --}}
-            <div x-show="!!previewPdfUrl" x-cloak wire:ignore.self
+            <div x-data="{ previewPdfUrl: null, pdfLoading: false }"
+                @open-pdf-preview.window="pdfLoading = true; previewPdfUrl = $event.detail.url"
+                x-show="!!previewPdfUrl" x-cloak wire:ignore.self
                 class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
                 <div @click.outside="previewPdfUrl = null"
                     class="w-full max-w-3xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
