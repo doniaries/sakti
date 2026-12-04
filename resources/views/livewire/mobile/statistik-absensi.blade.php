@@ -10,7 +10,7 @@
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
                     <div class="relative">
                         <select wire:model.live="bulan"
-                            class="w-full h-10 appearance-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             <option value="0">Semua Bulan (Tahunan)</option>
                             @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
                                 <option value="{{ $mNum }}">{{ $mName }}</option>
@@ -25,7 +25,7 @@
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
                     <div class="relative">
                         <select wire:model.live="tahun"
-                            class="w-full h-10 appearance-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
                                 <option value="{{ $y }}">{{ $y }}</option>
                             @endfor
@@ -38,11 +38,29 @@
             </div>
 
             @if ($isPimpinan)
+                @if ($isAllAccess && ! $selectedUserId)
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
+                        <div class="relative">
+                            <select wire:model.live="bidangId"
+                                class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                                <option value="">Semua Bidang</option>
+                                @foreach ($bidangs as $b)
+                                    <option value="{{ $b->id }}">{{ $b->nama }}</option>
+                                @endforeach
+                            </select>
+                            <svg class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                @endif
+
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
                     <div class="relative">
                         <select wire:model.live="selectedUserId"
-                            class="w-full h-10 appearance-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             <option value="">Semua Pegawai</option>
                             @foreach ($pegawaiOptions as $opt)
                                 <option value="{{ $opt->id }}">{{ $opt->name }}</option>
@@ -54,45 +72,25 @@
                     </div>
                 </div>
 
-                    <div class="grid {{ ($isAllAccess && ! $selectedUserId) ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
-                        <div>
-                            <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
-                            <div class="relative">
-                                <select wire:model.live="sortBy"
-                                    class="w-full h-10 appearance-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                                    <option value="semua">Semua Status</option>
-                                    <option value="terlambat">Sering Terlambat</option>
-                                    <option value="tidak_hadir">Sering Tidak Hadir</option>
-                                    <option value="izin">Sering Izin</option>
-                                    <option value="sakit">Sering Sakit</option>
-                                    <option value="cuti">Sering Cuti</option>
-                                    <option value="dinas_luar">Sering Dinas Luar</option>
-                                    <option value="hadir">Kehadiran Tertinggi</option>
-                                </select>
-                                <svg class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </div>
-                        </div>
-                        @if ($isAllAccess && ! $selectedUserId)
-                            <div>
-                                <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
-                                <div class="relative">
-                                    <select wire:model.live="bidangId"
-                                        class="w-full h-10 appearance-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                                        <option value="">Semua Bidang</option>
-                                        @foreach ($bidangs as $b)
-                                            <option value="{{ $b->id }}">{{ $b->nama }}</option>
-                                        @endforeach
-                                    </select>
-                                    <svg class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </div>
-                            </div>
-                        @endif
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
+                    <div class="relative">
+                        <select wire:model.live="sortBy"
+                            class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            <option value="semua">Semua Status</option>
+                            <option value="terlambat">Sering Terlambat</option>
+                            <option value="tidak_hadir">Sering Tidak Hadir</option>
+                            <option value="izin">Sering Izin</option>
+                            <option value="sakit">Sering Sakit</option>
+                            <option value="cuti">Sering Cuti</option>
+                            <option value="dinas_luar">Sering Dinas Luar</option>
+                            <option value="hadir">Kehadiran Tertinggi</option>
+                        </select>
+                        <svg class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
                     </div>
-
+                </div>
             @endif
 
             @php
