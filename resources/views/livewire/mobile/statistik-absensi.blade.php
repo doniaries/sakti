@@ -9,7 +9,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
                     <div class="relative">
-                        <select wire:model.live="bulan"
+                        <select wire:model.live="bulan" style="background-image: none;"
                             class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             <option value="0">Semua Bulan (Tahunan)</option>
                             @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
@@ -24,7 +24,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
                     <div class="relative">
-                        <select wire:model.live="tahun"
+                        <select wire:model.live="tahun" style="background-image: none;"
                             class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
                                 <option value="{{ $y }}">{{ $y }}</option>
@@ -42,7 +42,7 @@
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
                         <div class="relative">
-                            <select wire:model.live="bidangId"
+                            <select wire:model.live="bidangId" style="background-image: none;"
                                 class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                                 <option value="">Semua Bidang</option>
                                 @foreach ($bidangs as $b)
@@ -59,7 +59,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
                     <div class="relative">
-                        <select wire:model.live="selectedUserId"
+                        <select wire:model.live="selectedUserId" style="background-image: none;"
                             class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             <option value="">Semua Pegawai</option>
                             @foreach ($pegawaiOptions as $opt)
@@ -75,7 +75,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Urutkan</label>
                     <div class="relative">
-                        <select wire:model.live="sortBy"
+                        <select wire:model.live="sortBy" style="background-image: none;"
                             class="w-full h-10 appearance-none bg-none rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                             <option value="semua">Semua Status</option>
                             <option value="terlambat">Sering Terlambat</option>
