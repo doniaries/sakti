@@ -179,28 +179,44 @@
                         aktivitas.</p>
                 </div>
             @else
-                <div class="space-y-4">
+                <div class="space-y-3" x-data="{ activeIndex: {{ max(0, count($pekerjaans) - 1) }} }">
                     @foreach ($pekerjaans as $index => $pekerjaan)
+                        @php
+                            $summaryTitle = trim((string) ($pekerjaan['uraian'] ?? '')) ?: 'Belum diisi';
+                        @endphp
                         <div wire:key="pekerjaan-{{ $index }}"
-                            class="bg-white dark:bg-[#132338]/95 rounded-2xl p-4 md:p-5 shadow-xs border border-slate-200/85 dark:border-slate-700/75 space-y-4">
+                            class="bg-white dark:bg-[#132338]/95 rounded-2xl p-4 md:p-5 shadow-xs border border-slate-200/85 dark:border-slate-700/75">
                             <!-- Card Header -->
-                            <div
-                                class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                                <div class="flex items-center gap-2">
+                            <div @click="activeIndex = (activeIndex === {{ $index }} ? -1 : {{ $index }})"
+                                class="flex items-center justify-between gap-2 cursor-pointer select-none"
+                                :class="activeIndex === {{ $index }} ? 'pb-3 border-b border-slate-100 dark:border-slate-800 mb-4' : ''">
+                                <div class="flex items-center gap-2 min-w-0">
                                     <span
-                                        class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-[13px] font-extrabold">
+                                        class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-[13px] font-extrabold shrink-0">
                                         {{ $index + 1 }}
                                     </span>
-                                    <span class="text-xs font-extrabold text-slate-800 dark:text-white">Kegiatan
-                                        {{ $index + 1 }}</span>
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-extrabold text-slate-800 dark:text-white">Kegiatan
+                                            {{ $index + 1 }}</span>
+                                        <p x-show="activeIndex !== {{ $index }}" x-cloak
+                                            class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                            {{ $summaryTitle }}
+                                        </p>
+                                    </div>
                                 </div>
-                                <button type="button" wire:click="removePekerjaan({{ $index }})"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[13px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition cursor-pointer"
-                                    title="Hapus kegiatan">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                    <span class="hidden sm:inline">Hapus</span>
-                                </button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" @click.stop wire:click="removePekerjaan({{ $index }})"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[13px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition cursor-pointer"
+                                        title="Hapus kegiatan">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                        <span class="hidden sm:inline">Hapus</span>
+                                    </button>
+                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"
+                                        :class="activeIndex === {{ $index }} ? 'rotate-180' : ''"></i>
+                                </div>
                             </div>
+
+                            <div x-show="activeIndex === {{ $index }}" x-cloak class="space-y-4">
 
                             <!-- 1. Rencana Aksi -->
                             <div>
@@ -499,11 +515,12 @@
                                     </div>
                                 @endif
                             </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
 
-                <button type="button" wire:click="addPekerjaan" wire:loading.attr="disabled"
+                <button type="button" @click="activeIndex = {{ count($pekerjaans) }}" wire:click="addPekerjaan" wire:loading.attr="disabled"
                     wire:target="addPekerjaan"
                     class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-sky-400 hover:text-sky-600 dark:hover:text-cyan-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus text-[13px]"></i> Tambah Kegiatan Lain
