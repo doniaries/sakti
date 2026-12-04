@@ -23,7 +23,14 @@ class StatistikAbsensi extends Component
 
     public ?int $bidangId = null;
 
-    public string $search = '';
+    public ?int $selectedUserId = null;
+
+    public function updatedSelectedUserId($value): void
+    {
+        if ($value) {
+            $this->bidangId = null;
+        }
+    }
 
     public function mount(): void
     {
@@ -45,20 +52,21 @@ class StatistikAbsensi extends Component
             ->with('bidang:id,nama')
             ->where('aktif', true);
 
-        if ($isAllAccess) {
+        if ($isAllAccess && ! $this->selectedUserId) {
             if ($this->bidangId) {
                 $userQuery->where('bidang_id', $this->bidangId);
             }
         } elseif ($isBidangAccess) {
             $bidangId = (int) ($user->bidang_id ?: (Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
             $userQuery->where('bidang_id', $bidangId);
-        } else {
+        } elseif (! $isAllAccess) {
             $userQuery->whereKey($user->id);
         }
 
-        if (trim($this->search) !== '') {
-            $q = '%' . trim($this->search) . '%';
-            $userQuery->where(fn ($sub) => $sub->where('name', 'like', $q)->orWhere('nip', 'like', $q));
+        $allPegawaiOptions = (clone $userQuery)->orderBy('name')->get(['id', 'name']);
+
+        if ($this->selectedUserId) {
+            $userQuery->whereKey($this->selectedUserId);
         }
 
         $pegawais = $userQuery->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id']);
@@ -138,6 +146,7 @@ class StatistikAbsensi extends Component
             'rows' => $rows,
             'summary' => $summary,
             'bidangs' => $bidangs,
+            'pegawaiOptions' => $allPegawaiOptions,
             'isAllAccess' => $isAllAccess,
             'isPimpinan' => $isAllAccess || $isBidangAccess,
         ]);

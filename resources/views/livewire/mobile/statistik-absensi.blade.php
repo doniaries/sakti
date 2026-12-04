@@ -45,7 +45,7 @@
                             <option value="hadir">Kehadiran Tertinggi</option>
                         </select>
                     </div>
-                    @if ($isAllAccess)
+                    @if ($isAllAccess && ! $selectedUserId)
                         <div>
                             <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
                             <select wire:model.live="bidangId"
@@ -59,8 +59,16 @@
                     @endif
                 </div>
 
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIP pegawai..."
-                    class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Pilih Pegawai</label>
+                    <select wire:model.live="selectedUserId"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                        <option value="">Semua Pegawai</option>
+                        @foreach ($pegawaiOptions as $opt)
+                            <option value="{{ $opt->id }}">{{ $opt->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
             @endif
 
             @php
@@ -69,7 +77,7 @@
                     'bulan' => $bulan,
                     'sortBy' => $sortBy,
                     'bidangId' => $bidangId,
-                    'search' => $search,
+                    'selectedUserId' => $selectedUserId,
                 ], fn ($v) => $v !== null && $v !== '');
             @endphp
             <div class="pt-1">
