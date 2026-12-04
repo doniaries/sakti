@@ -137,7 +137,17 @@
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Lihat Surat</span>
                         </a>
+                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" download="Surat-Tugas-{{ str_replace('/', '-', $surat->nomor_surat ?? $surat->id) }}.pdf"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Simpan PDF</span>
+                        </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
+                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold">
+                            <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                            <span>Preview PDF</span>
+                        </a>
                         <a href="{{ route('mobile.surat-tugas.edit', $surat) }}" wire:navigate
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-semibold">
                             <i class="fa-solid fa-pen-to-square"></i>
