@@ -102,12 +102,24 @@
             </div>
         </div>
 
-        {{-- Ringkasan KPI (Semua Status) --}}
-        <div class="grid grid-cols-4 gap-2">
-            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-2.5 text-center shadow-xs">
-                <div class="text-[10px] font-bold text-zinc-400 uppercase">Pegawai</div>
-                <div class="text-base font-extrabold text-zinc-900 dark:text-white">{{ $summary['pegawai'] }}</div>
+        {{-- Ringkasan KPI (Atas: Jumlah Pegawai & Bidang/Pegawai, Bawah: 7 Status) --}}
+        @php
+            $filterLabel = $selectedUserId
+                ? ($pegawaiOptions->firstWhere('id', $selectedUserId)?->name ?? 'Pegawai Terpilih')
+                : ($bidangId ? ($bidangs->firstWhere('id', $bidangId)?->nama ?? 'Bidang Terpilih') : 'Semua Bidang');
+        @endphp
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 px-4 py-3 shadow-xs flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Cakupan Data</div>
+                <div class="text-sm font-extrabold text-zinc-900 dark:text-white truncate">{{ $filterLabel }}</div>
             </div>
+            <div class="shrink-0 text-right">
+                <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Jumlah Pegawai</div>
+                <div class="text-base font-extrabold text-teal-600 dark:text-teal-400">{{ $summary['pegawai'] }} <span class="text-xs font-semibold text-zinc-500">org</span></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
             <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/30 p-2.5 text-center">
                 <div class="text-[10px] font-bold text-emerald-600 uppercase">Hadir</div>
                 <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">{{ $summary['hadir'] }}</div>
