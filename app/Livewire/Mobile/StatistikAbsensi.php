@@ -4,7 +4,10 @@ namespace App\Livewire\Mobile;
 
 use App\Models\AbsensiHarian;
 use App\Models\Bidang;
+use App\Models\HariLibur;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -81,6 +84,28 @@ class StatistikAbsensi extends Component
         $pegawais = $userQuery->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id']);
         $userIds = $pegawais->pluck('id')->all();
 
+        $startDate = Carbon::create($this->tahun, $this->bulan > 0 ? $this->bulan : 1, 1)->startOfDay();
+        $endDate = Carbon::create($this->tahun, $this->bulan > 0 ? $this->bulan : 12, 1)->endOfMonth()->endOfDay();
+        $todayEnd = now()->endOfDay();
+        if ($endDate->gt($todayEnd)) {
+            $endDate = $todayEnd;
+        }
+
+        $hariKerja = 0;
+        if ($startDate->lte($endDate)) {
+            $liburSet = HariLibur::query()
+                ->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()])
+                ->pluck('tanggal')
+                ->map(fn ($d): string => Carbon::parse($d)->toDateString())
+                ->flip();
+
+            foreach (CarbonPeriod::create($startDate, $endDate) as $day) {
+                if (! $day->isWeekend() && ! $liburSet->has($day->toDateString())) {
+                    $hariKerja++;
+                }
+            }
+        }
+
         $statsByUser = empty($userIds)
             ? collect()
             : AbsensiHarian::query()
@@ -102,7 +127,7 @@ class StatistikAbsensi extends Component
             ->get()
             ->keyBy('user_id');
 
-        $rows = $pegawais->map(function (User $pegawai) use ($statsByUser): array {
+        $rows = $pegawais->map(function (User $pegawai) use ($statsByUser, $hariKerja): array {
             $s = $statsByUser->get($pegawai->id);
             $hadir = (int) ($s->hadir ?? 0);
             $terlambat = (int) ($s->terlambat ?? 0);
@@ -113,7 +138,8 @@ class StatistikAbsensi extends Component
             $alpa = (int) ($s->tidak_hadir ?? 0);
             $total = (int) ($s->total ?? 0);
             $masukEfektif = $hadir + $terlambat + $dl;
-            $persen = $total > 0 ? (int) round(($masukEfektif / $total) * 100) : 0;
+            $pembagi = $hariKerja > 0 ? $hariKerja : $total;
+            $persen = $pembagi > 0 ? min(100, (int) round(($masukEfektif / $pembagi) * 100)) : 0;
 
             return [
                 'id' => $pegawai->id,
