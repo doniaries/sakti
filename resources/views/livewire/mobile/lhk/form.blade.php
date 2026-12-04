@@ -268,7 +268,7 @@
                     {{-- Modal Form Kegiatan (tidak menutup saat klik luar modal) --}}
                     <div x-show="modalOpen" x-cloak
                         class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[1px] p-0 sm:p-4">
-                        <div class="w-full max-w-lg bg-white dark:bg-[#132338] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[88vh]">
+                        <div class="w-full max-w-lg bg-white dark:bg-[#132338] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[85vh] overflow-hidden">
                             <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
                                 <div class="flex items-center gap-2">
                                     <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-extrabold"
@@ -283,7 +283,7 @@
                                 </button>
                             </div>
 
-                            <div class="overflow-y-auto p-4 space-y-4">
+                            <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
                     @foreach ($pekerjaans as $index => $pekerjaan)
                         <div wire:key="pekerjaan-{{ $index }}" x-show="modalIndex === {{ $index }}"
                             x-data="{ raKategori: 'umum' }" class="space-y-4">
