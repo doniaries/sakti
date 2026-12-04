@@ -101,7 +101,7 @@
                             <div class="max-h-44 overflow-y-auto space-y-1 pr-1">
                                 @for ($m = 0; $m < 60; $m += 5)
                                     @php $mm = str_pad((string) $m, 2, '0', STR_PAD_LEFT); @endphp
-                                    <button type="button" @click="menit = '{{ $mm }}'"
+                                    <button type="button" @click="menit = '{{ $mm }}'; apply()"
                                         :class="menit === '{{ $mm }}' ? 'bg-teal-600 text-white' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-teal-50 dark:hover:bg-teal-500/20'"
                                         class="w-full py-1.5 rounded-lg text-xs font-semibold transition-colors">
                                         {{ $mm }}
@@ -110,14 +110,10 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <div class="flex items-center justify-end mt-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                         <button type="button" @click="clear()"
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">
-                            Hapus
-                        </button>
-                        <button type="button" @click="apply()"
-                            class="px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">
-                            OK
+                            Hapus Pilihan Jam
                         </button>
                     </div>
                 </div>
