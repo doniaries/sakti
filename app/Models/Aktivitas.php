@@ -169,12 +169,12 @@ class Aktivitas extends Model
         return $parsed;
     }
 
-    public function scopeBank($query)
+    public function scopeBank(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->whereNull('user_id');
     }
 
-    public function scopePersonal($query)
+    public function scopePersonal(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->whereNotNull('user_id');
     }
