@@ -261,6 +261,7 @@
                                         ->count();
                                     $umumOptions = collect();
                                     $kegiatanOptions = collect();
+                                    $tambahanOptions = collect();
                                     foreach ($rencanaAksiOptions as $subKegGroup => $raItems) {
                                         $mapped = $raItems->map(
                                             fn($ra) => [
@@ -269,8 +270,11 @@
                                                 'badge' => $aktCountByRa->get($ra->id, 0) . ' aktivitas',
                                             ],
                                         );
-                                        if (mb_strtolower((string) $subKegGroup) === 'umum') {
+                                        $lowerGroup = mb_strtolower((string) $subKegGroup);
+                                        if ($lowerGroup === 'umum') {
                                             $umumOptions = $umumOptions->merge($mapped);
+                                        } elseif (str_contains($lowerGroup, 'tugas tambahan') || str_contains($lowerGroup, 'tim')) {
+                                            $tambahanOptions = $tambahanOptions->merge($mapped);
                                         } else {
                                             $kegiatanOptions = $kegiatanOptions->merge($mapped);
                                         }
@@ -278,6 +282,7 @@
                                     $raGroups = collect([
                                         ['label' => 'Umum', 'options' => $umumOptions->values()->all()],
                                         ['label' => 'Sesuai Kegiatan', 'options' => $kegiatanOptions->values()->all()],
+                                        ['label' => 'Tugas Tambahan', 'options' => $tambahanOptions->values()->all()],
                                     ])
                                         ->filter(fn($g) => count($g['options']) > 0)
                                         ->values()
