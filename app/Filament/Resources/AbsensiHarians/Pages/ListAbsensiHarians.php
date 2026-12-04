@@ -36,11 +36,11 @@ class ListAbsensiHarians extends ListRecords
     public function getWidgetData(): array
     {
         $data = parent::getWidgetData();
-        
+
         $data['tableColumnSearches'] = $data['tableColumnSearches'] ?? [];
         $data['tableFilters'] = $data['tableFilters'] ?? [];
         $data['tableSearch'] = $data['tableSearch'] ?? '';
-        
+
         return $data;
     }
 
@@ -51,7 +51,7 @@ class ListAbsensiHarians extends ListRecords
                 ->label('Absen Cepat Pimpinan')
                 ->icon('heroicon-o-bolt')
                 ->color('warning')
-                ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
+                ->visible(fn(): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
                 ->modalHeading('Absen Datang & Pulang Cepat (Pimpinan)')
                 ->modalDescription('Pilih satu atau beberapa pimpinan. Jika sudah absen namun terlambat, data akan langsung diperbarui.')
                 ->schema([
@@ -100,15 +100,15 @@ class ListAbsensiHarians extends ListRecords
                         ->native(true)
                         ->seconds(false)
                         ->default('07:25')
-                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
-                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
+                        ->visible(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
+                        ->required(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
                     TimePicker::make('jam_pulang')
                         ->label('Jam Pulang')
                         ->native(true)
                         ->seconds(false)
                         ->default('16:05')
-                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true))
-                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true)),
+                        ->visible(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true))
+                        ->required(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['pulang', 'keduanya'], true)),
                     Select::make('status')
                         ->label('Status Kehadiran')
                         ->options([
@@ -117,8 +117,8 @@ class ListAbsensiHarians extends ListRecords
                             'dinas_luar' => 'Dinas Luar',
                         ])
                         ->default('hadir')
-                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
-                        ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
+                        ->visible(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true))
+                        ->required(fn(\Filament\Schemas\Components\Utilities\Get $get): bool => in_array($get('mode_absen'), ['datang', 'keduanya'], true)),
                 ])
                 ->action(function (array $data): void {
                     $userIds = $data['user_ids'] ?? [];
@@ -224,8 +224,8 @@ class ListAbsensiHarians extends ListRecords
                         ->get(['id', 'nip', 'name']);
 
                     $usersByNip = $allUsers
-                        ->filter(fn (User $u): bool => filled($u->nip))
-                        ->keyBy(fn (User $u): string => preg_replace('/\D+/', '', (string) $u->nip));
+                        ->filter(fn(User $u): bool => filled($u->nip))
+                        ->keyBy(fn(User $u): string => preg_replace('/\D+/', '', (string) $u->nip));
 
                     $normalizeName = static function (string $val): string {
                         $base = strtolower(trim(explode(',', $val)[0] ?? $val));
@@ -234,10 +234,10 @@ class ListAbsensiHarians extends ListRecords
                     };
 
                     $usersByName = $allUsers
-                        ->keyBy(fn (User $u): string => strtolower(trim((string) $u->name)));
+                        ->keyBy(fn(User $u): string => strtolower(trim((string) $u->name)));
 
                     $usersByBaseName = $allUsers
-                        ->keyBy(fn (User $u): string => $normalizeName((string) $u->name));
+                        ->keyBy(fn(User $u): string => $normalizeName((string) $u->name));
 
                     $overwrite = (bool) ($data['overwrite'] ?? false);
                     $autoCreateUser = (bool) ($data['auto_create_user'] ?? false);
@@ -399,12 +399,12 @@ class ListAbsensiHarians extends ListRecords
                         ->label('Filter Pegawai (Per Nama / Semua)')
                         ->placeholder('Semua Pegawai')
                         ->searchable()
-                        ->options(fn (): array => User::query()
+                        ->options(fn(): array => User::query()
                             ->whereNotNull('nip')
                             ->where('nip', '!=', '')
                             ->orderBy('name')
                             ->get()
-                            ->mapWithKeys(fn (User $u): array => [$u->id => "{$u->name} ({$u->nip})"])
+                            ->mapWithKeys(fn(User $u): array => [$u->id => "{$u->name} ({$u->nip})"])
                             ->all()),
                 ])
                 ->action(function (array $data) {
@@ -428,9 +428,9 @@ class ListAbsensiHarians extends ListRecords
                                     $q->whereDate('tanggal', '<=', $tanggalSampai);
                                 }
                             },
-                            fn ($q) => $q->whereYear('tanggal', $tahun)->whereMonth('tanggal', $bulan)
+                            fn($q) => $q->whereYear('tanggal', $tahun)->whereMonth('tanggal', $bulan)
                         )
-                        ->whereHas('user', fn ($q) => $q->whereNotNull('nip')->where('nip', '!=', ''));
+                        ->whereHas('user', fn($q) => $q->whereNotNull('nip')->where('nip', '!=', ''));
 
                     if (filled($userId)) {
                         $query->where('user_id', (int) $userId);
@@ -441,7 +441,7 @@ class ListAbsensiHarians extends ListRecords
                             $status = $row->status;
                             $jenis = $row->jenis_kehadiran;
 
-                            if ($status === StatusKehadiran::LIBUR || $status === StatusKehadiran::CUTI) {
+                            if ($status === StatusKehadiran::LIBUR) {
                                 return null;
                             }
 
