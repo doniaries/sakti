@@ -123,7 +123,7 @@ class Persetujuan extends Component
                 }
             }
 
-            $this->dispatch('notify', [
+            $this->dispatch('persetujuan-toast', [
                 'type' => 'success',
                 'title' => 'Diteruskan ke Kepala Dinas',
                 'message' => 'Persetujuan atasan berhasil, diteruskan ke Kepala Dinas untuk persetujuan akhir.',
@@ -147,7 +147,7 @@ class Persetujuan extends Component
             );
         }
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'success',
             'title' => 'Izin Disetujui',
             'message' => 'Pengajuan izin disetujui dan otomatis tersinkron ke absensi.',
@@ -169,7 +169,7 @@ class Persetujuan extends Component
 
         $izin->user?->sendWebPush('Izin Ditolak', 'Pengajuan izin Anda ditolak melalui persetujuan cepat.', route('mobile.dashboard'));
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
             'title' => 'Izin Ditolak',
             'message' => 'Status pengajuan izin diperbarui menjadi ditolak.',
@@ -197,7 +197,7 @@ class Persetujuan extends Component
             'disetujui_at' => null,
         ]);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'info',
             'title' => 'Status Diperbarui',
             'message' => 'Pengajuan dikembalikan ke status menunggu.',
@@ -207,7 +207,7 @@ class Persetujuan extends Component
     public function approveLhk(int $id): void
     {
         if (! Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi')) {
-            $this->dispatch('notify', [
+            $this->dispatch('persetujuan-toast', [
                 'type' => 'warning',
                 'title' => 'Migrasi Diperlukan',
                 'message' => 'Kolom status_verifikasi belum tersedia. Jalankan migrasi database terlebih dahulu.',
@@ -222,7 +222,7 @@ class Persetujuan extends Component
 
         $pekerjaan->update(['status_verifikasi' => 'disetujui']);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'success',
             'title' => 'LHK Disetujui',
             'message' => 'Kegiatan LHK pegawai telah diverifikasi.',
@@ -232,7 +232,7 @@ class Persetujuan extends Component
     public function rejectLhk(int $id): void
     {
         if (! Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi')) {
-            $this->dispatch('notify', [
+            $this->dispatch('persetujuan-toast', [
                 'type' => 'warning',
                 'title' => 'Migrasi Diperlukan',
                 'message' => 'Kolom status_verifikasi belum tersedia. Jalankan migrasi database terlebih dahulu.',
@@ -247,7 +247,7 @@ class Persetujuan extends Component
 
         $pekerjaan->update(['status_verifikasi' => 'ditolak']);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
             'title' => 'LHK Ditolak',
             'message' => 'Kegiatan LHK ditandai ditolak.',
@@ -276,7 +276,7 @@ class Persetujuan extends Component
 
         $spj->update(['status' => $nextStatus]);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'success',
             'title' => 'SPJ Disetujui',
             'message' => "SPJ {$spj->nomor_pengajuan} dilanjutkan ke tahap berikutnya.",
@@ -307,7 +307,7 @@ class Persetujuan extends Component
             'catatan_revisi' => 'Perlu revisi (dikirim via persetujuan cepat mobile).',
         ]);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
             'title' => 'SPJ Dikembalikan',
             'message' => "SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.",
@@ -333,7 +333,7 @@ class Persetujuan extends Component
         );
 
         if (! $canApprove) {
-            $this->dispatch('notify', [
+            $this->dispatch('persetujuan-toast', [
                 'type' => 'error',
                 'title' => 'Akses Ditolak',
                 'message' => 'Anda tidak memiliki wewenang menyetujui Surat Tugas ini.',
@@ -343,7 +343,7 @@ class Persetujuan extends Component
 
         $suratTugas->tandatanganiDiSakti($suratTugas->penandatangan_id ?: $user->id);
 
-        $this->dispatch('notify', [
+        $this->dispatch('persetujuan-toast', [
             'type' => 'success',
             'title' => 'Surat Tugas Diterbitkan',
             'message' => "Surat Tugas {$suratTugas->nomor_surat} berhasil disetujui & diterbitkan.",

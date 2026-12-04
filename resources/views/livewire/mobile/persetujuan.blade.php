@@ -1,4 +1,31 @@
 <div class="p-4 pb-28 text-slate-800 dark:text-slate-100">
+    {{-- Lightweight Auto-Dismiss Toast --}}
+    <div x-data="{ show: false, title: '', message: '', type: 'success', timer: null }"
+        @persetujuan-toast.window="
+            title = $event.detail.title || 'Berhasil';
+            message = $event.detail.message || '';
+            type = $event.detail.type || 'success';
+            show = true;
+            clearTimeout(timer);
+            timer = setTimeout(() => show = false, 2500);
+        "
+        x-show="show" x-cloak
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[999] w-[calc(100%-2rem)] max-w-sm pointer-events-none">
+        <div :class="type === 'warning' || type === 'danger' ? 'bg-rose-600' : 'bg-emerald-600'"
+            class="rounded-2xl px-4 py-3 text-white shadow-lg flex items-center gap-3 pointer-events-auto">
+            <i :class="type === 'warning' || type === 'danger' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check'" class="text-base shrink-0"></i>
+            <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold" x-text="title"></div>
+                <div class="text-[11px] opacity-90 truncate" x-text="message" x-show="message"></div>
+            </div>
+        </div>
+    </div>
     <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
             <a href="{{ route('mobile.dashboard') }}" wire:navigate
