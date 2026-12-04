@@ -382,11 +382,15 @@ class ListAbsensiHarians extends ListRecords
                         ->minValue(2020)
                         ->maxValue(2100)
                         ->required(),
-                    DatePicker::make('tanggal')
-                        ->label('Filter 1 Tanggal / Per Hari (Opsional)')
+                    DatePicker::make('tanggal_dari')
+                        ->label('Dari Tanggal (Opsional)')
                         ->displayFormat('d/m/Y')
-                        ->placeholder('Semua tanggal dalam bulan terpilih')
-                        ->helperText('Isi jika ingin export 1 hari tertentu saja.'),
+                        ->placeholder('Kosongkan untuk 1 bulan penuh')
+                        ->helperText('Isi rentang tanggal jika tidak ingin export 1 bulan penuh.'),
+                    DatePicker::make('tanggal_sampai')
+                        ->label('Sampai Tanggal (Opsional)')
+                        ->displayFormat('d/m/Y')
+                        ->placeholder('Kosongkan untuk 1 bulan penuh'),
                     Toggle::make('timpa_data')
                         ->label('Timpa Data di Presency?')
                         ->helperText('Aktifkan jika ingin menimpa sel yang sudah terisi di Presency, atau nonaktifkan untuk hanya mengisi sel kosong.')
@@ -406,15 +410,24 @@ class ListAbsensiHarians extends ListRecords
                 ->action(function (array $data) {
                     $bulan = (int) $data['bulan'];
                     $tahun = (int) $data['tahun'];
-                    $tanggalFilter = ! empty($data['tanggal']) ? \Carbon\Carbon::parse($data['tanggal'])->format('Y-m-d') : null;
+                    $tanggalDari = ! empty($data['tanggal_dari']) ? \Carbon\Carbon::parse($data['tanggal_dari'])->format('Y-m-d') : null;
+                    $tanggalSampai = ! empty($data['tanggal_sampai']) ? \Carbon\Carbon::parse($data['tanggal_sampai'])->format('Y-m-d') : null;
                     $timpaData = (bool) ($data['timpa_data'] ?? false);
                     $userId = $data['user_id'] ?? null;
 
                     $query = AbsensiHarian::query()
                         ->with('user:id,name,nip,email_resmi')
                         ->when(
-                            $tanggalFilter,
-                            fn ($q) => $q->whereDate('tanggal', $tanggalFilter),
+                            $tanggalDari || $tanggalSampai,
+                            function ($q) use ($tanggalDari, $tanggalSampai): void {
+                                if ($tanggalDari && $tanggalSampai) {
+                                    $q->whereBetween('tanggal', [$tanggalDari, $tanggalSampai]);
+                                } elseif ($tanggalDari) {
+                                    $q->whereDate('tanggal', '>=', $tanggalDari);
+                                } else {
+                                    $q->whereDate('tanggal', '<=', $tanggalSampai);
+                                }
+                            },
                             fn ($q) => $q->whereYear('tanggal', $tahun)->whereMonth('tanggal', $bulan)
                         )
                         ->whereHas('user', fn ($q) => $q->whereNotNull('nip')->where('nip', '!=', ''));
