@@ -38,7 +38,7 @@
             </div>
 
             @if ($isPimpinan)
-                @if ($isAllAccess && ! $selectedUserId)
+                @if ($isAllAccess)
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bidang</label>
                         <div class="relative">
