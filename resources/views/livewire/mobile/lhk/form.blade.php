@@ -506,7 +506,7 @@
                                                 $driveFolderPath = 'Sakti/Evidence/' . $tglObj->format('Y') . '/' . $tglObj->translatedFormat('m - F') . '/' . $tglObj->format('d');
                                             @endphp
                                             <span>Folder Drive:
-                                                <a href="https://drive.google.com/drive/search?q={{ urlencode($tglObj->format('d')) }}"
+                                                <a href="https://drive.google.com/drive/search?q=type:folder%20Sakti"
                                                     target="_blank" rel="noopener noreferrer"
                                                     class="font-mono font-bold text-sky-600 dark:text-cyan-400 hover:underline">
                                                     {{ $driveFolderPath }}
