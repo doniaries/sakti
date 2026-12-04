@@ -153,7 +153,7 @@
                         <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
                         <span>Izin lokasi browser nonaktif.</span>
                     </div>
-                    <button type="button" @click="detectPosition()"
+                    <button type="button" @click="detectPosition(true)"
                         class="underline font-bold text-amber-700 dark:text-amber-200 cursor-pointer">Aktifkan</button>
                 </div>
             </template>
