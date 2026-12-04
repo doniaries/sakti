@@ -1,4 +1,4 @@
-<div class="pb-24">
+<div class="pb-24" x-data="{ previewUrl: null, pdfLoading: false }">
     <x-mobile.page-header
         title="Statistik Absensi"
         subtitle="Rekap kehadiran bulanan &amp; tahunan"
@@ -59,6 +59,29 @@
                 <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIP pegawai..."
                     class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
             @endif
+
+            @php
+                $cetakParams = array_filter([
+                    'tahun' => $tahun,
+                    'bulan' => $bulan,
+                    'sortBy' => $sortBy,
+                    'bidangId' => $bidangId,
+                    'search' => $search,
+                ], fn ($v) => $v !== null && $v !== '');
+            @endphp
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button"
+                    @click="pdfLoading = true; previewUrl = '{{ route('mobile.statistik-absensi.cetak', $cetakParams + ['preview' => 1]) }}'"
+                    class="h-10 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Print Preview</span>
+                </button>
+                <a href="{{ route('mobile.statistik-absensi.cetak', $cetakParams) }}" target="_blank"
+                    class="h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Print PDF</span>
+                </a>
+            </div>
         </div>
 
         {{-- Ringkasan KPI --}}
@@ -116,6 +139,31 @@
                     Tidak ada data pegawai ditemukan.
                 </div>
             @endforelse
+        </div>
+    </div>
+
+    {{-- Modal Print Preview --}}
+    <div x-show="!!previewUrl" x-cloak wire:ignore.self
+        class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+        <div @click.outside="previewUrl = null"
+            class="w-full max-w-4xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                    <span>Preview Statistik Absensi</span>
+                </div>
+                <button type="button" @click="previewUrl = null"
+                    class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
+                <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-teal-600"></i>
+                    <span class="text-xs font-semibold">Memuat preview...</span>
+                </div>
+                <iframe :src="previewUrl" @load="if (previewUrl) pdfLoading = false" class="w-full h-full relative z-10" frameborder="0"></iframe>
+            </div>
         </div>
     </div>
 </div>

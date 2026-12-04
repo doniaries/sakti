@@ -75,6 +75,41 @@ Route::prefix('mobile')->group(function () {
         Route::get('/absensi', Absensi::class)->name('mobile.absensi');
         Route::get('/riwayat', Riwayat::class)->name('mobile.riwayat');
         Route::get('/statistik-absensi', \App\Livewire\Mobile\StatistikAbsensi::class)->name('mobile.statistik-absensi');
+        Route::get('/statistik-absensi/cetak', function (\Illuminate\Http\Request $request) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user !== null, 403);
+
+            $tahun = (int) $request->query('tahun', now()->format('Y'));
+            $bulan = (int) $request->query('bulan', 0);
+            $sortBy = (string) $request->query('sortBy', 'terlambat');
+            $bidangId = $request->filled('bidangId') ? (int) $request->query('bidangId') : null;
+            $search = (string) $request->query('search', '');
+
+            $comp = new \App\Livewire\Mobile\StatistikAbsensi();
+            $comp->tahun = $tahun;
+            $comp->bulan = $bulan;
+            $comp->sortBy = $sortBy;
+            $comp->bidangId = $bidangId;
+            $comp->search = $search;
+            $data = $comp->render()->getData();
+
+            $namaBulan = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+            $periodeLabel = $bulan > 0 ? (($namaBulan[$bulan] ?? $bulan) . ' ' . $tahun) : "Tahun {$tahun}";
+
+            $viewData = [
+                'rows' => $data['rows'],
+                'instansi' => \App\Models\Instansi::first(),
+                'periodeLabel' => $periodeLabel,
+            ];
+
+            if ($request->boolean('preview')) {
+                return view('pdf.statistik-absensi', $viewData);
+            }
+
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.statistik-absensi', $viewData)->setPaper('a4', 'landscape');
+            return $pdf->stream("Statistik-Absensi-{$tahun}" . ($bulan > 0 ? "-{$bulan}" : '') . '.pdf');
+        })->name('mobile.statistik-absensi.cetak');
         Route::get('/riwayat/cetak-pdf', [\App\Http\Controllers\CetakLaporanController::class, 'cetakRiwayat'])->name('mobile.riwayat.cetak-pdf');
         Route::middleware('module:lhk')->group(function () {
             Route::get('/lhk', LhkIndex::class)->name('mobile.lhk.index');
