@@ -499,6 +499,10 @@
                                                 Ganti akun Drive
                                             </a>
                                         </div>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                            <i class="fa-regular fa-folder-open text-sky-600 dark:text-cyan-400"></i>
+                                            <span>Folder Drive: <strong class="font-mono text-slate-700 dark:text-slate-200">sakti-lhk-evidence-{{ $tanggal }}</strong></span>
+                                        </div>
                                         <div wire:loading wire:target="evidencePhotos.{{ $index }}"
                                             class="text-[13px] text-sky-600 dark:text-cyan-400 flex items-center gap-1.5 font-semibold">
                                             <i class="fa-solid fa-circle-notch fa-spin"></i>
