@@ -167,16 +167,54 @@
         }
 
         this.detectingGps = true;
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                this.detectingGps = false;
-                this.updatePosition(pos.coords.latitude, pos.coords.longitude);
+        let bestPos = null;
+        let watchId = null;
+        let settled = false;
+
+        const finishWatch = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            this.detectingGps = false;
+            if (bestPos) {
+                this.updatePosition(bestPos.coords.latitude, bestPos.coords.longitude);
                 if (this.map) {
                     this.map.setView([this.lat, this.lng], 18);
                     this.map.invalidateSize();
                 }
+                const acc = bestPos.coords.accuracy ? Math.round(bestPos.coords.accuracy) : '-';
+                window.dispatchEvent(new CustomEvent('notify', { detail: { type: 'success', title: 'Lokasi Terdeteksi', message: `Koordinat diperbarui (akurasi ±${acc}m).` } }));
+            }
+        };
+
+        const timer = setTimeout(finishWatch, 8000);
+
+        watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                if (!bestPos || (pos.coords.accuracy && pos.coords.accuracy < (bestPos.coords.accuracy || 9999))) {
+                    bestPos = pos;
+                    this.updatePosition(pos.coords.latitude, pos.coords.longitude);
+                    if (this.map) {
+                        this.map.setView([this.lat, this.lng], 18);
+                        this.map.invalidateSize();
+                    }
+                }
+                if (pos.coords.accuracy && pos.coords.accuracy <= 15) {
+                    finishWatch();
+                }
             },
             (err) => {
+                if (bestPos) {
+                    finishWatch();
+                    return;
+                }
+                settled = true;
+                clearTimeout(timer);
+                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
                 this.detectingGps = false;
                 window.dispatchEvent(new CustomEvent('notify', { detail: { type: 'error', title: 'Gagal Mendeteksi GPS', message: 'Gagal mendeteksi GPS perangkat: ' + err.message } }));
             }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
