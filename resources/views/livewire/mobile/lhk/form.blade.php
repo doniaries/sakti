@@ -501,7 +501,13 @@
                                         </div>
                                         <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                             <i class="fa-regular fa-folder-open text-sky-600 dark:text-cyan-400"></i>
-                                            <span>Folder Drive: <strong class="font-mono text-slate-700 dark:text-slate-200">sakti-lhk-evidence-{{ $tanggal }}</strong></span>
+                                            <span>Folder Drive:
+                                                <a href="https://drive.google.com/drive/search?q={{ urlencode('sakti-lhk-evidence-' . $tanggal) }}"
+                                                    target="_blank" rel="noopener noreferrer"
+                                                    class="font-mono font-bold text-sky-600 dark:text-cyan-400 hover:underline">
+                                                    sakti-lhk-evidence-{{ $tanggal }}
+                                                </a>
+                                            </span>
                                         </div>
                                         <div wire:loading wire:target="evidencePhotos.{{ $index }}"
                                             class="text-[13px] text-sky-600 dark:text-cyan-400 flex items-center gap-1.5 font-semibold">
