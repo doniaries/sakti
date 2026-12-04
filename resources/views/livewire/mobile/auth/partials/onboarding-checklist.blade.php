@@ -7,15 +7,27 @@
         isCap: !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),
         async init() {
             if (!this.show) return;
-            try {
-                if (navigator.permissions) {
+            await this.refreshPermissions();
+        },
+        async refreshPermissions() {
+            if (navigator.permissions?.query) {
+                try {
                     const g = await navigator.permissions.query({ name: 'geolocation' });
                     this.gpsOk = g.state === 'granted';
+                    g.onchange = () => { this.gpsOk = g.state === 'granted'; };
+                } catch (e) {}
+                try {
                     const c = await navigator.permissions.query({ name: 'camera' });
                     this.camOk = c.state === 'granted';
-                }
-            } catch (e) {}
-            if ('Notification' in window) {
+                    c.onchange = () => { this.camOk = c.state === 'granted'; };
+                } catch (e) {}
+            }
+            if (window.Capacitor?.Plugins?.PushNotifications?.checkPermissions) {
+                try {
+                    const res = await window.Capacitor.Plugins.PushNotifications.checkPermissions();
+                    this.notifOk = res?.receive === 'granted';
+                } catch (e) {}
+            } else if ('Notification' in window) {
                 this.notifOk = Notification.permission === 'granted';
             }
         },
@@ -23,8 +35,17 @@
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     () => { this.gpsOk = true; },
-                    () => { this.gpsOk = false; },
-                    { enableHighAccuracy: true, timeout: 8000 }
+                    async () => {
+                        if (navigator.permissions?.query) {
+                            try {
+                                const g = await navigator.permissions.query({ name: 'geolocation' });
+                                this.gpsOk = g.state === 'granted';
+                                return;
+                            } catch (e) {}
+                        }
+                        this.gpsOk = false;
+                    },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
                 );
             }
         },
