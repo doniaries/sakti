@@ -228,6 +228,22 @@
                                 <td>:</td>
                                 <td>{{ $pegawai->nip ?: '-' }}</td>
                             </tr>
+                            @if (filled($pegawai->pivot?->peran_tugas))
+                                <tr>
+                                    <td></td>
+                                    <td>Tugas</td>
+                                    <td>:</td>
+                                    <td>{{ $pegawai->pivot->peran_tugas }}</td>
+                                </tr>
+                            @endif
+                            @if (filled($pegawai->pivot?->alat_digunakan))
+                                <tr>
+                                    <td></td>
+                                    <td>Alat</td>
+                                    <td>:</td>
+                                    <td>{{ $pegawai->pivot->alat_digunakan }}</td>
+                                </tr>
+                            @endif
                         </table>
                     @endforeach
                 @endif
