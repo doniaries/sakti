@@ -381,7 +381,7 @@
 
     @if ($pakaiLampiran)
         <div class="page-break"></div>
-        <div style="font-weight: bold; margin-bottom: 4px;">LAMPIRAN SURAT TUGAS</div>
+        <div style="page-break-before: always; font-weight: bold; margin-bottom: 4px;">LAMPIRAN SURAT TUGAS</div>
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10pt;">
             <tr>
                 <td style="width: 14%;">Nomor</td>
