@@ -204,7 +204,19 @@
                                     : null;
                                 $aktName = $aktItem?->nama_aktivitas;
                                 $uraianText = trim((string) ($pekerjaan['uraian'] ?? ''));
-                                $jamRange = trim((string) ($pekerjaan['jam_mulai'] ?? '')) . ' - ' . trim((string) ($pekerjaan['jam_selesai'] ?? ''));
+                                $jamMulai = trim((string) ($pekerjaan['jam_mulai'] ?? ''));
+                                $jamSelesai = trim((string) ($pekerjaan['jam_selesai'] ?? ''));
+                                $jamRange = ($jamMulai !== '' && $jamSelesai !== '') ? "{$jamMulai} - {$jamSelesai}" : trim("{$jamMulai} - {$jamSelesai}", ' -');
+                                $durasiLabel = '';
+                                if ($jamMulai !== '' && $jamSelesai !== '') {
+                                    try {
+                                        $diffMnt = \Carbon\Carbon::parse($jamMulai)->diffInMinutes(\Carbon\Carbon::parse($jamSelesai), false);
+                                        if ($diffMnt > 0) {
+                                            $durasiLabel = str_replace('.', ',', (string) round($diffMnt / 60, 1)) . ' jam';
+                                        }
+                                    } catch (\Throwable) {
+                                    }
+                                }
                                 $hasBukti = filled($pekerjaan['drive_link'] ?? null) || filled($pekerjaan['bukti_url'] ?? null);
                             @endphp
                             <div wire:key="pekerjaan-list-{{ $index }}"
@@ -220,8 +232,10 @@
                                             <span class="text-xs font-extrabold text-slate-800 dark:text-white">
                                                 {{ $aktName ?: 'Kegiatan ' . ($index + 1) }}
                                             </span>
-                                            @if (trim($jamRange, ' -') !== '')
-                                                <span class="text-[11px] font-semibold text-sky-600 dark:text-cyan-400">{{ $jamRange }}</span>
+                                            @if ($jamRange !== '')
+                                                <span class="text-[11px] font-semibold text-sky-600 dark:text-cyan-400">
+                                                    {{ $jamRange }}{{ $durasiLabel !== '' ? ' (' . $durasiLabel . ')' : '' }}
+                                                </span>
                                             @endif
                                             @if ($hasBukti)
                                                 <span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
