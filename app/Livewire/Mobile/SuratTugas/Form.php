@@ -232,11 +232,21 @@ class Form extends Component
             '14:00', '14:30', '15:00', '16:00', '19:00', '20:00', '20:30', '21:00',
         ];
 
+        $riwayatLokasi = SuratTugas::query()
+            ->whereNotNull('lokasi')
+            ->where('lokasi', '!=', '')
+            ->latest('id')
+            ->pluck('lokasi')
+            ->unique()
+            ->take(15)
+            ->values();
+
         return view('livewire.mobile.surat-tugas.form', [
             'penanggungJawabs' => $penanggungJawabs,
             'penandatangans' => $penandatangans,
             'timKreatif' => $timKreatif,
             'jamOptions' => $jamOptions,
+            'riwayatLokasi' => $riwayatLokasi,
         ]);
     }
 }

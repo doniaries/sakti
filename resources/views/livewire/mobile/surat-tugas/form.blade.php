@@ -86,8 +86,13 @@
                 </label>
                 <div class="relative">
                     <i class="fa-solid fa-location-dot text-xs text-teal-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" wire:model="lokasi" placeholder="Contoh: Geopark Silokek"
+                    <input type="text" wire:model="lokasi" list="lokasi-acara-history" placeholder="Contoh: Geopark Silokek"
                         class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 pl-9 pr-3.5 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                    <datalist id="lokasi-acara-history">
+                        @foreach ($riwayatLokasi as $lok)
+                            <option value="{{ $lok }}"></option>
+                        @endforeach
+                    </datalist>
                 </div>
                 @error('lokasi') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
