@@ -25,7 +25,7 @@
     <div class="grid {{ $gridColsClass }} gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 mb-4">
         @if ($izinEnabled ?? true)
         <button type="button" wire:click="setTab('izin')"
-            class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'izin' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'izin' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-sky-700' }}">
             <span>Izin</span>
             @if ($izinList->count() > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
@@ -34,7 +34,7 @@
         @endif
         @if ($lhkEnabled ?? true)
         <button type="button" wire:click="setTab('lhk')"
-            class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'lhk' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'lhk' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700' }}">
             <span>LHK</span>
             @if ($lhkList->count() > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
@@ -43,7 +43,7 @@
         @endif
         @if ($spjEnabled ?? true)
         <button type="button" wire:click="setTab('spj')"
-            class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'spj' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'spj' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-amber-700' }}">
             <span>SPJ</span>
             @if ($spjList->count() > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
@@ -52,7 +52,7 @@
         @endif
         @if ($stEnabled ?? true)
         <button type="button" wire:click="setTab('surat_tugas')"
-            class="py-2 px-1.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1 {{ $tab === 'surat_tugas' ? 'bg-white dark:bg-[#1B6CA8] text-sky-700 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400' }}">
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700' }}">
             <span>Tugas</span>
             @if ($suratTugasList->count() > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
