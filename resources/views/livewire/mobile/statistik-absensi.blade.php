@@ -69,18 +69,13 @@
                     'search' => $search,
                 ], fn ($v) => $v !== null && $v !== '');
             @endphp
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="pt-1">
                 <button type="button"
                     @click="pdfLoading = true; previewUrl = '{{ route('mobile.statistik-absensi.cetak', $cetakParams + ['preview' => 1]) }}'"
-                    class="h-10 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-eye"></i>
-                    <span>Print Preview</span>
-                </button>
-                <a href="{{ route('mobile.statistik-absensi.cetak', $cetakParams) }}" target="_blank"
-                    class="h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    class="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-file-pdf"></i>
-                    <span>Print PDF</span>
-                </a>
+                    <span>Cetak / Preview PDF</span>
+                </button>
             </div>
         </div>
 
@@ -152,10 +147,17 @@
                     <i class="fa-solid fa-file-pdf text-rose-500"></i>
                     <span>Preview Statistik Absensi</span>
                 </div>
-                <button type="button" @click="previewUrl = null"
-                    class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <a :href="previewUrl ? previewUrl.replace('preview=1', '') : '#'" target="_blank"
+                        class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Simpan PDF</span>
+                    </a>
+                    <button type="button" @click="previewUrl = null"
+                        class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
             <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
                 <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
