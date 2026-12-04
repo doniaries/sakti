@@ -130,7 +130,7 @@ class Form extends Component
             })->toArray();
         } else {
             $this->pekerjaans = [];
-            $this->addPekerjaan();
+            $this->addPekerjaan(false);
         }
     }
 
@@ -311,7 +311,7 @@ class Form extends Component
         return $sudahAbsenMasuk || in_array($status, ['hadir', 'terlambat', 'dinas_luar'], true);
     }
 
-    public function addPekerjaan()
+    public function addPekerjaan(bool $openModal = true)
     {
         $nextIndex = count($this->pekerjaans);
         $defaultMulai = $nextIndex > 0 && ! empty($this->pekerjaans[$nextIndex - 1]['jam_selesai'])
@@ -328,7 +328,9 @@ class Form extends Component
             'bukti_url' => '',
         ];
 
-        $this->dispatch('open-kegiatan-modal', index: $nextIndex);
+        if ($openModal) {
+            $this->dispatch('open-kegiatan-modal', index: $nextIndex);
+        }
     }
 
     public function removePekerjaan($index)
