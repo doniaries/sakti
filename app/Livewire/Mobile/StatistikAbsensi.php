@@ -79,7 +79,7 @@ class StatistikAbsensi extends Component
             $userQuery->whereKey($this->selectedUserId);
         }
 
-        $pegawais = $userQuery->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id']);
+        $pegawais = $userQuery->with(['bidang:id,nama', 'jabatan:id,nama'])->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
         $userIds = $pegawais->pluck('id')->all();
 
         $startDate = Carbon::create($this->tahun, $this->bulan > 0 ? $this->bulan : 1, 1)->startOfDay();
@@ -142,8 +142,10 @@ class StatistikAbsensi extends Component
             return [
                 'id' => $pegawai->id,
                 'name' => $pegawai->name,
-                'nip' => $pegawai->nip,
+                'nip' => $pegawai->nip ?: '-',
+                'jabatan' => $pegawai->jabatan?->nama ?? '-',
                 'bidang' => $pegawai->bidang?->nama ?? '-',
+                'avatar_url' => $pegawai->getFilamentAvatarUrl(),
                 'hadir' => $hadir,
                 'terlambat' => $terlambat,
                 'izin' => $izin,

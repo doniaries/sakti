@@ -159,48 +159,78 @@
         {{-- Daftar Statistik Per Pegawai --}}
         <div class="space-y-2.5">
             @forelse ($rows as $row)
+                @php
+                    $initials = collect(explode(' ', trim($row['name'])))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))
+                        ->implode('');
+                    $chartTotal = max(1, $row['hadir'] + $row['terlambat'] + $row['izin'] + $row['sakit'] + $row['cuti'] + $row['dinas_luar'] + $row['tidak_hadir']);
+                    $segments = [
+                        ['label' => 'Hadir', 'count' => $row['hadir'], 'color' => 'bg-emerald-500'],
+                        ['label' => 'Telat', 'count' => $row['terlambat'], 'color' => 'bg-amber-500'],
+                        ['label' => 'Izin', 'count' => $row['izin'], 'color' => 'bg-sky-500'],
+                        ['label' => 'Sakit', 'count' => $row['sakit'], 'color' => 'bg-purple-500'],
+                        ['label' => 'Cuti', 'count' => $row['cuti'], 'color' => 'bg-teal-500'],
+                        ['label' => 'DL', 'count' => $row['dinas_luar'], 'color' => 'bg-indigo-500'],
+                        ['label' => 'Alpa', 'count' => $row['tidak_hadir'], 'color' => 'bg-rose-500'],
+                    ];
+                @endphp
                 <div wire:key="stat-user-{{ $row['id'] }}"
-                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                                {{ $row['name'] }}</div>
-                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{{ $row['bidang'] }}
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 shadow-xs space-y-3">
+                    <div class="flex items-start gap-3">
+                        @if ($row['avatar_url'])
+                            <img src="{{ $row['avatar_url'] }}" alt="{{ $row['name'] }}"
+                                class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-zinc-200 dark:border-zinc-700" />
+                        @else
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm flex items-center justify-center shrink-0">
+                                {{ $initials }}
+                            </div>
+                        @endif
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                                    {{ $row['name'] }}</div>
+                                <span
+                                    class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $row['persen'] >= 90 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : ($row['persen'] >= 75 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300') }}">
+                                    {{ $row['persen'] }}% Hadir
+                                </span>
+                            </div>
+                            <div class="mt-1 space-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                <div class="truncate"><span class="font-semibold text-zinc-700 dark:text-zinc-300">Jabatan:</span> {{ $row['jabatan'] }}</div>
+                                <div class="truncate"><span class="font-semibold text-zinc-700 dark:text-zinc-300">Bidang:</span> {{ $row['bidang'] }}</div>
+                                <div class="truncate font-mono"><span class="font-sans font-semibold text-zinc-700 dark:text-zinc-300">NIP:</span> {{ $row['nip'] }}</div>
                             </div>
                         </div>
-                        <span
-                            class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $row['persen'] >= 90 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : ($row['persen'] >= 75 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300') }}">
-                            {{ $row['persen'] }}% Hadir
-                        </span>
                     </div>
 
-                    <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                        <div class="h-full rounded-full {{ $row['persen'] >= 90 ? 'bg-emerald-500' : ($row['persen'] >= 75 ? 'bg-amber-500' : 'bg-rose-500') }}"
-                            style="width: {{ $row['persen'] }}%"></div>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Hadir:
-                            {{ $row['hadir'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">Telat:
-                            {{ $row['terlambat'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300">Izin:
-                            {{ $row['izin'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300">Sakit:
-                            {{ $row['sakit'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">Cuti:
-                            {{ $row['cuti'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">DL:
-                            {{ $row['dinas_luar'] }}</span>
-                        <span
-                            class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">Alpa:
-                            {{ $row['tidak_hadir'] }}</span>
+                    {{-- Grafik Kehadiran --}}
+                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-100 dark:border-zinc-800/80 p-3 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wide">Grafik Kehadiran</span>
+                            <span class="font-semibold text-zinc-500 dark:text-zinc-400">{{ $row['total'] }} hari tercatat</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex">
+                            @foreach ($segments as $seg)
+                                @if ($seg['count'] > 0)
+                                    <div class="h-full {{ $seg['color'] }}"
+                                        style="width: {{ round(($seg['count'] / $chartTotal) * 100, 2) }}%"
+                                        title="{{ $seg['label'] }}: {{ $seg['count'] }}"></div>
+                                @endif
+                            @endforeach
+                        </div>
+                        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                            @foreach ($segments as $seg)
+                                @if ($seg['count'] > 0)
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full {{ $seg['color'] }}"></span>
+                                        {{ $seg['label'] }} ({{ round(($seg['count'] / $chartTotal) * 100) }}%)
+                                    </span>
+                                @endif
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             @empty
