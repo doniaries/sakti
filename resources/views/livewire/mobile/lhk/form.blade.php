@@ -191,6 +191,47 @@
                 <div x-data="{ modalOpen: false, modalIndex: 0 }"
                     @open-kegiatan-modal.window="modalIndex = $event.detail.index; modalOpen = true"
                     @close-kegiatan-modal.window="modalOpen = false">
+                    @php
+                        $totalMenitTerisi = 0;
+                        foreach ($pekerjaans as $pItem) {
+                            $jm = trim((string) ($pItem['jam_mulai'] ?? ''));
+                            $js = trim((string) ($pItem['jam_selesai'] ?? ''));
+                            if ($jm !== '' && $js !== '') {
+                                try {
+                                    $diff = \Carbon\Carbon::parse($jm)->diffInMinutes(\Carbon\Carbon::parse($js), false);
+                                    if ($diff > 0) {
+                                        $totalMenitTerisi += $diff;
+                                    }
+                                } catch (\Throwable) {
+                                }
+                            }
+                        }
+                        $totalJamTerisi = round($totalMenitTerisi / 60, 1);
+                        $targetJam = 7.5;
+                        $kurangJam = max(0, round($targetJam - $totalJamTerisi, 1));
+                        $persenJam = min(100, (int) round(($totalJamTerisi / $targetJam) * 100));
+                        $sudahCukup = $totalJamTerisi >= $targetJam;
+                    @endphp
+                    <div class="mb-3 rounded-2xl bg-white dark:bg-[#132338]/95 border border-slate-200/85 dark:border-slate-700/75 p-3.5 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-slate-700 dark:text-slate-200">
+                                Total Jam Kerja: <span class="font-extrabold {{ $sudahCukup ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400' }}">{{ str_replace('.', ',', (string) $totalJamTerisi) }} / 7,5 jam</span>
+                            </span>
+                            @if ($sudahCukup)
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                                    Terpenuhi
+                                </span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                                    Kurang {{ str_replace('.', ',', (string) $kurangJam) }} jam
+                                </span>
+                            @endif
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300 {{ $sudahCukup ? 'bg-emerald-500' : 'bg-amber-500' }}"
+                                style="width: {{ $persenJam }}%"></div>
+                        </div>
+                    </div>
                     {{-- Compact List of Kegiatan (hanya tampilkan yang sudah diisi) --}}
                     @php
                         $hasAnyFilled = collect($pekerjaans)->contains(fn ($p) => filled($p['hasil_pekerjaan'] ?? null) || filled($p['aktivitas_id'] ?? null) || filled($p['rencana_aksi_id'] ?? null));
