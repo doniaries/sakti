@@ -1,5 +1,15 @@
 @if ($showImpersonateModal)
-    <div
+    <div x-data="{
+            q: '',
+            users: @js($impersonateCandidates->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'nip' => $c->nip ?? '-'])->values()),
+            get filtered() {
+                const term = this.q.trim().toLowerCase();
+                if (!term) return this.users;
+                return this.users.filter(u =>
+                    u.name.toLowerCase().includes(term) || String(u.nip).toLowerCase().includes(term)
+                );
+            }
+        }"
         class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
         <div class="android-modal-anim w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
@@ -9,22 +19,21 @@
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
-            <input type="text" wire:model.live.debounce.250ms="impersonateSearch"
+            <input type="text" x-model="q" autofocus
                 placeholder="Cari nama atau NIP..."
                 class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-amber-400 focus:outline-none">
             <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
-                @forelse ($impersonateCandidates as $cand)
-                    <button type="button" wire:click="impersonateUser({{ $cand->id }})"
+                <template x-for="cand in filtered" :key="cand.id">
+                    <button type="button" @click="$wire.impersonateUser(cand.id)"
                         class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl transition flex items-center justify-between gap-2 cursor-pointer">
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug">{{ $cand->name }}</div>
-                            <div class="text-xs font-mono text-slate-400 mt-0.5">{{ $cand->nip ?? '-' }}</div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug" x-text="cand.name"></div>
+                            <div class="text-xs font-mono text-slate-400 mt-0.5" x-text="cand.nip"></div>
                         </div>
                         <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
                     </button>
-                @empty
-                    <p class="py-6 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
-                @endforelse
+                </template>
+                <p x-show="filtered.length === 0" class="py-6 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
             </div>
         </div>
     </div>
