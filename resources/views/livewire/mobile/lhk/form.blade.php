@@ -481,10 +481,35 @@
                             </div>
 
                             <!-- 3. Hasil Pekerjaan -->
+                            @php
+                                $riwayatHasil = \App\Models\LhkPekerjaan::query()
+                                    ->whereHas('lhk', fn ($q) => $q->where('user_id', auth()->id()))
+                                    ->whereNotNull('hasil_pekerjaan')
+                                    ->where('hasil_pekerjaan', '!=', '')
+                                    ->when(! empty($pekerjaan['aktivitas_id']), fn ($q) => $q->where('aktivitas_id', $pekerjaan['aktivitas_id']))
+                                    ->when(empty($pekerjaan['aktivitas_id']) && ! empty($pekerjaan['jam_mulai']), fn ($q) => $q->where('jam_mulai', 'like', substr((string) $pekerjaan['jam_mulai'], 0, 2) . ':%'))
+                                    ->selectRaw('hasil_pekerjaan, COUNT(*) as total')
+                                    ->groupBy('hasil_pekerjaan')
+                                    ->orderByDesc('total')
+                                    ->limit(4)
+                                    ->pluck('hasil_pekerjaan');
+                            @endphp
                             <div>
                                 <label class="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
                                     <span class="text-sky-600 dark:text-cyan-400">3.</span> Hasil Pekerjaan
                                 </label>
+                                @if ($riwayatHasil->isNotEmpty())
+                                    <div class="flex flex-wrap gap-1.5 mb-2">
+                                        @foreach ($riwayatHasil as $riwayat)
+                                            <button type="button"
+                                                @click="$wire.set('pekerjaans.{{ $index }}.hasil_pekerjaan', @js($riwayat))"
+                                                class="max-w-full truncate px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-sky-700 dark:text-cyan-300 border border-sky-200/70 dark:border-sky-500/30 text-[11px] font-semibold transition cursor-pointer"
+                                                title="{{ $riwayat }}">
+                                                {{ \Illuminate\Support\Str::limit($riwayat, 45) }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
                                 <textarea wire:model="pekerjaans.{{ $index }}.hasil_pekerjaan" rows="2"
                                     placeholder="Uraikan hasil pekerjaan yang dilaksanakan..."
                                     class="w-full bg-slate-50 dark:bg-[#0F1E33] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs md:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition"></textarea>
