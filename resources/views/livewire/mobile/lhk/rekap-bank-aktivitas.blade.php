@@ -1,6 +1,6 @@
 @php
     $totalSemua = $pegawais->count();
-    $totalBelum = $pegawais->filter(fn ($p) => $p['umum'] === 0 || $p['kegiatan'] === 0)->count();
+    $totalBelum = $pegawais->filter(fn ($p) => $p['umum'] === 0 || ($p['jabatan'] !== 'Kepala Dinas' && $p['kegiatan'] === 0))->count();
     $totalLengkap = $totalSemua - $totalBelum;
 @endphp
 <div class="p-4 sm:p-5 pb-28 relative min-h-screen" x-data="{ q: '', status: 'all' }">
@@ -56,7 +56,7 @@
 
     <div class="space-y-2.5">
         @foreach ($pegawais as $p)
-            @php $isIncomplete = $p['umum'] === 0 || $p['kegiatan'] === 0; @endphp
+            @php $isIncomplete = $p['umum'] === 0 || ($p['jabatan'] !== 'Kepala Dinas' && $p['kegiatan'] === 0); @endphp
             <div wire:key="rekap-pegawai-{{ $p['id'] }}"
                 data-search="{{ strtolower($p['name'] . ' ' . $p['nip'] . ' ' . $p['bidang'] . ' ' . $p['jabatan']) }}"
                 data-status="{{ $isIncomplete ? 'belum' : 'lengkap' }}"

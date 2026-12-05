@@ -27,6 +27,7 @@ class RekapBankAktivitas extends Component
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'superadmin']))
             ->where('name', 'not like', '%AFRINAL%')
             ->where('name', 'not like', '%RAHMAD%')
+            ->where('name', 'not like', '%TRIJONI%')
             ->with(['bidang:id,nama', 'jabatan:id,nama'])
             ->orderBy('name')
             ->get()
