@@ -203,5 +203,15 @@ class AktivitasUmumSeeder extends Seeder
             ->whereNull('rencana_aksi_id')
             ->whereIn('nama_aktivitas', $pindahKePariwisata)
             ->delete();
+
+        // Hapus "Apel Pagi" di semua bidang/rencana aksi (hanya boleh ada di Global)
+        Aktivitas::whereNull('user_id')
+            ->where('nama_aktivitas', 'like', '%Apel Pagi%')
+            ->where(function ($q) {
+                $q->whereNotNull('bidang_id')
+                    ->orWhereNotNull('rencana_aksi_id')
+                    ->orWhereNotNull('jabatan_id');
+            })
+            ->delete();
     }
 }
