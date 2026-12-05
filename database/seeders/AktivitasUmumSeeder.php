@@ -199,13 +199,9 @@ class AktivitasUmumSeeder extends Seeder
             'Mengoordinasikan sinkronisasi materi promosi dengan pihak eksternal atau lintas bidang.',
         ];
 
-        foreach ($pindahKePariwisata as $nama) {
-            $row = Aktivitas::whereNull('user_id')->whereNull('bidang_id')->where('nama_aktivitas', $nama)->first();
-            if ($row && $bidangPariwisata) {
-                $row->update([
-                    'bidang_id' => $bidangPariwisata->id,
-                ]);
-            }
-        }
+        Aktivitas::whereNull('user_id')
+            ->whereNull('rencana_aksi_id')
+            ->whereIn('nama_aktivitas', $pindahKePariwisata)
+            ->delete();
     }
 }
