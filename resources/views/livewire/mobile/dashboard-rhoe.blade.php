@@ -722,6 +722,7 @@
                 ];
             }
         }
+        }
 
         $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
             'dashboard_rekap_bulanan_v7_' . today()->format('Y-m-d'),
