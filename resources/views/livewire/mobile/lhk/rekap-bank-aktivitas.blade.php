@@ -88,31 +88,31 @@
             @keydown.escape.window="$wire.set('showDetailModal', false)"
             class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
             <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#132338] p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
-                <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="text-sm font-extrabold text-slate-800 dark:text-white truncate">{{ $detailUserName }}</h3>
                     <button type="button" wire:click="$set('showDetailModal', false)"
                         class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer shrink-0">
                         <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
                 </div>
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button type="button" @click="tab = 'umum'"
                         :class="tab === 'umum' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
-                        class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer">
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
                         Umum ({{ count($detailItems['umum']) }})
                     </button>
                     <button type="button" @click="tab = 'kegiatan'"
                         :class="tab === 'kegiatan' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
-                        class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer">
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
                         Sesuai Kegiatan ({{ count($detailItems['kegiatan']) }})
                     </button>
                     <button type="button" @click="tab = 'tambahan'"
                         :class="tab === 'tambahan' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
-                        class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer">
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
                         Tugas Tambahan ({{ count($detailItems['tambahan']) }})
                     </button>
                 </div>
-                <div class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
+                <div class="overflow-y-auto space-y-2 pr-1">
                     <div x-show="tab === 'umum'" class="space-y-1.5">
                         @forelse ($detailItems['umum'] as $item)
                             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-200 flex items-start justify-between gap-2">
