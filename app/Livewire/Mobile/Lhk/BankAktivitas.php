@@ -15,7 +15,7 @@ use Livewire\Component;
 class BankAktivitas extends Component
 {
     public string $search = '';
-    public string $filterSubKegiatan = 'semua';
+    public string $filterSubKegiatan = 'global';
     public string $selectedSubKegiatan = '';
     public ?int $editingId = null;
     public string $kode = '';

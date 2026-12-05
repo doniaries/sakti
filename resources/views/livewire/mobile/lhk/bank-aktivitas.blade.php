@@ -54,10 +54,6 @@
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            <button type="button" wire:click="$set('filterSubKegiatan', 'semua')"
-                class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer {{ $filterSubKegiatan === 'semua' ? 'bg-sky-600 text-white shadow-xs' : 'bg-white dark:bg-[#132338] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' }}">
-                Semua
-            </button>
             <button type="button" wire:click="$set('filterSubKegiatan', 'global')"
                 class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer {{ $filterSubKegiatan === 'global' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white dark:bg-[#132338] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' }}">
                 Umum ({{ $globalCount ?? 0 }})
