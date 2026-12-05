@@ -30,10 +30,21 @@ Artisan::command('inspire', function () {
 })->purpose('Hapus seluruh data simulasi 6 bulan dengan aman');
 
 \Illuminate\Support\Facades\Artisan::command('presensi:pengingat {jenis=masuk}', function (string $jenis) {
-    $today = now('Asia/Jakarta')->toDateString();
-    $isLibur = \App\Models\HariLibur::whereDate('tanggal', $today)->exists();
-    if ($isLibur) {
-        $this->info('Hari libur, pengingat dilewati.');
+    $now = now('Asia/Jakarta');
+    $today = $now->toDateString();
+
+    if ($now->isWeekend() || \App\Models\HariLibur::whereDate('tanggal', $today)->exists()) {
+        $this->info('Di luar hari kerja / hari libur, pengingat dilewati.');
+        return;
+    }
+
+    $jam = $now->format('H:i');
+    $dalamJamKerja = $jenis === 'pulang'
+        ? ($jam >= '15:00' && $jam <= '18:00')
+        : ($jam >= '06:00' && $jam <= '12:00');
+
+    if (! $dalamJamKerja) {
+        $this->info("Di luar jam pengingat {$jenis} ({$jam} WIB), pengingat dilewati.");
         return;
     }
 
