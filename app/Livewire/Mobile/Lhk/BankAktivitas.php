@@ -462,9 +462,13 @@ class BankAktivitas extends Component
                 return 'Tim Kreatif — ' . ($a->rencanaAksi?->rencana_aksi ?: 'Tugas Tambahan');
             }
 
+            if (! $a->rencanaAksi?->sasaran_sub_kegiatan) {
+                return 'Umum (Semua Pegawai)';
+            }
+
             $bidangLabel = $a->bidang?->nama ? "{$a->bidang->nama} • " : '';
 
-            return $bidangLabel . ($a->rencanaAksi?->sasaran_sub_kegiatan ?: 'Umum Bidang');
+            return $bidangLabel . $a->rencanaAksi->sasaran_sub_kegiatan;
         });
 
         $bidangId = $user->bidang_id ?: \App\Models\Bidang::where('kepala_id', $user->id)->value('id');
