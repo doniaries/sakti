@@ -164,26 +164,26 @@
                                         $canManageAll = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false;
                                         $isOwner = (int) $item->user_id === (int) auth()->id();
                                     @endphp
-                                    @if ($isOwner || $canManageAll)
+                                    @if ($canManageAll || ($isOwner && ($item->status ?? 'pending') !== 'disetujui'))
                                         <div class="flex items-center gap-1.5">
-                                            <button type="button" x-on:click="moveModalOpen = true; $wire.openMove({{ $item->id }})"
-                                                class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-100 flex items-center justify-center text-xs transition cursor-pointer"
-                                                title="Pindah Sub Kegiatan">
-                                                <i class="fa-solid fa-arrows-left-right"></i>
-                                            </button>
-                                            @if ($canManageAll || ($isOwner && ($item->status ?? 'pending') !== 'disetujui'))
+                                            @if ($canManageAll)
+                                                <button type="button" x-on:click="moveModalOpen = true; $wire.openMove({{ $item->id }})"
+                                                    class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-100 flex items-center justify-center text-xs transition cursor-pointer"
+                                                    title="Pindah Sub Kegiatan">
+                                                    <i class="fa-solid fa-arrows-left-right"></i>
+                                                </button>
                                                 <button type="button" wire:click="openEdit({{ $item->id }})"
                                                     class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 flex items-center justify-center text-xs transition cursor-pointer"
                                                     title="Ubah">
                                                     <i class="fa-solid fa-pen"></i>
                                                 </button>
-                                                <button type="button"
-                                                    @click.prevent="$dispatch('sakti-confirm', { message: 'Hapus aktivitas ini dari Bank Aktivitas Anda?', wireId: '{{ $this->getId() }}', method: 'deleteItem', params: [{{ $item->id }}] })"
-                                                    class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-500 hover:text-rose-700 flex items-center justify-center text-xs transition cursor-pointer"
-                                                    title="Hapus">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
                                             @endif
+                                            <button type="button"
+                                                @click.prevent="$dispatch('sakti-confirm', { message: 'Hapus aktivitas ini dari Bank Aktivitas Anda?', wireId: '{{ $this->getId() }}', method: 'deleteItem', params: [{{ $item->id }}] })"
+                                                class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-500 hover:text-rose-700 flex items-center justify-center text-xs transition cursor-pointer"
+                                                title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
                                         </div>
                                     @endif
                                 </div>

@@ -65,9 +65,10 @@ class BankAktivitas extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        $item = ($user && $user->hasAnyRole(['super_admin', 'admin']))
-            ? Aktivitas::find($id)
-            : Aktivitas::where('user_id', Auth::id())->find($id);
+        if (! ($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']))) {
+            return;
+        }
+        $item = Aktivitas::find($id);
         if (! $item) {
             return;
         }
@@ -113,10 +114,10 @@ class BankAktivitas extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        $canManageAll = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']);
-        $item = $canManageAll
-            ? Aktivitas::with('rencanaAksi:id,sasaran_sub_kegiatan')->find($id)
-            : Aktivitas::with('rencanaAksi:id,sasaran_sub_kegiatan')->where('user_id', Auth::id())->find($id);
+        if (! ($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']))) {
+            return;
+        }
+        $item = Aktivitas::with('rencanaAksi:id,sasaran_sub_kegiatan')->find($id);
 
         if (! $item) {
             return;
@@ -163,9 +164,10 @@ class BankAktivitas extends Component
         /** @var User|null $user */
         $user = Auth::user();
         $canManageAll = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']);
-        $item = $canManageAll
-            ? Aktivitas::find($this->movingId)
-            : Aktivitas::where('user_id', Auth::id())->find($this->movingId);
+        if (! $canManageAll) {
+            return;
+        }
+        $item = Aktivitas::find($this->movingId);
 
         if (! $item) {
             return;
