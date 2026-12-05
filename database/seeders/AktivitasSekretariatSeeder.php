@@ -147,5 +147,36 @@ class AktivitasSekretariatSeeder extends Seeder
                 );
             }
         }
+
+        // Aktivitas Sesuai Kegiatan untuk Kepala Dinas (jabatan_id = 10)
+        $raKadisId = DB::table('rencana_aksis')->where('tahun', $tahun)->where('level', 'kadis')->value('id');
+        if (! $raKadisId) {
+            $raKadisId = DB::table('rencana_aksis')->insertGetId([
+                'bidang_id' => null,
+                'tahun' => $tahun,
+                'level' => 'kadis',
+                'sasaran_program' => 'Pengendalian dan Pembinaan Program Kerja Dinas',
+                'sasaran_sub_kegiatan' => 'Pembinaan, Pengendalian, dan Evaluasi Kinerja Dinas',
+                'rencana_aksi' => 'Terlaksananya pembinaan, pengendalian, dan koordinasi program kerja seluruh bidang',
+                'indikator' => 'Persentase capaian kinerja dinas',
+                'jenis' => 'non_trajectory',
+                'satuan' => 'kegiatan',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+        $kadisRows = [
+            ['Memberikan arahan strategis dan kebijakan pelaksanaan program kerja seluruh bidang', 120],
+            ['Melakukan evaluasi capaian kinerja dan realisasi anggaran dinas bersama Sekretaris dan Kabid', 150],
+            ['Menyetujui dan menandatangani dokumen perencanaan, pertanggungjawaban, dan surat dinas', 90],
+            ['Melakukan koordinasi lintas perangkat daerah dan pimpinan daerah terkait program strategis', 180],
+            ['Melakukan pembinaan dan pengawasan disiplin serta kinerja aparatur dinas', 90],
+        ];
+        foreach ($kadisRows as [$nama, $menit]) {
+            DB::table('aktivitas')->updateOrInsert(
+                ['rencana_aksi_id' => $raKadisId, 'nama_aktivitas' => $nama, 'user_id' => null, 'jabatan_id' => 10],
+                ['bidang_id' => null, 'menit' => $menit, 'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
+            );
+        }
     }
 }
