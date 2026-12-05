@@ -58,7 +58,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 'menit' => 180],
-            ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 120],
             ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
             ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
         ];
