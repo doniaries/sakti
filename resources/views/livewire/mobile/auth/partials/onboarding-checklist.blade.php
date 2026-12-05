@@ -3,6 +3,7 @@
         gpsOk: false,
         notifOk: false,
         camOk: false,
+        statusMsg: '',
         bioOn: localStorage.getItem('sakti_bio_enabled') !== '0',
         isCap: !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),
         async init() {
@@ -10,12 +11,24 @@
             await this.refreshPermissions();
         },
         async refreshPermissions() {
-            if (navigator.permissions?.query) {
+            if (window.Capacitor?.Plugins?.Geolocation?.checkPermissions) {
+                try {
+                    const g = await window.Capacitor.Plugins.Geolocation.checkPermissions();
+                    this.gpsOk = g?.location === 'granted' || g?.coarseLocation === 'granted';
+                } catch (e) {}
+            } else if (navigator.permissions?.query) {
                 try {
                     const g = await navigator.permissions.query({ name: 'geolocation' });
                     this.gpsOk = g.state === 'granted';
                     g.onchange = () => { this.gpsOk = g.state === 'granted'; };
                 } catch (e) {}
+            }
+            if (window.Capacitor?.Plugins?.Camera?.checkPermissions) {
+                try {
+                    const c = await window.Capacitor.Plugins.Camera.checkPermissions();
+                    this.camOk = c?.camera === 'granted';
+                } catch (e) {}
+            } else if (navigator.permissions?.query) {
                 try {
                     const c = await navigator.permissions.query({ name: 'camera' });
                     this.camOk = c.state === 'granted';
@@ -31,44 +44,80 @@
                 this.notifOk = Notification.permission === 'granted';
             }
         },
-        allowGps() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    () => { this.gpsOk = true; },
-                    async () => {
-                        if (navigator.permissions?.query) {
-                            try {
-                                const g = await navigator.permissions.query({ name: 'geolocation' });
-                                this.gpsOk = g.state === 'granted';
-                                return;
-                            } catch (e) {}
-                        }
-                        this.gpsOk = false;
-                    },
-                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-                );
+        async allowGps() {
+            this.statusMsg = '';
+            if (window.Capacitor?.Plugins?.Geolocation?.requestPermissions) {
+                try {
+                    const res = await window.Capacitor.Plugins.Geolocation.requestPermissions();
+                    this.gpsOk = res?.location === 'granted' || res?.coarseLocation === 'granted';
+                    if (!this.gpsOk) this.statusMsg = 'Izin lokasi ditolak. Aktifkan di Pengaturan aplikasi.';
+                    return;
+                } catch (e) {}
             }
+            if (!navigator.geolocation) {
+                this.statusMsg = 'Browser/perangkat tidak mendukung akses GPS.';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                () => { this.gpsOk = true; },
+                async (err) => {
+                    if (navigator.permissions?.query) {
+                        try {
+                            const g = await navigator.permissions.query({ name: 'geolocation' });
+                            this.gpsOk = g.state === 'granted';
+                            if (this.gpsOk) return;
+                        } catch (e) {}
+                    }
+                    this.gpsOk = false;
+                    this.statusMsg = err?.code === 1
+                        ? 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan browser/HP.'
+                        : 'Gagal membaca GPS. Pastikan GPS aktif dan koneksi HTTPS.';
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+            );
         },
         async allowNotif() {
+            this.statusMsg = '';
             if (window.Capacitor?.Plugins?.PushNotifications) {
                 try {
                     const res = await window.Capacitor.Plugins.PushNotifications.requestPermissions();
                     this.notifOk = res?.receive === 'granted';
+                    if (!this.notifOk) this.statusMsg = 'Izin notifikasi ditolak.';
                     return;
                 } catch (e) {}
             }
             if ('Notification' in window) {
-                const p = await Notification.requestPermission();
-                this.notifOk = p === 'granted';
+                try {
+                    const p = await Notification.requestPermission();
+                    this.notifOk = p === 'granted';
+                    if (!this.notifOk) this.statusMsg = 'Izin notifikasi ditolak oleh browser.';
+                } catch (e) {
+                    this.statusMsg = 'Gagal meminta izin notifikasi.';
+                }
+            } else {
+                this.statusMsg = 'Browser ini tidak mendukung notifikasi web.';
             }
         },
         async allowCam() {
+            this.statusMsg = '';
+            if (window.Capacitor?.Plugins?.Camera?.requestPermissions) {
+                try {
+                    const res = await window.Capacitor.Plugins.Camera.requestPermissions({ permissions: ['camera'] });
+                    this.camOk = res?.camera === 'granted';
+                    if (!this.camOk) this.statusMsg = 'Izin kamera ditolak. Aktifkan di Pengaturan aplikasi.';
+                    return;
+                } catch (e) {}
+            }
             if (navigator.mediaDevices?.getUserMedia) {
                 try {
                     const s = await navigator.mediaDevices.getUserMedia({ video: true });
                     s.getTracks().forEach(t => t.stop());
                     this.camOk = true;
-                } catch (e) {}
+                } catch (e) {
+                    this.statusMsg = 'Izin kamera ditolak atau kamera tidak tersedia.';
+                }
+            } else {
+                this.statusMsg = 'Akses kamera memerlukan koneksi HTTPS.';
             }
         },
         toggleBio() {
@@ -88,6 +137,8 @@
                 Persiapan Pertama Kali
             </span>
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Aktifkan Izin Perangkat</h2>
+            <p x-show="statusMsg" x-cloak x-text="statusMsg"
+                class="mt-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-semibold text-amber-800 dark:text-amber-200"></p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Agar presensi, notifikasi, dan kamera berjalan lancar sebelum Anda masuk.
             </p>
