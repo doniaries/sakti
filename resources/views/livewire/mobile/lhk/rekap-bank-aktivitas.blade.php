@@ -58,10 +58,11 @@
         @foreach ($pegawais as $p)
             @php $isIncomplete = $p['umum'] === 0 || ($p['jabatan'] !== 'Kepala Dinas' && $p['kegiatan'] === 0); @endphp
             <div wire:key="rekap-pegawai-{{ $p['id'] }}"
+                wire:click="openDetail({{ $p['id'] }})"
                 data-search="{{ strtolower($p['name'] . ' ' . $p['nip'] . ' ' . $p['bidang'] . ' ' . $p['jabatan']) }}"
                 data-status="{{ $isIncomplete ? 'belum' : 'lengkap' }}"
                 x-show="(status === 'all' || $el.dataset.status === status) && (!q.trim() || $el.dataset.search.includes(q.trim().toLowerCase()))"
-                class="bg-white dark:bg-[#132338]/95 rounded-2xl p-3.5 shadow-xs border border-slate-200/85 dark:border-slate-700/75 space-y-2">
+                class="bg-white dark:bg-[#132338]/95 rounded-2xl p-3.5 shadow-xs border border-slate-200/85 dark:border-slate-700/75 space-y-2 cursor-pointer hover:border-sky-300 transition">
                 <div>
                     <div class="text-xs font-extrabold text-slate-800 dark:text-white">{{ $p['name'] }}</div>
                     <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ $p['bidang'] }} • {{ $p['jabatan'] }}</div>
@@ -80,4 +81,70 @@
             </div>
         @endforeach
     </div>
+
+    @if ($showDetailModal)
+        <div x-data="{ tab: 'umum' }"
+            @click.self="$wire.set('showDetailModal', false)"
+            @keydown.escape.window="$wire.set('showDetailModal', false)"
+            class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
+            <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#132338] p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white truncate">{{ $detailUserName }}</h3>
+                    <button type="button" wire:click="$set('showDetailModal', false)"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer shrink-0">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" @click="tab = 'umum'"
+                        :class="tab === 'umum' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
+                        Umum ({{ count($detailItems['umum']) }})
+                    </button>
+                    <button type="button" @click="tab = 'kegiatan'"
+                        :class="tab === 'kegiatan' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
+                        Sesuai Kegiatan ({{ count($detailItems['kegiatan']) }})
+                    </button>
+                    <button type="button" @click="tab = 'tambahan'"
+                        :class="tab === 'tambahan' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                        class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">
+                        Tugas Tambahan ({{ count($detailItems['tambahan']) }})
+                    </button>
+                </div>
+                <div class="overflow-y-auto space-y-2 pr-1">
+                    <div x-show="tab === 'umum'" class="space-y-1.5">
+                        @forelse ($detailItems['umum'] as $item)
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-200 flex items-start justify-between gap-2">
+                                <span>{{ $item['nama'] }}</span>
+                                <span class="shrink-0 font-bold text-sky-600">{{ $item['menit'] }} mnt</span>
+                            </div>
+                        @empty
+                            <p class="py-6 text-center text-xs text-slate-400">Tidak ada aktivitas umum.</p>
+                        @endforelse
+                    </div>
+                    <div x-show="tab === 'kegiatan'" class="space-y-1.5">
+                        @forelse ($detailItems['kegiatan'] as $item)
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-200 flex items-start justify-between gap-2">
+                                <span>{{ $item['nama'] }}</span>
+                                <span class="shrink-0 font-bold text-emerald-600">{{ $item['menit'] }} mnt</span>
+                            </div>
+                        @empty
+                            <p class="py-6 text-center text-xs text-slate-400">Tidak ada aktivitas sesuai kegiatan.</p>
+                        @endforelse
+                    </div>
+                    <div x-show="tab === 'tambahan'" class="space-y-1.5">
+                        @forelse ($detailItems['tambahan'] as $item)
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-200 flex items-start justify-between gap-2">
+                                <span>{{ $item['nama'] }}</span>
+                                <span class="shrink-0 font-bold text-amber-600">{{ $item['menit'] }} mnt</span>
+                            </div>
+                        @empty
+                            <p class="py-6 text-center text-xs text-slate-400">Tidak ada tugas tambahan.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
