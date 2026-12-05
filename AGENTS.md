@@ -21,6 +21,7 @@ Dokumentasi proyek **SAKTI (Sistem Administrasi Kinerja Terintegrasi)** tersusun
 - **Lokalisasi Indonesia**: `DatePicker::displayFormat('d/m/Y')`, `DateTimePicker::displayFormat('d/m/Y H:i')`, `TextColumn::date('d/m/Y')`.
 - **Query & Type Hinting**: Gunakan `Model::query()`, `modifyQueryUsing()` dengan eager loading, `->all()` pada `Select::options()`, serta anotasi `/** @var \App\Models\User|null $user */` saat memakai `Auth::user()`.
 - **Best Practice Kode**: Tulis kode bersih dan mudah dirawat (DRY, fungsi ringkas satu tanggung jawab, *early return*, hindari duplikasi logika maupun N+1 query).
+- **Sinkronisasi Lintas Platform (Web ↔ Flutter/Capacitor)**: Jika perubahan di SAKTI Web membutuhkan penyesuaian di **SAKTI Flutter** (`c:\laragon\www\sakti_mobile`) atau **Capacitor**, langsung kerjakan sekalian agar tetap sinkron.
 - **Verifikasi & Respon**: Jalankan `php -l` dan `php artisan optimize:clear`, cek commit yang belum ter-push, commit perubahan baru lalu push (`git push`), dan jawab ringkas (Ringkasan Poin Perubahan, File yang Diubah, Command, serta **Git Commit & Push** dalam blok kode yang siap di-copy).
 
 ---
