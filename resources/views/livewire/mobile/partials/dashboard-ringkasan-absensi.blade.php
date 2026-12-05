@@ -12,6 +12,8 @@
             'admin',
         ]) &&
             empty($infoLiburHariIni) &&
+            ! ($hariIni['is_libur'] ?? false) &&
+            ! now()->isWeekend() &&
             now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30'))
         @php
             $pegawaiAktifAll = $pegawaiTickerAll;
