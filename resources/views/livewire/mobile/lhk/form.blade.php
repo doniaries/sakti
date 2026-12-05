@@ -333,6 +333,12 @@
                             x-data="{ raKategori: 'umum' }" class="space-y-4">
 
                             <!-- 1. Rencana Aksi (3 Kategori) -->
+                            @php
+                                $aktCol = collect($aktivitasList);
+                                $countUmum = $aktCol->filter(fn($a) => is_null($a->rencana_aksi_id) || mb_strtolower((string) $a->rencanaAksi?->sasaran_sub_kegiatan) === 'umum')->count();
+                                $countTambahan = $aktCol->filter(fn($a) => $a->rencanaAksi?->sasaran_sub_kegiatan === 'Tugas Tambahan')->count();
+                                $countKegiatan = $aktCol->filter(fn($a) => ! is_null($a->rencana_aksi_id) && mb_strtolower((string) $a->rencanaAksi?->sasaran_sub_kegiatan) !== 'umum' && $a->rencanaAksi?->sasaran_sub_kegiatan !== 'Tugas Tambahan')->count();
+                            @endphp
                             <div>
                                 <label class="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
                                     <span class="text-sky-600 dark:text-cyan-400">1.</span> Rencana Aksi
@@ -340,18 +346,21 @@
                                 <div class="grid grid-cols-3 gap-2">
                                     <button type="button" @click="raKategori = 'umum'"
                                         :class="raKategori === 'umum' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
-                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
-                                        Umum
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                        <span>Umum</span>
+                                        <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">{{ $countUmum }}</span>
                                     </button>
                                     <button type="button" @click="raKategori = 'kegiatan'"
                                         :class="raKategori === 'kegiatan' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
-                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
-                                        Sesuai Kegiatan
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                        <span>Sesuai Kegiatan</span>
+                                        <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">{{ $countKegiatan }}</span>
                                     </button>
                                     <button type="button" @click="raKategori = 'tambahan'"
                                         :class="raKategori === 'tambahan' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'"
-                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer">
-                                        Tugas Tambahan
+                                        class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                        <span>Tugas Tambahan</span>
+                                        <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">{{ $countTambahan }}</span>
                                     </button>
                                 </div>
                             </div>
