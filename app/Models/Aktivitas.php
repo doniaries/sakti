@@ -67,6 +67,12 @@ class Aktivitas extends Model
                 $q->where('user_id', $user->id)
                     ->orWhere(function (Builder $q2) use ($user) {
                         $q2->whereNull('user_id')
+                            ->where(function (Builder $b) use ($user) {
+                                $b->whereNull('bidang_id');
+                                if ($user->bidang_id) {
+                                    $b->orWhere('bidang_id', $user->bidang_id);
+                                }
+                            })
                             ->where(function (Builder $q3) use ($user) {
                                 $q3->whereNull('jabatan_id');
                                 if ($user->jabatan_id) {
