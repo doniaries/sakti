@@ -1,0 +1,200 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Aktivitas;
+use App\Models\Bidang;
+use App\Models\Jabatan;
+use App\Models\RencanaAksi;
+use Illuminate\Database\Seeder;
+
+class AktivitasUmumSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->bersihkanDuplikatDanPindahkanTerkait();
+
+        $jabatans = Jabatan::all()->keyBy('nama');
+
+        // 1. Aktivitas Global (jabatan_id = null -> tampil untuk semua pegawai)
+        $globalList = [
+            ['nama_aktivitas' => 'Mengikuti Apel Pagi', 'menit' => 30],
+            ['nama_aktivitas' => 'Melakukan koordinasi di lingkup internal bidang/dinas', 'menit' => 120],
+            ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara daring (zoom/google meet)', 'menit' => 180],
+            ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 120],
+            ['nama_aktivitas' => 'Menghadiri rapat internal bidang', 'menit' => 120],
+            ['nama_aktivitas' => 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 'menit' => 180],
+        ];
+
+        $this->seedByJabatan(null, $globalList);
+
+        // 2. Level Kadis
+        $kadisList = [
+            ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
+            ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
+            ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 120],
+        ];
+        $this->seedForJabatanNames(['Kepala Dinas'], $jabatans, $kadisList);
+
+        // 3. Level Sekretaris
+        $sekretarisList = [
+            ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
+            ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
+            ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 120],
+        ];
+        $this->seedForJabatanNames(['Sekretaris'], $jabatans, $sekretarisList);
+
+        // 4. Level Kabid & Kasubbag
+        $kabidList = [
+            ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
+            ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
+            ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+        ];
+        $this->seedForJabatanNames([
+            'Kabid Pariwisata',
+            'Kabid Pemuda Dan Olahraga',
+            'Kabid Ekonomi Kreatif',
+            'Kasubbag Umum Dan Kepegawaian',
+        ], $jabatans, $kabidList);
+
+        // 5. Level Jabatan Fungsional (JF)
+        $jfList = [
+            ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
+            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 'menit' => 180],
+            ['nama_aktivitas' => 'Menyusun bahan paparan dan laporan capaian kinerja sub kegiatan', 'menit' => 120],
+            ['nama_aktivitas' => 'Menginput realisasi kegiatan dan capaian kinerja bidang', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
+            ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+        ];
+        $this->seedForJabatanNames([
+            'Adyatama Kepariwisataan Dan Ekonomi Kreatif Ahli Pertama',
+            'Ahli Pertama-analis Kebijakan',
+            'Ahli Pertama-perencana',
+            'Analis Kebijakan Ahli Muda',
+            'Analis Kebijakan Ahli Pertama',
+            'Asisten Pelatih Olahraga Pemula',
+            'Pelatih Olahraga Ahli Pertama',
+            'Penerjemah Ahli Pertama',
+            'Pranata Hubungan Msyarakat Ahli Pertama',
+            'Pranata Komputer Ahli Pertama',
+        ], $jabatans, $jfList);
+
+        // 6. Level Staf Biasa (Pelaksana)
+        $stafList = [
+            ['nama_aktivitas' => 'Mengagendakan surat masuk dan surat keluar bidang', 'menit' => 30],
+            ['nama_aktivitas' => 'Menata dan mengarsipkan dokumen bidang', 'menit' => 60],
+            ['nama_aktivitas' => 'Membantu pengetikan dan penggandaan dokumen bidang', 'menit' => 60],
+            ['nama_aktivitas' => 'Menginput realisasi kegiatan dan capaian kinerja bidang', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
+            ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+        ];
+        $this->seedForJabatanNames([
+            'Konservator',
+            'Operator Layanan Operasional',
+            'Penata Kelola Sistem Dan Teknologi',
+            'Penata Layanan Operasional',
+            'Penelaah Teknis Kebijakan',
+            'Pengadministrasi Perkantoran',
+            'Pengelola Geopark',
+            'Pengelola Layanan Operasional',
+            'Pengelola Umum Operasional',
+        ], $jabatans, $stafList);
+    }
+
+    private function seedForJabatanNames(array $names, $jabatans, array $items): void
+    {
+        foreach ($names as $name) {
+            $jabatan = $jabatans->get($name);
+            if (! $jabatan) {
+                continue;
+            }
+            $this->seedByJabatan($jabatan->id, $items);
+        }
+    }
+
+    private function seedByJabatan(?int $jabatanId, array $items): void
+    {
+        foreach ($items as $item) {
+            Aktivitas::updateOrCreate(
+                [
+                    'user_id' => null,
+                    'bidang_id' => null,
+                    'jabatan_id' => $jabatanId,
+                    'nama_aktivitas' => $item['nama_aktivitas'],
+                ],
+                [
+                    'menit' => $item['menit'],
+                    'status' => 'disetujui',
+                ]
+            );
+        }
+    }
+
+    private function bersihkanDuplikatDanPindahkanTerkait(): void
+    {
+        // Hapus duplikat typo di master umum
+        $duplikat = [
+            'Mengikuti sosialiasi/bimtek/rapat/pelantikan/diklat secara daring (zoom)',
+            'Menghadiri kegiatan massal/ seremoni di lingkungan Pemerintah Daerah',
+            'Melakukan koordinasi di lingkup Internal',
+            'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat)',
+            'Menghadiri undangan dari Nagari, Instansi,sekolah, lembaga keagamaan dan Rumah Ibadah',
+            'Menghadiri undangan dari Nagari, Instansi, sekolah, lembaga keagamaan dan Rumah Ibadah',
+            'Menghadiri undangan dari Nagari, instansi, sekolah, dan lembaga terkait',
+            'Menghadiri sosialisasi dikabupaten',
+        ];
+
+        Aktivitas::whereNull('user_id')
+            ->whereNull('bidang_id')
+            ->whereIn('nama_aktivitas', $duplikat)
+            ->delete();
+
+        // Pindahkan aktivitas yang terkait Tim Kreatif / Pariwisata dari master umum
+        $timKreatifRencana = RencanaAksi::where('sasaran_sub_kegiatan', 'Tugas Tambahan')->first();
+        $bidangPariwisata = Bidang::where('nama', 'like', '%Pariwisata%')->first();
+
+        $pindahKeTimKreatif = [
+            'Mengarahkan tim kreatif dalam pengembangan ide kampanye pariwisata daerah dan memvalidasi rilis berita.',
+            'Melakukan persetujuan akhir (ACC) produk kreatif (video/desain) sebelum tayang ke publik.',
+        ];
+
+        foreach ($pindahKeTimKreatif as $nama) {
+            $row = Aktivitas::whereNull('user_id')->whereNull('bidang_id')->where('nama_aktivitas', $nama)->first();
+            if ($row && $timKreatifRencana) {
+                $row->update([
+                    'rencana_aksi_id' => $timKreatifRencana->id,
+                    'bidang_id' => $bidangPariwisata?->id,
+                ]);
+            }
+        }
+
+        $pindahKePariwisata = [
+            'Mengevaluasi laporan statistik jangkauan media sosial dan data kunjungan wisatawan secara berkala.',
+            'Mengoordinasikan sinkronisasi materi promosi dengan pihak eksternal atau lintas bidang.',
+        ];
+
+        foreach ($pindahKePariwisata as $nama) {
+            $row = Aktivitas::whereNull('user_id')->whereNull('bidang_id')->where('nama_aktivitas', $nama)->first();
+            if ($row && $bidangPariwisata) {
+                $row->update([
+                    'bidang_id' => $bidangPariwisata->id,
+                ]);
+            }
+        }
+    }
+}
