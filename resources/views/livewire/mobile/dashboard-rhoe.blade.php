@@ -496,7 +496,7 @@
                             <div x-show="!hidden.includes('{{ $item['module'] ?? '' }}')"
                                 :style="{ order: getOrder(@js($item['label'])) }" aria-disabled="true"
                                 title="{{ $infoLiburHariIni['label'] ?? 'Bukan Jadwal Kerja' }}"
-                                class="flex flex-col items-center gap-1.5 opacity-45 grayscale cursor-not-allowed select-none">
+                                class="flex flex-col items-center gap-1.5 opacity-75 cursor-not-allowed select-none">
                                 <div
                                     class="relative w-12 h-12 md:w-16 md:h-16 rounded-2xl {{ $item['color'] }} border border-slate-200/80 dark:border-zinc-700/70 flex items-center justify-center">
                                     <span
