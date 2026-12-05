@@ -184,15 +184,10 @@ class AktivitasUmumSeeder extends Seeder
             'Melakukan persetujuan akhir (ACC) produk kreatif (video/desain) sebelum tayang ke publik.',
         ];
 
-        foreach ($pindahKeTimKreatif as $nama) {
-            $row = Aktivitas::whereNull('user_id')->whereNull('bidang_id')->where('nama_aktivitas', $nama)->first();
-            if ($row && $timKreatifRencana) {
-                $row->update([
-                    'rencana_aksi_id' => $timKreatifRencana->id,
-                    'bidang_id' => $bidangPariwisata?->id,
-                ]);
-            }
-        }
+        Aktivitas::whereNull('user_id')
+            ->whereNull('jabatan_id')
+            ->whereIn('nama_aktivitas', $pindahKeTimKreatif)
+            ->delete();
 
         $pindahKePariwisata = [
             'Mengevaluasi laporan statistik jangkauan media sosial dan data kunjungan wisatawan secara berkala.',
