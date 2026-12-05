@@ -414,6 +414,7 @@ class Form extends Component
                 'aktivitas_id' => $p['aktivitas_id'] ?: null,
                 'hasil_pekerjaan' => $p['hasil_pekerjaan'],
                 'bukti_url' => $p['bukti_url'] ?: null,
+                'status_verifikasi' => 'disetujui',
             ]);
         }
 
