@@ -20,7 +20,6 @@ class AktivitasUmumSeeder extends Seeder
         $globalList = [
             ['nama_aktivitas' => 'Mengikuti Apel Pagi', 'menit' => 30],
             ['nama_aktivitas' => 'Melakukan koordinasi di lingkup internal bidang/dinas', 'menit' => 120],
-            ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara daring (zoom/google meet)', 'menit' => 180],
             ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 120],
             ['nama_aktivitas' => 'Menghadiri rapat internal bidang', 'menit' => 120],
