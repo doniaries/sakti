@@ -19,11 +19,11 @@ class AktivitasUmumSeeder extends Seeder
         // 1. Aktivitas Global (jabatan_id = null -> tampil untuk semua pegawai)
         $globalList = [
             ['nama_aktivitas' => 'Mengikuti Apel Pagi', 'menit' => 30],
-            ['nama_aktivitas' => 'Melakukan koordinasi di lingkup internal bidang/dinas', 'menit' => 120],
+            ['nama_aktivitas' => 'Melakukan koordinasi dengan instansi lain', 'menit' => 120],
             ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri lanjutan kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
-            ['nama_aktivitas' => 'Menghadiri rapat internal bidang', 'menit' => 120],
+            ['nama_aktivitas' => 'Memimpin rapat di dinas', 'menit' => 120],
             ['nama_aktivitas' => 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
