@@ -30,6 +30,13 @@ class AktivitasUmumSeeder extends Seeder
 
         $this->seedByJabatan(null, $globalList);
 
+        // Hapus master global lama (jabatan_id = null) yang tidak ada di $globalList
+        Aktivitas::whereNull('user_id')
+            ->whereNull('bidang_id')
+            ->whereNull('jabatan_id')
+            ->whereNotIn('nama_aktivitas', array_column($globalList, 'nama_aktivitas'))
+            ->delete();
+
         // 2. Level Kadis
         $kadisList = [
             ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
