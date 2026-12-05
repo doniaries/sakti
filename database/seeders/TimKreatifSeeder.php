@@ -57,6 +57,10 @@ class TimKreatifSeeder extends Seeder
             ['nama' => 'MELGA SARI', 'jabatan' => JabatanTimKreatif::PENGELOLA_GEOPARK],
             ['nama' => 'SALSABILA MUKHSIS', 'jabatan' => JabatanTimKreatif::PENGELOLA_GEOPARK],
             ['nama' => 'RAHMAD', 'jabatan' => JabatanTimKreatif::PENGELOLA_GEOPARK],
+
+            // VII. Ajudan dan Operator Kepegawaian
+            ['nama' => 'SYAFRIWAL AM', 'jabatan' => JabatanTimKreatif::AJUDAN],
+            ['nama' => 'SEPTIA JUMAIDAR', 'jabatan' => JabatanTimKreatif::OPERATOR_KEPEGAWAIAN],
         ];
 
         User::query()->whereNotNull('jabatan_tim_kreatif')->update(['jabatan_tim_kreatif' => null]);
@@ -94,6 +98,20 @@ class TimKreatifSeeder extends Seeder
 
     private function normalize(string $text): string
     {
-        return (string) preg_replace('/[^a-z]/', '', strtolower($text));
+        // Samakan nama dengan membuang gelar (S.IP, M.Si, SE, dsb.) dan huruf tunggal
+        // sisa pemisah gelar, karena di tabel users gelar ada yang ditulis dengan koma
+        // ("DONI ARIES, S.IP") dan ada yang tanpa koma ("DESMAWATI. SE.M.SI",
+        // "NOFRIZAL M. SE") sehingga pencocokan persis gagal pada nama-nama tersebut.
+        $gelar = ['se', 'msi', 'sp', 'sh', 'mt', 'st', 'skom', 'kom', 'sst', 'spd', 'pd',
+            'sap', 'ss', 'me', 'amd', 'ab', 'sor', 'or', 'sn', 'ma', 'sip', 'ip', 'mcio',
+            'cio', 'sag', 'ag', 'spt', 'pt', 'ak', 'sm', 'si', 'md', 'tr', 'par'];
+
+        $tokens = preg_split('/[^a-z]+/', strtolower($text)) ?: [];
+
+        $tokens = array_filter($tokens, function (string $token) use ($gelar): bool {
+            return $token !== '' && strlen($token) > 1 && ! in_array($token, $gelar, true);
+        });
+
+        return implode('', $tokens);
     }
 }

@@ -22,7 +22,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi di lingkup internal bidang/dinas', 'menit' => 120],
             ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
-            ['nama_aktivitas' => 'Lanjutan menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri lanjutan kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri rapat internal bidang', 'menit' => 120],
             ['nama_aktivitas' => 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
@@ -40,41 +40,54 @@ class AktivitasUmumSeeder extends Seeder
         // 2. Level Kadis
         $kadisList = [
             ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
+            ['nama_aktivitas' => 'Menandatangani surat, dokumen, dan keputusan dinas', 'menit' => 60],
             ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
-            ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri undangan dari Dinas/Badan/Kantor/Nagari/Organisasi', 'menit' => 300],
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
-            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames(['Kepala Dinas'], $jabatans, $kadisList);
 
         // 3. Level Sekretaris
         $sekretarisList = [
-            ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
+            ['nama_aktivitas' => 'Memimpin rapat koordinasi sekretariat dan layanan administrasi dinas', 'menit' => 120],
+            ['nama_aktivitas' => 'Memeriksa dan memaraf surat dan dokumen dinas sebelum ditandatangani Kepala Dinas', 'menit' => 60],
+            ['nama_aktivitas' => 'Mengoordinasikan penyusunan dokumen perencanaan, keuangan, dan pelaporan kinerja dinas', 'menit' => 120],
+            ['nama_aktivitas' => 'Memvalidasi laporan kinerja harian (LHK) pejabat dan staf sekretariat', 'menit' => 30],
             ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
-            ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri undangan dari Dinas/Badan/Kantor/Nagari/Organisasi', 'menit' => 300],
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
-            ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
-            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Dinas/Badan/Kantor/Nagari/Organisasi', 'menit' => 300],
         ];
         $this->seedForJabatanNames(['Sekretaris'], $jabatans, $sekretarisList);
 
-        // 4. Level Kabid & Kasubbag
+        // 4. Level Kabid
         $kabidList = [
             ['nama_aktivitas' => 'Memimpin rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 180],
             ['nama_aktivitas' => 'Menjadi narasumber pada sosialisasi/bimtek/workshop/kegiatan/rapat/pelatihan/diklat', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 'menit' => 180],
-            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Dinas/Badan/Kantor/Nagari/Organisasi', 'menit' => 300],
         ];
         $this->seedForJabatanNames([
             'Kabid Pariwisata',
             'Kabid Pemuda Dan Olahraga',
             'Kabid Ekonomi Kreatif',
-            'Kasubbag Umum Dan Kepegawaian',
         ], $jabatans, $kabidList);
+
+        // 4b. Level Kasubbag (hanya Kasubbag Umum dan Kepegawaian, lingkup subbagian)
+        $kasubbagList = [
+            ['nama_aktivitas' => 'Memimpin rapat internal Subbagian Umum dan Kepegawaian', 'menit' => 60],
+            ['nama_aktivitas' => 'Memeriksa dan memaraf konsep surat dan dokumen ketatausahaan', 'menit' => 60],
+            ['nama_aktivitas' => 'Mengoordinasikan layanan administrasi kepegawaian dinas', 'menit' => 90],
+            ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan administrasi umum dan kepegawaian', 'menit' => 120],
+            ['nama_aktivitas' => 'Memvalidasi laporan kinerja harian (LHK) staf subbagian', 'menit' => 30],
+        ];
+        $this->seedForJabatanNames([
+            'Kasubbag Umum Dan Kepegawaian',
+        ], $jabatans, $kasubbagList);
 
         // 5. Level Jabatan Fungsional (JF)
         $jfList = [
@@ -82,13 +95,13 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri rapat/FGD pembahasan dokumen dan program bidang', 'menit' => 180],
             ['nama_aktivitas' => 'Menyusun bahan paparan dan laporan capaian kinerja sub kegiatan', 'menit' => 120],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Dinas/Badan/Kantor/Nagari/Organisasi', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
             ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
-            ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+            ['nama_aktivitas' => 'Menghadiri lanjutan rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
         ];
         $this->seedForJabatanNames([
             'Adyatama Kepariwisataan Dan Ekonomi Kreatif Ahli Pertama',
-            'Ahli Pertama-analis Kebijakan',
             'Ahli Pertama-perencana',
             'Analis Kebijakan Ahli Muda',
             'Analis Kebijakan Ahli Pertama',
@@ -106,8 +119,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Membantu pengetikan dan penggandaan dokumen bidang', 'menit' => 60],
             ['nama_aktivitas' => 'Menginput realisasi kegiatan dan capaian kinerja bidang', 'menit' => 90],
             ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
-            ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
-            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
+            ['nama_aktivitas' => 'Menghadiri lanjutan rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
         ];
         $this->seedForJabatanNames([
             'Konservator',
