@@ -16,7 +16,7 @@ use Illuminate\Database\Seeder;
  * 30 Agustus 2026) tentang Pembentukan Tim Kreatif Publikasi dan Promosi
  * Disparpora Kabupaten Sijunjung Tahun 2026.
  */
-class TugasTambahanTimKreatifSeeder extends Seeder
+class AktivitasTimKreatifSeeder extends Seeder
 {
     public function run(): void
     {
@@ -318,6 +318,6 @@ class TugasTambahanTimKreatifSeeder extends Seeder
             }
         }
 
-        $this->command?->info("TugasTambahanTimKreatifSeeder selesai: {$rencanaCount} rencana aksi Tugas Tambahan & {$aktivitasCount} aktivitas anggota Tim Kreatif.");
+        $this->command?->info("AktivitasTimKreatifSeeder selesai: {$rencanaCount} rencana aksi Tugas Tambahan & {$aktivitasCount} aktivitas anggota Tim Kreatif.");
     }
 }

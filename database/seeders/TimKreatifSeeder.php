@@ -95,7 +95,7 @@ class TimKreatifSeeder extends Seeder
             }
         }
 
-        $this->call(TugasTambahanTimKreatifSeeder::class);
+        $this->call(AktivitasTimKreatifSeeder::class);
     }
 
     private function normalize(string $text): string
