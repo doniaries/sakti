@@ -44,6 +44,9 @@ class RekapBankAktivitasPage extends Page implements HasTable
             ->query(
                 User::query()
                     ->where('aktif', true)
+                    ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'superadmin']))
+                    ->where('name', 'not like', '%AFRINAL%')
+                    ->where('name', 'not like', '%RAHMAD%')
                     ->with(['bidang:id,nama', 'jabatan:id,nama'])
                     ->orderBy('name')
             )
