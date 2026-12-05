@@ -22,9 +22,10 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi di lingkup internal bidang/dinas', 'menit' => 120],
             ['nama_aktivitas' => 'Mengikuti sosialisasi/bimtek/rapat/pelatihan/diklat secara luring', 'menit' => 300],
             ['nama_aktivitas' => 'Menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
-            ['nama_aktivitas' => 'Lanjutan menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 120],
+            ['nama_aktivitas' => 'Lanjutan menghadiri kegiatan massal/seremoni di lingkungan Pemerintah Daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Menghadiri rapat internal bidang', 'menit' => 120],
             ['nama_aktivitas' => 'Melaksanakan tugas direktif/penugasan khusus dari pimpinan', 'menit' => 180],
+            ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
 
         $this->seedByJabatan(null, $globalList);
@@ -36,7 +37,6 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
-            ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 180],
         ];
         $this->seedForJabatanNames(['Kepala Dinas'], $jabatans, $kadisList);
 
@@ -48,7 +48,6 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
-            ['nama_aktivitas' => 'Menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 180],
         ];
         $this->seedForJabatanNames(['Sekretaris'], $jabatans, $sekretarisList);
 
