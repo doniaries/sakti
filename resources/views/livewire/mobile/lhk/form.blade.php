@@ -271,9 +271,9 @@
                                         class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-sky-600 text-white text-xs font-extrabold shrink-0 mt-0.5">
                                         {{ $index + 1 }}
                                     </span>
-                                    <div class="min-w-0 flex-1 space-y-0.5">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="min-w-0 max-w-full [overflow-wrap:anywhere] text-xs font-extrabold text-slate-800 dark:text-white">
+                                    <div class="min-w-0 flex-1 space-y-0.5 overflow-hidden">
+                                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                            <span class="min-w-0 max-w-full break-words text-xs font-extrabold text-slate-800 dark:text-white" style="overflow-wrap: anywhere;">
                                                 {{ $aktName ?: 'Kegiatan ' . ($index + 1) }}
                                             </span>
                                             @if ($jamRange !== '')
@@ -288,7 +288,7 @@
                                             @endif
                                         </div>
                                         @if ($uraianText !== '')
-                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 [overflow-wrap:anywhere]">
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 break-words" style="overflow-wrap: anywhere;">
                                                 {{ $uraianText }}
                                             </p>
                                         @endif
