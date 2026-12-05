@@ -11,7 +11,7 @@ class AktivitasEkrafSeeder extends Seeder
     {
         $bidangId = 3;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 9, 'jf' => 1, 'staf' => 17];
+        $jabatanPerLevel = ['kabid' => 9, 'jf' => [1, 2, 3, 4, 5], 'staf' => 17];
         $rows = [
             ['Fasilitasi Sertifikasi Kompetensi bagi Tenaga Kerja Bidang Pariwisata', 'kabid', 'Terfasilitasinya sertifikasi kompetensi bagi tenaga kerja bidang pariwisata', 'Membuka dan menutup kegiatan fasilitasi sertifikasi kompetensi tenaga kerja bidang pariwisata', 60],
             ['Fasilitasi Sertifikasi Kompetensi bagi Tenaga Kerja Bidang Pariwisata', 'kabid', 'Terfasilitasinya sertifikasi kompetensi bagi tenaga kerja bidang pariwisata', 'Memeriksa dan memvalidasi dokumen hasil fasilitasi sertifikasi kompetensi', 60],
@@ -84,11 +84,13 @@ class AktivitasEkrafSeeder extends Seeder
                 ->where('bidang_id', $bidangId)->where('tahun', $tahun)->where('level', $r[1])
                 ->where('sasaran_sub_kegiatan', $r[0])->where('rencana_aksi', $r[2])->value('id');
             if (!$raId) { continue; }
-            DB::table('aktivitas')->updateOrInsert(
-                ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null],
-                ['jabatan_id' => $jabatanPerLevel[$r[1]], 'bidang_id' => $bidangId, 'menit' => $r[4],
-                 'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
-            );
+            foreach ((array) $jabatanPerLevel[$r[1]] as $jabatanId) {
+                DB::table('aktivitas')->updateOrInsert(
+                    ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null, 'jabatan_id' => $jabatanId],
+                    ['bidang_id' => $bidangId, 'menit' => $r[4],
+                     'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ class AktivitasPemudaOlahragaSeeder extends Seeder
     {
         $bidangId = 4;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 8, 'jf' => 5, 'staf' => 17];
+        $jabatanPerLevel = ['kabid' => 8, 'jf' => [2, 3, 4, 5, 6, 14], 'staf' => 17];
         $rows = [
             ['Koordinasi, Sinkronisasi dan Penyelenggaraan Pengembangan kepemimpinan pemuda tingkat kabupaten/kota', 'kabid', 'Terlaksananya peningkatan kepemimpinan, kepeloporan dan kesukarelawanan pemuda', 'Membuka dan menutup pelatihan kepemimpinan dan kepeloporan pemuda', 60],
             ['Koordinasi, Sinkronisasi dan Penyelenggaraan Pengembangan kepemimpinan pemuda tingkat kabupaten/kota', 'kabid', 'Terlaksananya peningkatan kepemimpinan, kepeloporan dan kesukarelawanan pemuda', 'Melakukan peninjauan dan monitoring langsung ke lapangan pada kegiatan kepemudaan', 240],
@@ -129,11 +129,13 @@ class AktivitasPemudaOlahragaSeeder extends Seeder
                 ->where('bidang_id', $bidangId)->where('tahun', $tahun)->where('level', $r[1])
                 ->where('sasaran_sub_kegiatan', $r[0])->where('rencana_aksi', $r[2])->value('id');
             if (!$raId) { continue; }
-            DB::table('aktivitas')->updateOrInsert(
-                ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null],
-                ['jabatan_id' => $jabatanPerLevel[$r[1]], 'bidang_id' => $bidangId, 'menit' => $r[4],
-                 'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
-            );
+            foreach ((array) $jabatanPerLevel[$r[1]] as $jabatanId) {
+                DB::table('aktivitas')->updateOrInsert(
+                    ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null, 'jabatan_id' => $jabatanId],
+                    ['bidang_id' => $bidangId, 'menit' => $r[4],
+                     'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
         }
     }
 }
