@@ -10,7 +10,9 @@
             'pimpinan',
             'super_admin',
             'admin',
-        ]) && now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30'))
+        ]) &&
+            empty($infoLiburHariIni) &&
+            now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30'))
         @php
             $pegawaiAktifAll = $pegawaiTickerAll;
             $absenHariIniAll = $absenTickerAll;
