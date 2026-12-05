@@ -145,7 +145,7 @@
                                         </span>
                                         @if (is_null($item->user_id) && is_null($item->jabatan_id))
                                             <span
-                                                class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 text-xs font-bold">Global</span>
+                                                class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 text-xs font-bold">Umum</span>
                                         @elseif ($item->rencanaAksi?->sasaran_sub_kegiatan === 'Tugas Tambahan')
                                             <span
                                                 class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 text-xs font-bold">Tim
