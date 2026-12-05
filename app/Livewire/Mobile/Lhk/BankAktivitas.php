@@ -317,7 +317,7 @@ class BankAktivitas extends Component
         $user = Auth::user();
         $canManageAll = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']);
 
-        $query = Aktivitas::whereKey($id);
+        $query = Aktivitas::where('id', $id);
         if (! $canManageAll) {
             $query->where('user_id', Auth::id());
         }
