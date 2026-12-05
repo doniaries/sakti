@@ -273,7 +273,7 @@
                                     </span>
                                     <div class="min-w-0 flex-1 space-y-0.5">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="text-xs font-extrabold text-slate-800 dark:text-white">
+                                            <span class="min-w-0 max-w-full [overflow-wrap:anywhere] text-xs font-extrabold text-slate-800 dark:text-white">
                                                 {{ $aktName ?: 'Kegiatan ' . ($index + 1) }}
                                             </span>
                                             @if ($jamRange !== '')
@@ -288,7 +288,7 @@
                                             @endif
                                         </div>
                                         @if ($uraianText !== '')
-                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 [overflow-wrap:anywhere]">
                                                 {{ $uraianText }}
                                             </p>
                                         @endif
