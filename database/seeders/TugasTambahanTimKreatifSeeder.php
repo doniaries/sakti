@@ -248,6 +248,16 @@ class TugasTambahanTimKreatifSeeder extends Seeder
         $aktivitasCount = 0;
 
         foreach ($data as $paket) {
+            $hasTurunLokasi = collect($paket['aktivitas'])->contains(
+                fn (array $a): bool => str_contains($a['nama_aktivitas'], 'Turun langsung ke lokasi kegiatan')
+            );
+            if (! $hasTurunLokasi) {
+                $paket['aktivitas'][] = [
+                    'nama_aktivitas' => 'Turun langsung ke lokasi kegiatan untuk peninjauan, supervisi, dan penyelesaian kendala teknis publikasi bidang',
+                    'menit' => 240,
+                ];
+            }
+
             $rencanaAksi = RencanaAksi::updateOrCreate(
                 [
                     'tahun' => $tahun,
