@@ -20,6 +20,7 @@ Dokumentasi proyek **SAKTI (Sistem Administrasi Kinerja Terintegrasi)** tersusun
 - **Native Murni & Anti-Over-Engineering**: Gunakan komponen native Filament; jangan buat Blade/HTML/CSS custom untuk CRUD atau tabel standar.
 - **Lokalisasi Indonesia**: `DatePicker::displayFormat('d/m/Y')`, `DateTimePicker::displayFormat('d/m/Y H:i')`, `TextColumn::date('d/m/Y')`.
 - **Query & Type Hinting**: Gunakan `Model::query()`, `modifyQueryUsing()` dengan eager loading, `->all()` pada `Select::options()`, serta anotasi `/** @var \App\Models\User|null $user */` saat memakai `Auth::user()`.
+- **Best Practice Kode**: Tulis kode bersih dan mudah dirawat (DRY, fungsi ringkas satu tanggung jawab, *early return*, hindari duplikasi logika maupun N+1 query).
 - **Verifikasi & Respon**: Jalankan `php -l` dan `php artisan optimize:clear`, commit perubahan, lalu jawab ringkas (Ringkasan Poin Perubahan, File yang Diubah, Command, dan **Git Commit** dalam blok kode yang siap di-copy).
 
 ---
