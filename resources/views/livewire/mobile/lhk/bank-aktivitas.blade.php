@@ -16,11 +16,20 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Daftar aktivitas untuk pengisian LHK</p>
             </div>
         </div>
-        <button type="button" x-on:click="formModalOpen = true; $wire.openCreate()"
-            class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1B6CA8] hover:bg-[#155685] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer">
-            <i class="fa-solid fa-plus text-[11px]"></i>
-            <span>Tambah</span>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+            @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
+                <a href="{{ route('mobile.lhk.rekap-bank-aktivitas') }}" wire:navigate.hover
+                    class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
+                    <span>Rekap</span>
+                </a>
+            @endif
+            <button type="button" x-on:click="formModalOpen = true; $wire.openCreate()"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1B6CA8] hover:bg-[#155685] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-plus text-[11px]"></i>
+                <span>Tambah</span>
+            </button>
+        </div>
     </div>
 
     <!-- Ringkasan Jumlah -->

@@ -117,6 +117,7 @@ Route::prefix('mobile')->group(function () {
             Route::get('/lhk', LhkIndex::class)->name('mobile.lhk.index');
             Route::get('/lhk/buat', LhkForm::class)->name('mobile.lhk.create');
             Route::get('/bank-aktivitas', \App\Livewire\Mobile\Lhk\BankAktivitas::class)->name('mobile.lhk.bank-aktivitas');
+            Route::get('/rekap-bank-aktivitas', \App\Livewire\Mobile\Lhk\RekapBankAktivitas::class)->name('mobile.lhk.rekap-bank-aktivitas');
             Route::get('/reputasi', \App\Livewire\Mobile\Reputasi::class)->name('mobile.reputasi');
         });
         Route::get('/profil', \App\Livewire\Mobile\Profil::class)->name('mobile.profil');
