@@ -37,6 +37,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Menghadiri Musrenbang Perubahan RPJM', 'menit' => 300],
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames(['Kepala Dinas'], $jabatans, $kadisList);
 
@@ -48,6 +49,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Melakukan koordinasi dengan perangkat daerah terkait program kerja kegiatan pemerintah daerah', 'menit' => 240],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan perangkat daerah', 'menit' => 180],
             ['nama_aktivitas' => 'Melakukan koordinasi dan konsultasi dengan Kab/Kota/Provinsi Lain', 'menit' => 300],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames(['Sekretaris'], $jabatans, $sekretarisList);
 
@@ -61,6 +63,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 120],
             ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
             ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames([
             'Kabid Pariwisata',
@@ -79,6 +82,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
             ['nama_aktivitas' => 'Menghadiri lanjutan sosialisasi', 'menit' => 60],
             ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames([
             'Adyatama Kepariwisataan Dan Ekonomi Kreatif Ahli Pertama',
@@ -101,6 +105,7 @@ class AktivitasUmumSeeder extends Seeder
             ['nama_aktivitas' => 'Menginput realisasi kegiatan dan capaian kinerja bidang', 'menit' => 90],
             ['nama_aktivitas' => 'Menghadiri sosialisasi di kabupaten', 'menit' => 90],
             ['nama_aktivitas' => 'Lanjutan menghadiri rapat/FGD/kegiatan/sosialisasi/bimtek/pelatihan/workshop', 'menit' => 60],
+            ['nama_aktivitas' => 'Mewakili Kepala Dinas menghadiri undangan dari Nagari, instansi, sekolah, lembaga keagamaan, dan Rumah Ibadah', 'menit' => 300],
         ];
         $this->seedForJabatanNames([
             'Konservator',
