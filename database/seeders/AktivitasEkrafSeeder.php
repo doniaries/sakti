@@ -11,7 +11,7 @@ class AktivitasEkrafSeeder extends Seeder
     {
         $bidangId = 3;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 9, 'jf' => [1, 3, 4, 5], 'staf' => 17];
+        $jabatanPerLevel = ['kabid' => 9, 'jf' => [1, 3, 4, 5], 'staf' => [12, 13, 15, 16, 17, 19, 20, 21, 25]];
         $rows = [
             ['Fasilitasi Sertifikasi Kompetensi bagi Tenaga Kerja Bidang Pariwisata', 'kabid', 'Terfasilitasinya sertifikasi kompetensi bagi tenaga kerja bidang pariwisata', 'Membuka dan menutup kegiatan fasilitasi sertifikasi kompetensi tenaga kerja bidang pariwisata', 60],
             ['Fasilitasi Sertifikasi Kompetensi bagi Tenaga Kerja Bidang Pariwisata', 'kabid', 'Terfasilitasinya sertifikasi kompetensi bagi tenaga kerja bidang pariwisata', 'Memeriksa dan memvalidasi dokumen hasil fasilitasi sertifikasi kompetensi', 60],

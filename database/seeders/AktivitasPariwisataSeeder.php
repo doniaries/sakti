@@ -11,7 +11,7 @@ class AktivitasPariwisataSeeder extends Seeder
     {
         $bidangId = 2;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 7, 'jf' => [1, 3, 4, 5], 'staf' => 17];
+        $jabatanPerLevel = ['kabid' => 7, 'jf' => [1, 3, 4, 5], 'staf' => [12, 13, 15, 16, 17, 19, 20, 21, 25]];
         $rows = [
             ['Perencanaan Kawasan Strategis Pariwisata Kabupaten/Kota', 'kabid', 'Terlaksananya perencanaan kawasan strategis pariwisata kabupaten/kota', 'Memimpin rapat/FGD pembahasan dokumen perencanaan kawasan strategis', 180],
             ['Perencanaan Kawasan Strategis Pariwisata Kabupaten/Kota', 'kabid', 'Terlaksananya perencanaan kawasan strategis pariwisata kabupaten/kota', 'Melakukan peninjauan dan monitoring langsung ke lapangan pada kawasan strategis/destinasi pariwisata', 150],

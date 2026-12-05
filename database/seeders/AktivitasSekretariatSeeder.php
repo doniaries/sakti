@@ -11,7 +11,7 @@ class AktivitasSekretariatSeeder extends Seeder
     {
         $bidangId = 1;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 24, 'kasubbag' => 11, 'jf' => [3, 4, 5, 23], 'staf' => 19];
+        $jabatanPerLevel = ['kabid' => 24, 'kasubbag' => 11, 'jf' => [3, 4, 5, 23], 'staf' => [12, 13, 15, 16, 17, 19, 20, 21, 25]];
         $rows = [
             ['Terlaksananya gaji pegawai yang dibayarkan', 'kabid', 'Terlaksananya pembayaran gaji pegawai tepat waktu', 'Memeriksa dan menyetujui SPP gaji pegawai', 60],
             ['Terlaksananya gaji pegawai yang dibayarkan', 'kabid', 'Terlaksananya pembayaran gaji pegawai tepat waktu', 'Memvalidasi amprah gaji dan daftar pembayaran gaji pegawai', 60],

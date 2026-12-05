@@ -11,7 +11,7 @@ class AktivitasPemudaOlahragaSeeder extends Seeder
     {
         $bidangId = 4;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 8, 'jf' => [3, 4, 5, 6, 14], 'staf' => 17];
+        $jabatanPerLevel = ['kabid' => 8, 'jf' => [3, 4, 5, 6, 14], 'staf' => [12, 13, 15, 16, 17, 19, 20, 21, 25]];
         $rows = [
             ['Koordinasi, Sinkronisasi dan Penyelenggaraan Pengembangan kepemimpinan pemuda tingkat kabupaten/kota', 'kabid', 'Terlaksananya peningkatan kepemimpinan, kepeloporan dan kesukarelawanan pemuda', 'Membuka dan menutup pelatihan kepemimpinan dan kepeloporan pemuda', 60],
             ['Koordinasi, Sinkronisasi dan Penyelenggaraan Pengembangan kepemimpinan pemuda tingkat kabupaten/kota', 'kabid', 'Terlaksananya peningkatan kepemimpinan, kepeloporan dan kesukarelawanan pemuda', 'Melakukan peninjauan dan monitoring langsung ke lapangan pada kegiatan kepemudaan', 150],
