@@ -832,7 +832,7 @@
                 }, 2400);
             }
         }
-    }"
+    }" x-show="items.length > 0" x-cloak
         class="rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-sky-50/80 dark:from-amber-950/30 dark:via-zinc-900 dark:to-sky-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 shadow-sm space-y-3">
         {{-- 1A. PERLU PERHATIAN HARI INI --}}
         <div
