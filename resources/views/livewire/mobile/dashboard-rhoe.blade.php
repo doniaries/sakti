@@ -369,10 +369,10 @@
                     'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                 ],
                 [
-                    'route' => 'mobile.lhk.create',
+                    'route' => 'mobile.lhk.index',
                     'module' => 'lhk',
                     'icon' => 'edit_note',
-                    'label' => 'Isi LHK',
+                    'label' => 'LHK',
                     'color' => 'bg-sky-500 text-white shadow-md',
                     'gradient' => 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
                 ],
@@ -464,13 +464,13 @@
             class="relative z-10 -mt-8 mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <div x-data="{
                 defaultOrder: [
-                    'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
+                    'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
                     'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
                     'Pegawai', 'Persetujuan', 'Surat Tugas'
                 ],
                 hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
                 order: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [
-                    'Presensi', 'Isi LHK', 'Izin & Cuti', 'Riwayat',
+                    'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
                     'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
                     'Pegawai', 'Persetujuan', 'Surat Tugas'
                 ],
