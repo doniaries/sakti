@@ -10,6 +10,8 @@
                 );
             }
         }"
+        @click.self="$wire.set('showImpersonateModal', false)"
+        @keydown.escape.window="$wire.set('showImpersonateModal', false)"
         class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
         <div class="android-modal-anim w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
