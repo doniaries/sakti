@@ -94,6 +94,8 @@ class TimKreatifSeeder extends Seeder
                 $this->command->warn('Belum ditemukan di tabel users: ' . implode(', ', $unmatched));
             }
         }
+
+        $this->call(TugasTambahanTimKreatifSeeder::class);
     }
 
     private function normalize(string $text): string
