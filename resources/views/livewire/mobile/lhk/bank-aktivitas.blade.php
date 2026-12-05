@@ -1,4 +1,5 @@
 <div class="p-4 sm:p-5 pb-28 relative min-h-screen" x-data="{
+    q: '',
     formModalOpen: @entangle('showFormModal'),
     moveModalOpen: @entangle('showMoveModal'),
 }">
@@ -48,7 +49,7 @@
     <div class="space-y-2.5 mb-4">
         <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" wire:model.live.debounce.250ms="search" placeholder="Cari uraian aktivitas..."
+            <input type="text" x-model="q" placeholder="Cari uraian aktivitas..."
                 class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#132338]/90 border border-slate-200/80 dark:border-slate-700/60 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-sky-500">
         </div>
 
@@ -115,6 +116,8 @@
                     <div class="space-y-2">
                         @foreach ($items as $item)
                             <div wire:key="bank-akt-{{ $item->id }}"
+                                data-search="{{ strtolower($item->nama_aktivitas . ' ' . ($item->kode ?? '')) }}"
+                                x-show="!q.trim() || $el.dataset.search.includes(q.trim().toLowerCase())"
                                 class="bg-white dark:bg-[#132338]/90 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-xs space-y-2">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex items-center gap-2">

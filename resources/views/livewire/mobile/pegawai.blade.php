@@ -11,10 +11,10 @@
         @endif
     </x-mobile.page-header>
 
-    <div class="p-4 space-y-3.5">
+    <div class="p-4 space-y-3.5" x-data="{ q: '' }">
         <div class="relative">
             <span class="material-symbols-rounded text-[18px] text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
-            <input type="search" wire:model.live.debounce.250ms="search" placeholder="Cari nama, NIP, jabatan, atau bidang..."
+            <input type="search" x-model="q" placeholder="Cari nama, NIP, jabatan, atau bidang..."
                 class="w-full h-11 pl-10 pr-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none shadow-2xs">
         </div>
 
@@ -55,6 +55,8 @@
                         }
                     @endphp
                     <div wire:key="pegawai-{{ $item->id }}" x-data="{ openDetail: false }" @click="openDetail = !openDetail"
+                        data-search="{{ strtolower(trim($namaLengkap) . ' ' . ($item->nip ?? '') . ' ' . ($item->jabatan?->nama ?? '') . ' ' . ($item->bidang?->nama ?? '')) }}"
+                        x-show="!q.trim() || $el.dataset.search.includes(q.trim().toLowerCase())"
                         class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-xs flex items-start gap-3 cursor-pointer transition hover:border-sky-300 dark:hover:border-sky-500/50">
                         <img src="{{ $item->avatar_image_url }}" alt="{{ $item->name }}"
                             class="w-11 h-11 rounded-full object-cover ring-2 ring-sky-100 dark:ring-zinc-800 shrink-0">
