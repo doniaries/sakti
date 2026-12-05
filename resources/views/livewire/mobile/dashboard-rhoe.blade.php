@@ -693,7 +693,7 @@
         $tickerPegawai = [];
         $sudahJamMasuk = now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30');
 
-        if ($sudahJamMasuk) {
+        if ($sudahJamMasuk && empty($infoLiburHariIni) && ! ($hariIni['is_libur'] ?? false) && ! now()->isWeekend()) {
         foreach ($pegawaiTickerAll as $pgw) {
             $ab = $absenTickerAll->get($pgw->id);
             $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
@@ -721,7 +721,6 @@
                     'badge' => 'bg-amber-100 text-amber-700',
                 ];
             }
-        }
         }
 
         $rekapBulanMap = \Illuminate\Support\Facades\Cache::remember(
