@@ -313,7 +313,15 @@ class BankAktivitas extends Component
 
     public function deleteItem(int $id): void
     {
-        Aktivitas::where('user_id', Auth::id())->where('id', $id)->delete();
+        /** @var User|null $user */
+        $user = Auth::user();
+        $canManageAll = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']);
+
+        $query = Aktivitas::whereKey($id);
+        if (! $canManageAll) {
+            $query->where('user_id', Auth::id());
+        }
+        $query->delete();
 
         $this->dispatch('notify', [
             'type' => 'success',
