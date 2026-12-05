@@ -11,7 +11,7 @@ class AktivitasSekretariatSeeder extends Seeder
     {
         $bidangId = 1;
         $tahun = 2026;
-        $jabatanPerLevel = ['kabid' => 24, 'kasubbag' => 11, 'jf' => 5, 'staf' => 19];
+        $jabatanPerLevel = ['kabid' => 24, 'kasubbag' => 11, 'jf' => [2, 3, 4, 5, 18, 22, 23], 'staf' => 19];
         $rows = [
             ['Terlaksananya gaji pegawai yang dibayarkan', 'kabid', 'Terlaksananya pembayaran gaji pegawai tepat waktu', 'Memeriksa dan menyetujui SPP gaji pegawai', 60],
             ['Terlaksananya gaji pegawai yang dibayarkan', 'kabid', 'Terlaksananya pembayaran gaji pegawai tepat waktu', 'Memvalidasi amprah gaji dan daftar pembayaran gaji pegawai', 60],
@@ -142,11 +142,13 @@ class AktivitasSekretariatSeeder extends Seeder
                 ->where('bidang_id', $bidangId)->where('tahun', $tahun)->where('level', $r[1])
                 ->where('sasaran_sub_kegiatan', $r[0])->where('rencana_aksi', $r[2])->value('id');
             if (!$raId) { continue; }
-            DB::table('aktivitas')->updateOrInsert(
-                ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null],
-                ['jabatan_id' => $jabatanPerLevel[$r[1]], 'bidang_id' => $bidangId, 'menit' => $r[4],
-                 'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
-            );
+            foreach ((array) $jabatanPerLevel[$r[1]] as $jabatanId) {
+                DB::table('aktivitas')->updateOrInsert(
+                    ['rencana_aksi_id' => $raId, 'nama_aktivitas' => $r[3], 'user_id' => null, 'jabatan_id' => $jabatanId],
+                    ['bidang_id' => $bidangId, 'menit' => $r[4],
+                     'status' => 'disetujui', 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
         }
     }
 }
