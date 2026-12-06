@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\LokasiAbsens\LokasiAbsenResource;
+use App\Filament\Resources\LokasiAbsens\Tables\LokasiAbsensTable;
 use App\Models\JadwalKerja;
+use App\Models\LokasiAbsen;
 use App\Models\PengaturanAplikasi;
 use BackedEnum;
+use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
-class PengaturanAbsensi extends Page
+class PengaturanAbsensi extends Page implements HasTable
 {
+    use InteractsWithTable;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static string|UnitEnum|null $navigationGroup = 'Absensi';
@@ -26,6 +34,19 @@ class PengaturanAbsensi extends Page
     protected static ?int $navigationSort = 99;
 
     protected string $view = 'filament.pages.pengaturan-absensi';
+
+    public function table(Table $table): Table
+    {
+        return LokasiAbsensTable::configure($table)
+            ->query(LokasiAbsen::query())
+            ->heading('Titik Lokasi Tambahan (Multi-Lokasi & Upacara)')
+            ->description('Atur lokasi khusus pegawai (mis. BP Geopark, Pramuka, Rest Area) atau lokasi untuk semua pegawai (Lapangan M. Yamin).')
+            ->headerActions([
+                CreateAction::make()
+                    ->label('Tambah Lokasi')
+                    ->url(LokasiAbsenResource::getUrl('create')),
+            ]);
+    }
 
     public float $latitude_kantor = -0.669817;
 

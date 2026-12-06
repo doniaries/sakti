@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LokasiAbsens\Tables;
 
+use App\Filament\Resources\LokasiAbsens\LokasiAbsenResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -55,7 +56,8 @@ class LokasiAbsensTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->url(fn ($record): string => LokasiAbsenResource::getUrl('edit', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

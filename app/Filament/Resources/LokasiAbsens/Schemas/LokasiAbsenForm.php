@@ -7,6 +7,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View as SchemaView;
 use Filament\Schemas\Schema;
 
 class LokasiAbsenForm
@@ -40,6 +41,8 @@ class LokasiAbsenForm
                     Toggle::make('aktif')
                         ->label('Lokasi Aktif')
                         ->default(true),
+                    SchemaView::make('filament.components.lokasi-map-picker')
+                        ->columnSpanFull(),
                     Toggle::make('untuk_semua_pegawai')
                         ->label('Berlaku untuk Semua Pegawai (mis. Upacara / Lapangan M. Yamin)')
                         ->live()

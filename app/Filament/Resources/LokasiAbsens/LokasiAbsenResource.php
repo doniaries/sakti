@@ -24,6 +24,8 @@ class LokasiAbsenResource extends Resource
 
     protected static ?int $navigationSort = 98;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Schema $schema): Schema
     {
         return LokasiAbsenForm::configure($schema);

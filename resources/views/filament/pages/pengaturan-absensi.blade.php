@@ -352,6 +352,10 @@
                 </button>
             </div>
         </div>
+
+        <div class="pt-2">
+            {{ $this->table }}
+        </div>
     </div>
 </x-filament-panels::page>
 
