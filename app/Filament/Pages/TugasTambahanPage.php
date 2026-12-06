@@ -121,7 +121,9 @@ class TugasTambahanPage extends Page implements HasTable
                     ->icon('heroicon-m-user-plus')
                     ->color('primary')
                     ->modalHeading(fn (array $record): string => 'Atur Petugas: ' . $record['label'])
-                    ->modalDescription('Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
+                    ->modalDescription(fn (array $record): string => $record['key'] === 'operator_keuangan_bidang'
+                        ? 'Pilih pegawai yang bertugas. Pastikan Atasan Langsung (atasan_id) pegawai tersebut mengarah ke JF yang diurusnya.'
+                        : 'Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
                     ->fillForm(function (array $record): array {
                         $def = self::definitions()[$record['key']] ?? null;
 
