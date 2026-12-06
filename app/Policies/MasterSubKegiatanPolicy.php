@@ -29,7 +29,13 @@ class MasterSubKegiatanPolicy
 
     public function update(AuthUser $authUser, MasterSubKegiatan $masterSubKegiatan): bool
     {
-        return $authUser->can('Update:MasterSubKegiatan');
+        if ($authUser->can('Update:MasterSubKegiatan')) {
+            return true;
+        }
+
+        return $authUser instanceof \App\Models\User
+            && $authUser->isJf()
+            && (int) $masterSubKegiatan->jf_id === (int) $authUser->id;
     }
 
     public function delete(AuthUser $authUser, MasterSubKegiatan $masterSubKegiatan): bool

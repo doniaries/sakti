@@ -357,9 +357,21 @@ class UsersTable
                     ->color(fn (string $state): string => $state === 'Lengkap' ? 'success' : 'danger')
                     ->description(function (\App\Models\User $record): ?string {
                         $missing = $record->missingKepegawaianFields();
-                        return $missing === [] ? null : implode(', ', $missing);
+                        if ($missing === []) {
+                            return null;
+                        }
+                        $preview = array_slice($missing, 0, 2);
+                        $sisa = count($missing) - count($preview);
+
+                        return $sisa > 0
+                            ? implode(', ', $preview) . " (+{$sisa} lainnya)"
+                            : implode(', ', $preview);
                     })
-                    ->wrap(),
+                    ->tooltip(function (\App\Models\User $record): ?string {
+                        $missing = $record->missingKepegawaianFields();
+
+                        return $missing === [] ? null : implode(', ', $missing);
+                    }),
                 \Filament\Tables\Columns\ToggleColumn::make('aktif')
                     ->disabled(fn(): bool => ! (Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)),
             ])

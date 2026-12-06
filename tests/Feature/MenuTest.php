@@ -18,7 +18,7 @@ class MenuTest extends TestCase
 
         $userViewResponse = $this->actingAs($user)->get("/admin/users/{$targetUser->id}");
         $userViewResponse->assertStatus(200);
-        $userViewResponse->assertSee('Akun & Password');
+        $userViewResponse->assertSee('Akun, Role & Password');
         $userViewResponse->assertSee($targetUser->email);
 
         $userEditResponse = $this->actingAs($user)->get("/admin/users/{$targetUser->id}/edit");

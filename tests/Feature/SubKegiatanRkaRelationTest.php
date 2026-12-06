@@ -99,20 +99,27 @@ class SubKegiatanRkaRelationTest extends TestCase
             $pptk->assignRole('pptk');
         }
 
-        $jf = User::role('jf')->where('bidang_id', $bidangId)->first();
+        $jf = User::role('pegawai')
+            ->where('bidang_id', $bidangId)
+            ->whereIn('jabatan_id', [1, 2, 3, 4, 5, 6, 14, 18, 22, 23])
+            ->whereNull('anggaran_role')
+            ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin', 'admin_keuangan', 'pa', 'ppk', 'pptk', 'bendahara']))
+            ->first();
         if (! $jf) {
             $jf = User::factory()->create([
                 'bidang_id' => $bidangId,
+                'jabatan_id' => 1,
                 'aktif' => true,
             ]);
-            $jf->assignRole('jf');
+            $jf->assignRole('pegawai');
         }
 
         $otherJf = User::factory()->create([
             'bidang_id' => $bidangId,
+            'jabatan_id' => 1,
             'aktif' => true,
         ]);
-        $otherJf->assignRole('jf');
+        $otherJf->assignRole('pegawai');
 
         $subKegiatan1->update(['jf_id' => $jf->id]);
 

@@ -67,7 +67,7 @@ class RencanaAksi extends Model
                 || str_contains($jabatanNama, 'kabid')
                 || str_contains($jabatanNama, 'sekretaris')
                 || str_contains($jabatanNama, 'kepala dinas') => 'kabid',
-            $user->hasRole('jf')
+            $user->isJf()
                 || str_contains($jabatanNama, 'fungsional')
                 || str_contains($jabatanNama, 'analis')
                 || str_contains($jabatanNama, 'adya')

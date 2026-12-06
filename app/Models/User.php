@@ -786,7 +786,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return true;
         }
 
-        if ($this->hasAnyRole(['pa', 'kadis', 'jf']) || $this->isKepalaBidang()) {
+        if ($this->hasAnyRole(['pa', 'kadis']) || $this->isKepalaBidang() || $this->isJf()) {
             return true;
         }
 

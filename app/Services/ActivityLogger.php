@@ -104,7 +104,7 @@ class ActivityLogger
             return 'Admin Dinas';
         }
 
-        if ($user->hasRole('jf')) {
+        if ($user->isJf()) {
             return 'Jabatan Fungsional (JF)';
         }
 

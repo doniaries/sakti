@@ -55,10 +55,10 @@ class MasterSubKegiatanResource extends Resource
             return $query;
         }
 
-        // 2. Role JF (Pejabat Fungsional / Pengampu):
+        // 2. Pejabat Fungsional (JF / Pengampu):
         // HANYA melihat Sub Kegiatan yang ditugaskan kepada dirinya sendiri (jf_id == user->id).
         // RKA bidang yang sama milik rekan lain maupun bidang lain TIDAK TAMPAK.
-        if ($user->hasRole('jf') && ! $user->hasRole('pptk')) {
+        if ($user->isJf() && ! $user->isPptk() && ! $user->hasRole('pptk')) {
             return $query->where('jf_id', $user->id);
         }
 
