@@ -10,11 +10,17 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 
-class TugasTambahanPage extends Page
+class TugasTambahanPage extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Kepegawaian';
@@ -92,53 +98,68 @@ class TugasTambahanPage extends Page
         ];
     }
 
-    public function aturPetugasAction(): Action
+    public function table(Table $table): Table
     {
-        return Action::make('aturPetugas')
-            ->label('Atur Petugas')
-            ->icon('heroicon-m-user-plus')
-            ->color('primary')
-            ->modalHeading(fn (array $arguments): string => 'Atur Petugas: ' . (self::definitions()[$arguments['taskKey'] ?? '']['label'] ?? 'Tugas Tambahan'))
-            ->modalDescription('Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
-            ->fillForm(function (array $arguments): array {
-                $taskKey = (string) ($arguments['taskKey'] ?? '');
-                $def = self::definitions()[$taskKey] ?? null;
-                if (! $def) {
-                    return ['user_ids' => []];
-                }
-
-                return ['user_ids' => $this->getAssignedUserIds($def)];
-            })
-            ->schema([
-                Select::make('user_ids')
-                    ->label('Pegawai Pemegang Tugas')
-                    ->multiple()
-                    ->searchable()
-                    ->options(fn (): array => User::query()
-                        ->bukanSuperAdmin()
-                        ->where('aktif', true)
-                        ->orderBy('id')
-                        ->pluck('name', 'id')
-                        ->all()),
+        return $table
+            ->records(fn (): array => $this->getTaskRecords())
+            ->paginated(false)
+            ->columns([
+                TextColumn::make('label')
+                    ->label('Tugas Tambahan')
+                    ->weight('semibold')
+                    ->description(fn (array $record): string => $record['desc']),
+                TextColumn::make('users')
+                    ->label('Petugas Saat Ini')
+                    ->badge()
+                    ->color('info')
+                    ->placeholder('Belum ada petugas')
+                    ->wrap(),
             ])
-            ->action(function (array $data, array $arguments): void {
-                $taskKey = (string) ($arguments['taskKey'] ?? '');
-                $def = self::definitions()[$taskKey] ?? null;
-                if (! $def) {
-                    return;
-                }
+            ->recordActions([
+                Action::make('atur_petugas')
+                    ->label('Atur Petugas')
+                    ->icon('heroicon-m-user-plus')
+                    ->color('primary')
+                    ->modalHeading(fn (array $record): string => 'Atur Petugas: ' . $record['label'])
+                    ->modalDescription('Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
+                    ->fillForm(function (array $record): array {
+                        $def = self::definitions()[$record['key']] ?? null;
 
-                $selectedIds = array_map('intval', (array) ($data['user_ids'] ?? []));
-                $this->syncTaskUsers($def, $selectedIds);
+                        return ['user_ids' => $def ? $this->getAssignedUserIds($def) : []];
+                    })
+                    ->schema([
+                        Select::make('user_ids')
+                            ->label('Pegawai Pemegang Tugas')
+                            ->multiple()
+                            ->searchable()
+                            ->options(fn (): array => User::query()
+                                ->bukanSuperAdmin()
+                                ->where('aktif', true)
+                                ->orderBy('id')
+                                ->pluck('name', 'id')
+                                ->all()),
+                    ])
+                    ->action(function (array $record, array $data): void {
+                        $def = self::definitions()[$record['key']] ?? null;
+                        if (! $def) {
+                            return;
+                        }
 
-                Notification::make()
-                    ->title("Petugas {$def['label']} diperbarui")
-                    ->success()
-                    ->send();
-            });
+                        $selectedIds = array_map('intval', (array) ($data['user_ids'] ?? []));
+                        $this->syncTaskUsers($def, $selectedIds);
+
+                        Notification::make()
+                            ->title("Petugas {$def['label']} diperbarui")
+                            ->success()
+                            ->send();
+                    }),
+            ]);
     }
 
-    public function getViewData(): array
+    /**
+     * @return array<string, array{key: string, label: string, desc: string, users: array<int, string>}>
+     */
+    private function getTaskRecords(): array
     {
         $pegawais = User::query()
             ->bukanSuperAdmin()
@@ -147,10 +168,10 @@ class TugasTambahanPage extends Page
             ->orderBy('id')
             ->get(['id', 'name', 'anggaran_role', 'is_pengelola_aset']);
 
-        $tasks = [];
+        $records = [];
         foreach (self::definitions() as $taskKey => $def) {
             $assigned = $pegawais->filter(fn (User $u): bool => $this->userHasTask($u, $def))->values();
-            $tasks[] = [
+            $records[$taskKey] = [
                 'key' => $taskKey,
                 'label' => $def['label'],
                 'desc' => $def['desc'],
@@ -158,7 +179,7 @@ class TugasTambahanPage extends Page
             ];
         }
 
-        return ['tasks' => $tasks];
+        return $records;
     }
 
     /**
