@@ -7,10 +7,13 @@ use App\Models\User;
 use App\Services\AbsensiRekapService;
 use BackedEnum;
 use Carbon\Carbon;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View as SchemaView;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -30,7 +33,7 @@ class RekapAbsensiPegawai extends Page implements HasTable
 
     protected static string|\UnitEnum|null $navigationGroup = 'Absensi';
 
-    protected static ?string $navigationLabel = 'Rekap Harian & Bulanan';
+    protected static ?string $navigationLabel = 'Rekap Absensi';
 
     protected static ?string $title = 'Rekap Absensi Pegawai';
 
@@ -47,6 +50,56 @@ class RekapAbsensiPegawai extends Page implements HasTable
             $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
             || $user->isKepalaBidang()
         );
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('preview_cetak_rekap')
+                ->label('Pratinjau & Simpan PDF')
+                ->icon('heroicon-o-printer')
+                ->color('primary')
+                ->modalHeading('Pratinjau Rekap Absensi Pegawai')
+                ->modalDescription('Periksa tampilan laporan sebelum mengunduh atau menyimpan ke PDF.')
+                ->modalWidth(Width::Screen)
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Tutup')
+                ->schema(function (): array {
+                    $params = $this->getRekapExportParams();
+
+                    return [
+                        SchemaView::make('filament.components.rekap-absensi-preview')
+                            ->viewData($params),
+                    ];
+                })
+                ->extraModalFooterActions([
+                    Action::make('download_rekap_pdf')
+                        ->label('Unduh & Simpan PDF')
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->color('success')
+                        ->action(function (): void {
+                            $url = route('admin.rekap-absensi.cetak', array_filter(
+                                $this->getRekapExportParams() + ['download' => 1],
+                                fn ($v) => $v !== null && $v !== ''
+                            ));
+                            $this->js("window.location.href = '{$url}'");
+                        }),
+                ]),
+        ];
+    }
+
+    private function getRekapExportParams(): array
+    {
+        $periode = $this->tableFilters['periode'] ?? [];
+
+        return [
+            'mode' => ($periode['mode'] ?? 'bulanan') === 'harian' ? 'harian' : 'bulanan',
+            'tanggal' => ! empty($periode['tanggal']) ? Carbon::parse($periode['tanggal'])->toDateString() : now()->toDateString(),
+            'tahun' => (int) ($periode['tahun'] ?? now()->format('Y')),
+            'bulan' => (int) ($periode['bulan'] ?? now()->format('n')),
+            'bidang_id' => $this->tableFilters['bidang_id']['value'] ?? null,
+            'search' => trim((string) ($this->tableSearch ?? '')),
+        ];
     }
 
     public function table(Table $table): Table

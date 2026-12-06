@@ -205,6 +205,8 @@ Route::middleware('auth')->group(function () {
         ->name('admin.laporan.fungsional.preview');
     Route::get('/admin/laporan/fungsional/cetak', [\App\Http\Controllers\LaporanPrintController::class, 'cetakLpjFungsional'])
         ->name('admin.laporan.fungsional.cetak');
+    Route::get('/admin/rekap-absensi/cetak', [\App\Http\Controllers\CetakLaporanController::class, 'cetakRekapAbsensi'])
+        ->name('admin.rekap-absensi.cetak');
     Route::get('/admin/surat-tugas/{suratTugas}/cetak-pdf', [\App\Http\Controllers\SuratTugasPrintController::class, 'cetak'])
         ->name('surat-tugas.cetak-pdf');
     Route::get('/admin/surat-tugas/{suratTugas}/laporan-pdf', [\App\Http\Controllers\SuratTugasPrintController::class, 'cetakLaporan'])

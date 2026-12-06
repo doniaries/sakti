@@ -271,4 +271,70 @@ class CetakLaporanController extends Controller
             'Content-Disposition' => 'inline',
         ]);
     }
+
+    public function cetakRekapAbsensi(Request $request)
+    {
+        /** @var User|null $authUser */
+        $authUser = Auth::user();
+        abort_unless($authUser !== null && (
+            $authUser->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
+            || $authUser->isKepalaBidang()
+        ), 403);
+
+        $mode = $request->query('mode', 'bulanan') === 'harian' ? 'harian' : 'bulanan';
+        $tanggal = (string) $request->query('tanggal', now()->toDateString());
+        $tahun = (int) $request->query('tahun', now()->format('Y'));
+        $bulan = (int) $request->query('bulan', now()->format('n'));
+        $bidangId = $request->filled('bidang_id') ? (int) $request->query('bidang_id') : null;
+        $search = trim((string) $request->query('search', ''));
+
+        $pegawais = User::query()
+            ->bukanSuperAdmin()
+            ->with(['bidang:id,nama', 'jabatan:id,nama'])
+            ->where('aktif', true)
+            ->when($bidangId, fn ($q) => $q->where('bidang_id', $bidangId))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->orderBy('id')
+            ->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
+
+        $instansi = \App\Models\Instansi::first();
+
+        if ($mode === 'harian') {
+            $rows = \App\Services\AbsensiRekapService::rekapHarian($pegawais, $tanggal);
+            $viewData = [
+                'rows' => $rows,
+                'instansi' => $instansi,
+                'tanggalLabel' => \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y'),
+            ];
+
+            if ($request->boolean('preview')) {
+                return view('pdf.rekap-absensi-harian', $viewData);
+            }
+
+            $pdf = Pdf::loadView('pdf.rekap-absensi-harian', $viewData)->setPaper('a4', 'portrait');
+            $filename = "Rekap-Absensi-Harian-{$tanggal}.pdf";
+
+            return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
+        }
+
+        $rekap = \App\Services\AbsensiRekapService::rekapBulanan($pegawais, $tahun, $bulan);
+        $namaBulan = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
+        $periodeLabel = $bulan > 0 ? (($namaBulan[$bulan] ?? $bulan) . ' ' . $tahun) : "Tahun {$tahun}";
+
+        $viewData = [
+            'rows' => $rekap['rows'],
+            'hariKerja' => $rekap['hariKerja'],
+            'instansi' => $instansi,
+            'periodeLabel' => $periodeLabel,
+        ];
+
+        if ($request->boolean('preview')) {
+            return view('pdf.statistik-absensi', $viewData);
+        }
+
+        $pdf = Pdf::loadView('pdf.statistik-absensi', $viewData)->setPaper('a4', 'landscape');
+        $filename = "Rekap-Absensi-{$tahun}" . ($bulan > 0 ? "-{$bulan}" : '') . '.pdf';
+
+        return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
+    }
 }
