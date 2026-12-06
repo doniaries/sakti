@@ -43,13 +43,15 @@ class UserInfolist
                             ->color('info')
                             ->button()
                             ->visible(fn($record): bool => (\Illuminate\Support\Facades\Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false) || \Illuminate\Support\Facades\Auth::id() === $record->id)
-                            ->modalHeading('Ubah Nama, Email & Password')
-                            ->modalDescription('Perbarui nama lengkap, email login, atau password pegawai secara langsung.')
-                            ->modalWidth('md')
+                            ->modalHeading('Ubah Akun, Role & Password')
+                            ->modalDescription('Perbarui nama lengkap, email login, role hak akses, atau password pegawai secara langsung.')
+                            ->modalWidth('lg')
                             ->fillForm(fn($record): array => [
                                 'name' => $record->name,
                                 'email' => $record->email,
                                 'email_resmi' => $record->email_resmi,
+                                'roles' => $record->roles->pluck('name')->all(),
+                                'anggaran_role' => $record->anggaran_role instanceof \BackedEnum ? $record->anggaran_role->value : $record->anggaran_role,
                             ])
                             ->schema([
                                 TextInput::make('name')
@@ -71,6 +73,28 @@ class UserInfolist
                                     ->unique('users', 'email_resmi', ignoreRecord: true)
                                     ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? strtolower(trim($state)) : null)
                                     ->maxLength(255),
+                                Select::make('roles')
+                                    ->label('Role / Hak Akses')
+                                    ->multiple()
+                                    ->searchable()
+                                    ->preload()
+                                    ->options(function (): array {
+                                        /** @var User|null $authUser */
+                                        $authUser = Auth::user();
+                                        $isSuperAdmin = $authUser?->hasRole('super_admin') ?? false;
+
+                                        return \Spatie\Permission\Models\Role::query()
+                                            ->when(! $isSuperAdmin, fn ($q) => $q->where('name', '!=', 'super_admin'))
+                                            ->orderBy('name')
+                                            ->pluck('name', 'name')
+                                            ->all();
+                                    })
+                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
+                                Select::make('anggaran_role')
+                                    ->label('Tugas Tambahan Keuangan')
+                                    ->options(\App\Enums\AnggaranRole::class)
+                                    ->placeholder('Tidak ada')
+                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
                                 TextInput::make('password')
                                     ->label('Password Baru (Opsional)')
                                     ->password()
@@ -98,10 +122,29 @@ class UserInfolist
                                     $payload['password'] = Hash::make($data['password']);
                                 }
 
+                                /** @var User|null $authUser */
+                                $authUser = Auth::user();
+                                $canManageRoles = $authUser?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
+
+                                if ($canManageRoles) {
+                                    $payload['anggaran_role'] = $data['anggaran_role'] ?? null;
+                                }
+
                                 $record->update($payload);
 
+                                if ($canManageRoles && array_key_exists('roles', $data)) {
+                                    $roles = (array) ($data['roles'] ?? []);
+                                    if (! ($authUser?->hasRole('super_admin') ?? false)) {
+                                        $roles = array_values(array_filter($roles, fn ($r) => $r !== 'super_admin'));
+                                        if ($record->hasRole('super_admin')) {
+                                            $roles[] = 'super_admin';
+                                        }
+                                    }
+                                    $record->syncRoles($roles);
+                                }
+
                                 Notification::make()
-                                    ->title('Data akun & password berhasil diperbarui')
+                                    ->title('Data akun, role & password berhasil diperbarui')
                                     ->success()
                                     ->send();
                             }),
