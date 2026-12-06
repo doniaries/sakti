@@ -45,7 +45,7 @@
         'Radius Presensi' => ($appCfg->radius_meter ?? 0) . ' meter',
         'Mode Simulasi' => $appCfg->mode_simulasi ? 'Aktif' : 'Nonaktif',
         'Tahun Anggaran' => $appCfg->tahun_anggaran_aktif,
-        'Versi Aplikasi' => $appCfg->versi_aplikasi,
+        'Versi Aplikasi' => $appCfg->app_version ?? $appCfg->versi_aplikasi,
         'Kontak Bantuan' => $appCfg->kontak_bantuan,
     ] as $label => $val)
                             <div
