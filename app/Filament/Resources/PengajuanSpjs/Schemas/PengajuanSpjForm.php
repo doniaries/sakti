@@ -511,8 +511,50 @@ class PengajuanSpjForm
                                                 ->required(),
                                         ]),
 
+                                    Select::make('user_id')
+                                        ->label('Pegawai / JF Pengusul')
+                                        ->default(fn () => Auth::id())
+                                        ->options(function (callable $get) use ($resolveBidangId): array {
+                                            /** @var \App\Models\User|null $authUser */
+                                            $authUser = Auth::user();
+                                            $bidangId = $resolveBidangId($get);
+
+                                            return \App\Models\User::query()
+                                                ->bukanSuperAdmin()
+                                                ->where('aktif', true)
+                                                ->when(
+                                                    $authUser?->isOperatorKeuanganBidang(),
+                                                    fn ($q) => $q->whereIn('id', array_filter([(int) $authUser->id, (int) $authUser->atasan_id])),
+                                                    fn ($q) => $q->when($bidangId, fn ($bq) => $bq->where('bidang_id', $bidangId))
+                                                )
+                                                ->orderBy('id')
+                                                ->pluck('name', 'id')
+                                                ->all();
+                                        })
+                                        ->searchable()
+                                        ->required()
+                                        ->visible(function (): bool {
+                                            /** @var \App\Models\User|null $user */
+                                            $user = Auth::user();
+
+                                            return $user !== null && (
+                                                $user->canViewAllBidangKeuangan()
+                                                || $user->isPptk()
+                                                || $user->isOperatorKeuanganBidang()
+                                            );
+                                        }),
                                     Hidden::make('user_id')
-                                        ->default(fn() => Auth::id()),
+                                        ->default(fn () => Auth::id())
+                                        ->visible(function (): bool {
+                                            /** @var \App\Models\User|null $user */
+                                            $user = Auth::user();
+
+                                            return $user === null || (
+                                                ! $user->canViewAllBidangKeuangan()
+                                                && ! $user->isPptk()
+                                                && ! $user->isOperatorKeuanganBidang()
+                                            );
+                                        }),
                                 ]),
 
                             // 1.B KHUSUS E-KATALOG (E-PURCHASING LKPP)

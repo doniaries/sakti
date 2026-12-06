@@ -624,6 +624,11 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return $this->name ?? 'User';
     }
 
+    public function isOperatorKeuanganBidang(): bool
+    {
+        return $this->hasRole('operator_keuangan_bidang');
+    }
+
     /**
      * Hak akses Panel Admin Filament dikendalikan melalui Filament Shield Roles & Policies
      */
@@ -640,6 +645,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'admin_kepegawaian',
             'pengelola_aset',
             'admin_keuangan',
+            'operator_keuangan_bidang',
             'bendahara',
             'pa',
             'ppk',

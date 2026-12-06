@@ -19,7 +19,7 @@ class PengajuanSpjPolicy
 
     public function view(AuthUser $authUser, PengajuanSpj $pengajuanSpj): bool
     {
-        return $authUser->can('View:PengajuanSpj');
+        return $authUser->can('View:PengajuanSpj') && $this->canManageRecord($authUser, $pengajuanSpj);
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,17 +29,28 @@ class PengajuanSpjPolicy
 
     public function update(AuthUser $authUser, PengajuanSpj $pengajuanSpj): bool
     {
-        return $authUser->can('Update:PengajuanSpj');
+        return $authUser->can('Update:PengajuanSpj') && $this->canManageRecord($authUser, $pengajuanSpj);
     }
 
     public function delete(AuthUser $authUser, PengajuanSpj $pengajuanSpj): bool
     {
-        return $authUser->can('Delete:PengajuanSpj');
+        return $authUser->can('Delete:PengajuanSpj') && $this->canManageRecord($authUser, $pengajuanSpj);
     }
 
     public function deleteAny(AuthUser $authUser): bool
     {
         return $authUser->can('DeleteAny:PengajuanSpj');
+    }
+
+    private function canManageRecord(AuthUser $authUser, PengajuanSpj $pengajuanSpj): bool
+    {
+        if ($authUser instanceof \App\Models\User && $authUser->isOperatorKeuanganBidang()) {
+            $allowedUserIds = array_filter([(int) $authUser->id, (int) $authUser->atasan_id]);
+
+            return in_array((int) $pengajuanSpj->user_id, $allowedUserIds, true);
+        }
+
+        return true;
     }
 
 }

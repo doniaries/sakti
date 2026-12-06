@@ -67,6 +67,20 @@ class PengajuanSpjResource extends Resource
             return $query;
         }
 
+        // Operator Keuangan Bidang hanya melihat SPJ miliknya & JF atasannya (bukan JF lain walau satu bidang)
+        if ($user->isOperatorKeuanganBidang()) {
+            $allowedUserIds = array_values(array_unique(array_filter([(int) $user->id, (int) $user->atasan_id])));
+
+            return $query->whereIn('user_id', $allowedUserIds);
+        }
+
+        // Operator Keuangan Bidang hanya melihat SPJ miliknya & JF atasannya (bukan JF lain walau satu bidang)
+        if ($user->isOperatorKeuanganBidang()) {
+            $allowedUserIds = array_values(array_unique(array_filter([(int) $user->id, (int) $user->atasan_id])));
+
+            return $query->whereIn('user_id', $allowedUserIds);
+        }
+
         // PPTK dapat melihat seluruh SPJ di bidangnya + SPJ miliknya
         if ($user->isPptk()) {
             $userBidangId = (int) ($user->bidang_id ?: (\App\Models\Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
@@ -96,4 +110,3 @@ class PengajuanSpjResource extends Resource
         ];
     }
 }
-
