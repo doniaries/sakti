@@ -33,6 +33,7 @@ class Login extends Component
                 'auth' => Auth::check(),
                 'session_id' => session()->getId(),
                 'cookies' => array_keys(request()->cookies->all()),
+                'session_cookie_count' => substr_count((string) request()->header('cookie'), config('session.cookie') . '='),
                 'referer' => request()->header('referer'),
                 'ua' => request()->userAgent(),
             ]);
