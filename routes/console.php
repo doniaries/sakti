@@ -30,6 +30,8 @@ Artisan::command('inspire', function () {
 })->purpose('Hapus seluruh data simulasi 6 bulan dengan aman');
 
 \Illuminate\Support\Facades\Artisan::command('presensi:pengingat {jenis=masuk}', function (string $jenis) {
+    \App\Services\PushNotificationService::deleteOldPresensiReminders();
+
     $now = now('Asia/Jakarta');
     $today = $now->toDateString();
 
@@ -94,6 +96,7 @@ Artisan::command('inspire', function () {
 
 \Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:15')->timezone('Asia/Jakarta');
 \Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta');
+\Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushNotificationService::deleteOldPresensiReminders())->dailyAt('00:15')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
     $now = now('Asia/Jakarta');

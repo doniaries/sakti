@@ -84,6 +84,20 @@ class PushNotificationService
     }
 
     /**
+     * Hapus notifikasi pengingat absen masuk/pulang yang sudah lebih dari batas jam (default 24 jam).
+     */
+    public static function deleteOldPresensiReminders(int $hours = 24): int
+    {
+        return \Illuminate\Notifications\DatabaseNotification::query()
+            ->where('created_at', '<=', now()->subHours($hours))
+            ->where(function ($q) {
+                $q->where('data', 'like', '%Pengingat Absen Masuk%')
+                    ->orWhere('data', 'like', '%Pengingat Absen Pulang%');
+            })
+            ->delete();
+    }
+
+    /**
      * Kirim Push Notification via FCM HTTP v1 API tanpa library eksternal.
      *
      * @param  array<int, User>  $recipients
