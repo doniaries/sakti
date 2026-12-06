@@ -59,7 +59,9 @@ Route::get('/mobile/google-native', function (\Illuminate\Http\Request $request)
     \Illuminate\Support\Facades\Auth::login($user, true);
     $request->session()->regenerate();
     \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_GOOGLE_NATIVE: success', ['user_id' => $user->id]);
-    return redirect()->route('mobile.dashboard');
+    \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_AUTH_SESSION', ['session_id' => $request->session()->getId()]);
+    $dashboardUrl = route('mobile.dashboard');
+    return response("<!DOCTYPE html><html><head><meta http-equiv='refresh' content='0;url={$dashboardUrl}'></head><body><script>location.replace('{$dashboardUrl}');</script></body></html>");
 })->name('mobile.google-native');
 
 Route::get('/mobile/debug-ping', function (\Illuminate\Http\Request $request) {
@@ -151,7 +153,9 @@ Route::prefix('mobile')->group(function () {
             'user_id' => $user->id,
             'new_session_id' => $request->session()->getId(),
         ]);
-        return redirect()->route('mobile.dashboard');
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_AUTH_SESSION', ['session_id' => $request->session()->getId()]);
+    $dashboardUrl = route('mobile.dashboard');
+    return response("<!DOCTYPE html><html><head><meta http-equiv='refresh' content='0;url={$dashboardUrl}'></head><body><script>location.replace('{$dashboardUrl}');</script></body></html>");
     })->name('mobile.login.post');
 
     // Signed PDF/Cetak routes untuk akses dari aplikasi native Flutter (tanpa cookie sesi browser)
