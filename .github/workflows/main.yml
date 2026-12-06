@@ -64,6 +64,28 @@ jobs:
             fi
           fi
 
+      - name: 🐘 Setup PHP
+        if: steps.changes.outputs.build_assets == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, bcmath, curl
+          coverage: none
+
+      - name: ⚡ Cache Composer packages
+        if: steps.changes.outputs.build_assets == 'true'
+        id: composer-cache
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: 📦 Install Composer dependencies
+        if: steps.changes.outputs.build_assets == 'true' && steps.composer-cache.outputs.cache-hit != 'true'
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-scripts
+
       - name: 🟢 Setup Node.js
         if: steps.changes.outputs.build_assets == 'true'
         uses: actions/setup-node@v4
