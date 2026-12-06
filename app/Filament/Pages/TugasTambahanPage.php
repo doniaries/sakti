@@ -147,6 +147,8 @@ class TugasTambahanPage extends Page implements HasTable
 
                         $selectedIds = array_map('intval', (array) ($data['user_ids'] ?? []));
                         $this->syncTaskUsers($def, $selectedIds);
+                        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+                        $this->flushCachedTableRecords();
 
                         Notification::make()
                             ->title("Petugas {$def['label']} diperbarui")
@@ -229,14 +231,14 @@ class TugasTambahanPage extends Page implements HasTable
 
             User::query()
                 ->where('anggaran_role', $def['key'])
-                ->whereNotIn('id', $selectedIds ?: [0])
+                ->whereKeyNot($selectedIds ?: [0])
                 ->each(function (User $u) use ($spatieRole): void {
                     $u->update(['anggaran_role' => null]);
                     $u->removeRole($spatieRole);
                 });
 
             if ($selectedIds !== []) {
-                User::query()->whereIn('id', $selectedIds)->each(function (User $u) use ($roleEnum, $spatieRole): void {
+                User::query()->whereKey($selectedIds)->each(function (User $u) use ($roleEnum, $spatieRole): void {
                     $u->update(['anggaran_role' => $roleEnum?->value]);
                     if (! $u->hasRole($spatieRole)) {
                         $u->assignRole($spatieRole);
@@ -255,7 +257,7 @@ class TugasTambahanPage extends Page implements HasTable
         $toAdd = array_diff($selectedIds, $currentIds);
 
         if ($toRemove !== []) {
-            User::query()->whereIn('id', $toRemove)->each(function (User $u) use ($def, $roleName): void {
+            User::query()->whereKey($toRemove)->each(function (User $u) use ($def, $roleName): void {
                 if ($def['type'] === 'aset') {
                     $u->update(['is_pengelola_aset' => false]);
                 }
@@ -264,7 +266,7 @@ class TugasTambahanPage extends Page implements HasTable
         }
 
         if ($toAdd !== []) {
-            User::query()->whereIn('id', $toAdd)->each(function (User $u) use ($def, $roleName): void {
+            User::query()->whereKey($toAdd)->each(function (User $u) use ($def, $roleName): void {
                 if ($def['type'] === 'aset') {
                     $u->update(['is_pengelola_aset' => true]);
                 }
