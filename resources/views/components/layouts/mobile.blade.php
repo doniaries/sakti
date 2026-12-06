@@ -264,7 +264,7 @@
         document.addEventListener('livewire:navigated', () => endNav());
         document.addEventListener('livewire:navigate-failed', () => endNav());" x-show="navigating" x-cloak
             x-transition.opacity.duration.150ms
-            class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/15 backdrop-blur-[1px] pointer-events-none">
+            class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/15 pointer-events-none">
             <div
                 class="px-5 py-3 rounded-full bg-white/95 dark:bg-zinc-900/95 border border-slate-200/90 dark:border-zinc-800 shadow-xl flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-sky-600 dark:bg-sky-400 android-wave-dot"
@@ -814,23 +814,19 @@
         </script>
     @endauth
 
-    <!-- Pull-to-Refresh (hanya di paling atas, butuh tarikan >105px, cooldown 10 detik) -->
+    <!-- Pull-to-Refresh (hanya di paling atas, butuh tarikan dalam >240px, cooldown 10 detik) -->
     <div id="sakti-ptr-backdrop"
-        class="fixed inset-0 z-[9997] hidden bg-slate-900/20 backdrop-blur-[1px] pointer-events-none transition-opacity duration-200">
+        class="fixed inset-0 z-[9997] hidden bg-slate-900/10 pointer-events-none">
         <div class="fixed top-0 left-0 right-0 h-1 bg-sky-100 overflow-hidden">
-            <div
-                class="h-full w-1/2 bg-gradient-to-r from-sky-400 via-blue-600 to-sky-400 animate-[pulse_1s_ease-in-out_infinite]">
-            </div>
+            <div class="h-full w-1/2 bg-sky-500 animate-pulse"></div>
         </div>
     </div>
     <div id="sakti-ptr-indicator"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white border border-white/15 text-xs font-semibold shadow-2xl backdrop-blur-md pointer-events-none transition-transform duration-150 min-w-[210px] text-center">
-        <span id="sakti-ptr-spinner"
-            class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-arrow-down text-sky-300 text-[10px] transition-transform duration-150"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg pointer-events-none transition-transform duration-150">
+        <span id="sakti-ptr-spinner" class="flex items-center justify-center">
+            <i class="fa-solid fa-arrow-down text-sky-600 text-sm transition-transform duration-150"
                 id="sakti-ptr-icon"></i>
         </span>
-        <span id="sakti-ptr-text" class="text-center leading-none">Tarik untuk memuat ulang</span>
     </div>
     <script>
         (function() {
@@ -840,12 +836,12 @@
             let refreshing = false;
             let deltaY = 0;
             let lastRefreshAt = 0;
-            const SHOW_THRESHOLD = 80;
-            const THRESHOLD = 175;
+            const SHOW_THRESHOLD = 120;
+            const THRESHOLD = 240;
             const COOLDOWN_MS = 10000;
             const isPtrAllowed = () => {
                 const p = window.location.pathname.replace(/\/+$/, '') || '/';
-                if (p.includes('/login') || /\/(create|edit|tambah|ubah|form)(\/|$)/.test(p)) {
+                if (p.includes('/login') || p.includes('/masuk') || /\/(create|edit|tambah|ubah|form)(\/|$)/.test(p)) {
                     return false;
                 }
                 return true;
@@ -854,7 +850,6 @@
             const backdrop = document.getElementById('sakti-ptr-backdrop');
             const spinner = document.getElementById('sakti-ptr-spinner');
             const icon = document.getElementById('sakti-ptr-icon');
-            const text = document.getElementById('sakti-ptr-text');
 
             const hasScrolledParent = (el) => {
                 let node = el;
@@ -925,18 +920,12 @@
                     indicator.style.transform = `translate(-50%, ${offset}px)`;
 
                     if (deltaY >= THRESHOLD) {
-                        text.textContent = 'Lepaskan untuk memuat ulang';
-                        spinner.className =
-                            'w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0';
                         icon.className =
-                            'fa-solid fa-rotate-right text-emerald-600 text-[11px] transition-transform duration-150';
+                            'fa-solid fa-rotate-right text-emerald-600 text-sm transition-transform duration-150';
                         icon.style.transform = 'rotate(180deg)';
                     } else {
-                        text.textContent = 'Tarik lebih dalam untuk refresh';
-                        spinner.className =
-                            'w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0';
                         icon.className =
-                            'fa-solid fa-arrow-down text-sky-600 text-[11px] transition-transform duration-150';
+                            'fa-solid fa-arrow-down text-sky-600 text-sm transition-transform duration-150';
                         icon.style.transform = `rotate(${Math.round(progress * 180)}deg)`;
                     }
                 } else {
@@ -953,26 +942,15 @@
                 if (deltaY >= THRESHOLD) {
                     const now = Date.now();
                     if (now - lastRefreshAt < COOLDOWN_MS) {
-                        indicator.style.transform = 'translate(-50%, 16px)';
-                        text.textContent = 'Tunggu beberapa detik sebelum refresh lagi';
-                        spinner.className =
-                            'w-6 h-6 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0';
-                        icon.className = 'fa-solid fa-clock text-amber-600 text-[11px]';
-                        icon.style.transform = 'rotate(0deg)';
-                        indicator.classList.remove('hidden');
-                        indicator.classList.add('flex');
-                        setTimeout(hideIndicator, 1800);
+                        hideIndicator();
                         deltaY = 0;
                         return;
                     }
 
                     refreshing = true;
                     lastRefreshAt = now;
-                    indicator.style.transform = 'translate(-50%, 24px)';
-                    text.textContent = 'Memuat ulang halaman...';
-                    spinner.className =
-                        'w-6 h-6 rounded-full bg-sky-600 border border-sky-600 flex items-center justify-center shrink-0';
-                    icon.className = 'fa-solid fa-spinner fa-spin text-white text-[11px]';
+                    indicator.style.transform = 'translate(-50%, 20px)';
+                    icon.className = 'fa-solid fa-spinner fa-spin text-sky-600 text-sm';
                     icon.style.transform = 'rotate(0deg)';
                     indicator.classList.remove('hidden');
                     indicator.classList.add('flex');
