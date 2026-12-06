@@ -73,20 +73,30 @@ Route::prefix('mobile')->group(function () {
         ]);
 
         $email = strtolower(trim($validated['email']));
+        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: attempt', [
+            'email' => $email,
+            'ip' => $request->ip(),
+            'ua' => $request->userAgent(),
+            'has_session' => $request->hasSession(),
+            'session_id' => $request->hasSession() ? $request->session()->getId() : null,
+        ]);
         $user = \App\Models\User::findByLoginEmail($email);
 
         if (! $user) {
+            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: user not found', ['email' => $email]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => "Email ({$email}) tidak terdaftar atau berbeda dengan email akun Anda. Silakan periksa kembali atau hubungi Admin Kepegawaian."]);
         }
 
         if (! $user->aktif) {
+            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: user inactive', ['user_id' => $user->id]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => 'Akun pegawai Anda sedang dinonaktifkan. Silakan hubungi Administrator Kepegawaian.']);
         }
 
         $remember = $request->boolean('remember', true);
         if (! \Illuminate\Support\Facades\Auth::attempt(['email' => $user->email, 'password' => $validated['password']], $remember)) {
+            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: wrong password', ['user_id' => $user->id]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['password' => 'Kata sandi yang Anda masukkan salah. Silakan periksa kembali.']);
         }
@@ -109,6 +119,12 @@ Route::prefix('mobile')->group(function () {
         );
 
         if (! $binding['allowed']) {
+            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: device binding blocked', [
+                'user_id' => $user->id,
+                'platform' => $platform,
+                'device_id' => $deviceId,
+                'message' => $binding['message'] ?? null,
+            ]);
             \Illuminate\Support\Facades\Auth::logout();
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => $binding['message'] ?? 'Perangkat tidak diizinkan.']);
@@ -116,6 +132,10 @@ Route::prefix('mobile')->group(function () {
 
         $request->session()->regenerate();
         session()->forget('url.intended');
+        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: success redirecting to dashboard', [
+            'user_id' => $user->id,
+            'new_session_id' => $request->session()->getId(),
+        ]);
         return redirect()->route('mobile.dashboard');
     })->name('mobile.login.post');
 
