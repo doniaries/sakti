@@ -267,7 +267,6 @@ class RekapAbsensiPegawai extends Page implements HasTable
                         return "{$persen}%";
                     })
                     ->color(fn (string $state): string => (int) rtrim($state, '%') >= 80 ? 'success' : ((int) rtrim($state, '%') >= 50 ? 'warning' : 'danger')),
-            ])
-            ->paginated([10, 25, 50, 100]);
+            ]);
     }
 }

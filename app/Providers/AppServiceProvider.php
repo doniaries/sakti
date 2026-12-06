@@ -109,6 +109,14 @@ class AppServiceProvider extends ServiceProvider
             $fileUpload->maxSize(2048);
         });
 
+        // Paginasi ringan global untuk seluruh tabel Filament (tanpa SELECT COUNT(*))
+        \Filament\Tables\Table::configureUsing(function (\Filament\Tables\Table $table): void {
+            $table
+                ->paginationMode(\Filament\Tables\Enums\PaginationMode::Simple)
+                ->paginated([10, 25, 50])
+                ->defaultPaginationPageOption(25);
+        });
+
         // Registrasi Observers untuk Audit Trail / Log Aktivitas
         \App\Models\PengajuanSpj::observe(\App\Observers\PengajuanSpjObserver::class);
         \App\Models\Lhk::observe(\App\Observers\LhkObserver::class);
