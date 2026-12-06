@@ -197,15 +197,24 @@ jobs:
       - name: 🧹 Migrate & Clear Cache via SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USERNAME }}
+          SSH_PASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '45022' }}
+          SSH_DIR: ${{ secrets.SSH_PROJECT_DIR || '/home/success5/sakti.sijunjung.cloud' }}
         if: env.SSH_HOST != ''
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT || 45022 }}
-          script: |
-            cd ${{ secrets.SSH_PROJECT_DIR || '/home/success5/sakti.sijunjung.cloud' }}
-            php artisan migrate --force
-            php artisan optimize:clear
+        run: |
+          if [ -n "$SSH_KEY" ]; then
+            mkdir -p ~/.ssh
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+            chmod 600 ~/.ssh/id_deploy
+            ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" \
+              "cd ${SSH_DIR} && php artisan migrate --force && php artisan optimize:clear"
+          elif [ -n "$SSH_PASS" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+            sshpass -p "$SSH_PASS" ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o PreferredAuthentications=keyboard-interactive,password "${SSH_USER}@${SSH_HOST}" \
+              "cd ${SSH_DIR} && php artisan migrate --force && php artisan optimize:clear"
+          else
+            echo "::error::Set secret SSH_PASSWORD atau SSH_KEY di GitHub Secrets!"
+            exit 1
+          fi
