@@ -2,12 +2,9 @@
 
 namespace App\Livewire\Mobile;
 
-use App\Models\AbsensiHarian;
 use App\Models\Bidang;
-use App\Models\HariLibur;
 use App\Models\User;
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
+use App\Services\AbsensiRekapService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -18,6 +15,10 @@ use Livewire\Component;
 #[Title('Statistik Absensi - SAKTI')]
 class StatistikAbsensi extends Component
 {
+    public string $mode = 'bulanan';
+
+    public string $tanggal = '';
+
     public int $tahun;
 
     public int $bulan = 0;
@@ -35,6 +36,8 @@ class StatistikAbsensi extends Component
 
     public function resetFilter(): void
     {
+        $this->mode = 'bulanan';
+        $this->tanggal = now()->toDateString();
         $this->tahun = (int) now()->format('Y');
         $this->bulan = (int) now()->format('n');
         $this->sortBy = 'semua';
@@ -44,6 +47,7 @@ class StatistikAbsensi extends Component
 
     public function mount(): void
     {
+        $this->tanggal = now()->toDateString();
         $this->tahun = (int) now()->format('Y');
         $this->bulan = (int) now()->format('n');
     }
@@ -80,83 +84,37 @@ class StatistikAbsensi extends Component
         }
 
         $pegawais = $userQuery->with(['bidang:id,nama', 'jabatan:id,nama'])->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
-        $userIds = $pegawais->pluck('id')->all();
 
-        $startDate = Carbon::create($this->tahun, $this->bulan > 0 ? $this->bulan : 1, 1)->startOfDay();
-        $endDate = Carbon::create($this->tahun, $this->bulan > 0 ? $this->bulan : 12, 1)->endOfMonth()->endOfDay();
-        $todayEnd = now()->endOfDay();
-        if ($endDate->gt($todayEnd)) {
-            $endDate = $todayEnd;
-        }
-
-        $hariKerja = 0;
-        if ($startDate->lte($endDate)) {
-            $liburSet = HariLibur::query()
-                ->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()])
-                ->pluck('tanggal')
-                ->map(fn ($d): string => Carbon::parse($d)->toDateString())
-                ->flip();
-
-            foreach (CarbonPeriod::create($startDate, $endDate) as $day) {
-                if (! $day->isWeekend() && ! $liburSet->has($day->toDateString())) {
-                    $hariKerja++;
-                }
-            }
-        }
-
-        $statsByUser = empty($userIds)
-            ? collect()
-            : AbsensiHarian::query()
-            ->selectRaw("
-                    user_id,
-                    SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir,
-                    SUM(CASE WHEN status = 'terlambat' THEN 1 ELSE 0 END) as terlambat,
-                    SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END) as izin,
-                    SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END) as sakit,
-                    SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END) as cuti,
-                    SUM(CASE WHEN status = 'dinas_luar' THEN 1 ELSE 0 END) as dinas_luar,
-                    SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir,
-                    COUNT(*) as total
-                ")
-            ->whereIn('user_id', $userIds)
-            ->whereYear('tanggal', $this->tahun)
-            ->when($this->bulan > 0, fn($q) => $q->whereMonth('tanggal', $this->bulan))
-            ->groupBy('user_id')
-            ->get()
-            ->keyBy('user_id');
-
-        $rows = $pegawais->map(function (User $pegawai) use ($statsByUser, $hariKerja): array {
-            $s = $statsByUser->get($pegawai->id);
-            $hadir = (int) ($s->hadir ?? 0);
-            $terlambat = (int) ($s->terlambat ?? 0);
-            $izin = (int) ($s->izin ?? 0);
-            $sakit = (int) ($s->sakit ?? 0);
-            $cuti = (int) ($s->cuti ?? 0);
-            $dl = (int) ($s->dinas_luar ?? 0);
-            $alpa = (int) ($s->tidak_hadir ?? 0);
-            $total = (int) ($s->total ?? 0);
-            $masukEfektif = $hadir + $terlambat + $dl;
-            $pembagi = $hariKerja > 0 ? $hariKerja : $total;
-            $persen = $pembagi > 0 ? min(100, (int) round(($masukEfektif / $pembagi) * 100)) : 0;
-
-            return [
-                'id' => $pegawai->id,
-                'name' => $pegawai->name,
-                'nip' => $pegawai->nip ?: '-',
-                'jabatan' => $pegawai->jabatan?->nama ?? '-',
-                'bidang' => $pegawai->bidang?->nama ?? '-',
-                'avatar_url' => $pegawai->getFilamentAvatarUrl(),
-                'hadir' => $hadir,
-                'terlambat' => $terlambat,
-                'izin' => $izin,
-                'sakit' => $sakit,
-                'cuti' => $cuti,
-                'dinas_luar' => $dl,
-                'tidak_hadir' => $alpa,
-                'total' => $total,
-                'persen' => $persen,
+        if ($this->mode === 'harian') {
+            $tanggal = $this->tanggal ?: now()->toDateString();
+            $dailyRows = AbsensiRekapService::rekapHarian($pegawais, $tanggal);
+            $dailySummary = [
+                'pegawai' => $dailyRows->count(),
+                'hadir' => $dailyRows->where('status', 'hadir')->count(),
+                'terlambat' => $dailyRows->where('status', 'terlambat')->count(),
+                'izin_cuti_sakit' => $dailyRows->whereIn('status', ['izin', 'cuti', 'sakit'])->count(),
+                'dinas_luar' => $dailyRows->where('status', 'dinas_luar')->count(),
+                'belum_alpa' => $dailyRows->whereIn('status', ['belum_absen', 'tidak_hadir'])->count(),
             ];
-        });
+
+            $bidangs = $isAllAccess ? Bidang::query()->orderBy('nama')->get(['id', 'nama']) : collect();
+
+            return view('livewire.mobile.statistik-absensi', [
+                'rows' => collect(),
+                'dailyRows' => $dailyRows,
+                'dailySummary' => $dailySummary,
+                'summary' => ['pegawai' => 0, 'hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'sakit' => 0, 'cuti' => 0, 'dinas_luar' => 0, 'tidak_hadir' => 0],
+                'hariKerja' => 0,
+                'bidangs' => $bidangs,
+                'pegawaiOptions' => $allPegawaiOptions,
+                'isAllAccess' => $isAllAccess,
+                'isPimpinan' => $isAllAccess || $isBidangAccess,
+            ]);
+        }
+
+        $rekap = AbsensiRekapService::rekapBulanan($pegawais, $this->tahun, $this->bulan);
+        $hariKerja = $rekap['hariKerja'];
+        $rows = $rekap['rows'];
 
         $rows = match ($this->sortBy) {
             'terlambat' => $rows->sortByDesc('terlambat')->values(),
@@ -184,6 +142,8 @@ class StatistikAbsensi extends Component
 
         return view('livewire.mobile.statistik-absensi', [
             'rows' => $rows,
+            'dailyRows' => collect(),
+            'dailySummary' => null,
             'summary' => $summary,
             'hariKerja' => $hariKerja,
             'bidangs' => $bidangs,

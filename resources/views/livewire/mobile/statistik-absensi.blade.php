@@ -1,31 +1,50 @@
 <div class="pb-24" x-data="{ previewOpen: false, previewUrl: null, pdfLoading: false }">
-    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran bulanan &amp; tahunan" :backUrl="route('mobile.dashboard')" />
+    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran harian, bulanan &amp; tahunan" :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
         {{-- Filter Card --}}
         <div
             class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
-                    <select wire:model.live="tahun"
-                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                        @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
-                            <option value="{{ $y }}">{{ $y }}</option>
-                        @endfor
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
-                    <select wire:model.live="bulan"
-                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                        <option value="0">Semua Bulan (Tahunan)</option>
-                        @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
-                            <option value="{{ $mNum }}">{{ $mName }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                <button type="button" wire:click="$set('mode', 'harian')"
+                    class="h-9 rounded-lg text-xs font-bold transition cursor-pointer {{ $mode === 'harian' ? 'bg-white dark:bg-zinc-900 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400' }}">
+                    Per Hari
+                </button>
+                <button type="button" wire:click="$set('mode', 'bulanan')"
+                    class="h-9 rounded-lg text-xs font-bold transition cursor-pointer {{ $mode === 'bulanan' ? 'bg-white dark:bg-zinc-900 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400' }}">
+                    Per Bulan
+                </button>
             </div>
+
+            @if ($mode === 'harian')
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tanggal</label>
+                    <input type="date" wire:model.live="tanggal" max="{{ now()->toDateString() }}"
+                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                </div>
+            @else
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
+                        <select wire:model.live="tahun"
+                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
+                                <option value="{{ $y }}">{{ $y }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Bulan</label>
+                        <select wire:model.live="bulan"
+                            class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                            <option value="0">Semua Bulan (Tahunan)</option>
+                            @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
+                                <option value="{{ $mNum }}">{{ $mName }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            @endif
 
             @if ($isPimpinan)
                 <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
@@ -102,6 +121,62 @@
             </div>
         </div>
 
+        @if ($mode === 'harian' && $dailySummary)
+            <div class="grid grid-cols-5 gap-1.5">
+                <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 p-2 text-center">
+                    <div class="text-[10px] font-bold text-emerald-600 uppercase">Hadir</div>
+                    <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">{{ $dailySummary['hadir'] }}</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 p-2 text-center">
+                    <div class="text-[10px] font-bold text-amber-600 uppercase">Telat</div>
+                    <div class="text-sm font-extrabold text-amber-700 dark:text-amber-300">{{ $dailySummary['terlambat'] }}</div>
+                </div>
+                <div class="rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 p-2 text-center">
+                    <div class="text-[10px] font-bold text-sky-600 uppercase">Izin</div>
+                    <div class="text-sm font-extrabold text-sky-700 dark:text-sky-300">{{ $dailySummary['izin_cuti_sakit'] }}</div>
+                </div>
+                <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 p-2 text-center">
+                    <div class="text-[10px] font-bold text-indigo-600 uppercase">DL</div>
+                    <div class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">{{ $dailySummary['dinas_luar'] }}</div>
+                </div>
+                <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/70 p-2 text-center">
+                    <div class="text-[10px] font-bold text-rose-600 uppercase">Belum</div>
+                    <div class="text-sm font-extrabold text-rose-700 dark:text-rose-300">{{ $dailySummary['belum_alpa'] }}</div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                @forelse ($dailyRows as $d)
+                    @php
+                        $badgeColor = match ($d['status']) {
+                            'hadir' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+                            'terlambat' => 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+                            'dinas_luar' => 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+                            'izin', 'cuti', 'sakit' => 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+                            'tidak_hadir' => 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+                            default => 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
+                        };
+                    @endphp
+                    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-zinc-900 dark:text-white truncate">{{ $d['name'] }}</div>
+                            <div class="text-[11px] text-zinc-500 truncate">{{ $d['bidang'] }}</div>
+                            <div class="mt-1 flex items-center gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
+                                <span>Masuk: <strong>{{ $d['jam_masuk'] }}</strong></span>
+                                <span>Pulang: <strong>{{ $d['jam_pulang'] }}</strong></span>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shrink-0 {{ $badgeColor }}">
+                            {{ str_replace('_', ' ', $d['status']) }}
+                        </span>
+                    </div>
+                @empty
+                    <div class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+                        Tidak ada data pegawai ditemukan.
+                    </div>
+                @endforelse
+            </div>
+        @else
         @if ($selectedUserId && count($rows) > 0)
             <div class="space-y-2.5">
                 @foreach ($rows as $row)
@@ -154,6 +229,7 @@
                 @endforelse
             </div>
         @endunless
+        @endif
     </div>
 
     {{-- Modal Print Preview --}}
