@@ -20,7 +20,7 @@ class RekapBankAktivitasPage extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kinerja & LHK';
+    protected static string|UnitEnum|null $navigationGroup = 'LHK';
 
     protected static ?string $navigationLabel = 'Rekap Bank Aktivitas';
 

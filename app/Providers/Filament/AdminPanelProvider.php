@@ -89,10 +89,10 @@ class AdminPanelProvider extends PanelProvider
                 'LHK',
                 'Kepegawaian',
                 'Laporan',
-                'Aset & Inventaris',
                 'Master Keuangan',
                 'Keuangan',
                 'Tim Kreatif',
+                'Aset & Inventaris',
                 'Pengaturan',
             ])
             /* ->navigationGroups([
