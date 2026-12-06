@@ -2,16 +2,30 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Bidang;
+use App\Models\AbsensiHarian;
 use App\Models\User;
 use App\Services\AbsensiRekapService;
 use BackedEnum;
+use Carbon\Carbon;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
-class RekapAbsensiPegawai extends Page
+class RekapAbsensiPegawai extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Absensi';
@@ -24,18 +38,6 @@ class RekapAbsensiPegawai extends Page
 
     protected string $view = 'filament.pages.rekap-absensi-pegawai';
 
-    public string $mode = 'bulanan';
-
-    public string $tanggal = '';
-
-    public int $tahun;
-
-    public int $bulan;
-
-    public ?int $bidangId = null;
-
-    public string $search = '';
-
     public static function canAccess(): bool
     {
         /** @var User|null $user */
@@ -47,42 +49,225 @@ class RekapAbsensiPegawai extends Page
         );
     }
 
-    public function mount(): void
+    public function table(Table $table): Table
     {
-        $this->tanggal = now()->toDateString();
-        $this->tahun = (int) now()->format('Y');
-        $this->bulan = (int) now()->format('n');
-    }
+        $periode = $this->tableFilters['periode'] ?? [];
+        $mode = ($periode['mode'] ?? 'bulanan') === 'harian' ? 'harian' : 'bulanan';
+        $tanggal = ! empty($periode['tanggal']) ? Carbon::parse($periode['tanggal'])->toDateString() : now()->toDateString();
+        $tahun = (int) ($periode['tahun'] ?? now()->format('Y'));
+        $bulan = (int) ($periode['bulan'] ?? now()->format('n'));
 
-    public function getViewData(): array
-    {
-        $pegawaiQuery = User::query()
-            ->bukanSuperAdmin()
-            ->with(['bidang:id,nama', 'jabatan:id,nama'])
-            ->where('aktif', true)
-            ->when($this->bidangId, fn ($q) => $q->where('bidang_id', $this->bidangId))
-            ->when(trim($this->search) !== '', fn ($q) => $q->where('name', 'like', '%' . trim($this->search) . '%'))
-            ->orderBy('name');
+        $hariKerja = $mode === 'bulanan'
+            ? AbsensiRekapService::hitungHariKerja(
+                Carbon::create($tahun, $bulan > 0 ? $bulan : 1, 1)->startOfDay(),
+                Carbon::create($tahun, $bulan > 0 ? $bulan : 12, 1)->endOfMonth()->endOfDay()
+            )
+            : 0;
 
-        $pegawais = $pegawaiQuery->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
-        $bidangs = Bidang::query()->orderBy('nama')->get(['id', 'nama']);
-
-        if ($this->mode === 'harian') {
-            $rows = AbsensiRekapService::rekapHarian($pegawais, $this->tanggal ?: now()->toDateString());
-
-            return [
-                'rows' => $rows,
-                'hariKerja' => 0,
-                'bidangs' => $bidangs,
-            ];
+        $tahunOptions = [];
+        for ($y = (int) now()->format('Y'); $y >= 2024; $y--) {
+            $tahunOptions[$y] = (string) $y;
         }
 
-        $rekap = AbsensiRekapService::rekapBulanan($pegawais, $this->tahun, $this->bulan);
-
-        return [
-            'rows' => $rekap['rows'],
-            'hariKerja' => $rekap['hariKerja'],
-            'bidangs' => $bidangs,
+        $bulanOptions = [
+            0 => 'Semua Bulan (Tahunan)',
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember',
         ];
+
+        $periodScope = function (Builder $q) use ($tahun, $bulan): void {
+            $q->whereYear('tanggal', $tahun)
+                ->when($bulan > 0, fn (Builder $mq) => $mq->whereMonth('tanggal', $bulan));
+        };
+
+        return $table
+            ->query(function () use ($mode, $tanggal, $periodScope): Builder {
+                $query = User::query()
+                    ->bukanSuperAdmin()
+                    ->with(['bidang:id,nama', 'jabatan:id,nama'])
+                    ->where('aktif', true);
+
+                if ($mode === 'harian') {
+                    return $query->with([
+                        'absensiHarian' => fn ($q) => $q->whereDate('tanggal', $tanggal),
+                    ]);
+                }
+
+                return $query->withCount([
+                    'absensiHarian as hadir_count' => fn (Builder $q) => $periodScope($q->where('status', 'hadir')),
+                    'absensiHarian as terlambat_count' => fn (Builder $q) => $periodScope($q->where('status', 'terlambat')),
+                    'absensiHarian as izin_count' => fn (Builder $q) => $periodScope($q->where('status', 'izin')),
+                    'absensiHarian as sakit_count' => fn (Builder $q) => $periodScope($q->where('status', 'sakit')),
+                    'absensiHarian as cuti_count' => fn (Builder $q) => $periodScope($q->where('status', 'cuti')),
+                    'absensiHarian as dinas_luar_count' => fn (Builder $q) => $periodScope($q->where('status', 'dinas_luar')),
+                    'absensiHarian as tidak_hadir_count' => fn (Builder $q) => $periodScope($q->where('status', 'tidak_hadir')),
+                ]);
+            })
+            ->defaultSort('name')
+            ->deferFilters(false)
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(2)
+            ->filters([
+                Filter::make('periode')
+                    ->label('Periode Rekap')
+                    ->columns(3)
+                    ->form([
+                        Select::make('mode')
+                            ->label('Tampilan')
+                            ->options([
+                                'harian' => 'Per Hari',
+                                'bulanan' => 'Per Bulan',
+                            ])
+                            ->default('bulanan')
+                            ->native(false)
+                            ->live(),
+                        DatePicker::make('tanggal')
+                            ->label('Tanggal')
+                            ->default(now()->toDateString())
+                            ->displayFormat('d/m/Y')
+                            ->maxDate(now())
+                            ->native(false)
+                            ->closeOnDateSelection()
+                            ->visible(fn (Get $get): bool => $get('mode') === 'harian')
+                            ->live(),
+                        Select::make('tahun')
+                            ->label('Tahun')
+                            ->options($tahunOptions)
+                            ->default((int) now()->format('Y'))
+                            ->native(false)
+                            ->visible(fn (Get $get): bool => $get('mode') !== 'harian')
+                            ->live(),
+                        Select::make('bulan')
+                            ->label('Bulan')
+                            ->options($bulanOptions)
+                            ->default((int) now()->format('n'))
+                            ->native(false)
+                            ->visible(fn (Get $get): bool => $get('mode') !== 'harian')
+                            ->live(),
+                    ])
+                    ->indicateUsing(function (array $data) use ($bulanOptions): ?string {
+                        if (($data['mode'] ?? 'bulanan') === 'harian') {
+                            $tgl = ! empty($data['tanggal']) ? Carbon::parse($data['tanggal'])->translatedFormat('d F Y') : now()->translatedFormat('d F Y');
+
+                            return 'Per Hari: ' . $tgl;
+                        }
+
+                        $th = $data['tahun'] ?? now()->format('Y');
+                        $bl = $bulanOptions[(int) ($data['bulan'] ?? now()->format('n'))] ?? '';
+
+                        return trim("Per Bulan: {$bl} {$th}");
+                    }),
+                SelectFilter::make('bidang_id')
+                    ->label('Bidang')
+                    ->relationship('bidang', 'nama')
+                    ->searchable()
+                    ->preload()
+                    ->placeholder('Semua Bidang'),
+            ])
+            ->columns($mode === 'harian' ? [
+                TextColumn::make('name')
+                    ->label('Pegawai')
+                    ->searchable()
+                    ->sortable()
+                    ->description(fn (User $record): string => $record->jabatan?->nama ?? '-'),
+                TextColumn::make('bidang.nama')
+                    ->label('Bidang')
+                    ->sortable()
+                    ->default('-'),
+                TextColumn::make('jam_masuk_harian')
+                    ->label('Jam Masuk')
+                    ->getStateUsing(fn (User $record): string => ($ab = $record->absensiHarian->first())?->jam_masuk ? substr((string) $ab->jam_masuk, 0, 5) : '-'),
+                TextColumn::make('jam_pulang_harian')
+                    ->label('Jam Pulang')
+                    ->getStateUsing(fn (User $record): string => ($ab = $record->absensiHarian->first())?->jam_pulang ? substr((string) $ab->jam_pulang, 0, 5) : '-'),
+                TextColumn::make('durasi_harian')
+                    ->label('Jam Kerja')
+                    ->getStateUsing(fn (User $record): string => ($ab = $record->absensiHarian->first()) ? AbsensiHarian::formatDurasiJamMenit($ab->hitungMenitKerjaEfektif()) : '-'),
+                TextColumn::make('status_harian')
+                    ->label('Status')
+                    ->badge()
+                    ->getStateUsing(function (User $record): string {
+                        $status = $record->absensiHarian->first()?->status;
+                        $val = $status instanceof \BackedEnum ? $status->value : (string) ($status ?? 'belum_absen');
+
+                        return strtoupper(str_replace('_', ' ', $val));
+                    })
+                    ->color(function (string $state): string {
+                        return match (strtolower($state)) {
+                            'hadir' => 'success',
+                            'terlambat' => 'warning',
+                            'dinas luar' => 'info',
+                            'izin', 'cuti', 'sakit' => 'primary',
+                            'tidak hadir' => 'danger',
+                            default => 'gray',
+                        };
+                    }),
+            ] : [
+                TextColumn::make('name')
+                    ->label('Pegawai')
+                    ->searchable()
+                    ->sortable()
+                    ->description(fn (User $record): string => $record->jabatan?->nama ?? '-'),
+                TextColumn::make('bidang.nama')
+                    ->label('Bidang')
+                    ->sortable()
+                    ->default('-'),
+                TextColumn::make('hadir_count')
+                    ->label('Hadir')
+                    ->alignCenter()
+                    ->badge()
+                    ->color('success')
+                    ->sortable(),
+                TextColumn::make('terlambat_count')
+                    ->label('Telat')
+                    ->alignCenter()
+                    ->badge()
+                    ->color('warning')
+                    ->sortable(),
+                TextColumn::make('izin_count')
+                    ->label('Izin')
+                    ->alignCenter()
+                    ->sortable(),
+                TextColumn::make('sakit_count')
+                    ->label('Sakit')
+                    ->alignCenter()
+                    ->sortable(),
+                TextColumn::make('cuti_count')
+                    ->label('Cuti')
+                    ->alignCenter()
+                    ->sortable(),
+                TextColumn::make('dinas_luar_count')
+                    ->label('DL')
+                    ->alignCenter()
+                    ->sortable(),
+                TextColumn::make('tidak_hadir_count')
+                    ->label('Alpa')
+                    ->alignCenter()
+                    ->badge()
+                    ->color(fn ($state): string => (int) $state > 0 ? 'danger' : 'gray')
+                    ->sortable(),
+                TextColumn::make('persentase')
+                    ->label('Kehadiran')
+                    ->alignCenter()
+                    ->badge()
+                    ->getStateUsing(function (User $record) use ($hariKerja): string {
+                        $masuk = (int) $record->hadir_count + (int) $record->terlambat_count + (int) $record->dinas_luar_count;
+                        $persen = $hariKerja > 0 ? min(100, (int) round(($masuk / $hariKerja) * 100)) : 0;
+
+                        return "{$persen}%";
+                    })
+                    ->color(fn (string $state): string => (int) rtrim($state, '%') >= 80 ? 'success' : ((int) rtrim($state, '%') >= 50 ? 'warning' : 'danger')),
+            ])
+            ->paginated([10, 25, 50, 100]);
     }
 }
