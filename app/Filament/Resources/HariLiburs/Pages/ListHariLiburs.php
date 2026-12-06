@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\HariLiburs\Pages;
 
 use App\Filament\Resources\HariLiburs\HariLiburResource;
+use App\Models\User;
 use App\Services\HariLiburService;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -11,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class ListHariLiburs extends ListRecords
 {
@@ -40,6 +42,12 @@ class ListHariLiburs extends ListRecords
                 ->label('Tarik Libur Nasional (API)')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('primary')
+                ->visible(function (): bool {
+                    /** @var User|null $user */
+                    $user = Auth::user();
+
+                    return $user !== null && $user->hasAnyRole(['super_admin', 'superadmin', 'admin']);
+                })
                 ->modalHeading('Tarik Hari Libur Nasional & Cuti Bersama')
                 ->modalDescription('Sistem akan menyinkronkan data hari libur nasional dan cuti bersama resmi dari API publik / dataset SKB 3 Menteri dan menyimpannya secara permanen ke database lokal Anda.')
                 ->modalSubmitActionLabel('Mulai Tarik Data')
