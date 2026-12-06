@@ -859,19 +859,28 @@ class Profil extends Component
             session(['impersonate_original_id' => $current->id]);
         }
 
+        $target = User::find($targetUserId);
+        if (! $target) {
+            return;
+        }
+
         $this->showImpersonateModal = false;
-        Auth::loginUsingId($targetUserId);
+        Auth::login($target);
+        session()->put('password_hash_' . Auth::getDefaultDriver(), $target->getAuthPassword());
+        session()->save();
         $this->redirect(route('mobile.dashboard'), navigate: false);
     }
 
     public function stopImpersonating(): void
     {
         $originalId = session()->pull('impersonate_original_id');
-        if ($originalId) {
-            Auth::loginUsingId($originalId);
+        if ($originalId && ($original = User::find($originalId))) {
+            Auth::login($original);
+            session()->put('password_hash_' . Auth::getDefaultDriver(), $original->getAuthPassword());
+            session()->save();
         }
 
-        $this->redirect(route('mobile.profil'), navigate: true);
+        $this->redirect(route('mobile.profil'), navigate: false);
     }
 
     /**
