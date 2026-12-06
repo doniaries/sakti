@@ -23,10 +23,30 @@
         if (bioToken) {
             const f = document.getElementById('sakti-bio-form');
             if (f) {
-    raw=localStorage.getItem('sakti_bio_creds') || localStorage.getItem('sakti_saved_login'); if (!raw) {
-    this.loginSheet=true; return; } try { const creds=JSON.parse(atob(raw)); const
-    form=document.getElementById('sakti-login-form'); if (!creds.e || !creds.p || !form) { this.loginSheet=true; return;
-    (e) { this.loginSheet=true; } }, async biometricLogin() { const raw=localStorage.getItem('sakti_bio_creds'); if
+                f.elements.token.value = bioToken;
+                f.submit();
+                return;
+            }
+        }
+        const raw = localStorage.getItem('sakti_bio_creds') || localStorage.getItem('sakti_saved_login');
+        if (!raw) {
+            this.loginSheet = true;
+            return;
+        }
+        try {
+            const creds = JSON.parse(atob(raw));
+            const form = document.getElementById('sakti-login-form');
+            if (!creds.e || !creds.p || !form) {
+                this.loginSheet = true;
+                return;
+            }
+            form.elements.email.value = creds.e;
+            form.elements.password.value = creds.p;
+            form.submit();
+        } catch (e) {
+            this.loginSheet = true;
+        }
+    }, async biometricLogin() { const raw=localStorage.getItem('sakti_bio_creds'); if
     (!raw) { this.loginSheet=true; return; } try { const creds=JSON.parse(atob(raw)); let verified=false; const
     bioPlugin=window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth; if
     (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') { if (typeof
