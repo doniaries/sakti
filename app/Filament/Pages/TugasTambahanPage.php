@@ -3,36 +3,25 @@
 namespace App\Filament\Pages;
 
 use App\Enums\AnggaranRole;
-use App\Enums\JabatanTimKreatif;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Models\Role;
 
-class TugasTambahanPage extends Page implements HasTable
+class TugasTambahanPage extends Page
 {
-    use InteractsWithTable;
-
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Kepegawaian';
 
     protected static ?string $navigationLabel = 'Tugas Tambahan';
 
-    protected static ?string $title = 'Manajemen Tugas Tambahan Pegawai';
+    protected static ?string $title = 'Daftar Tugas Tambahan';
 
     protected static ?int $navigationSort = 5;
 
@@ -46,215 +35,222 @@ class TugasTambahanPage extends Page implements HasTable
         return $user !== null && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']);
     }
 
-    protected function getHeaderActions(): array
+    /**
+     * @return array<string, array{label: string, desc: string, type: string, key: string}>
+     */
+    public static function definitions(): array
     {
         return [
-            Action::make('assign_tugas_tambahan')
-                ->label('Tambah Tugas ke Pegawai')
-                ->icon('heroicon-o-plus-circle')
-                ->color('primary')
-                ->modalHeading('Berikan Tugas Tambahan ke Pegawai')
-                ->modalDescription('Pilih pegawai lalu aktifkan tugas tambahan yang diberikan. Role akses akan otomatis disesuaikan.')
-                ->schema(array_merge(
-                    [
-                        Select::make('user_id')
-                            ->label('Pilih Pegawai')
-                            ->options(fn (): array => User::query()
-                                ->bukanSuperAdmin()
-                                ->where('aktif', true)
-                                ->orderBy('id')
-                                ->pluck('name', 'id')
-                                ->all())
-                            ->searchable()
-                            ->required()
-                            ->live()
-                            ->afterStateUpdated(function ($state, callable $set): void {
-                                $u = $state ? User::with('roles:id,name')->find((int) $state) : null;
-                                if (! $u) {
-                                    return;
-                                }
-                                $set('anggaran_role', $u->anggaran_role instanceof \BackedEnum ? $u->anggaran_role->value : $u->anggaran_role);
-                                $set('is_pengelola_aset', (bool) $u->is_pengelola_aset || $u->hasRole('pengelola_aset'));
-                                $set('is_pengelola_absensi', $u->hasRole('pengelola_absensi'));
-                                $set('is_pembantu_bendahara', $u->hasRole('pembantu_bendahara'));
-                                $set('is_operator_keuangan_bidang', $u->hasRole('operator_keuangan_bidang'));
-                                $set('jabatan_tim_kreatif', $u->jabatan_tim_kreatif instanceof \BackedEnum ? $u->jabatan_tim_kreatif->value : $u->jabatan_tim_kreatif);
-                            }),
-                    ],
-                    $this->getTugasFormFields()
-                ))
-                ->action(function (array $data): void {
-                    $target = User::findOrFail((int) $data['user_id']);
-                    $this->saveTugasTambahan($target, $data);
-                }),
+            'pengelola_absensi' => [
+                'label' => 'Pengelola Absensi',
+                'desc' => 'Kelola data absensi, absen cepat pimpinan, rekap & titik lokasi.',
+                'type' => 'role',
+                'key' => 'pengelola_absensi',
+            ],
+            'pengelola_aset' => [
+                'label' => 'Pengelola Aset (BMD)',
+                'desc' => 'Kelola master barang, stok barang, dan inventaris BMD.',
+                'type' => 'aset',
+                'key' => 'pengelola_aset',
+            ],
+            'pembantu_bendahara' => [
+                'label' => 'Pembantu Bendahara',
+                'desc' => 'Akses SPJ seluruh bidang tanpa verifikasi/uji kas Bendahara.',
+                'type' => 'role',
+                'key' => 'pembantu_bendahara',
+            ],
+            'operator_keuangan_bidang' => [
+                'label' => 'Operator Keuangan Bidang',
+                'desc' => 'Mengurus SPJ khusus untuk JF atasannya masing-masing.',
+                'type' => 'role',
+                'key' => 'operator_keuangan_bidang',
+            ],
+            'PA' => [
+                'label' => 'PA (Pengguna Anggaran)',
+                'desc' => 'Persetujuan akhir SPJ & pengawasan seluruh bidang.',
+                'type' => 'anggaran',
+                'key' => 'PA',
+            ],
+            'PPK' => [
+                'label' => 'PPK (Pejabat Pembuat Komitmen)',
+                'desc' => 'Verifikasi SPJ & pengawasan seluruh bidang.',
+                'type' => 'anggaran',
+                'key' => 'PPK',
+            ],
+            'PPTK' => [
+                'label' => 'PPTK (Pejabat Pelaksana Teknis Kegiatan)',
+                'desc' => 'Verifikasi & kelola SPJ di bidangnya.',
+                'type' => 'anggaran',
+                'key' => 'PPTK',
+            ],
+            'BENDAHARA' => [
+                'label' => 'Bendahara Pengeluaran',
+                'desc' => 'Uji kas & pencairan SPJ seluruh bidang.',
+                'type' => 'anggaran',
+                'key' => 'BENDAHARA',
+            ],
         ];
     }
 
-    public function table(Table $table): Table
+    public function aturPetugasAction(): Action
     {
-        return $table
-            ->query(
-                User::query()
-                    ->bukanSuperAdmin()
-                    ->where('aktif', true)
-                    ->with(['bidang:id,nama', 'jabatan:id,nama', 'roles:id,name'])
-            )
-            ->defaultSort('id')
-            ->deferFilters(false)
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(2)
-            ->filters([
-                SelectFilter::make('bidang_id')
-                    ->label('Bidang')
-                    ->relationship('bidang', 'nama')
-                    ->searchable()
-                    ->preload()
-                    ->placeholder('Semua Bidang'),
-                SelectFilter::make('jenis_tugas')
-                    ->label('Filter Tugas Tambahan')
-                    ->options([
-                        'hanya_bertugas' => 'Pegawai dengan Tugas Tambahan',
-                        'keuangan' => 'Keuangan (PA / PPK / PPTK / Bendahara)',
-                        'pengelola_aset' => 'Pengelola Aset',
-                        'pengelola_absensi' => 'Pengelola Absensi',
-                        'pembantu_bendahara' => 'Pembantu Bendahara',
-                        'operator_keuangan_bidang' => 'Operator Keuangan Bidang',
-                        'tim_kreatif' => 'Tim Kreatif',
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        $val = $data['value'] ?? null;
-                        if (! $val) {
-                            return $query;
-                        }
+        return Action::make('aturPetugas')
+            ->label('Atur Petugas')
+            ->icon('heroicon-m-user-plus')
+            ->color('primary')
+            ->modalHeading(fn (array $arguments): string => 'Atur Petugas: ' . (self::definitions()[$arguments['taskKey'] ?? '']['label'] ?? 'Tugas Tambahan'))
+            ->modalDescription('Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
+            ->fillForm(function (array $arguments): array {
+                $taskKey = (string) ($arguments['taskKey'] ?? '');
+                $def = self::definitions()[$taskKey] ?? null;
+                if (! $def) {
+                    return ['user_ids' => []];
+                }
 
-                        return match ($val) {
-                            'hanya_bertugas' => $query->where(function (Builder $q): void {
-                                $q->whereNotNull('anggaran_role')
-                                    ->orWhere('is_pengelola_aset', true)
-                                    ->orWhereNotNull('jabatan_tim_kreatif')
-                                    ->orWhereHas('roles', fn (Builder $rq) => $rq->whereIn('name', [
-                                        'pengelola_aset',
-                                        'pengelola_absensi',
-                                        'pembantu_bendahara',
-                                        'operator_keuangan_bidang',
-                                    ]));
-                            }),
-                            'keuangan' => $query->whereNotNull('anggaran_role'),
-                            'pengelola_aset' => $query->where(fn (Builder $q) => $q->where('is_pengelola_aset', true)->orWhereHas('roles', fn (Builder $rq) => $rq->where('name', 'pengelola_aset'))),
-                            'pengelola_absensi' => $query->whereHas('roles', fn (Builder $rq) => $rq->where('name', 'pengelola_absensi')),
-                            'pembantu_bendahara' => $query->whereHas('roles', fn (Builder $rq) => $rq->where('name', 'pembantu_bendahara')),
-                            'operator_keuangan_bidang' => $query->whereHas('roles', fn (Builder $rq) => $rq->where('name', 'operator_keuangan_bidang')),
-                            'tim_kreatif' => $query->whereNotNull('jabatan_tim_kreatif'),
-                            default => $query,
-                        };
-                    }),
-            ])
-            ->columns([
-                TextColumn::make('name')
-                    ->label('Pegawai')
+                return ['user_ids' => $this->getAssignedUserIds($def)];
+            })
+            ->schema([
+                Select::make('user_ids')
+                    ->label('Pegawai Pemegang Tugas')
+                    ->multiple()
                     ->searchable()
-                    ->sortable()
-                    ->description(fn (User $record): string => $record->jabatan?->nama ?? '-'),
-                TextColumn::make('bidang.nama')
-                    ->label('Bidang')
-                    ->default('-')
-                    ->sortable(),
-                TextColumn::make('anggaran_role')
-                    ->label('Keuangan')
-                    ->badge()
-                    ->placeholder('-'),
-                IconColumn::make('pengelola_aset')
-                    ->label('Aset')
-                    ->boolean()
-                    ->getStateUsing(fn (User $record): bool => (bool) $record->is_pengelola_aset || $record->hasRole('pengelola_aset')),
-                IconColumn::make('pengelola_absensi')
-                    ->label('Absensi')
-                    ->boolean()
-                    ->getStateUsing(fn (User $record): bool => $record->hasRole('pengelola_absensi')),
-                IconColumn::make('pembantu_bendahara')
-                    ->label('P. Bendahara')
-                    ->boolean()
-                    ->getStateUsing(fn (User $record): bool => $record->hasRole('pembantu_bendahara')),
-                IconColumn::make('operator_keuangan_bidang')
-                    ->label('Op. SPJ JF')
-                    ->boolean()
-                    ->getStateUsing(fn (User $record): bool => $record->hasRole('operator_keuangan_bidang')),
-                TextColumn::make('jabatan_tim_kreatif')
-                    ->label('Tim Kreatif')
-                    ->badge()
-                    ->placeholder('-'),
+                    ->options(fn (): array => User::query()
+                        ->bukanSuperAdmin()
+                        ->where('aktif', true)
+                        ->orderBy('id')
+                        ->pluck('name', 'id')
+                        ->all()),
             ])
-            ->recordActions([
-                Action::make('atur_tugas')
-                    ->label('Atur Tugas')
-                    ->icon('heroicon-m-adjustments-horizontal')
-                    ->color('warning')
-                    ->modalHeading(fn (User $record): string => "Atur Tugas Tambahan: {$record->name}")
-                    ->fillForm(fn (User $record): array => [
-                        'anggaran_role' => $record->anggaran_role instanceof \BackedEnum ? $record->anggaran_role->value : $record->anggaran_role,
-                        'is_pengelola_aset' => (bool) $record->is_pengelola_aset || $record->hasRole('pengelola_aset'),
-                        'is_pengelola_absensi' => $record->hasRole('pengelola_absensi'),
-                        'is_pembantu_bendahara' => $record->hasRole('pembantu_bendahara'),
-                        'is_operator_keuangan_bidang' => $record->hasRole('operator_keuangan_bidang'),
-                        'jabatan_tim_kreatif' => $record->jabatan_tim_kreatif instanceof \BackedEnum ? $record->jabatan_tim_kreatif->value : $record->jabatan_tim_kreatif,
-                    ])
-                    ->schema($this->getTugasFormFields())
-                    ->action(fn (User $record, array $data) => $this->saveTugasTambahan($record, $data)),
-            ]);
+            ->action(function (array $data, array $arguments): void {
+                $taskKey = (string) ($arguments['taskKey'] ?? '');
+                $def = self::definitions()[$taskKey] ?? null;
+                if (! $def) {
+                    return;
+                }
+
+                $selectedIds = array_map('intval', (array) ($data['user_ids'] ?? []));
+                $this->syncTaskUsers($def, $selectedIds);
+
+                Notification::make()
+                    ->title("Petugas {$def['label']} diperbarui")
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public function getViewData(): array
+    {
+        $pegawais = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->with('roles:id,name')
+            ->orderBy('id')
+            ->get(['id', 'name', 'anggaran_role', 'is_pengelola_aset']);
+
+        $tasks = [];
+        foreach (self::definitions() as $taskKey => $def) {
+            $assigned = $pegawais->filter(fn (User $u): bool => $this->userHasTask($u, $def))->values();
+            $tasks[] = [
+                'key' => $taskKey,
+                'label' => $def['label'],
+                'desc' => $def['desc'],
+                'users' => $assigned->pluck('name')->all(),
+            ];
+        }
+
+        return ['tasks' => $tasks];
     }
 
     /**
-     * @return array<int, \Filament\Forms\Components\Component>
+     * @param  array{label: string, desc: string, type: string, key: string}  $def
      */
-    private function getTugasFormFields(): array
+    private function userHasTask(User $user, array $def): bool
     {
-        return [
-            Select::make('anggaran_role')
-                ->label('Tugas Tambahan Keuangan')
-                ->options(AnggaranRole::class)
-                ->placeholder('Tidak ada'),
-            Toggle::make('is_pengelola_aset')
-                ->label('Pengelola Aset (BMD)'),
-            Toggle::make('is_pengelola_absensi')
-                ->label('Pengelola Absensi (Absen Cepat & Lokasi)'),
-            Toggle::make('is_pembantu_bendahara')
-                ->label('Pembantu Bendahara (SPJ tanpa Verifikasi Bendahara)'),
-            Toggle::make('is_operator_keuangan_bidang')
-                ->label('Operator Keuangan Bidang (SPJ per JF Atasan)'),
-            Select::make('jabatan_tim_kreatif')
-                ->label('Tim Kreatif Dinas')
-                ->options(JabatanTimKreatif::class)
-                ->placeholder('Tidak ada'),
-        ];
-    }
+        if ($def['type'] === 'anggaran') {
+            $val = $user->anggaran_role instanceof \BackedEnum ? $user->anggaran_role->value : $user->anggaran_role;
 
-    private function saveTugasTambahan(User $target, array $data): void
-    {
-        $target->update([
-            'anggaran_role' => $data['anggaran_role'] ?: null,
-            'is_pengelola_aset' => (bool) ($data['is_pengelola_aset'] ?? false),
-            'jabatan_tim_kreatif' => $data['jabatan_tim_kreatif'] ?: null,
-        ]);
-
-        $roleToggles = [
-            'pengelola_aset' => (bool) ($data['is_pengelola_aset'] ?? false),
-            'pengelola_absensi' => (bool) ($data['is_pengelola_absensi'] ?? false),
-            'pembantu_bendahara' => (bool) ($data['is_pembantu_bendahara'] ?? false),
-            'operator_keuangan_bidang' => (bool) ($data['is_operator_keuangan_bidang'] ?? false),
-        ];
-
-        foreach ($roleToggles as $roleName => $enabled) {
-            if ($enabled && ! $target->hasRole($roleName)) {
-                \Spatie\Permission\Models\Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-                $target->assignRole($roleName);
-            } elseif (! $enabled && $target->hasRole($roleName)) {
-                $target->removeRole($roleName);
-            }
+            return strtoupper((string) $val) === $def['key'];
         }
 
-        Notification::make()
-            ->title("Tugas tambahan {$target->name} diperbarui")
-            ->success()
-            ->send();
+        if ($def['type'] === 'aset') {
+            return (bool) $user->is_pengelola_aset || $user->hasRole('pengelola_aset');
+        }
+
+        return $user->hasRole($def['key']);
+    }
+
+    /**
+     * @param  array{label: string, desc: string, type: string, key: string}  $def
+     * @return array<int, int>
+     */
+    private function getAssignedUserIds(array $def): array
+    {
+        return User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->with('roles:id,name')
+            ->get(['id', 'anggaran_role', 'is_pengelola_aset'])
+            ->filter(fn (User $u): bool => $this->userHasTask($u, $def))
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * @param  array{label: string, desc: string, type: string, key: string}  $def
+     * @param  array<int, int>  $selectedIds
+     */
+    private function syncTaskUsers(array $def, array $selectedIds): void
+    {
+        if ($def['type'] === 'anggaran') {
+            $roleEnum = AnggaranRole::tryFrom($def['key']);
+            $spatieRole = strtolower($def['key']);
+            Role::firstOrCreate(['name' => $spatieRole, 'guard_name' => 'web']);
+
+            User::query()
+                ->where('anggaran_role', $def['key'])
+                ->whereNotIn('id', $selectedIds ?: [0])
+                ->each(function (User $u) use ($spatieRole): void {
+                    $u->update(['anggaran_role' => null]);
+                    $u->removeRole($spatieRole);
+                });
+
+            if ($selectedIds !== []) {
+                User::query()->whereIn('id', $selectedIds)->each(function (User $u) use ($roleEnum, $spatieRole): void {
+                    $u->update(['anggaran_role' => $roleEnum?->value]);
+                    if (! $u->hasRole($spatieRole)) {
+                        $u->assignRole($spatieRole);
+                    }
+                });
+            }
+
+            return;
+        }
+
+        $roleName = $def['key'];
+        Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+
+        $currentIds = $this->getAssignedUserIds($def);
+        $toRemove = array_diff($currentIds, $selectedIds);
+        $toAdd = array_diff($selectedIds, $currentIds);
+
+        if ($toRemove !== []) {
+            User::query()->whereIn('id', $toRemove)->each(function (User $u) use ($def, $roleName): void {
+                if ($def['type'] === 'aset') {
+                    $u->update(['is_pengelola_aset' => false]);
+                }
+                $u->removeRole($roleName);
+            });
+        }
+
+        if ($toAdd !== []) {
+            User::query()->whereIn('id', $toAdd)->each(function (User $u) use ($def, $roleName): void {
+                if ($def['type'] === 'aset') {
+                    $u->update(['is_pengelola_aset' => true]);
+                }
+                if (! $u->hasRole($roleName)) {
+                    $u->assignRole($roleName);
+                }
+            });
+        }
     }
 }
