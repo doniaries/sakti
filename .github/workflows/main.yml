@@ -205,10 +205,14 @@ jobs:
         if: env.SSH_HOST != ''
         run: |
           if [ -n "$SSH_KEY" ]; then
+            if ! printf '%s' "$SSH_KEY" | grep -q "BEGIN .*PRIVATE KEY"; then
+              echo "::error::Secret SSH_KEY bukan Private Key! Pastikan yang di-paste adalah Private Key (diawali -----BEGIN ... PRIVATE KEY-----), bukan Public Key (ssh-rsa/ssh-ed25519)."
+              exit 1
+            fi
             mkdir -p ~/.ssh
-            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+            printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
             chmod 600 ~/.ssh/id_deploy
-            ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" \
+            ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" \
               "cd ${SSH_DIR} && php artisan migrate --force && php artisan optimize:clear"
           elif [ -n "$SSH_PASS" ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
