@@ -66,6 +66,11 @@ Route::prefix('mobile')->group(function () {
     Route::get('/login', Login::class)->name('mobile.login');
     Route::get('/masuk', Login::class)->name('login');
     Route::post('/masuk', function (\Illuminate\Http\Request $request) {
+        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: hit', [
+            'email' => $request->input('email'),
+            'ip' => $request->ip(),
+            'ua' => $request->userAgent(),
+        ]);
         $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
