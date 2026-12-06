@@ -39,12 +39,21 @@ Artisan::command('inspire', function () {
     }
 
     $jam = $now->format('H:i');
+    $jadwal = \App\Models\JadwalKerja::getDefault();
+    $jamPulangResmi = $jadwal ? substr((string) $jadwal->getJamPulangHari($today), 0, 5) : ($now->isFriday() ? '16:30' : '16:00');
+
     $dalamJamKerja = $jenis === 'pulang'
-        ? ($jam >= '15:00' && $jam <= '18:00')
+        ? ($jam >= $jamPulangResmi && $jam <= '20:00')
         : ($jam >= '06:00' && $jam <= '12:00');
 
     if (! $dalamJamKerja) {
-        $this->info("Di luar jam pengingat {$jenis} ({$jam} WIB), pengingat dilewati.");
+        $this->info("Di luar jam pengingat {$jenis} ({$jam} WIB, pulang resmi {$jamPulangResmi}), pengingat dilewati.");
+        return;
+    }
+
+    $cacheKey = "presensi_pengingat_{$jenis}_{$today}";
+    if (! \Illuminate\Support\Facades\Cache::add($cacheKey, true, $now->copy()->endOfDay())) {
+        $this->info("Pengingat {$jenis} hari ini sudah dikirim sebelumnya.");
         return;
     }
 
@@ -60,6 +69,12 @@ Artisan::command('inspire', function () {
 
     $targets = \App\Models\User::query()
         ->where('aktif', true)
+        ->when($jenis === 'pulang', function ($q) use ($today) {
+            $masukIds = \App\Models\AbsensiHarian::whereDate('tanggal', $today)
+                ->whereNotNull('jam_masuk')
+                ->pluck('user_id');
+            $q->whereIn('id', $masukIds);
+        })
         ->whereNotIn('id', $sudahAbsenIds->merge($sedangIzinIds)->unique())
         ->get();
 
@@ -70,7 +85,7 @@ Artisan::command('inspire', function () {
 
     $title = $jenis === 'pulang' ? 'Pengingat Absen Pulang' : 'Pengingat Absen Masuk';
     $body = $jenis === 'pulang'
-        ? 'Jangan lupa melakukan presensi pulang sebelum meninggalkan kantor.'
+        ? "Sudah memasuki jam pulang ({$jamPulangResmi} WIB). Silakan lakukan presensi pulang sebelum meninggalkan kantor."
         : 'Selamat pagi! Silakan lakukan presensi masuk hari ini.';
 
     \App\Services\PushNotificationService::sendToUsers($targets, $title, $body, ['url' => route('mobile.absensi')], 'info');
@@ -78,7 +93,7 @@ Artisan::command('inspire', function () {
 })->purpose('Kirim pengingat presensi masuk/pulang ke pegawai yang belum absen');
 
 \Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:15')->timezone('Asia/Jakarta');
-\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->at('16:25')->timezone('Asia/Jakarta');
+\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
     $now = now('Asia/Jakarta');
