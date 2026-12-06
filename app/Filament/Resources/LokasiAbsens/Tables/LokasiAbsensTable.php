@@ -7,6 +7,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class LokasiAbsensTable
@@ -14,20 +15,33 @@ class LokasiAbsensTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->withCount('users'))
             ->columns([
                 TextColumn::make('nama')
-                    ->searchable(),
+                    ->label('Nama Lokasi')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('latitude')
-                    ->numeric()
+                    ->numeric(6)
                     ->sortable(),
                 TextColumn::make('longitude')
-                    ->numeric()
+                    ->numeric(6)
                     ->sortable(),
                 TextColumn::make('radius_meter')
-                    ->numeric()
+                    ->label('Radius')
+                    ->suffix(' m')
                     ->sortable(),
-                IconColumn::make('aktif')
-                    ->boolean(),
+                IconColumn::make('untuk_semua_pegawai')
+                    ->label('Semua Pegawai')
+                    ->boolean()
+                    ->sortable(),
+                TextColumn::make('users_count')
+                    ->label('Pegawai Khusus')
+                    ->badge()
+                    ->formatStateUsing(fn ($state, $record): string => $record->untuk_semua_pegawai ? 'Semua' : "{$state} Pegawai")
+                    ->color(fn ($record): string => $record->untuk_semua_pegawai ? 'success' : 'info'),
+                ToggleColumn::make('aktif')
+                    ->label('Aktif'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

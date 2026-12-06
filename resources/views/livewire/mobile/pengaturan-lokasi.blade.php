@@ -435,5 +435,59 @@
                     Kantor</span>
             </button>
         </div>
+
+        <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
+        <div class="pt-4 mt-2 border-t border-slate-200 dark:border-zinc-800 space-y-2.5">
+            <div>
+                <h3 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Titik Lokasi Tambahan</h3>
+                <p class="text-[11px] text-slate-500">Atur lokasi khusus pegawai atau lokasi upacara (semua pegawai).</p>
+            </div>
+
+            @foreach ($lokasiTambahan as $loc)
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">{{ $loc->nama }}</div>
+                            <div class="text-[11px] text-slate-500">Radius {{ $loc->radius_meter }}m &bull; {{ $loc->untuk_semua_pegawai ? 'Semua Pegawai' : $loc->users_count . ' Pegawai Khusus' }}</div>
+                        </div>
+                        <button type="button" wire:click="toggleLokasiAktif({{ $loc->id }})"
+                            class="px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer {{ $loc->aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                            {{ $loc->aktif ? 'Aktif' : 'Nonaktif' }}
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" wire:click="toggleLokasiSemua({{ $loc->id }})"
+                            class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer {{ $loc->untuk_semua_pegawai ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-slate-50 border-slate-200 text-slate-600' }}">
+                            {{ $loc->untuk_semua_pegawai ? 'Mode: Semua Pegawai' : 'Mode: Pegawai Tertentu' }}
+                        </button>
+                        @unless ($loc->untuk_semua_pegawai)
+                            <button type="button" wire:click="editLokasiPegawai({{ $loc->id }})"
+                                class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold cursor-pointer">
+                                {{ $editingLokasiId === $loc->id ? 'Tutup' : 'Atur Pegawai' }}
+                            </button>
+                        @endunless
+                    </div>
+
+                    @if ($editingLokasiId === $loc->id && ! $loc->untuk_semua_pegawai)
+                        <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                            <div class="max-h-44 overflow-y-auto space-y-1 pr-1">
+                                @foreach ($daftarPegawai as $pg)
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-200 py-0.5 cursor-pointer">
+                                        <input type="checkbox" wire:model="editingUserIds" value="{{ $pg->id }}"
+                                            class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                                        <span>{{ $pg->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            <button type="button" wire:click="simpanLokasiPegawai"
+                                class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                                Simpan Pegawai Lokasi
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
     </div>
 </div>

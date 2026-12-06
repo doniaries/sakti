@@ -15,6 +15,7 @@ class LokasiAbsenSeeder extends Seeder
                 'latitude' => -0.66480730,
                 'longitude' => 100.94571952,
                 'radius_meter' => 100,
+                'untuk_semua_pegawai' => true,
                 'aktif' => true,
             ],
             [
@@ -22,6 +23,7 @@ class LokasiAbsenSeeder extends Seeder
                 'latitude' => -0.66390055,
                 'longitude' => 100.94034732,
                 'radius_meter' => 100,
+                'untuk_semua_pegawai' => false,
                 'aktif' => true,
             ],
             [
@@ -29,6 +31,7 @@ class LokasiAbsenSeeder extends Seeder
                 'latitude' => -0.66399082,
                 'longitude' => 100.92869745,
                 'radius_meter' => 100,
+                'untuk_semua_pegawai' => false,
                 'aktif' => true,
             ],
             [
@@ -36,6 +39,7 @@ class LokasiAbsenSeeder extends Seeder
                 'latitude' => -0.62251839,
                 'longitude' => 101.01023834,
                 'radius_meter' => 100,
+                'untuk_semua_pegawai' => false,
                 'aktif' => true,
             ],
         ];

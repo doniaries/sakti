@@ -82,17 +82,36 @@ class AttendancePunchService
             $lng = $officeLng;
         }
 
-        // 1. Validasi Radius Geofencing (Kecuali WFH atau mode bypass)
+        // 1. Validasi Radius Geofencing (Kantor Utama + LokasiAbsen yang diizinkan untuk pegawai)
         $isWfh = ($user->status_kerja === 'wfh');
-        $distance = self::calculateDistance($officeLat, $officeLng, $lat, $lng);
+        $nearestName = 'Kantor';
+        $nearestDist = self::calculateDistance($officeLat, $officeLng, $lat, $lng);
+        $inRadius = ($nearestDist <= $maxRadius);
 
-        if (!$isWfh && !$bypassRadius && $distance > $maxRadius) {
-            $distMeters = round($distance);
+        if (! $inRadius && ! $isWfh && ! $bypassRadius) {
+            $extraLocations = \App\Models\LokasiAbsen::allowedForUser($user)->get(['nama', 'latitude', 'longitude', 'radius_meter']);
+            foreach ($extraLocations as $loc) {
+                $d = self::calculateDistance((float) $loc->latitude, (float) $loc->longitude, $lat, $lng);
+                if ($d <= (int) $loc->radius_meter) {
+                    $inRadius = true;
+                    $nearestName = $loc->nama;
+                    $nearestDist = $d;
+                    break;
+                }
+                if ($d < $nearestDist) {
+                    $nearestDist = $d;
+                    $nearestName = $loc->nama;
+                }
+            }
+        }
+
+        if (! $isWfh && ! $bypassRadius && ! $inRadius) {
+            $distMeters = round($nearestDist);
             return [
                 'success' => false,
                 'type' => 'error',
-                'title' => 'Di Luar Radius Kantor!',
-                'message' => "Jarak Anda {$distMeters}m dari kantor (Radius toleransi resmi: {$maxRadius}m). Presensi WFO wajib dilakukan di area kantor.",
+                'title' => 'Di Luar Radius Lokasi!',
+                'message' => "Jarak Anda {$distMeters}m dari {$nearestName} (Radius toleransi resmi: {$maxRadius}m). Presensi WFO wajib dilakukan di area lokasi yang diizinkan.",
             ];
         }
 

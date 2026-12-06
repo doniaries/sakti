@@ -2,30 +2,62 @@
 
 namespace App\Filament\Resources\LokasiAbsens\Schemas;
 
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class LokasiAbsenForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                TextInput::make('nama')
-                    ->required(),
-                TextInput::make('latitude')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('longitude')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('radius_meter')
-                    ->required()
-                    ->numeric()
-                    ->default(100),
-                Toggle::make('aktif')
-                    ->required(),
-            ]);
+        return $schema->components([
+            Section::make('Detail Titik Lokasi')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('nama')
+                        ->label('Nama Lokasi')
+                        ->required()
+                        ->maxLength(150)
+                        ->columnSpanFull(),
+                    TextInput::make('latitude')
+                        ->label('Latitude')
+                        ->required()
+                        ->numeric(),
+                    TextInput::make('longitude')
+                        ->label('Longitude')
+                        ->required()
+                        ->numeric(),
+                    TextInput::make('radius_meter')
+                        ->label('Radius Toleransi (Meter)')
+                        ->required()
+                        ->integer()
+                        ->minValue(10)
+                        ->maxValue(5000)
+                        ->default(100),
+                    Toggle::make('aktif')
+                        ->label('Lokasi Aktif')
+                        ->default(true),
+                    Toggle::make('untuk_semua_pegawai')
+                        ->label('Berlaku untuk Semua Pegawai (mis. Upacara / Lapangan M. Yamin)')
+                        ->live()
+                        ->columnSpanFull(),
+                    Select::make('users')
+                        ->label('Pegawai yang Diizinkan di Lokasi Ini')
+                        ->relationship(
+                            'users',
+                            'name',
+                            fn ($query) => $query->bukanSuperAdmin()->where('aktif', true)->orderBy('id')
+                        )
+                        ->multiple()
+                        ->searchable()
+                        ->preload()
+                        ->visible(fn (Get $get): bool => ! (bool) $get('untuk_semua_pegawai'))
+                        ->helperText('Pegawai yang dipilih tetap bisa absen di kantor induk maupun lokasi ini.')
+                        ->columnSpanFull(),
+                ]),
+        ]);
     }
 }

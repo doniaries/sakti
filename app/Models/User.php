@@ -293,6 +293,11 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return $this->hasMany(AbsensiHarian::class);
     }
 
+    public function lokasiAbsens(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(LokasiAbsen::class, 'lokasi_absen_user')->withTimestamps();
+    }
+
     public function aktivitas(): HasMany
     {
         return $this->hasMany(Aktivitas::class);

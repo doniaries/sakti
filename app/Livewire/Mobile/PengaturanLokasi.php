@@ -3,6 +3,7 @@
 namespace App\Livewire\Mobile;
 
 use App\Models\Instansi;
+use App\Models\LokasiAbsen;
 use App\Models\PengaturanAplikasi;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,10 @@ class PengaturanLokasi extends Component
     public string $nama_dinas = '';
     public bool $mode_simulasi = false;
     public ?string $simulasi_jam_aktif = null;
+
+    public ?int $editingLokasiId = null;
+    /** @var array<int, int|string> */
+    public array $editingUserIds = [];
 
     public function mount()
     {
@@ -120,9 +125,66 @@ class PengaturanLokasi extends Component
         ]);
     }
 
+    public function toggleLokasiAktif(int $id): void
+    {
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+        $loc->update(['aktif' => ! $loc->aktif]);
+    }
+
+    public function toggleLokasiSemua(int $id): void
+    {
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+        $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
+    }
+
+    public function editLokasiPegawai(int $id): void
+    {
+        if ($this->editingLokasiId === $id) {
+            $this->editingLokasiId = null;
+            $this->editingUserIds = [];
+            return;
+        }
+
+        $loc = LokasiAbsen::with('users:id')->find($id);
+        if (! $loc) {
+            return;
+        }
+        $this->editingLokasiId = $id;
+        $this->editingUserIds = $loc->users->pluck('id')->all();
+    }
+
+    public function simpanLokasiPegawai(): void
+    {
+        if (! $this->editingLokasiId) {
+            return;
+        }
+        $loc = LokasiAbsen::find($this->editingLokasiId);
+        if (! $loc) {
+            return;
+        }
+        $loc->users()->sync(array_map('intval', $this->editingUserIds));
+        $this->editingLokasiId = null;
+        $this->editingUserIds = [];
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Tersimpan',
+            'message' => "Daftar pegawai untuk {$loc->nama} berhasil diperbarui.",
+        ]);
+    }
+
     public function render()
     {
-        return view('livewire.mobile.pengaturan-lokasi');
+        return view('livewire.mobile.pengaturan-lokasi', [
+            'lokasiTambahan' => LokasiAbsen::query()->withCount('users')->orderBy('id')->get(),
+            'daftarPegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('id')->get(['id', 'name']),
+        ]);
     }
 }
 
