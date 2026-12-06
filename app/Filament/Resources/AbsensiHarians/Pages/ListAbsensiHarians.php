@@ -51,7 +51,7 @@ class ListAbsensiHarians extends ListRecords
                 ->label('Absen Cepat Pimpinan')
                 ->icon('heroicon-o-bolt')
                 ->color('warning')
-                ->visible(fn(): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
+                ->visible(fn(): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false)
                 ->modalHeading('Absen Datang & Pulang Cepat (Pimpinan)')
                 ->modalDescription('Pilih satu atau beberapa pimpinan. Jika sudah absen namun terlambat, data akan langsung diperbarui.')
                 ->schema([

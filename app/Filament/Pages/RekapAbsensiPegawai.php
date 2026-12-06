@@ -47,7 +47,7 @@ class RekapAbsensiPegawai extends Page implements HasTable
         $user = Auth::user();
 
         return $user !== null && (
-            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi', 'pimpinan', 'pa', 'pptk', 'ppk'])
             || $user->isKepalaBidang()
         );
     }

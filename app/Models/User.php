@@ -649,6 +649,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'superadmin',
             'admin',
             'admin_kepegawaian',
+            'pengelola_absensi',
             'pengelola_aset',
             'admin_keuangan',
             'operator_keuangan_bidang',
@@ -731,7 +732,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      */
     public function canViewAllBidangKepegawaian(): bool
     {
-        return $this->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']);
+        return $this->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi', 'pa']);
     }
 
     /**

@@ -84,6 +84,7 @@ class PengaturanAbsensi extends Page implements HasTable
         return $user !== null && $user->hasAnyRole([
             'super_admin',
             'admin',
+            'pengelola_absensi',
         ]);
     }
 

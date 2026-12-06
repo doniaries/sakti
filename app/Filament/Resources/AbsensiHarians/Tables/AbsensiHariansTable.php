@@ -35,7 +35,7 @@ class AbsensiHariansTable
         $currentUser = \Illuminate\Support\Facades\Auth::user();
 
         $isPimpinanOrAdmin = $currentUser !== null && (
-            $currentUser->hasAnyRole(['super_admin', 'admin', 'pimpinan', 'pa', 'pptk', 'ppk'])
+            $currentUser->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi', 'pimpinan', 'pa', 'pptk', 'ppk'])
             || in_array($currentUser->anggaran_role?->value ?? $currentUser->anggaran_role, ['PA', 'PPTK', 'PPK'], true)
             || str_contains(strtolower($currentUser->jabatan?->nama ?? ''), 'kepala dinas')
             || str_contains(strtolower($currentUser->jabatan?->nama ?? ''), 'sekretaris')
@@ -513,7 +513,7 @@ class AbsensiHariansTable
                     ->label('Hapus Absensi Per Bulan')
                     ->icon('heroicon-o-trash')
                     ->color('danger')
-                    ->visible(fn (): bool => $currentUser?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false)
+                    ->visible(fn (): bool => $currentUser?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false)
                     ->modalHeading('Hapus Data Absensi Per Bulan')
                     ->modalDescription('Gunakan fitur ini untuk membersihkan data absensi pada bulan tertentu agar Anda dapat memulai atau menarik ulang data absensi dari awal.')
                     ->modalSubmitActionLabel('Ya, Hapus Data Bulan Ini')
