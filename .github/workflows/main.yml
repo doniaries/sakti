@@ -21,52 +21,53 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   web-deploy:
     name: 🎉 Deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - name: 📂 Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 2
 
-      - name: 🐘 Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.3"
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, bcmath, curl
-          coverage: none
-
-      - name: ⚡ Cache Composer packages
-        id: composer-cache
-        uses: actions/cache@v4
-        with:
-          path: vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      - name: 📦 Install Composer dependencies
-        if: steps.composer-cache.outputs.cache-hit != 'true'
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-scripts
+      - name: 🔍 Deteksi file berubah
+        id: changes
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only --diff-filter=ACMRT "$BEFORE" "${{ github.sha }}" > changed_files.txt
+            echo "mode=delta" >> "$GITHUB_OUTPUT"
+            if grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)' changed_files.txt; then
+              echo "build_assets=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "build_assets=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "build_assets=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: 🟢 Setup Node.js
+        if: steps.changes.outputs.build_assets == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: "npm"
 
-      - name: 📦 Install NPM dependencies
-        run: npm ci
+      - name: 📦 Install NPM & Build assets
+        if: steps.changes.outputs.build_assets == 'true'
+        run: |
+          npm ci
+          npm run build
+          if [ -f changed_files.txt ] && [ -d public/build ]; then
+            find public/build -type f >> changed_files.txt
+          fi
 
-      - name: 🏗️ Build assets
-        run: npm run build
-
-      - name: 🧹 Sanitize & Validate FTP Host
+      - name: 🧹 Sanitize FTP Host
         id: ftp_prep
         run: |
           RAW_SERVER="${{ secrets.FTP_SERVER }}"
@@ -74,14 +75,41 @@ jobs:
             echo "::error::Secret FTP_SERVER belum diset di GitHub Repository Secrets!"
             exit 1
           fi
-
-          # Hapus protokol seperti ftp://, ftps://, https://, http:// serta trailing slash dan spasi
           CLEAN_SERVER=$(echo "$RAW_SERVER" | sed -E 's|^[a-zA-Z]+://||' | sed -E 's|/.*$||' | tr -d '[:space:]')
-          
           echo "target_server=$CLEAN_SERVER" >> "$GITHUB_OUTPUT"
-          echo "FTP Target Host disiapkan secara aman dari secrets."
 
-      - name: 🚀 Sync via FTP
+      - name: 🚀 Upload hanya file berubah via FTP
+        if: steps.changes.outputs.mode == 'delta'
+        env:
+          FTP_HOST: ${{ steps.ftp_prep.outputs.target_server }}
+          FTP_PORT: ${{ secrets.FTP_PORT || '21' }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_SERVER_DIR || '' }}
+        run: |
+          BASE_DIR=$(echo "$FTP_DIR" | sed -E 's|^\./||; s|^/||; s|/$||')
+          PREFIX=""
+          if [ -n "$BASE_DIR" ]; then
+            PREFIX="${BASE_DIR}/"
+          fi
+
+          sort -u changed_files.txt | while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            [ ! -f "$file" ] && continue
+            case "$file" in
+              .git*|.github/*|.vscode/*|.idea/*|.agents/*|.claude/*|.antigravity/*|.env*|tests/*|*.md|*.py|phpunit.xml|package*.json|vite.config.js|skills-lock.json)
+                continue
+                ;;
+            esac
+            echo "Uploading $file ..."
+            curl --silent --show-error --fail --ftp-create-dirs \
+              -T "$file" \
+              --user "${FTP_USER}:${FTP_PASS}" \
+              "ftp://${FTP_HOST}:${FTP_PORT}/${PREFIX}${file}"
+          done
+
+      - name: 🚀 Full Sync via FTP (khusus workflow_dispatch)
+        if: steps.changes.outputs.mode == 'full'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ steps.ftp_prep.outputs.target_server }}
@@ -130,17 +158,3 @@ jobs:
             package.json
             package-lock.json
             vite.config.js
-
-      - name: 🧹 Clear Laravel Cache via SSH (Opsional jika SSH_HOST diset)
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        if: env.SSH_HOST != ''
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          port: ${{ secrets.SSH_PORT || 22 }}
-          script: |
-            cd ${{ secrets.SSH_PROJECT_DIR || '~/sakti.sijunjung.cloud' }}
-            php artisan optimize:clear
