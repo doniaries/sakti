@@ -187,6 +187,27 @@
                 </div>
             </div>
 
+            <!-- Tab Lokasi (Kantor Utama + Lokasi Tambahan) -->
+            <div class="flex flex-wrap items-center gap-2 pb-1">
+                <button type="button" wire:click="selectLocationTab('kantor')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $activeLocationTab === 'kantor' ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200' }}">
+                    Kantor Utama
+                </button>
+                @foreach ($lokasiTambahan as $loc)
+                    <button type="button" wire:click="selectLocationTab('loc_{{ $loc->id }}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 {{ $activeLocationTab === 'loc_' . $loc->id ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200' }}">
+                        <span>{{ $loc->nama }}</span>
+                        @if ($loc->untuk_semua_pegawai)
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px]">Semua</span>
+                        @endif
+                    </button>
+                @endforeach
+                <a href="{{ \App\Filament\Resources\LokasiAbsens\LokasiAbsenResource::getUrl('create') }}"
+                    class="px-3 py-2 rounded-xl border border-dashed border-sky-400 text-sky-600 dark:text-sky-400 text-xs font-bold hover:bg-sky-50 dark:hover:bg-sky-900/20 transition">
+                    + Tambah Lokasi
+                </a>
+            </div>
+
             <!-- Formulir Koordinat & Radius -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -231,6 +252,41 @@
                     </button>
                 @endforeach
             </div>
+
+            @if ($activeLocationTab !== 'kantor')
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Nama Lokasi</label>
+                            <input type="text" wire:model="lokasiNama"
+                                class="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-xl text-xs font-semibold">
+                        </div>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer pt-4">
+                            <input type="checkbox" wire:model="lokasiAktif" class="rounded border-slate-300 text-sky-600">
+                            <span>Lokasi Aktif</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer pt-4">
+                            <input type="checkbox" wire:model.live="lokasiSemuaPegawai" class="rounded border-slate-300 text-emerald-600">
+                            <span>Berlaku untuk Semua Pegawai (Upacara)</span>
+                        </label>
+                    </div>
+
+                    @unless ($lokasiSemuaPegawai)
+                        <div class="pt-2 border-t border-slate-200 dark:border-zinc-700">
+                            <div class="text-xs font-bold text-slate-700 dark:text-zinc-300 mb-2">Pilih Pegawai yang Diizinkan di Lokasi Ini:</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-1">
+                                @foreach ($daftarPegawai as $pg)
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 py-0.5 cursor-pointer">
+                                        <input type="checkbox" wire:model="lokasiUserIds" value="{{ $pg->id }}"
+                                            class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                                        <span class="truncate">{{ $pg->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endunless
+                </div>
+            @endif
 
             <!-- Mode Simulasi Bebas Lokasi Toggle -->
             <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between">
@@ -351,10 +407,6 @@
                     <span wire:loading><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Menyimpan...</span>
                 </button>
             </div>
-        </div>
-
-        <div class="pt-2">
-            {{ $this->table }}
         </div>
     </div>
 </x-filament-panels::page>

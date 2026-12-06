@@ -57,6 +57,14 @@ class PengaturanAbsensi extends Page implements HasTable
     public bool $mode_simulasi = false;
     public ?string $simulasi_jam_aktif = null;
 
+    public string $activeLocationTab = 'kantor';
+    public ?int $activeLokasiId = null;
+    public string $lokasiNama = '';
+    public bool $lokasiAktif = true;
+    public bool $lokasiSemuaPegawai = false;
+    /** @var array<int, int|string> */
+    public array $lokasiUserIds = [];
+
     public string $alamat_kantor = '';
 
     public string $buka_absen_masuk = '06:00';
@@ -126,6 +134,29 @@ class PengaturanAbsensi extends Page implements HasTable
             'tutup_absen_pulang' => 'required|date_format:H:i',
         ]);
 
+        if ($this->activeLocationTab !== 'kantor' && $this->activeLokasiId) {
+            $loc = LokasiAbsen::find($this->activeLokasiId);
+            if ($loc) {
+                $loc->update([
+                    'nama' => trim($this->lokasiNama) ?: $loc->nama,
+                    'latitude' => $this->latitude_kantor,
+                    'longitude' => $this->longitude_kantor,
+                    'radius_meter' => $this->radius_meter,
+                    'aktif' => $this->lokasiAktif,
+                    'untuk_semua_pegawai' => $this->lokasiSemuaPegawai,
+                ]);
+                $loc->users()->sync($this->lokasiSemuaPegawai ? [] : array_map('intval', $this->lokasiUserIds));
+
+                Notification::make()
+                    ->title("Lokasi {$loc->nama} Disimpan!")
+                    ->body("Koordinat ({$this->latitude_kantor}, {$this->longitude_kantor}) dengan radius {$this->radius_meter} meter berhasil diperbarui.")
+                    ->success()
+                    ->send();
+            }
+
+            return;
+        }
+
         $pengaturan = PengaturanAplikasi::first();
         if (! $pengaturan) {
             $pengaturan = PengaturanAplikasi::getPengaturan();
@@ -163,6 +194,42 @@ class PengaturanAbsensi extends Page implements HasTable
             ->send();
 
         $this->redirect(route('mobile.absensi'), navigate: true);
+    }
+
+    public function selectLocationTab(string $tab): void
+    {
+        $this->activeLocationTab = $tab;
+
+        if ($tab === 'kantor') {
+            $this->activeLokasiId = null;
+            $pengaturan = PengaturanAplikasi::getPengaturan();
+            $this->latitude_kantor = (float) ($pengaturan->latitude_kantor ?? -0.669817);
+            $this->longitude_kantor = (float) ($pengaturan->longitude_kantor ?? 100.927543);
+            $this->radius_meter = (int) ($pengaturan->radius_meter ?? 25);
+        } elseif (str_starts_with($tab, 'loc_')) {
+            $id = (int) substr($tab, 4);
+            $loc = LokasiAbsen::with('users:id')->find($id);
+            if ($loc) {
+                $this->activeLokasiId = $loc->id;
+                $this->lokasiNama = $loc->nama;
+                $this->lokasiAktif = (bool) $loc->aktif;
+                $this->lokasiSemuaPegawai = (bool) $loc->untuk_semua_pegawai;
+                $this->lokasiUserIds = $loc->users->pluck('id')->all();
+                $this->latitude_kantor = (float) $loc->latitude;
+                $this->longitude_kantor = (float) $loc->longitude;
+                $this->radius_meter = (int) $loc->radius_meter;
+            }
+        }
+
+        $this->dispatch('lokasi-diperbarui', lat: $this->latitude_kantor, lng: $this->longitude_kantor, radius: $this->radius_meter);
+    }
+
+    public function getViewData(): array
+    {
+        return [
+            'lokasiTambahan' => LokasiAbsen::query()->orderBy('id')->get(['id', 'nama', 'aktif', 'untuk_semua_pegawai']),
+            'daftarPegawai' => \App\Models\User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('id')->get(['id', 'name']),
+        ];
     }
 
     public function kembalikanKeTitikAsli(): void
