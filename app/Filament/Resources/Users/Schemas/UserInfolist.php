@@ -9,6 +9,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -95,19 +96,28 @@ class UserInfolist
                                     ->options(\App\Enums\AnggaranRole::class)
                                     ->placeholder('Tidak ada')
                                     ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
+                                Toggle::make('ubah_password')
+                                    ->label('Ubah Password')
+                                    ->default(false)
+                                    ->live(),
                                 TextInput::make('password')
-                                    ->label('Password Baru (Opsional)')
+                                    ->label('Password Baru')
                                     ->password()
                                     ->revealable()
-                                    ->placeholder('Kosongkan jika tidak diubah...')
+                                    ->autocomplete('new-password')
+                                    ->placeholder('Minimal 6 karakter...')
+                                    ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
+                                    ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
                                     ->rules(['nullable', 'min:6'])
                                     ->maxLength(255),
                                 TextInput::make('password_confirmation')
                                     ->label('Konfirmasi Password Baru')
                                     ->password()
                                     ->revealable()
+                                    ->autocomplete('new-password')
                                     ->placeholder('Ulangi password baru...')
-                                    ->requiredWith('password')
+                                    ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
+                                    ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
                                     ->same('password')
                                     ->maxLength(255),
                             ])
@@ -118,7 +128,7 @@ class UserInfolist
                                     'email_resmi' => $data['email_resmi'] ?? null,
                                 ];
 
-                                if (filled($data['password'] ?? null)) {
+                                if (! empty($data['ubah_password']) && filled($data['password'] ?? null)) {
                                     $payload['password'] = Hash::make($data['password']);
                                 }
 
