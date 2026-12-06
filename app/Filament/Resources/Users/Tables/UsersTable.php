@@ -388,6 +388,11 @@ class UsersTable
                 SelectFilter::make('status_kepegawaian')
                     ->label('Status Kepegawaian')
                     ->options(\App\Enums\StatusKepegawaian::class),
+                SelectFilter::make('lokasi_absens')
+                    ->label('Lokasi Absen')
+                    ->relationship('lokasiAbsens', 'nama', fn ($query) => $query->where('untuk_semua_pegawai', false)->orderBy('id'))
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('atasan_id')
                     ->label('Atasan Langsung')
                     ->options(fn (): array => \App\Models\User::query()

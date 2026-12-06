@@ -335,7 +335,15 @@ class UserForm
                                     ->relationship('bidang', 'nama')
                                     ->searchable()
                                     ->preload()
-                                    ->placeholder('Kosongkan jika Kepala Dinas'),
+                                    ->placeholder('Kosongkan jika di luar bidang / Kepala Dinas'),
+
+                                Select::make('lokasiAbsens')
+                                    ->label('Lokasi Absen Khusus (Selain Kantor)')
+                                    ->relationship('lokasiAbsens', 'nama', fn ($query) => $query->where('untuk_semua_pegawai', false)->orderBy('id'))
+                                    ->multiple()
+                                    ->searchable()
+                                    ->preload()
+                                    ->helperText('Pilih titik lokasi khusus (mis. BP Geopark, Pramuka, Rest Area Silokek).'),
 
                                 Select::make('jabatan_id')
                                     ->label('Jabatan Saat Ini')

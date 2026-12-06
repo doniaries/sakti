@@ -226,6 +226,14 @@ class RekapAbsensiPegawai extends Page implements HasTable
                     ->searchable()
                     ->preload()
                     ->placeholder('Semua Bidang'),
+                SelectFilter::make('status_kepegawaian')
+                    ->label('Status Kepegawaian')
+                    ->options(\App\Enums\StatusKepegawaian::class),
+                SelectFilter::make('lokasi_absens')
+                    ->label('Lokasi Absen')
+                    ->relationship('lokasiAbsens', 'nama', fn ($query) => $query->where('untuk_semua_pegawai', false)->orderBy('id'))
+                    ->searchable()
+                    ->preload(),
             ])
             ->columns($mode === 'harian' ? [
                 TextColumn::make('name')
