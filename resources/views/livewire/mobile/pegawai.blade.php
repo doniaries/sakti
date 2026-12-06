@@ -74,16 +74,20 @@
                                         <div class="text-xs font-mono text-slate-500 dark:text-zinc-400 truncate">NIP: -</div>
                                     @endif
                                 </div>
-                                @if ($canManage)
+                                @if ($canQuickAbsen || $canManage)
                                     <div class="flex items-center gap-1 shrink-0" @click.stop>
-                                        <button type="button" wire:click="openAbsenCepat({{ $item->id }}, @js($item->name))" title="Absen Cepat"
-                                            class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
-                                            <span class="material-symbols-rounded text-[18px]">fact_check</span>
-                                        </button>
-                                        <button type="button" wire:click="openEdit({{ $item->id }})" title="Ubah Data Pegawai"
-                                            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition cursor-pointer">
-                                            <span class="material-symbols-rounded text-[18px]">edit_square</span>
-                                        </button>
+                                        @if ($canQuickAbsen)
+                                            <button type="button" wire:click="openAbsenCepat({{ $item->id }}, @js($item->name))" title="Absen Cepat"
+                                                class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-600 dark:text-amber-400 flex items-center justify-center transition cursor-pointer">
+                                                <span class="material-symbols-rounded text-[18px]">fact_check</span>
+                                            </button>
+                                        @endif
+                                        @if ($canManage)
+                                            <button type="button" wire:click="openEdit({{ $item->id }})" title="Ubah Data Pegawai"
+                                                class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-sky-50 text-slate-600 dark:text-zinc-300 hover:text-sky-600 flex items-center justify-center transition cursor-pointer">
+                                                <span class="material-symbols-rounded text-[18px]">edit_square</span>
+                                            </button>
+                                        @endif
                                     </div>
                                 @endif
                             </div>
@@ -99,6 +103,41 @@
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-semibold">
                                         <span class="material-symbols-rounded text-[13px]">apartment</span>
                                         <span>{{ $item->bidang->nama }}</span>
+                                    </span>
+                                @endif
+                                @php
+                                    $anggaranVal = $item->anggaran_role instanceof \BackedEnum ? $item->anggaran_role->value : $item->anggaran_role;
+                                    $timKreatifVal = $item->jabatan_tim_kreatif instanceof \BackedEnum ? $item->jabatan_tim_kreatif->getLabel() : $item->jabatan_tim_kreatif;
+                                    $roleNames = $item->roles->pluck('name')->all();
+                                @endphp
+                                @if (filled($anggaranVal))
+                                    <span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                                        {{ strtoupper((string) $anggaranVal) }}
+                                    </span>
+                                @endif
+                                @if ($item->is_pengelola_aset || in_array('pengelola_aset', $roleNames, true))
+                                    <span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 text-[11px] font-bold">
+                                        Pengelola Aset
+                                    </span>
+                                @endif
+                                @if (in_array('pengelola_absensi', $roleNames, true))
+                                    <span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                                        Pengelola Absensi
+                                    </span>
+                                @endif
+                                @if (in_array('pembantu_bendahara', $roleNames, true))
+                                    <span class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
+                                        Pembantu Bendahara
+                                    </span>
+                                @endif
+                                @if (in_array('operator_keuangan_bidang', $roleNames, true))
+                                    <span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[11px] font-bold">
+                                        Operator SPJ Bidang
+                                    </span>
+                                @endif
+                                @if (filled($timKreatifVal))
+                                    <span class="px-2 py-0.5 rounded-lg bg-pink-50 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 text-[11px] font-bold">
+                                        {{ $timKreatifVal }}
                                     </span>
                                 @endif
                                 @if (! $item->aktif)

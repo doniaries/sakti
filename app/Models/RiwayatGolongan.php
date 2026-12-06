@@ -101,7 +101,7 @@ class RiwayatGolongan extends Model
             'I/c' => 'Juru',
             'I/b' => 'Juru Muda Tingkat I',
             'I/a' => 'Juru Muda',
-            default => 'PPPK / Non-ASN',
+            default => 'PPPK (ASN)',
         };
     }
 
