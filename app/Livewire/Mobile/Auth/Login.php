@@ -28,16 +28,6 @@ class Login extends Component
 
     public function mount()
     {
-        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])
-            ->info('MOBILE_LOGIN_PAGE: open', [
-                'auth' => Auth::check(),
-                'session_id' => session()->getId(),
-                'cookies' => array_keys(request()->cookies->all()),
-                'session_cookie_count' => substr_count((string) request()->header('cookie'), config('session.cookie') . '='),
-                'referer' => request()->header('referer'),
-                'ua' => request()->userAgent(),
-            ]);
-
         if (Auth::check()) {
             session()->forget('url.intended');
             return redirect()->route('mobile.dashboard');
@@ -48,50 +38,13 @@ class Login extends Component
     {
         $this->validate();
 
-        $email = strtolower(trim($this->email));
-        $user = \App\Models\User::findByLoginEmail($email);
-
-        if (! $user) {
-            $this->addError('email', "Email ({$email}) tidak terdaftar atau berbeda dengan email akun Anda. Silakan periksa kembali atau hubungi Admin Kepegawaian.");
+        $error = \App\Services\MobileLoginService::attempt(request(), $this->email, $this->password, $this->remember);
+        if ($error) {
+            $this->addError($error['field'], $error['message']);
             return;
         }
 
-        if (! $user->aktif) {
-            $this->addError('email', 'Akun pegawai Anda sedang dinonaktifkan. Silakan hubungi Administrator Kepegawaian.');
-            return;
-        }
-
-        if (Auth::attempt(['email' => $user->email, 'password' => $this->password], $this->remember)) {
-            $ua = (string) request()->userAgent();
-            $isAndroidApp = request()->hasHeader('X-Device-Id') || str_contains($ua, 'Capacitor');
-            $platform = $isAndroidApp ? 'android' : 'browser';
-            $deviceId = request()->header('X-Device-Id') ?: request()->cookie('sakti_device_id');
-            if (blank($deviceId)) {
-                $deviceId = ($isAndroidApp ? 'app-' : 'web-') . \Illuminate\Support\Str::uuid();
-                cookie()->queue('sakti_device_id', $deviceId, 60 * 24 * 365);
-            }
-            $deviceName = request()->header('X-Device-Name');
-
-            $binding = \App\Services\DeviceBindingService::validateAndRegister(
-                $user,
-                $platform,
-                $deviceId,
-                $deviceName,
-                request()
-            );
-
-            if (! $binding['allowed']) {
-                Auth::logout();
-                $this->addError('email', $binding['message'] ?? 'Perangkat tidak diizinkan.');
-                return;
-            }
-
-            request()->session()->regenerate();
-            session()->forget('url.intended');
-            return redirect()->route('mobile.dashboard');
-        }
-
-        $this->addError('password', 'Kata sandi yang Anda masukkan salah. Silakan periksa kembali.');
+        return redirect()->route('mobile.dashboard');
     }
 
     public function render()
