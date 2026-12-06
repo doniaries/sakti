@@ -62,6 +62,62 @@ Route::get('/mobile/google-native', function (\Illuminate\Http\Request $request)
 Route::prefix('mobile')->group(function () {
     Route::get('/login', Login::class)->name('mobile.login');
     Route::get('/masuk', Login::class)->name('login');
+    Route::post('/masuk', function (\Illuminate\Http\Request $request) {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $user = \App\Models\User::findByLoginEmail($email);
+
+        if (! $user) {
+            return back()->withInput($request->only('email', 'remember'))
+                ->withErrors(['email' => "Email ({$email}) tidak terdaftar atau berbeda dengan email akun Anda. Silakan periksa kembali atau hubungi Admin Kepegawaian."]);
+        }
+
+        if (! $user->aktif) {
+            return back()->withInput($request->only('email', 'remember'))
+                ->withErrors(['email' => 'Akun pegawai Anda sedang dinonaktifkan. Silakan hubungi Administrator Kepegawaian.']);
+        }
+
+        $remember = $request->boolean('remember', true);
+        if (! \Illuminate\Support\Facades\Auth::attempt(['email' => $user->email, 'password' => $validated['password']], $remember)) {
+            return back()->withInput($request->only('email', 'remember'))
+                ->withErrors(['password' => 'Kata sandi yang Anda masukkan salah. Silakan periksa kembali.']);
+        }
+
+        $ua = (string) $request->userAgent();
+        $isAndroidApp = $request->hasHeader('X-Device-Id') || str_contains($ua, 'Capacitor');
+        $platform = $isAndroidApp ? 'android' : 'browser';
+        $deviceId = $request->header('X-Device-Id') ?: $request->cookie('sakti_device_id');
+        if (blank($deviceId)) {
+            $deviceId = ($isAndroidApp ? 'app-' : 'web-') . \Illuminate\Support\Str::uuid();
+            cookie()->queue('sakti_device_id', $deviceId, 60 * 24 * 365);
+        }
+
+        $binding = \App\Services\DeviceBindingService::validateAndRegister(
+            $user,
+            $platform,
+            $deviceId,
+            $request->header('X-Device-Name'),
+            $request
+        );
+
+        if (! $binding['allowed']) {
+            \Illuminate\Support\Facades\Auth::logout();
+            return back()->withInput($request->only('email', 'remember'))
+                ->withErrors(['email' => $binding['message'] ?? 'Perangkat tidak diizinkan.']);
+        }
+
+        $request->session()->regenerate();
+        session()->forget('url.intended');
+        return redirect()->route('mobile.dashboard');
+    })->name('mobile.login.post');
 
     // Signed PDF/Cetak routes untuk akses dari aplikasi native Flutter (tanpa cookie sesi browser)
     Route::middleware('signed')->group(function () {

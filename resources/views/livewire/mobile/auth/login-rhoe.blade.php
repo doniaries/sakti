@@ -330,12 +330,13 @@
                 </div>
             @endif
 
-            <form wire:submit="login" @submit="saveBioCreds($event)" class="space-y-3.5">
+            <form method="POST" action="{{ route('mobile.login.post') }}" @submit="saveBioCreds($event)" class="space-y-3.5">
+                @csrf
                 <div>
                     <div class="relative">
                         <i
                             class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="email" wire:model="email" placeholder="Email / Username" required
+                        <input type="email" name="email" value="{{ old('email', $email) }}" placeholder="Email / Username" required
                             class="w-full h-11 pl-10 pr-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                     </div>
                     @error('email')
@@ -347,7 +348,7 @@
                     <div class="relative">
                         <i
                             class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input :type="showPassword ? 'text' : 'password'" wire:model="password"
+                        <input :type="showPassword ? 'text' : 'password'" name="password"
                             placeholder="Kata Sandi" required
                             class="w-full h-11 pl-10 pr-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                         <button type="button" @click="showPassword = !showPassword"
@@ -361,7 +362,7 @@
                 </div>
 
                 <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer">
-                    <input type="checkbox" wire:model="remember"
+                    <input type="checkbox" name="remember" value="1" {{ old('remember', $remember) ? 'checked' : '' }}
                         class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
                     <span>Ingat email &amp; kata sandi</span>
                 </label>
