@@ -85,39 +85,16 @@ class AdminPanelProvider extends PanelProvider
                     ->sort(3),
             ])
             ->navigationGroups([
-                'Absensi',
-                'LHK',
-                'Kepegawaian',
-                'Laporan',
-                'Master Keuangan',
-                'Keuangan',
-                'Tim Kreatif',
-                'Aset & Inventaris',
-                'Pengaturan',
+                NavigationGroup::make('Absensi'),
+                NavigationGroup::make('LHK')->collapsed(),
+                NavigationGroup::make('Keuangan')->collapsed(),
+                NavigationGroup::make('Master Keuangan')->collapsed(),
+                NavigationGroup::make('Kepegawaian')->collapsed(),
+                NavigationGroup::make('Laporan')->collapsed(),
+                NavigationGroup::make('Tim Kreatif')->collapsed(),
+                NavigationGroup::make('Aset & Inventaris')->collapsed(),
+                NavigationGroup::make('Pengaturan')->collapsed(),
             ])
-            /* ->navigationGroups([
-                NavigationGroup::make('Keuangan')
-                    ->icon('heroicon-o-banknotes')
-                    ->collapsed(),
-                NavigationGroup::make('Master Keuangan')
-                    ->icon('heroicon-o-archive-box')
-                    ->collapsed(),
-                NavigationGroup::make('Laporan')
-                    ->icon('heroicon-o-document-chart-bar')
-                    ->collapsed(),
-                NavigationGroup::make('Kepegawaian')
-                    ->icon('heroicon-o-user-group')
-                    ->collapsed(),
-                NavigationGroup::make('Absensi')
-                    ->icon('heroicon-o-calendar-days')
-                    ->collapsed(),
-                NavigationGroup::make('LHK')
-                    ->icon('heroicon-o-clipboard-document-list')
-                    ->collapsed(),
-                NavigationGroup::make('Pengaturan')
-                    ->icon('heroicon-o-cog-6-tooth')
-                    ->collapsed(),
-            ]) */
             ->colors([
                 'primary' => Color::Amber,
                 'danger' => Color::Red,
@@ -138,10 +115,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn(): string => view('filament.hooks.pwa-head')->render()
-            )
-            ->renderHook(
-                PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
-                fn(): string => view('filament.hooks.topbar-menu')->render()
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,

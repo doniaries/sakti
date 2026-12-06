@@ -124,8 +124,7 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\User::observe(\App\Observers\UserObserver::class);
         \App\Models\PengaturanAplikasi::observe(\App\Observers\PengaturanAplikasiObserver::class);
 
-        // Override menu-builder-items & custom_edit_password_form components for Filament 4 compatibility
-        \Livewire\Livewire::component('menu-builder-items', \App\Livewire\MenuItems::class);
+        // Override custom_edit_password_form component for Filament 4/5 compatibility
         \Livewire\Livewire::component('custom_edit_password_form', \App\Livewire\Filament\CustomEditPasswordForm::class);
 
         // Catat Event Autentikasi Pengguna
