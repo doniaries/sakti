@@ -66,6 +66,49 @@ class MobileLoginController extends Controller
         return redirect()->route('mobile.dashboard');
     }
 
+    public function biometric(Request $request): RedirectResponse
+    {
+        $raw = (string) $request->input('token', '');
+        $data = json_decode((string) base64_decode($raw, true), true);
+
+        if (! is_array($data) || empty($data['uid']) || empty($data['exp']) || empty($data['sig'])) {
+            return $this->failed('Sesi sidik jari tidak valid. Silakan login ulang.');
+        }
+
+        if ((int) $data['exp'] < time()) {
+            return $this->failed('Sesi sidik jari kedaluwarsa. Silakan login ulang.');
+        }
+
+        $user = User::find((int) $data['uid']);
+        if (! $user || ! $user->aktif) {
+            return $this->failed('Akun tidak ditemukan atau nonaktif.');
+        }
+
+        $expected = self::signBioPayload((int) $data['uid'], (int) $data['exp'], $user->email);
+        if (! hash_equals($expected, (string) $data['sig'])) {
+            return $this->failed('Verifikasi sidik jari tidak valid. Silakan login ulang.');
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+        $request->session()->forget('url.intended');
+
+        return redirect()->route('mobile.dashboard');
+    }
+
+    public static function issueBioToken(User $user): string
+    {
+        $exp = time() + (60 * 60 * 24 * 90);
+        $sig = self::signBioPayload((int) $user->id, $exp, $user->email);
+
+        return base64_encode(json_encode(['uid' => $user->id, 'exp' => $exp, 'sig' => $sig]));
+    }
+
+    private static function signBioPayload(int $uid, int $exp, string $email): string
+    {
+        return hash_hmac('sha256', "{$uid}|{$exp}|" . strtolower($email), (string) config('app.key'));
+    }
+
     private function failed(string $message): RedirectResponse
     {
         return redirect()->route('mobile.login')

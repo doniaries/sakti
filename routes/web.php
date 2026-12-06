@@ -43,6 +43,7 @@ Route::prefix('mobile')->group(function () {
     Route::get('/login', Login::class)->name('mobile.login');
     Route::get('/masuk', Login::class)->name('login');
     Route::post('/masuk', [\App\Http\Controllers\Auth\MobileLoginController::class, 'store'])->name('mobile.login.post');
+    Route::post('/biometric-login', [\App\Http\Controllers\Auth\MobileLoginController::class, 'biometric'])->name('mobile.login.biometric');
 
     // Signed PDF/Cetak routes untuk akses dari aplikasi native Flutter (tanpa cookie sesi browser)
     Route::middleware('signed')->group(function () {

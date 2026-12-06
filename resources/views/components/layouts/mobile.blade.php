@@ -806,6 +806,13 @@
     </div>
 
     @livewireScripts
+    @auth
+        <script>
+            try {
+                localStorage.setItem('sakti_bio_token', @json(\App\Http\Controllers\Auth\MobileLoginController::issueBioToken(auth()->user())));
+            } catch (e) {}
+        </script>
+    @endauth
 
     <!-- Pull-to-Refresh (hanya di paling atas, butuh tarikan >105px, cooldown 10 detik) -->
     <div id="sakti-ptr-backdrop"

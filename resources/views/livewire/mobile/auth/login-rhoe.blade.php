@@ -19,6 +19,15 @@
         }
     },
     nativeBiometricLogin() {
+        const bioToken = localStorage.getItem('sakti_bio_token');
+        if (bioToken) {
+            const f = document.getElementById('sakti-bio-form');
+            if (f) {
+                f.querySelector('input[name="token"]').value = bioToken;
+                f.submit();
+                return;
+            }
+        }
         const raw = localStorage.getItem('sakti_bio_creds') || localStorage.getItem('sakti_saved_login');
         if (!raw) {
             this.loginSheet = true;
@@ -26,14 +35,14 @@
         }
         try {
             const creds = JSON.parse(atob(raw));
-            if (!creds.e || !creds.p) {
+            const form = document.getElementById('sakti-login-form');
+            if (!creds.e || !creds.p || !form) {
                 this.loginSheet = true;
                 return;
             }
-            $wire.set('email', creds.e);
-            $wire.set('password', creds.p);
-            $wire.set('remember', true);
-            $wire.login();
+            form.querySelector('input[name="email"]').value = creds.e;
+            form.querySelector('input[name="password"]').value = creds.p;
+            form.submit();
         } catch (e) {
             this.loginSheet = true;
         }
@@ -119,19 +128,25 @@
         if (savedRaw) {
             try {
                 const saved = JSON.parse(atob(savedRaw));
-                if (saved.e && saved.p) {
-                    $wire.set('email', saved.e, false);
-                    $wire.set('password', saved.p, false);
-                    $wire.set('remember', true, false);
+                const form = document.getElementById('sakti-login-form');
+                if (saved.e && saved.p && form) {
+                    const emailEl = form.querySelector('input[name="email"]');
+                    const passEl = form.querySelector('input[name="password"]');
+                    if (emailEl && !emailEl.value) emailEl.value = saved.e;
+                    if (passEl && !passEl.value) passEl.value = saved.p;
                 }
             } catch (err) {}
         }
+        let lastDay = -1;
         const updateClock = () => {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
             this.jam = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
             this.detik = pad(now.getSeconds());
-            this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            if (now.getDate() !== lastDay) {
+                lastDay = now.getDate();
+                this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
         };
         updateClock();
         setInterval(updateClock, 1000);
@@ -144,7 +159,7 @@
         class="relative bg-gradient-to-br from-[#0A2540] via-[#0E4A7B] to-[#0284C7] text-white px-5 pt-3 pb-4 rounded-b-[28px] shadow-xl overflow-hidden shrink-0">
         <div class="flex items-center justify-between mb-2.5">
             <a href="{{ route('portal') }}"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-md">
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">
                 <i class="fa-solid fa-arrow-left text-xs"></i>
                 <span>Portal</span>
             </a>
@@ -157,7 +172,7 @@
         <div class="flex flex-col items-center text-center">
             <!-- Dual Emblem Pill -->
             <div
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 backdrop-blur-md mb-3">
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 mb-3">
                 <img src="{{ asset('images/logo-kabupaten.png') }}" alt="Kab. Sijunjung" width="20" height="20"
                     style="width:20px;height:20px" class="w-5 h-5 object-contain">
                 <span class="w-px h-3.5 bg-white/30"></span>
@@ -229,7 +244,7 @@
             <h1 class="text-xl font-black tracking-tight">{{ $sapaan }}</h1>
 
             <!-- Live Clock Box -->
-            <div class="mt-4 px-5 py-2.5 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md">
+            <div class="mt-4 px-5 py-2.5 rounded-2xl bg-white/10 border border-white/20">
                 <div class="flex items-baseline justify-center gap-1 font-black tracking-tight">
                     <span class="text-3xl" x-text="jam"></span>
                     <span class="text-sm text-sky-200" x-text="':' + detik"></span>
@@ -265,11 +280,11 @@
             </div>
         @else
             @php
-                $randomImg = asset('images/login-bg/' . rand(1, 3) . '.png');
+                $randomImg = asset('images/login-bg/' . rand(1, 3) . '.webp');
             @endphp
             <div class="flex-1 flex items-center justify-center min-h-0 py-2 overflow-hidden">
-                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" style="max-height: 155px; width: auto;"
-                    class="object-contain rounded-2xl">
+                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" loading="lazy" decoding="async"
+                    style="max-height: 155px; width: auto;" class="object-contain rounded-2xl">
             </div>
         @endif
 
@@ -296,7 +311,7 @@
         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs">
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65">
         <div @click.outside="loginSheet = false" x-show="loginSheet"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
@@ -330,15 +345,17 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('mobile.login.post') }}" @submit="saveBioCreds($event)" class="space-y-3.5">
+            <form id="sakti-bio-form" method="POST" action="{{ route('mobile.login.biometric') }}" class="hidden">
+                @csrf
+                <input type="hidden" name="token" value="">
+            </form>
+
+            <form id="sakti-login-form" method="POST" action="{{ route('mobile.login.post') }}" @submit="saveBioCreds($event)" class="space-y-3">
                 @csrf
                 <div>
-                    <div class="relative">
-                        <i
-                            class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="email" name="email" value="{{ old('email', $email) }}" placeholder="Email / Username" required
-                            class="w-full h-11 pl-10 pr-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
-                    </div>
+                    <input type="email" name="email" value="{{ old('email', $email) }}" placeholder="Email / Username"
+                        autocomplete="username" required
+                        class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                     @error('email')
                         <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
                     @enderror
@@ -346,11 +363,9 @@
 
                 <div>
                     <div class="relative">
-                        <i
-                            class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input :type="showPassword ? 'text' : 'password'" name="password"
-                            placeholder="Kata Sandi" required
-                            class="w-full h-11 pl-10 pr-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
+                        <input :type="showPassword ? 'text' : 'password'" name="password" placeholder="Kata Sandi"
+                            autocomplete="current-password" required
+                            class="w-full h-11 pl-3.5 pr-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                         <button type="button" @click="showPassword = !showPassword"
                             class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer">
                             <i class="fa-regular" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
@@ -367,10 +382,9 @@
                     <span>Ingat email &amp; kata sandi</span>
                 </label>
 
-                <button type="submit" wire:loading.attr="disabled"
-                    class="w-full py-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-md cursor-pointer">
-                    <span wire:loading.remove wire:target="login">Masuk Sekarang</span>
-                    <span wire:loading wire:target="login">Memproses...</span>
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm shadow-sm cursor-pointer">
+                    Masuk Sekarang
                 </button>
             </form>
 
