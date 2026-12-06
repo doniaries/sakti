@@ -83,7 +83,7 @@ class StatistikAbsensi extends Component
             $userQuery->whereKey($this->selectedUserId);
         }
 
-        $pegawais = $userQuery->with(['bidang:id,nama', 'jabatan:id,nama'])->orderBy('name')->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
+        $pegawais = $userQuery->with(['bidang:id,nama', 'jabatan:id,nama'])->orderBy('id')->get(['id', 'name', 'nip', 'bidang_id', 'jabatan_id', 'avatar_url']);
 
         if ($this->mode === 'harian') {
             $tanggal = $this->tanggal ?: now()->toDateString();

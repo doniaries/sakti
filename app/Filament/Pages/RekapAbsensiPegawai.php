@@ -113,7 +113,7 @@ class RekapAbsensiPegawai extends Page implements HasTable
                     'absensiHarian as tidak_hadir_count' => fn (Builder $q) => $periodScope($q->where('status', 'tidak_hadir')),
                 ]);
             })
-            ->defaultSort('name')
+            ->defaultSort('id')
             ->deferFilters(false)
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filtersFormColumns(2)
