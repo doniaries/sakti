@@ -62,6 +62,10 @@ class RoleCleanupAndOperatorBidangSeeder extends Seeder
 
         $opBidang->syncPermissions($spjPermissions);
 
+        // 3. Buat role 'pembantu_bendahara' (akses SPJ seluruh bidang, tanpa verifikasi/uji kas Bendahara)
+        $pembantuBendahara = Role::firstOrCreate(['name' => 'pembantu_bendahara', 'guard_name' => 'web']);
+        $pembantuBendahara->syncPermissions($spjPermissions);
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

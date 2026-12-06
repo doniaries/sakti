@@ -646,6 +646,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'pengelola_aset',
             'admin_keuangan',
             'operator_keuangan_bidang',
+            'pembantu_bendahara',
             'bendahara',
             'pa',
             'ppk',
@@ -700,7 +701,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             ? $this->anggaran_role->value
             : $this->anggaran_role;
 
-        return $this->hasAnyRole(['super_admin', 'admin', 'admin_keuangan', 'pa', 'ppk', 'bendahara'])
+        return $this->hasAnyRole(['super_admin', 'admin', 'admin_keuangan', 'pa', 'ppk', 'bendahara', 'pembantu_bendahara'])
             || in_array(strtoupper((string) $roleValue), ['PA', 'PPK', 'BENDAHARA']);
     }
 
