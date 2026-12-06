@@ -50,12 +50,15 @@ Route::get('/mobile/google-native', function (\Illuminate\Http\Request $request)
         return redirect()->route('mobile.login')->with('notify', ['type' => 'error', 'title' => 'Gagal Masuk', 'message' => 'Token Google tidak valid.']);
     }
     $email = strtolower((string) ($res->json('email') ?? ''));
+    \Illuminate\Support\Facades\Log::info('MOBILE_GOOGLE_NATIVE: attempt', ['email' => $email, 'ip' => $request->ip()]);
     $user = \App\Models\User::findByLoginEmail($email);
     if (! $user || ! $user->aktif) {
+        \Illuminate\Support\Facades\Log::warning('MOBILE_GOOGLE_NATIVE: user not found or inactive', ['email' => $email]);
         return redirect()->route('mobile.login')->with('notify', ['type' => 'error', 'title' => 'Gagal Masuk', 'message' => 'Akun Google belum terdaftar atau nonaktif.']);
     }
     \Illuminate\Support\Facades\Auth::login($user, true);
     $request->session()->regenerate();
+    \Illuminate\Support\Facades\Log::info('MOBILE_GOOGLE_NATIVE: success', ['user_id' => $user->id]);
     return redirect()->route('mobile.dashboard');
 })->name('mobile.google-native');
 
