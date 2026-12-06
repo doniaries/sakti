@@ -28,6 +28,15 @@ class Login extends Component
 
     public function mount()
     {
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])
+            ->info('MOBILE_LOGIN_PAGE: open', [
+                'auth' => Auth::check(),
+                'session_id' => session()->getId(),
+                'cookies' => array_keys(request()->cookies->all()),
+                'referer' => request()->header('referer'),
+                'ua' => request()->userAgent(),
+            ]);
+
         if (Auth::check()) {
             session()->forget('url.intended');
             return redirect()->route('mobile.dashboard');
