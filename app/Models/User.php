@@ -629,6 +629,12 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return $this->hasRole('operator_keuangan_bidang');
     }
 
+    public function isJf(): bool
+    {
+        return $this->getRencanaAksiLevel() === 'jf'
+            || str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'fungsional');
+    }
+
     /**
      * Hak akses Panel Admin Filament dikendalikan melalui Filament Shield Roles & Policies
      */
@@ -655,7 +661,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return true;
         }
 
-        return filled($this->anggaran_role);
+        return filled($this->anggaran_role) || $this->isJf();
     }
 
     /**
