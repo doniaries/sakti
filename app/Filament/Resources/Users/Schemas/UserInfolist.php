@@ -39,11 +39,11 @@ class UserInfolist
                     ->icon('heroicon-o-identification')
                     ->headerActions([
                         Action::make('quick_account')
-                            ->label('Akun & Password')
+                            ->label('Akun, Role & Password')
                             ->icon('heroicon-m-key')
                             ->color('info')
                             ->button()
-                            ->visible(fn($record): bool => (\Illuminate\Support\Facades\Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false) || \Illuminate\Support\Facades\Auth::id() === $record->id)
+                            ->visible(fn($record): bool => (\Illuminate\Support\Facades\Auth::user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false) || \Illuminate\Support\Facades\Auth::id() === $record->id)
                             ->modalHeading('Ubah Akun, Role & Password')
                             ->modalDescription('Perbarui nama lengkap, email login, role hak akses, atau password pegawai secara langsung.')
                             ->modalWidth('lg')
@@ -90,12 +90,12 @@ class UserInfolist
                                             ->pluck('name', 'name')
                                             ->all();
                                     })
-                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
+                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false),
                                 Select::make('anggaran_role')
                                     ->label('Tugas Tambahan Keuangan')
                                     ->options(\App\Enums\AnggaranRole::class)
                                     ->placeholder('Tidak ada')
-                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false),
+                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false),
                                 Toggle::make('ubah_password')
                                     ->label('Ubah Password')
                                     ->default(false)
@@ -134,7 +134,7 @@ class UserInfolist
 
                                 /** @var User|null $authUser */
                                 $authUser = Auth::user();
-                                $canManageRoles = $authUser?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
+                                $canManageRoles = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
 
                                 if ($canManageRoles) {
                                     $payload['anggaran_role'] = $data['anggaran_role'] ?? null;
