@@ -23,135 +23,105 @@
         if (bioToken) {
             const f = document.getElementById('sakti-bio-form');
             if (f) {
-                f.querySelector('input[name="token"]').value = bioToken;
-                f.submit();
-                return;
-            }
-        }
-        const raw = localStorage.getItem('sakti_bio_creds') || localStorage.getItem('sakti_saved_login');
-        if (!raw) {
-            this.loginSheet = true;
-            return;
-        }
-        try {
-            const creds = JSON.parse(atob(raw));
-            const form = document.getElementById('sakti-login-form');
-            if (!creds.e || !creds.p || !form) {
-                this.loginSheet = true;
-                return;
-            }
-            form.querySelector('input[name="email"]').value = creds.e;
-            form.querySelector('input[name="password"]').value = creds.p;
-            form.submit();
-        } catch (e) {
-            this.loginSheet = true;
-        }
-    },
-    async biometricLogin() {
-        const raw = localStorage.getItem('sakti_bio_creds');
-        if (!raw) {
-            this.loginSheet = true;
-            return;
-        }
-        try {
-            const creds = JSON.parse(atob(raw));
-            let verified = false;
-            const bioPlugin = window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth;
-            if (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') {
-                if (typeof window.AndroidBiometric.isAvailable === 'function' && !window.AndroidBiometric.isAvailable()) {
-                    this.loginSheet = true;
-                    return;
-                }
-                await new Promise((resolve, reject) => {
-                    window.__onBiometricSuccess = () => {
-                        delete window.__onBiometricSuccess;
-                        delete window.__onBiometricError;
-                        resolve();
-                    };
-                    window.__onBiometricError = (code) => {
-                        delete window.__onBiometricSuccess;
-                        delete window.__onBiometricError;
-                        reject({ name: 'NotAllowedError', code });
-                    };
-                    window.AndroidBiometric.authenticate();
-                });
-                verified = true;
-            } else if (bioPlugin?.authenticate) {
-                await bioPlugin.authenticate({
-                    reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
-                    androidTitle: 'Login SAKTI Mobile',
-                    androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
-                    allowDeviceCredential: true,
-                });
-                verified = true;
-            }
-            if (!verified) {
-                this.loginSheet = true;
-                return;
-            }
-            $wire.set('email', creds.e);
-            $wire.set('password', creds.p);
-            $wire.set('remember', true);
-            $wire.login();
-        } catch (e) {
-            if (e && e.name !== 'NotAllowedError') {
-                this.loginSheet = true;
-            }
-        }
+    raw=localStorage.getItem('sakti_bio_creds') || localStorage.getItem('sakti_saved_login'); if (!raw) {
+    this.loginSheet=true; return; } try { const creds=JSON.parse(atob(raw)); const
+    form=document.getElementById('sakti-login-form'); if (!creds.e || !creds.p || !form) { this.loginSheet=true; return;
+    (e) { this.loginSheet=true; } }, async biometricLogin() { const raw=localStorage.getItem('sakti_bio_creds'); if
+    (!raw) { this.loginSheet=true; return; } try { const creds=JSON.parse(atob(raw)); let verified=false; const
+    bioPlugin=window.Capacitor?.Plugins?.BiometricAuthNative || window.Capacitor?.Plugins?.BiometricAuth; if
+    (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') { if (typeof
+    window.AndroidBiometric.isAvailable === 'function' && !window.AndroidBiometric.isAvailable()) { this.loginSheet=true;
+    return; } await new Promise((resolve, reject)=> {
+    window.__onBiometricSuccess = () => {
+    delete window.__onBiometricSuccess;
+    delete window.__onBiometricError;
+    resolve();
+    };
+    window.__onBiometricError = (code) => {
+    delete window.__onBiometricSuccess;
+    delete window.__onBiometricError;
+    reject({ name: 'NotAllowedError', code });
+    };
+    window.AndroidBiometric.authenticate();
+    });
+    verified = true;
+    } else if (bioPlugin?.authenticate) {
+    await bioPlugin.authenticate({
+    reason: 'Verifikasi sidik jari untuk masuk ke SAKTI',
+    androidTitle: 'Login SAKTI Mobile',
+    androidSubtitle: 'Tempelkan jari pada sensor sidik jari',
+    allowDeviceCredential: true,
+    });
+    verified = true;
+    }
+    if (!verified) {
+    this.loginSheet = true;
+    return;
+    }
+    $wire.set('email', creds.e);
+    $wire.set('password', creds.p);
+    $wire.set('remember', true);
+    $wire.login();
+    } catch (e) {
+    if (e && e.name !== 'NotAllowedError') {
+    this.loginSheet = true;
+    }
+    }
     },
     async saveBioCreds(ev) {
-        const form = ev?.target?.closest?.('form') || document.querySelector('form');
-        const e = form?.querySelector('input[type=email]')?.value?.trim() || $wire.get('email');
-        const p = form?.querySelector('input[type=password]')?.value || form?.querySelector('input[type=text]')?.value || $wire.get('password');
-        const rememberEl = form?.querySelector('input[type=checkbox]');
-        const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
-        if (!e || !p) return;
+    const form = ev?.target?.closest?.('form') || document.querySelector('form');
+    const e = form?.querySelector('input[type=email]')?.value?.trim() || $wire.get('email');
+    const p = form?.querySelector('input[type=password]')?.value || form?.querySelector('input[type=text]')?.value ||
+    $wire.get('password');
+    const rememberEl = form?.querySelector('input[type=checkbox]');
+    const remember = rememberEl ? rememberEl.checked : !!$wire.get('remember');
+    if (!e || !p) return;
 
-        if (remember) {
-            localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
-        } else {
-            localStorage.removeItem('sakti_saved_login');
-        }
+    if (remember) {
+    localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
+    } else {
+    localStorage.removeItem('sakti_saved_login');
+    }
 
-        if (!this.bioEnabled) return;
-        const existing = localStorage.getItem('sakti_bio_creds');
-        let cid = null;
-        try {
-            if (existing) cid = JSON.parse(atob(existing)).cid || null;
-        } catch (err) {}
+    if (!this.bioEnabled) return;
+    const existing = localStorage.getItem('sakti_bio_creds');
+    let cid = null;
+    try {
+    if (existing) cid = JSON.parse(atob(existing)).cid || null;
+    } catch (err) {}
 
-        localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
-        this.hasBioCreds = true;
+    localStorage.setItem('sakti_bio_creds', btoa(JSON.stringify({ e, p, cid })));
+    this.hasBioCreds = true;
     },
     init() {
-        const savedRaw = localStorage.getItem('sakti_saved_login');
-        if (savedRaw) {
-            try {
-                const saved = JSON.parse(atob(savedRaw));
-                const form = document.getElementById('sakti-login-form');
-                if (saved.e && saved.p && form) {
-                    const emailEl = form.querySelector('input[name="email"]');
-                    const passEl = form.querySelector('input[name="password"]');
-                    if (emailEl && !emailEl.value) emailEl.value = saved.e;
-                    if (passEl && !passEl.value) passEl.value = saved.p;
-                }
-            } catch (err) {}
-        }
-        let lastDay = -1;
-        const updateClock = () => {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            this.jam = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-            this.detik = pad(now.getSeconds());
-            if (now.getDate() !== lastDay) {
-                lastDay = now.getDate();
-                this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            }
-        };
-        updateClock();
-        setInterval(updateClock, 1000);
+    const savedRaw = localStorage.getItem('sakti_saved_login');
+    if (savedRaw) {
+    try {
+    const saved = JSON.parse(atob(savedRaw));
+    const form = document.getElementById('sakti-login-form');
+    if (saved.e && saved.p && form) {
+    const emailEl = form.elements.email;
+    const passEl = form.elements.password;
+    if (emailEl && !emailEl.value) emailEl.value = saved.e;
+    if (passEl && !passEl.value) passEl.value = saved.p;
     }
-}"
+    } catch (err) {}
+    }
+    let lastDay = -1;
+    const updateClock = () => {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    this.jam = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    this.detik = pad(now.getSeconds());
+    if (now.getDate() !== lastDay) {
+    lastDay = now.getDate();
+    this.tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+    }
+    }"
     class="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
 
     <!-- Top Blue Hero -->
@@ -171,8 +141,7 @@
 
         <div class="flex flex-col items-center text-center">
             <!-- Dual Emblem Pill -->
-            <div
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 mb-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 mb-3">
                 <img src="{{ asset('images/logo-kabupaten.png') }}" alt="Kab. Sijunjung" width="20" height="20"
                     style="width:20px;height:20px" class="w-5 h-5 object-contain">
                 <span class="w-px h-3.5 bg-white/30"></span>
@@ -301,7 +270,7 @@
                 </button>
             </div>
             <p class="text-[11px] text-center text-slate-400 dark:text-zinc-500 mt-2.5">
-                satu device satu akun
+                hanya bisa satu akun satu device
             </p>
         </div>
     </div>
@@ -350,11 +319,12 @@
                 <input type="hidden" name="token" value="">
             </form>
 
-            <form id="sakti-login-form" method="POST" action="{{ route('mobile.login.post') }}" @submit="saveBioCreds($event)" class="space-y-3">
+            <form id="sakti-login-form" method="POST" action="{{ route('mobile.login.post') }}"
+                @submit="saveBioCreds($event)" class="space-y-3">
                 @csrf
                 <div>
-                    <input type="email" name="email" value="{{ old('email', $email) }}" placeholder="Email / Username"
-                        autocomplete="username" required
+                    <input type="email" name="email" value="{{ old('email', $email) }}"
+                        placeholder="Email / Username" autocomplete="username" required
                         class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                     @error('email')
                         <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
@@ -377,7 +347,8 @@
                 </div>
 
                 <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer">
-                    <input type="checkbox" name="remember" value="1" {{ old('remember', $remember) ? 'checked' : '' }}
+                    <input type="checkbox" name="remember" value="1"
+                        {{ old('remember', $remember) ? 'checked' : '' }}
                         class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
                     <span>Ingat email &amp; kata sandi</span>
                 </label>
@@ -414,8 +385,7 @@
                 showBio: !!window.SaktiNative && (window.__saktiPerms?.biometricEnrolled === true) && (window.__saktiPerms?.biometricEnabled !== false) && (window.__saktiPerms?.biometricSupported !== false)
             }"
                 @sakti-device-permissions.window="showBio = !!window.SaktiNative && ($event.detail?.biometricEnrolled === true) && ($event.detail?.biometricEnabled !== false) && ($event.detail?.biometricSupported !== false)"
-                @sakti-native-biometric-ok.window="nativeBiometricLogin()"
-                x-show="showBio" x-cloak class="mt-2.5">
+                @sakti-native-biometric-ok.window="nativeBiometricLogin()" x-show="showBio" x-cloak class="mt-2.5">
                 <button type="button" @click="window.SaktiNative?.postMessage('biometric_login')"
                     class="w-full py-2.5 px-4 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition">
                     <i class="fa-solid fa-fingerprint text-sm"></i>
