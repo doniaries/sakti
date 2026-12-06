@@ -52,7 +52,6 @@ class UserInfolist
                                 'email' => $record->email,
                                 'email_resmi' => $record->email_resmi,
                                 'roles' => $record->roles->pluck('name')->all(),
-                                'anggaran_role' => $record->anggaran_role instanceof \BackedEnum ? $record->anggaran_role->value : $record->anggaran_role,
                             ])
                             ->schema([
                                 TextInput::make('name')
@@ -90,11 +89,6 @@ class UserInfolist
                                             ->pluck('name', 'name')
                                             ->all();
                                     })
-                                    ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false),
-                                Select::make('anggaran_role')
-                                    ->label('Tugas Tambahan Keuangan')
-                                    ->options(\App\Enums\AnggaranRole::class)
-                                    ->placeholder('Tidak ada')
                                     ->visible(fn (): bool => Auth::user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false),
                                 Toggle::make('ubah_password')
                                     ->label('Ubah Password')
@@ -135,10 +129,6 @@ class UserInfolist
                                 /** @var User|null $authUser */
                                 $authUser = Auth::user();
                                 $canManageRoles = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
-
-                                if ($canManageRoles) {
-                                    $payload['anggaran_role'] = $data['anggaran_role'] ?? null;
-                                }
 
                                 $record->update($payload);
 
