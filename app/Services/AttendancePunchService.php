@@ -173,8 +173,8 @@ class AttendancePunchService
                 }
             }
 
-            // Hitung toleransi keterlambatan
-            $batasTepatWaktu = Carbon::parse("$today $jamMasukResmi:00")->addMinutes($toleransi)->format('H:i:s');
+            // Hitung toleransi keterlambatan (sampai akhir menit batas, mis. 07:30:59 belum terlambat; 07:31:00 terlambat)
+            $batasTepatWaktu = Carbon::parse("$today $jamMasukResmi:00")->addMinutes($toleransi)->endOfMinute()->format('H:i:s');
             $status = ($bypassTime || $now <= $batasTepatWaktu) ? 'hadir' : 'terlambat';
 
             if (! $isPegawai && $isSimulasi) {

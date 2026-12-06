@@ -70,7 +70,7 @@ class AbsensiHarianService
                 $toleransiMenit = (int) ($jadwal->toleransi_terlambat_menit ?? 15);
 
                 $waktuResmi = Carbon::parse($tanggalLog . ' ' . $jamMasukResmiStr);
-                $batasToleransi = $waktuResmi->copy()->addMinutes($toleransiMenit);
+                $batasToleransi = $waktuResmi->copy()->addMinutes($toleransiMenit)->endOfMinute();
 
                 if ($jamMasukCarbon->gt($batasToleransi)) {
                     $status = 'terlambat';
