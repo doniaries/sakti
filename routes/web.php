@@ -50,23 +50,30 @@ Route::get('/mobile/google-native', function (\Illuminate\Http\Request $request)
         return redirect()->route('mobile.login')->with('notify', ['type' => 'error', 'title' => 'Gagal Masuk', 'message' => 'Token Google tidak valid.']);
     }
     $email = strtolower((string) ($res->json('email') ?? ''));
-    \Illuminate\Support\Facades\Log::info('MOBILE_GOOGLE_NATIVE: attempt', ['email' => $email, 'ip' => $request->ip()]);
+    \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_GOOGLE_NATIVE: attempt', ['email' => $email, 'ip' => $request->ip()]);
     $user = \App\Models\User::findByLoginEmail($email);
     if (! $user || ! $user->aktif) {
-        \Illuminate\Support\Facades\Log::warning('MOBILE_GOOGLE_NATIVE: user not found or inactive', ['email' => $email]);
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->warning('MOBILE_GOOGLE_NATIVE: user not found or inactive', ['email' => $email]);
         return redirect()->route('mobile.login')->with('notify', ['type' => 'error', 'title' => 'Gagal Masuk', 'message' => 'Akun Google belum terdaftar atau nonaktif.']);
     }
     \Illuminate\Support\Facades\Auth::login($user, true);
     $request->session()->regenerate();
-    \Illuminate\Support\Facades\Log::info('MOBILE_GOOGLE_NATIVE: success', ['user_id' => $user->id]);
+    \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_GOOGLE_NATIVE: success', ['user_id' => $user->id]);
     return redirect()->route('mobile.dashboard');
 })->name('mobile.google-native');
+
+Route::get('/mobile/debug-ping', function (\Illuminate\Http\Request $request) {
+    \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])
+        ->info('MOBILE_DEBUG_PING', ['ip' => $request->ip(), 'ua' => $request->userAgent(), 'cookies' => array_keys($request->cookies->all())]);
+
+    return response()->json(['ok' => true, 'ua' => $request->userAgent(), 'cookies' => array_keys($request->cookies->all())]);
+})->name('mobile.debug-ping');
 
 Route::prefix('mobile')->group(function () {
     Route::get('/login', Login::class)->name('mobile.login');
     Route::get('/masuk', Login::class)->name('login');
     Route::post('/masuk', function (\Illuminate\Http\Request $request) {
-        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: hit', [
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_LOGIN_POST: hit', [
             'email' => $request->input('email'),
             'ip' => $request->ip(),
             'ua' => $request->userAgent(),
@@ -81,7 +88,7 @@ Route::prefix('mobile')->group(function () {
         ]);
 
         $email = strtolower(trim($validated['email']));
-        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: attempt', [
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_LOGIN_POST: attempt', [
             'email' => $email,
             'ip' => $request->ip(),
             'ua' => $request->userAgent(),
@@ -91,20 +98,20 @@ Route::prefix('mobile')->group(function () {
         $user = \App\Models\User::findByLoginEmail($email);
 
         if (! $user) {
-            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: user not found', ['email' => $email]);
+            \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->warning('MOBILE_LOGIN_POST: user not found', ['email' => $email]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => "Email ({$email}) tidak terdaftar atau berbeda dengan email akun Anda. Silakan periksa kembali atau hubungi Admin Kepegawaian."]);
         }
 
         if (! $user->aktif) {
-            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: user inactive', ['user_id' => $user->id]);
+            \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->warning('MOBILE_LOGIN_POST: user inactive', ['user_id' => $user->id]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => 'Akun pegawai Anda sedang dinonaktifkan. Silakan hubungi Administrator Kepegawaian.']);
         }
 
         $remember = $request->boolean('remember', true);
         if (! \Illuminate\Support\Facades\Auth::attempt(['email' => $user->email, 'password' => $validated['password']], $remember)) {
-            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: wrong password', ['user_id' => $user->id]);
+            \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->warning('MOBILE_LOGIN_POST: wrong password', ['user_id' => $user->id]);
             return back()->withInput($request->only('email', 'remember'))
                 ->withErrors(['password' => 'Kata sandi yang Anda masukkan salah. Silakan periksa kembali.']);
         }
@@ -127,7 +134,7 @@ Route::prefix('mobile')->group(function () {
         );
 
         if (! $binding['allowed']) {
-            \Illuminate\Support\Facades\Log::warning('MOBILE_LOGIN_POST: device binding blocked', [
+            \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->warning('MOBILE_LOGIN_POST: device binding blocked', [
                 'user_id' => $user->id,
                 'platform' => $platform,
                 'device_id' => $deviceId,
@@ -140,7 +147,7 @@ Route::prefix('mobile')->group(function () {
 
         $request->session()->regenerate();
         session()->forget('url.intended');
-        \Illuminate\Support\Facades\Log::info('MOBILE_LOGIN_POST: success redirecting to dashboard', [
+        \Illuminate\Support\Facades\Log::build(['driver' => 'single', 'path' => storage_path('logs/mobile-login.log'), 'level' => 'debug'])->info('MOBILE_LOGIN_POST: success redirecting to dashboard', [
             'user_id' => $user->id,
             'new_session_id' => $request->session()->getId(),
         ]);
