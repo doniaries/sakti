@@ -18,6 +18,11 @@ on:
       - ".github/workflows/main.yml"
 
   workflow_dispatch:
+    inputs:
+      full_sync:
+        description: "Upload semua file dari awal (centang hanya jika perlu)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -32,13 +37,16 @@ jobs:
       - name: 📂 Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: 🔍 Deteksi file berubah
         id: changes
         run: |
           BEFORE="${{ github.event.before }}"
-          if [ "${{ github.event_name }}" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full_sync }}" = "true" ]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "build_assets=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             git diff --name-only --diff-filter=ACMRT "$BEFORE" "${{ github.sha }}" > changed_files.txt
             echo "mode=delta" >> "$GITHUB_OUTPUT"
             if grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)' changed_files.txt; then
@@ -47,8 +55,13 @@ jobs:
               echo "build_assets=false" >> "$GITHUB_OUTPUT"
             fi
           else
-            echo "mode=full" >> "$GITHUB_OUTPUT"
-            echo "build_assets=true" >> "$GITHUB_OUTPUT"
+            git diff --name-only --diff-filter=ACMRT HEAD~10 HEAD > changed_files.txt
+            echo "mode=delta" >> "$GITHUB_OUTPUT"
+            if grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)' changed_files.txt; then
+              echo "build_assets=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "build_assets=false" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: 🟢 Setup Node.js
