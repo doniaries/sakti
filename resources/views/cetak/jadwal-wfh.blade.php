@@ -56,53 +56,27 @@
             </div>
         </div>
 
-        <div class="judul">
-            <h2>Daftar Jadwal Work From Home (WFH) Jumat</h2>
-            <p>Berlaku untuk JF &amp; Staf (50% WFH bergantian pada Jumat Minggu ke-2 dan ke-3)</p>
-        </div>
-
         @php
-            $startOfMonth = now('Asia/Jakarta')->startOfMonth();
+            $now = now('Asia/Jakarta');
+            $startOfMonth = $now->copy()->startOfMonth();
             $firstFriday = $startOfMonth->isFriday()
                 ? $startOfMonth->copy()
                 : $startOfMonth->copy()->next(\Carbon\Carbon::FRIDAY);
-            $jumatMinggu2 = $firstFriday->copy()->addWeek()->translatedFormat('d F Y');
-            $jumatMinggu3 = $firstFriday->copy()->addWeeks(2)->translatedFormat('d F Y');
+            $jumatMinggu2 = $firstFriday->copy()->addWeek();
+            $jumatMinggu3 = $firstFriday->copy()->addWeeks(2);
+
+            $isMinggu2 = $now->lte($jumatMinggu2->copy()->endOfDay());
+            $activeGroup = $isMinggu2 ? 'A' : 'B';
+            $mingguKe = $isMinggu2 ? 2 : 3;
+            $tanggalJumat = ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->translatedFormat('d F Y');
             $semuaPeserta = $grupA->concat($grupB)->sortBy('name')->values();
         @endphp
 
-        <div class="group-title">Jumat Minggu ke-2 (Jumat, {{ $jumatMinggu2 }}) — WFH: Grup A | WFO: Grup B</div>
-        <table>
-            <colgroup>
-                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang"><col class="col-status">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>Nama Pegawai</th>
-                    <th>NIP</th>
-                    <th>Jabatan</th>
-                    <th>Bidang</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($semuaPeserta as $i => $u)
-                    <tr>
-                        <td class="no">{{ $i + 1 }}</td>
-                        <td>{{ $u->name }}</td>
-                        <td class="nip">{{ $u->nip ?: '-' }}</td>
-                        <td>{{ $u->jabatan?->nama ?: '-' }}</td>
-                        <td>{{ $u->bidang?->nama ?: '-' }}</td>
-                        <td class="status">{{ strtoupper((string) $u->wfh_group) === 'A' ? 'WFH' : 'WFO' }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" style="text-align:center;">Belum ada pegawai yang diatur.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="judul">
+            <h2>Daftar Jadwal WFH &amp; WFO &mdash; Jumat, {{ $tanggalJumat }}</h2>
+            <p>Jumat Minggu ke-{{ $mingguKe }} (WFH: Grup {{ $activeGroup }} &bull; WFO: Grup {{ $activeGroup === 'A' ? 'B' : 'A' }})</p>
+        </div>
 
-        <div class="group-title">Jumat Minggu ke-3 (Jumat, {{ $jumatMinggu3 }}) — WFH: Grup B | WFO: Grup A</div>
         <table>
             <colgroup>
                 <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang"><col class="col-status">
@@ -125,7 +99,7 @@
                         <td class="nip">{{ $u->nip ?: '-' }}</td>
                         <td>{{ $u->jabatan?->nama ?: '-' }}</td>
                         <td>{{ $u->bidang?->nama ?: '-' }}</td>
-                        <td class="status">{{ strtoupper((string) $u->wfh_group) === 'B' ? 'WFH' : 'WFO' }}</td>
+                        <td class="status">{{ strtoupper((string) $u->wfh_group) === $activeGroup ? 'WFH' : 'WFO' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" style="text-align:center;">Belum ada pegawai yang diatur.</td></tr>
