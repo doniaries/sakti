@@ -25,9 +25,11 @@
                 class="w-full py-1.5 px-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">
                 <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50
             </button>
+            @php $sudahDiajukan = in_array($approvalStatus ?? null, ['menunggu', 'disetujui'], true); @endphp
             <button type="button" wire:click="submitApproval" wire:confirm="Ajukan Jadwal WFH ini ke Kepala Dinas untuk disetujui?"
-                class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-paper-plane mr-1"></i>Ajukan Kadis
+                @disabled($sudahDiajukan)
+                class="w-full py-1.5 px-2.5 rounded-xl border text-[11px] font-bold {{ $sudahDiajukan ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-pointer' }}">
+                <i class="fa-solid fa-paper-plane mr-1"></i>{{ $approvalStatus === 'disetujui' ? 'Disetujui Kadis' : ($approvalStatus === 'menunggu' ? 'Menunggu Kadis' : 'Ajukan Kadis') }}
             </button>
         </div>
 

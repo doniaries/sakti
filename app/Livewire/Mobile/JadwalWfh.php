@@ -100,6 +100,7 @@ class JadwalWfh extends Component
         return view('livewire.mobile.jadwal-wfh', [
             'pegawais' => $pegawais,
             'info' => $info,
+            'approvalStatus' => \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->value('status'),
             'counts' => [
                 'semua' => $all->count(),
                 'wfh' => $all->where('wfh_group', $info['wfh_group'])->count(),

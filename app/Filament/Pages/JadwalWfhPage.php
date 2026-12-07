@@ -221,9 +221,22 @@ class JadwalWfhPage extends Page implements HasTable
                 }),
 
             Action::make('ajukan_kadis')
-                ->label('Ajukan Persetujuan Kadis')
+                ->label(function (): string {
+                    $status = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', self::getActiveFridayInfo()['tanggal_date'])->value('status');
+
+                    return match ($status) {
+                        'menunggu' => 'Menunggu Persetujuan Kadis',
+                        'disetujui' => 'Sudah Disetujui Kadis',
+                        default => 'Ajukan Persetujuan Kadis',
+                    };
+                })
                 ->icon('heroicon-o-paper-airplane')
                 ->color('success')
+                ->disabled(fn (): bool => in_array(
+                    \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', self::getActiveFridayInfo()['tanggal_date'])->value('status'),
+                    ['menunggu', 'disetujui'],
+                    true
+                ))
                 ->requiresConfirmation()
                 ->modalHeading('Ajukan Persetujuan Kepala Dinas')
                 ->modalDescription('Jadwal WFH Jumat aktif akan dikirim ke menu Persetujuan SAKTI Mobile Kepala Dinas.')
