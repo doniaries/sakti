@@ -208,9 +208,12 @@
 
 <body>
     @auth
-        @if (auth()->user()
-                ?->hasAnyRole(['super_admin', 'superadmin']) && \App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi)
+        @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
             <div
+                x-data="{ active: @js((bool) \App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi) }"
+                x-on:mode-simulasi-updated.window="active = $event.detail.active"
+                x-show="active"
+                x-cloak
                 class="bg-amber-400 text-slate-950 px-3 py-1.5 text-[11px] font-bold flex items-center justify-center gap-1.5 text-center shadow-xs">
                 <i class="fa-solid fa-triangle-exclamation text-xs shrink-0"></i>
                 <span>MODE SIMULASI AKTIF — Data simulasi tidak masuk laporan &amp; notif hanya ke Superadmin</span>
@@ -225,23 +228,25 @@
             $infoLiburNav = \App\Models\HariLibur::getInfoHariLibur(now()->format('Y-m-d'));
             $disablePresensiNav = $infoLiburNav['is_libur'] && !$isSimulasiAktif;
         @endphp
-        @if ($isSimulasiAktif)
-            <!-- Sticky Warning Mode Simulasi Aktif untuk Seluruh Pegawai -->
-            <div
-                class="sticky top-0 z-50 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 shadow-md flex items-center justify-between text-[11px] font-bold border-b border-amber-600/40">
-                <div class="flex items-center space-x-1.5 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-white animate-ping shrink-0"></span>
-                    <span class="truncate">⚠️ MODE SIMULASI AKTIF: Presensi bebas lokasi untuk pengujian</span>
-                </div>
-                @if (auth()->check() &&
-                        auth()->user()->hasAnyRole(['super_admin', 'admin']))
-                    <a href="{{ route('mobile.pengaturan-lokasi') }}" wire:navigate
-                        class="px-2 py-0.5 rounded bg-black/20 hover:bg-black/30 text-[10px] uppercase font-extrabold shrink-0 ml-2">
-                        Atur
-                    </a>
-                @endif
+        <!-- Sticky Warning Mode Simulasi Aktif untuk Seluruh Pegawai -->
+        <div
+            x-data="{ active: @js($isSimulasiAktif) }"
+            x-on:mode-simulasi-updated.window="active = $event.detail.active"
+            x-show="active"
+            x-cloak
+            class="sticky top-0 z-50 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 shadow-md flex items-center justify-between text-[11px] font-bold border-b border-amber-600/40">
+            <div class="flex items-center space-x-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping shrink-0"></span>
+                <span class="truncate">⚠️ MODE SIMULASI AKTIF: Presensi bebas lokasi untuk pengujian</span>
             </div>
-        @endif
+            @if (auth()->check() &&
+                    auth()->user()->hasAnyRole(['super_admin', 'admin']))
+                <a href="{{ route('mobile.pengaturan-lokasi') }}" wire:navigate
+                    class="px-2 py-0.5 rounded bg-black/20 hover:bg-black/30 text-[10px] uppercase font-extrabold shrink-0 ml-2">
+                    Atur
+                </a>
+            @endif
+        </div>
 
 
         <!-- Indikator Loading Titik Bergelombang ala Android saat navigasi > 180ms -->

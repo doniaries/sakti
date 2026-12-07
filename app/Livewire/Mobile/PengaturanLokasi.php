@@ -116,6 +116,7 @@ class PengaturanLokasi extends Component
         $this->mode_simulasi = ! $this->mode_simulasi;
         session(['mode_simulasi_absensi' => $this->mode_simulasi]);
 
+        $this->dispatch('mode-simulasi-updated', active: $this->mode_simulasi);
         $this->dispatch('notify', [
             'type' => 'info',
             'title' => $this->mode_simulasi ? 'Mode Simulasi Aktif' : 'Mode Simulasi Nonaktif',
