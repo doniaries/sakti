@@ -110,6 +110,20 @@ Route::prefix('mobile')->group(function () {
         Route::get('/agenda/{agenda}/ubah', \App\Livewire\Mobile\AgendaForm::class)->name('mobile.agenda.edit');
         Route::get('/pegawai', \App\Livewire\Mobile\Pegawai::class)->name('mobile.pegawai');
         Route::get('/tugas-tambahan', \App\Livewire\Mobile\TugasTambahan::class)->name('mobile.tugas-tambahan');
+        Route::get('/jadwal-wfh', \App\Livewire\Mobile\JadwalWfh::class)->name('mobile.jadwal-wfh');
+        Route::get('/cetak/jadwal-wfh', function () {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
+
+            $eligible = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais();
+
+            return view('cetak.jadwal-wfh', [
+                'instansi' => \App\Models\Instansi::first(),
+                'grupA' => $eligible->where('wfh_group', 'A')->values(),
+                'grupB' => $eligible->where('wfh_group', 'B')->values(),
+            ]);
+        })->name('cetak.jadwal-wfh');
         Route::get('/surat-tugas', \App\Livewire\Mobile\SuratTugas\Index::class)->name('mobile.surat-tugas.index');
         Route::get('/surat-tugas/buat', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.create');
         Route::get('/surat-tugas/{suratTugas}/edit', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.edit');

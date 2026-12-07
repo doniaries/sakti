@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal WFH Jumat Pegawai</title>
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; color: #111827; margin: 0; padding: 24px; background: #f3f4f6; }
+        .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 32px 40px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        .toolbar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
+        .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-family: sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: #0284c7; color: #fff; border-color: #0284c7; }
+        .kop { display: flex; align-items: center; gap: 16px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 18px; }
+        .kop img { width: 68px; height: 68px; object-fit: contain; }
+        .kop-text { flex: 1; text-align: center; line-height: 1.25; }
+        .kop-pemkab { font-size: 14px; font-weight: 700; text-transform: uppercase; }
+        .kop-dinas { font-size: 17px; font-weight: 700; text-transform: uppercase; }
+        .kop-alamat { font-size: 11px; margin-top: 2px; }
+        .judul { text-align: center; margin-bottom: 18px; }
+        .judul h2 { font-size: 15px; margin: 0; text-transform: uppercase; text-decoration: underline; }
+        .judul p { font-size: 12px; margin: 4px 0 0; color: #374151; }
+        .group-title { font-size: 13px; font-weight: 700; margin: 16px 0 6px; text-transform: uppercase; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+        th, td { border: 1px solid #1f2937; padding: 6px 8px; text-align: left; }
+        th { background: #f3f4f6; font-weight: 700; text-align: center; }
+        td.no { width: 32px; text-align: center; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none; }
+            .sheet { box-shadow: none; padding: 12px 16px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button type="button" class="btn" onclick="window.close()">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Cetak</button>
+    </div>
+
+    <div class="sheet">
+        <div class="kop">
+            @if (!empty($instansi?->logo))
+                <img src="{{ asset('storage/' . $instansi->logo) }}" alt="Logo">
+            @endif
+            <div class="kop-text">
+                <div class="kop-pemkab">{{ $instansi?->nama_pemerintah ?? 'PEMERINTAH KABUPATEN' }}</div>
+                <div class="kop-dinas">{{ $instansi?->nama_instansi ?? 'DINAS / INSTANSI' }}</div>
+                <div class="kop-alamat">
+                    {{ $instansi?->alamat ?? '' }}
+                    @if (!empty($instansi?->telepon)) | Telp: {{ $instansi->telepon }} @endif
+                    @if (!empty($instansi?->email)) | Email: {{ $instansi->email }} @endif
+                </div>
+            </div>
+        </div>
+
+        <div class="judul">
+            <h2>Daftar Jadwal Work From Home (WFH) Jumat</h2>
+            <p>Berlaku untuk JF &amp; Staf (50% WFH bergantian pada Jumat Minggu ke-2 dan ke-3)</p>
+        </div>
+
+        <div class="group-title">Grup A — WFH Jumat Minggu ke-2 (Tanggal 8–14)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Pegawai</th>
+                    <th>NIP</th>
+                    <th>Jabatan</th>
+                    <th>Bidang</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($grupA as $i => $u)
+                    <tr>
+                        <td class="no">{{ $i + 1 }}</td>
+                        <td>{{ $u->name }}</td>
+                        <td>{{ $u->nip ?: '-' }}</td>
+                        <td>{{ $u->jabatan?->nama ?: '-' }}</td>
+                        <td>{{ $u->bidang?->nama ?: '-' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai di Grup A.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+
+        <div class="group-title">Grup B — WFH Jumat Minggu ke-3 (Tanggal 15–21)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Pegawai</th>
+                    <th>NIP</th>
+                    <th>Jabatan</th>
+                    <th>Bidang</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($grupB as $i => $u)
+                    <tr>
+                        <td class="no">{{ $i + 1 }}</td>
+                        <td>{{ $u->name }}</td>
+                        <td>{{ $u->nip ?: '-' }}</td>
+                        <td>{{ $u->jabatan?->nama ?: '-' }}</td>
+                        <td>{{ $u->bidang?->nama ?: '-' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai di Grup B.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

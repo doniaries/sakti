@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
+
+class JadwalWfhPage extends Page implements HasTable
+{
+    use InteractsWithTable;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Absensi';
+
+    protected static ?string $navigationLabel = 'Jadwal WFH Jumat';
+
+    protected static ?string $title = 'Jadwal WFH Jumat (50:50)';
+
+    protected static ?int $navigationSort = 6;
+
+    protected string $view = 'filament.pages.jadwal-wfh-page';
+
+    public string $activeTab = 'semua';
+
+    public static function canAccess(): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return $user !== null && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']);
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->activeTab = $tab;
+        $this->resetTable();
+    }
+
+    /**
+     * Ambil daftar pegawai aktif non-superadmin dan non-eselon (JF & Staf).
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    public static function getEligiblePegawais()
+    {
+        return User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->with(['jabatan:id,nama', 'bidang:id,nama', 'roles:id,name'])
+            ->orderBy('bidang_id')
+            ->orderBy('name')
+            ->get()
+            ->reject(fn (User $u): bool => $u->isPejabatEselon())
+            ->values();
+    }
+
+    public static function rotateGroups(): int
+    {
+        $pegawais = self::getEligiblePegawais()->filter(fn (User $u): bool => in_array(strtoupper((string) $u->wfh_group), ['A', 'B'], true));
+        $count = 0;
+
+        foreach ($pegawais as $user) {
+            $next = strtoupper((string) $user->wfh_group) === 'A' ? 'B' : 'A';
+            $user->update(['wfh_group' => $next]);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    public static function splitEvenly(): int
+    {
+        $pegawais = self::getEligiblePegawais();
+        foreach ($pegawais as $index => $user) {
+            $user->update(['wfh_group' => $index % 2 === 0 ? 'A' : 'B']);
+        }
+
+        return $pegawais->count();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('rotasi_grup')
+                ->label('Rotasi A ↔ B')
+                ->icon('heroicon-o-arrows-right-left')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalHeading('Rotasi Grup WFH (A ↔ B)')
+                ->modalDescription('Seluruh pegawai Grup A akan dipindah ke Grup B, dan Grup B ke Grup A.')
+                ->action(function (): void {
+                    $count = self::rotateGroups();
+                    $this->flushCachedTableRecords();
+                    Notification::make()
+                        ->title("Berhasil merotasi {$count} pegawai (A ↔ B)")
+                        ->success()
+                        ->send();
+                }),
+
+            Action::make('bagi_rata')
+                ->label('Bagi Rata 50:50')
+                ->icon('heroicon-o-scale')
+                ->color('info')
+                ->requiresConfirmation()
+                ->modalHeading('Bagi Rata Pegawai 50:50')
+                ->modalDescription('Seluruh JF & Staf aktif (non-eselon) akan dibagi rata ke Grup A dan Grup B.')
+                ->action(function (): void {
+                    $count = self::splitEvenly();
+                    $this->flushCachedTableRecords();
+                    Notification::make()
+                        ->title("Berhasil membagi {$count} pegawai ke Grup A & B")
+                        ->success()
+                        ->send();
+                }),
+
+            Action::make('cetak_jadwal')
+                ->label('Print Preview / Cetak')
+                ->icon('heroicon-o-printer')
+                ->color('gray')
+                ->url(route('cetak.jadwal-wfh'), shouldOpenInNewTab: true),
+        ];
+    }
+
+    public function table(Table $table): Table
+    {
+        $eligibleIds = self::getEligiblePegawais()->pluck('id')->all();
+
+        return $table
+            ->query(
+                User::query()
+                    ->whereIn('id', $eligibleIds ?: [0])
+                    ->with(['jabatan:id,nama', 'bidang:id,nama'])
+                    ->when($this->activeTab === 'A', fn (Builder $q): Builder => $q->where('wfh_group', 'A'))
+                    ->when($this->activeTab === 'B', fn (Builder $q): Builder => $q->where('wfh_group', 'B'))
+                    ->when($this->activeTab === 'kosong', fn (Builder $q): Builder => $q->whereNull('wfh_group'))
+            )
+            ->defaultSort('name')
+            ->columns([
+                TextColumn::make('name')
+                    ->label('Pegawai')
+                    ->searchable()
+                    ->sortable()
+                    ->description(fn (User $record): string => $record->nip ?: '-'),
+                TextColumn::make('jabatan.nama')
+                    ->label('Jabatan')
+                    ->placeholder('-')
+                    ->searchable(),
+                TextColumn::make('bidang.nama')
+                    ->label('Bidang')
+                    ->placeholder('-')
+                    ->sortable(),
+                TextColumn::make('wfh_group')
+                    ->label('Grup WFH')
+                    ->badge()
+                    ->color(fn ($state): string => match (strtoupper((string) $state)) {
+                        'A' => 'info',
+                        'B' => 'warning',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn ($state): string => match (strtoupper((string) $state)) {
+                        'A' => 'Grup A (Minggu 2)',
+                        'B' => 'Grup B (Minggu 3)',
+                        default => 'Belum Diatur',
+                    }),
+            ])
+            ->recordActions([
+                Action::make('set_grup')
+                    ->label('Ubah Grup')
+                    ->icon('heroicon-m-pencil-square')
+                    ->color('primary')
+                    ->fillForm(fn (User $record): array => ['wfh_group' => $record->wfh_group])
+                    ->schema([
+                        Select::make('wfh_group')
+                            ->label('Grup WFH Jumat')
+                            ->options([
+                                'A' => 'Grup A (Jumat Minggu ke-2)',
+                                'B' => 'Grup B (Jumat Minggu ke-3)',
+                            ])
+                            ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
+                    ])
+                    ->action(function (User $record, array $data): void {
+                        $record->update(['wfh_group' => $data['wfh_group'] ?: null]);
+                        $this->flushCachedTableRecords();
+                    }),
+            ])
+            ->toolbarActions([
+                BulkAction::make('set_grup_massal')
+                    ->label('Atur Grup WFH')
+                    ->icon('heroicon-o-calendar-days')
+                    ->schema([
+                        Select::make('wfh_group')
+                            ->label('Pilih Grup WFH')
+                            ->options([
+                                'A' => 'Grup A (Jumat Minggu ke-2)',
+                                'B' => 'Grup B (Jumat Minggu ke-3)',
+                            ])
+                            ->placeholder('Kosongkan'),
+                    ])
+                    ->action(function (Collection $records, array $data): void {
+                        $group = $data['wfh_group'] ?: null;
+                        $records->each(fn (User $u) => $u->update(['wfh_group' => $group]));
+                        $this->flushCachedTableRecords();
+                    })
+                    ->deselectRecordsAfterCompletion(),
+            ]);
+    }
+}
