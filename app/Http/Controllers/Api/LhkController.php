@@ -121,6 +121,25 @@ class LhkController extends Controller
         return response()->json(['success' => true, 'data' => $data]);
     }
 
+    public function bankAktivitasSync(Request $request)
+    {
+        $nip = preg_replace('/\D+/', '', (string) $request->query('nip', ''));
+        if ($nip === '') {
+            return response()->json(['success' => false, 'message' => 'NIP wajib diisi.'], 422);
+        }
+
+        $user = \App\Models\User::query()->whereRaw("REPLACE(nip, ' ', '') = ?", [$nip])->first();
+        if (! $user) {
+            return response()->json(['success' => false, 'message' => 'Pegawai tidak ditemukan.'], 404);
+        }
+
+        $data = Aktivitas::untukUser($user)
+            ->orderBy('nama_aktivitas')
+            ->get(['id', 'kode', 'nama_aktivitas', 'menit']);
+
+        return response()->json(['success' => true, 'data' => $data]);
+    }
+
     /**
      * Simpan LHK baru
      */
