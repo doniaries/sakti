@@ -69,17 +69,17 @@
             $activeGroup = $isMinggu2 ? 'A' : 'B';
             $mingguKe = $isMinggu2 ? 2 : 3;
             $tanggalJumat = ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->translatedFormat('d F Y');
-            $semuaPeserta = $grupA->concat($grupB)->sortBy('name')->values();
+            $pesertaWfh = ($isMinggu2 ? $grupA : $grupB)->sortBy('name')->values();
         @endphp
 
         <div class="judul">
-            <h2>Daftar Jadwal WFH &amp; WFO &mdash; Jumat, {{ $tanggalJumat }}</h2>
-            <p>Jumat Minggu ke-{{ $mingguKe }} (WFH: Grup {{ $activeGroup }} &bull; WFO: Grup {{ $activeGroup === 'A' ? 'B' : 'A' }})</p>
+            <h2>Daftar Pegawai WFH &mdash; Jumat, {{ $tanggalJumat }}</h2>
+            <p>Jumat Minggu ke-{{ $mingguKe }} (Grup {{ $activeGroup }})</p>
         </div>
 
         <table>
             <colgroup>
-                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang"><col class="col-status">
+                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang">
             </colgroup>
             <thead>
                 <tr>
@@ -88,21 +88,19 @@
                     <th>NIP</th>
                     <th>Jabatan</th>
                     <th>Bidang</th>
-                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($semuaPeserta as $i => $u)
+                @forelse ($pesertaWfh as $i => $u)
                     <tr>
                         <td class="no">{{ $i + 1 }}</td>
                         <td>{{ $u->name }}</td>
                         <td class="nip">{{ $u->nip ?: '-' }}</td>
                         <td>{{ $u->jabatan?->nama ?: '-' }}</td>
                         <td>{{ $u->bidang?->nama ?: '-' }}</td>
-                        <td class="status">{{ strtoupper((string) $u->wfh_group) === $activeGroup ? 'WFH' : 'WFO' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="text-align:center;">Belum ada pegawai yang diatur.</td></tr>
+                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai WFH pada jadwal ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
