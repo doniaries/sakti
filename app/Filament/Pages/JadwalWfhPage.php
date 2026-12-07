@@ -148,9 +148,10 @@ class JadwalWfhPage extends Page implements HasTable
                 ->label('Bagi Rata 50:50')
                 ->icon('heroicon-o-scale')
                 ->color('info')
+                ->tooltip('Gunakan jika ada pegawai baru, pindah bidang, atau pensiun agar komposisi Grup A & B per bidang kembali seimbang.')
                 ->requiresConfirmation()
                 ->modalHeading('Bagi Rata Pegawai 50:50')
-                ->modalDescription('Seluruh JF & Staf aktif (non-eselon) akan dibagi rata ke Grup A dan Grup B.')
+                ->modalDescription('Seluruh JF & Staf aktif (non-eselon & non-geopark) akan dibagi rata 50:50 per bidang ke Grup A dan Grup B. Gunakan saat ada pegawai baru, mutasi/pindah bidang, atau pensiun.')
                 ->action(function (): void {
                     $count = self::splitEvenly();
                     $this->flushCachedTableRecords();

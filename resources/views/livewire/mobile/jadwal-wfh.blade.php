@@ -20,7 +20,8 @@
 
         <!-- Aksi Cepat -->
         <div>
-            <button type="button" wire:click="splitEvenly" wire:confirm="Bagi rata seluruh JF & Staf 50:50 ke Grup A & B?"
+            <button type="button" wire:click="splitEvenly" wire:confirm="Bagi rata seluruh JF & Staf 50:50 per bidang? Gunakan saat ada pegawai baru, pindah bidang, atau pensiun."
+                title="Gunakan jika ada pegawai baru, pindah bidang, atau pensiun agar komposisi Grup A & B per bidang kembali seimbang."
                 class="w-full py-1.5 px-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">
                 <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50 (Per Bidang)
             </button>
