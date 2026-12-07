@@ -47,8 +47,7 @@ class JadwalWfhPage extends Page implements HasTable
     public function setTab(string $tab): void
     {
         $this->activeTab = $tab;
-        $this->flushCachedTableRecords();
-        $this->resetTable();
+        $this->resetPage();
     }
 
     /**
@@ -58,24 +57,43 @@ class JadwalWfhPage extends Page implements HasTable
      */
     public static function getEligiblePegawais()
     {
-        return User::query()
+        static $cached = null;
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $kepalaBidangIds = \App\Models\Bidang::query()
+            ->whereNotNull('kepala_id')
+            ->pluck('kepala_id')
+            ->all();
+
+        $cached = User::query()
             ->bukanSuperAdmin()
             ->where('aktif', true)
             ->with(['jabatan:id,nama', 'bidang:id,nama', 'roles:id,name'])
             ->orderBy('bidang_id')
             ->orderBy('name')
             ->get()
-            ->reject(function (User $u): bool {
-                if ($u->isPejabatEselon()) {
+            ->reject(function (User $u) use ($kepalaBidangIds): bool {
+                if (in_array($u->id, $kepalaBidangIds, true)) {
+                    return true;
+                }
+
+                if ($u->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang'])) {
                     return true;
                 }
 
                 $jabatanNama = strtolower((string) ($u->jabatan?->nama ?? ''));
 
-                return str_contains($jabatanNama, 'geopark')
+                return str_contains($jabatanNama, 'kepala dinas')
+                    || str_contains($jabatanNama, 'sekretaris')
+                    || str_contains($jabatanNama, 'kepala bidang')
+                    || str_contains($jabatanNama, 'geopark')
                     || ($u->bidang_id === null && $u->atasan_id !== null);
             })
             ->values();
+
+        return $cached;
     }
 
     public static function getActiveFridayInfo(): array
