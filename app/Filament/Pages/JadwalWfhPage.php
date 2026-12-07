@@ -181,6 +181,8 @@ class JadwalWfhPage extends Page implements HasTable
                     ->with(['jabatan:id,nama', 'bidang:id,nama'])
                     ->when($this->activeTab === 'wfh', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfh_group']))
                     ->when($this->activeTab === 'wfo', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfo_group']))
+                    ->when($this->activeTab === 'A', fn (Builder $q): Builder => $q->where('wfh_group', 'A'))
+                    ->when($this->activeTab === 'B', fn (Builder $q): Builder => $q->where('wfh_group', 'B'))
                     ->when($this->activeTab === 'kosong', fn (Builder $q): Builder => $q->whereNull('wfh_group'))
             )
             ->defaultSort('name')

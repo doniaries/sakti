@@ -78,6 +78,8 @@ class JadwalWfh extends Component
         $pegawais = $all
             ->when($this->activeTab === 'wfh', fn ($c) => $c->where('wfh_group', $info['wfh_group']))
             ->when($this->activeTab === 'wfo', fn ($c) => $c->where('wfh_group', $info['wfo_group']))
+            ->when($this->activeTab === 'A', fn ($c) => $c->where('wfh_group', 'A'))
+            ->when($this->activeTab === 'B', fn ($c) => $c->where('wfh_group', 'B'))
             ->when($this->activeTab === 'kosong', fn ($c) => $c->whereNull('wfh_group'))
             ->values();
 
@@ -88,6 +90,8 @@ class JadwalWfh extends Component
                 'semua' => $all->count(),
                 'wfh' => $all->where('wfh_group', $info['wfh_group'])->count(),
                 'wfo' => $all->where('wfh_group', $info['wfo_group'])->count(),
+                'A' => $all->where('wfh_group', 'A')->count(),
+                'B' => $all->where('wfh_group', 'B')->count(),
                 'kosong' => $all->whereNull('wfh_group')->count(),
             ],
         ]);

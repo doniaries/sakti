@@ -36,6 +36,8 @@
                 'semua' => "Semua ({$counts['semua']})",
                 'wfh' => "WFH ({$counts['wfh']})",
                 'wfo' => "WFO ({$counts['wfo']})",
+                'A' => "Grup A ({$counts['A']})",
+                'B' => "Grup B ({$counts['B']})",
                 'kosong' => "Belum Diatur ({$counts['kosong']})",
             ] as $key => $label)
                 <button type="button" wire:click="$set('activeTab', '{{ $key }}')"

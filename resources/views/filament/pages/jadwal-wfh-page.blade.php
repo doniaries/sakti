@@ -4,12 +4,16 @@
         $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
         $wfhCount = $eligible->where('wfh_group', $info['wfh_group'])->count();
         $wfoCount = $eligible->where('wfh_group', $info['wfo_group'])->count();
+        $grupACount = $eligible->where('wfh_group', 'A')->count();
+        $grupBCount = $eligible->where('wfh_group', 'B')->count();
         $kosongCount = $eligible->whereNull('wfh_group')->count();
 
         $tabs = [
             'semua' => "Semua ({$eligible->count()})",
             'wfh' => "WFH ({$wfhCount})",
             'wfo' => "WFO ({$wfoCount})",
+            'A' => "Grup A ({$grupACount})",
+            'B' => "Grup B ({$grupBCount})",
             'kosong' => "Belum Diatur ({$kosongCount})",
         ];
     @endphp
