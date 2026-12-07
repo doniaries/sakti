@@ -54,7 +54,16 @@
             <p>Berlaku untuk JF &amp; Staf (50% WFH bergantian pada Jumat Minggu ke-2 dan ke-3)</p>
         </div>
 
-        <div class="group-title">Grup A — WFH Jumat Minggu ke-2 (Tanggal 8–14)</div>
+        @php
+            $startOfMonth = now('Asia/Jakarta')->startOfMonth();
+            $firstFriday = $startOfMonth->isFriday()
+                ? $startOfMonth->copy()
+                : $startOfMonth->copy()->next(\Carbon\Carbon::FRIDAY);
+            $jumatMinggu2 = $firstFriday->copy()->addWeek()->translatedFormat('d F Y');
+            $jumatMinggu3 = $firstFriday->copy()->addWeeks(2)->translatedFormat('d F Y');
+        @endphp
+
+        <div class="group-title">Grup A — WFH Jumat Minggu ke-2 (Jumat, {{ $jumatMinggu2 }})</div>
         <table>
             <thead>
                 <tr>
@@ -80,7 +89,7 @@
             </tbody>
         </table>
 
-        <div class="group-title">Grup B — WFH Jumat Minggu ke-3 (Tanggal 15–21)</div>
+        <div class="group-title">Grup B — WFH Jumat Minggu ke-3 (Jumat, {{ $jumatMinggu3 }})</div>
         <table>
             <thead>
                 <tr>
