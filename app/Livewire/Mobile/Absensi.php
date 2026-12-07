@@ -343,7 +343,7 @@ class Absensi extends Component
             'maxRadius' => (int) ($pengaturan->radius_meter ?? 150),
             'namaDinas' => $pengaturan->nama_dinas ?? $pengaturan->sub_nama ?? 'Dinas Lingkungan Hidup',
             'alamatKantor' => $pengaturan->alamat_kantor ?? 'Kantor Dinas',
-            'isWfh' => ($user->status_kerja === 'wfh'),
+            'isWfh' => $user->isWfhHariIni(),
             'isAdmin' => $isAdmin,
             'modeSimulasi' => $this->modeSimulasi,
             'jadwal' => $jadwal,

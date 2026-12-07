@@ -203,6 +203,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'anggaran_role',
         'jabatan_tim_kreatif',
         'is_pengelola_aset',
+        'wfh_group',
         'bidang_id',
         'jf_id',
         'tempat_lahir',
@@ -755,6 +756,50 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return $this->hasAnyRole(['kabid', 'kepala_bidang'])
             || Bidang::where('kepala_id', $this->id)->exists()
             || str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'kepala bidang');
+    }
+
+    /**
+     * Apakah user termasuk pejabat eselon (Kadis, Sekretaris, Kabid) yang wajib hadir (tidak ikut WFH Jumat).
+     */
+    public function isPejabatEselon(): bool
+    {
+        if ($this->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang']) || $this->isKepalaBidang()) {
+            return true;
+        }
+
+        $jabatanNama = strtolower((string) ($this->jabatan?->nama ?? ''));
+
+        return str_contains($jabatanNama, 'kepala dinas')
+            || str_contains($jabatanNama, 'sekretaris')
+            || str_contains($jabatanNama, 'kepala bidang');
+    }
+
+    /**
+     * Apakah user berstatus WFH pada tanggal tertentu (default hari ini).
+     */
+    public function isWfhHariIni(?\Carbon\Carbon $date = null): bool
+    {
+        if ($this->status_kerja === 'wfh') {
+            return true;
+        }
+
+        if ($this->isPejabatEselon()) {
+            return false;
+        }
+
+        $tanggal = ($date ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+        if (! $tanggal->isFriday()) {
+            return false;
+        }
+
+        $group = strtoupper((string) $this->wfh_group);
+        $day = $tanggal->day;
+
+        if ($day >= 8 && $day <= 14 && $group === 'A') {
+            return true;
+        }
+
+        return $day >= 15 && $day <= 21 && $group === 'B';
     }
 
     /**

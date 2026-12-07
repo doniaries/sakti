@@ -425,6 +425,14 @@ class UserForm
                                     ->default('wfo')
                                     ->required(),
 
+                                Select::make('wfh_group')
+                                    ->label('Grup WFH Jumat (Minggu 2 & 3)')
+                                    ->options([
+                                        'A' => 'Grup A (Jumat Minggu ke-2)',
+                                        'B' => 'Grup B (Jumat Minggu ke-3)',
+                                    ])
+                                    ->placeholder('Tidak ikut jadwal WFH'),
+
                                 Select::make('jadwal_kerja_id')
                                     ->label('Shift / Jadwal Kerja')
                                     ->relationship('jadwalKerja', 'nama')

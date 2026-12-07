@@ -83,7 +83,7 @@ class AttendancePunchService
         }
 
         // 1. Validasi Radius Geofencing (Kantor Utama + LokasiAbsen yang diizinkan untuk pegawai)
-        $isWfh = ($user->status_kerja === 'wfh');
+        $isWfh = $user->isWfhHariIni($now);
         $nearestName = 'Kantor';
         $nearestDist = self::calculateDistance($officeLat, $officeLng, $lat, $lng);
         $inRadius = ($nearestDist <= $maxRadius);
