@@ -44,6 +44,40 @@ class HibahSeeder extends Seeder
             ]
         );
 
+        $lembagaTambahan = [
+            ['KONI Kabupaten Sijunjung', 'koni@sijunjung.go.id', 'Bendahara KONI Sijunjung', 'Ketua KONI Sijunjung', '2100.0101.000201-1'],
+            ['PMI Kabupaten Sijunjung', 'pmi@sijunjung.go.id', 'Bendahara PMI Sijunjung', 'Ketua PMI Sijunjung', '2100.0101.000202-2'],
+            ['Kwarcab Gerakan Pramuka Sijunjung', 'pramuka@sijunjung.go.id', 'Bendahara Pramuka Sijunjung', 'Ketua Kwarcab Pramuka Sijunjung', '2100.0101.000203-3'],
+        ];
+
+        foreach ($lembagaTambahan as [$namaLembaga, $email, $namaBendahara, $namaKetua, $noRek]) {
+            $akun = User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $namaBendahara,
+                    'password' => Hash::make('password'),
+                    'aktif' => true,
+                ]
+            );
+            if (! $akun->hasRole($role)) {
+                $akun->assignRole($role);
+            }
+
+            PenerimaHibah::firstOrCreate(
+                ['nama_lembaga' => $namaLembaga],
+                [
+                    'jenis_penerima' => 'lembaga',
+                    'nama_ketua' => $namaKetua,
+                    'nama_bendahara' => $namaBendahara,
+                    'nama_bank' => 'Bank Nagari',
+                    'nomor_rekening' => $noRek,
+                    'email' => $email,
+                    'user_id' => $akun->id,
+                    'aktif' => true,
+                ]
+            );
+        }
+
         $bidang = Bidang::where('nama', 'like', '%Pariwisata%')->first() ?? Bidang::first();
         $masterBarang = MasterBarang::first();
 
