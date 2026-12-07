@@ -45,11 +45,8 @@
             if ($u->bidang?->nama) {
                 return strtoupper($u->bidang->nama);
             }
-            if ($u->atasan_id !== null) {
-                return 'BADAN PENGELOLA GEOPARK';
-            }
 
-            return 'PIMPINAN / SEKRETARIAT';
+            return 'SEKRETARIAT';
         });
         $kadis = $instansi?->kepala_id
             ? \App\Models\User::find($instansi->kepala_id)
