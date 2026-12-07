@@ -1,14 +1,26 @@
 <x-filament-panels::page>
+    @php
+        $eligible = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais();
+        $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
+        $wfhCount = $eligible->where('wfh_group', $info['wfh_group'])->count();
+        $wfoCount = $eligible->where('wfh_group', $info['wfo_group'])->count();
+        $kosongCount = $eligible->whereNull('wfh_group')->count();
+
+        $tabs = [
+            'semua' => "Semua ({$eligible->count()})",
+            'wfh' => "WFH ({$wfhCount})",
+            'wfo' => "WFO ({$wfoCount})",
+            'kosong' => "Belum Diatur ({$kosongCount})",
+        ];
+    @endphp
     <div class="space-y-4">
+        <div class="text-xs text-gray-500 dark:text-gray-400">
+            Jadwal aktif: <strong>Jumat, {{ $info['tanggal_label'] }} (Minggu ke-{{ $info['minggu_ke'] }})</strong> &mdash;
+            WFH: <strong>Grup {{ $info['wfh_group'] }}</strong> &bull; WFO: <strong>Grup {{ $info['wfo_group'] }}</strong>
+            <span class="ml-1">(rotasi otomatis tiap bulan ganjil/genap)</span>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2">
-            @php
-                $tabs = [
-                    'semua' => 'Semua Pegawai',
-                    'A' => 'Grup A (Jumat Minggu ke-2)',
-                    'B' => 'Grup B (Jumat Minggu ke-3)',
-                    'kosong' => 'Belum Diatur',
-                ];
-            @endphp
             @foreach ($tabs as $key => $label)
                 <button
                     type="button"

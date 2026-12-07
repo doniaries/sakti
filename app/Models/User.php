@@ -799,12 +799,16 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
 
         $group = strtoupper((string) $this->wfh_group);
         $day = $tanggal->day;
+        $isEvenMonth = ($tanggal->month % 2) === 0;
 
-        if ($day >= 8 && $day <= 14 && $group === 'A') {
+        $week2Group = $isEvenMonth ? 'A' : 'B';
+        $week3Group = $isEvenMonth ? 'B' : 'A';
+
+        if ($day >= 8 && $day <= 14 && $group === $week2Group) {
             return true;
         }
 
-        return $day >= 15 && $day <= 21 && $group === 'B';
+        return $day >= 15 && $day <= 21 && $group === $week3Group;
     }
 
     /**

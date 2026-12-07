@@ -57,19 +57,11 @@
         </div>
 
         @php
-            $now = now('Asia/Jakarta');
-            $startOfMonth = $now->copy()->startOfMonth();
-            $firstFriday = $startOfMonth->isFriday()
-                ? $startOfMonth->copy()
-                : $startOfMonth->copy()->next(\Carbon\Carbon::FRIDAY);
-            $jumatMinggu2 = $firstFriday->copy()->addWeek();
-            $jumatMinggu3 = $firstFriday->copy()->addWeeks(2);
-
-            $isMinggu2 = $now->lte($jumatMinggu2->copy()->endOfDay());
-            $activeGroup = $isMinggu2 ? 'A' : 'B';
-            $mingguKe = $isMinggu2 ? 2 : 3;
-            $tanggalJumat = ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->translatedFormat('d F Y');
-            $pesertaWfh = ($isMinggu2 ? $grupA : $grupB)->sortBy('name')->values();
+            $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
+            $activeGroup = $info['wfh_group'];
+            $mingguKe = $info['minggu_ke'];
+            $tanggalJumat = $info['tanggal_label'];
+            $pesertaWfh = ($activeGroup === 'A' ? $grupA : $grupB)->sortBy('name')->values();
         @endphp
 
         <div class="judul">

@@ -32,7 +32,12 @@
 
         <!-- Tab Filter -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            @foreach (['semua' => 'Semua', 'A' => 'Grup A (M2)', 'B' => 'Grup B (M3)', 'kosong' => 'Belum Diatur'] as $key => $label)
+            @foreach ([
+                'semua' => "Semua ({$counts['semua']})",
+                'wfh' => "WFH ({$counts['wfh']})",
+                'wfo' => "WFO ({$counts['wfo']})",
+                'kosong' => "Belum Diatur ({$counts['kosong']})",
+            ] as $key => $label)
                 <button type="button" wire:click="$set('activeTab', '{{ $key }}')"
                     class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer {{ $activeTab === $key ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-200 text-slate-600' }}">
                     {{ $label }}

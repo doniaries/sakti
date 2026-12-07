@@ -72,14 +72,24 @@ class JadwalWfh extends Component
 
     public function render()
     {
-        $pegawais = JadwalWfhPage::getEligiblePegawais()
-            ->when($this->activeTab === 'A', fn ($c) => $c->where('wfh_group', 'A'))
-            ->when($this->activeTab === 'B', fn ($c) => $c->where('wfh_group', 'B'))
+        $all = JadwalWfhPage::getEligiblePegawais();
+        $info = JadwalWfhPage::getActiveFridayInfo();
+
+        $pegawais = $all
+            ->when($this->activeTab === 'wfh', fn ($c) => $c->where('wfh_group', $info['wfh_group']))
+            ->when($this->activeTab === 'wfo', fn ($c) => $c->where('wfh_group', $info['wfo_group']))
             ->when($this->activeTab === 'kosong', fn ($c) => $c->whereNull('wfh_group'))
             ->values();
 
         return view('livewire.mobile.jadwal-wfh', [
             'pegawais' => $pegawais,
+            'info' => $info,
+            'counts' => [
+                'semua' => $all->count(),
+                'wfh' => $all->where('wfh_group', $info['wfh_group'])->count(),
+                'wfo' => $all->where('wfh_group', $info['wfo_group'])->count(),
+                'kosong' => $all->whereNull('wfh_group')->count(),
+            ],
         ]);
     }
 }

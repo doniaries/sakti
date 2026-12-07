@@ -77,6 +77,31 @@ class JadwalWfhPage extends Page implements HasTable
             ->values();
     }
 
+    public static function getActiveFridayInfo(): array
+    {
+        $now = now('Asia/Jakarta');
+        $startOfMonth = $now->copy()->startOfMonth();
+        $firstFriday = $startOfMonth->isFriday()
+            ? $startOfMonth->copy()
+            : $startOfMonth->copy()->next(\Carbon\Carbon::FRIDAY);
+        $jumatMinggu2 = $firstFriday->copy()->addWeek();
+        $jumatMinggu3 = $firstFriday->copy()->addWeeks(2);
+
+        $isMinggu2 = $now->lte($jumatMinggu2->copy()->endOfDay());
+        $isEvenMonth = ($now->month % 2) === 0;
+
+        $wfhGroup = $isMinggu2
+            ? ($isEvenMonth ? 'A' : 'B')
+            : ($isEvenMonth ? 'B' : 'A');
+
+        return [
+            'minggu_ke' => $isMinggu2 ? 2 : 3,
+            'wfh_group' => $wfhGroup,
+            'wfo_group' => $wfhGroup === 'A' ? 'B' : 'A',
+            'tanggal_label' => ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->translatedFormat('d F Y'),
+        ];
+    }
+
     public static function rotateGroups(): int
     {
         $pegawais = self::getEligiblePegawais()->filter(fn (User $u): bool => in_array(strtoupper((string) $u->wfh_group), ['A', 'B'], true));
@@ -147,14 +172,15 @@ class JadwalWfhPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         $eligibleIds = self::getEligiblePegawais()->pluck('id')->all();
+        $info = self::getActiveFridayInfo();
 
         return $table
             ->query(
                 User::query()
                     ->whereIn('id', $eligibleIds ?: [0])
                     ->with(['jabatan:id,nama', 'bidang:id,nama'])
-                    ->when($this->activeTab === 'A', fn (Builder $q): Builder => $q->where('wfh_group', 'A'))
-                    ->when($this->activeTab === 'B', fn (Builder $q): Builder => $q->where('wfh_group', 'B'))
+                    ->when($this->activeTab === 'wfh', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfh_group']))
+                    ->when($this->activeTab === 'wfo', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfo_group']))
                     ->when($this->activeTab === 'kosong', fn (Builder $q): Builder => $q->whereNull('wfh_group'))
             )
             ->defaultSort('name')
