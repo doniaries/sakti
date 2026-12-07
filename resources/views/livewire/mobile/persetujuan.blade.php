@@ -27,6 +27,41 @@
             </div>
         </div>
     </div>
+    @if ($wfhApprovals->isNotEmpty())
+        <div class="mb-4 space-y-2.5">
+            @foreach ($wfhApprovals as $wfhApp)
+                <div class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 p-4 shadow-xs space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase">Jadwal WFH Jumat</span>
+                            <h3 class="text-xs font-extrabold text-slate-800 dark:text-white mt-1">
+                                Jumat, {{ $wfhApp->tanggal_jumat->translatedFormat('d F Y') }} (Minggu ke-{{ $wfhApp->minggu_ke }})
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Grup WFH: <strong>Grup {{ $wfhApp->wfh_group }}</strong>
+                                @if ($wfhApp->pengaju) &bull; Diajukan oleh {{ $wfhApp->pengaju->name }} @endif
+                            </p>
+                        </div>
+                        <a href="{{ route('cetak.jadwal-wfh') }}" target="_blank"
+                            class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold shrink-0">
+                            Lihat
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" wire:click="rejectJadwalWfh({{ $wfhApp->id }})" wire:confirm="Tolak pengajuan Jadwal WFH ini?"
+                            class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
+                            Tolak
+                        </button>
+                        <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
+                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                            Setujui &amp; Kirim Notif
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
             <a href="{{ route('mobile.dashboard') }}" wire:navigate

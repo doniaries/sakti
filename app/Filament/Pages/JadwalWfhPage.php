@@ -123,8 +123,42 @@ class JadwalWfhPage extends Page implements HasTable
             'minggu_ke' => $isMinggu2 ? 2 : 3,
             'wfh_group' => $wfhGroup,
             'wfo_group' => $wfhGroup === 'A' ? 'B' : 'A',
+            'tanggal_date' => ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->toDateString(),
             'tanggal_label' => ($isMinggu2 ? $jumatMinggu2 : $jumatMinggu3)->translatedFormat('d F Y'),
         ];
+    }
+
+    public static function submitForApproval(?int $userId = null): \App\Models\JadwalWfhApproval
+    {
+        $info = self::getActiveFridayInfo();
+        $approval = \App\Models\JadwalWfhApproval::updateOrCreate(
+            ['tanggal_jumat' => $info['tanggal_date']],
+            [
+                'minggu_ke' => $info['minggu_ke'],
+                'wfh_group' => $info['wfh_group'],
+                'status' => 'menunggu',
+                'diajukan_oleh' => $userId ?? Auth::id(),
+                'disetujui_oleh' => null,
+                'disetujui_at' => null,
+            ]
+        );
+
+        $instansi = \App\Models\Instansi::first();
+        $kadis = $instansi?->kepala_id
+            ? User::whereKey($instansi->kepala_id)->get()
+            : User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis']))->get();
+
+        if ($kadis->isNotEmpty()) {
+            \App\Services\PushNotificationService::sendToUsers(
+                $kadis,
+                'Persetujuan Jadwal WFH Jumat',
+                "Jadwal WFH Jumat, {$info['tanggal_label']} (Grup {$info['wfh_group']}) menunggu persetujuan Anda.",
+                ['url' => route('mobile.persetujuan')],
+                'warning'
+            );
+        }
+
+        return $approval;
     }
 
     public static function rotateGroups(): int
@@ -182,6 +216,21 @@ class JadwalWfhPage extends Page implements HasTable
                     $this->flushCachedTableRecords();
                     Notification::make()
                         ->title("Berhasil membagi {$count} pegawai ke Grup A & B")
+                        ->success()
+                        ->send();
+                }),
+
+            Action::make('ajukan_kadis')
+                ->label('Ajukan Persetujuan Kadis')
+                ->icon('heroicon-o-paper-airplane')
+                ->color('success')
+                ->requiresConfirmation()
+                ->modalHeading('Ajukan Persetujuan Kepala Dinas')
+                ->modalDescription('Jadwal WFH Jumat aktif akan dikirim ke menu Persetujuan SAKTI Mobile Kepala Dinas.')
+                ->action(function (): void {
+                    self::submitForApproval();
+                    Notification::make()
+                        ->title('Pengajuan Jadwal WFH dikirim ke Kepala Dinas')
                         ->success()
                         ->send();
                 }),

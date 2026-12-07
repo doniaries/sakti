@@ -54,6 +54,7 @@
         $kadis = $instansi?->kepala_id
             ? \App\Models\User::find($instansi->kepala_id)
             : \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis']))->first();
+        $approval = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->first();
     @endphp
 
     <div class="sheet">
@@ -104,14 +105,14 @@
             </tbody>
         </table>
 
-        <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+        <div style="margin-top: 24px; display: flex; justify-content: flex-end; break-inside: avoid; page-break-inside: avoid;">
             <div style="width: 320px; text-align: center; font-size: 11.5px; line-height: 1.4;">
                 <div>Muaro Sijunjung, {{ now('Asia/Jakarta')->translatedFormat('d F Y') }}</div>
                 <div style="font-weight: 700; text-transform: uppercase;">
                     KEPALA {{ strtoupper($instansi?->nama_dinas ?? 'DINAS PARIWISATA PEMUDA DAN OLAHRAGA') }}
                 </div>
                 <div style="height: 64px; display: flex; align-items: center; justify-content: center; margin: 4px 0;">
-                    @if (!empty($kadis?->ttd_path))
+                    @if ($approval?->status === 'disetujui' && !empty($kadis?->ttd_path))
                         <img src="{{ asset('storage/' . $kadis->ttd_path) }}" alt="TTD Kepala Dinas" style="max-height: 60px; object-fit: contain;">
                     @endif
                 </div>

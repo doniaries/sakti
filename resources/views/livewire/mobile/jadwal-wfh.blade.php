@@ -19,11 +19,15 @@
         </div>
 
         <!-- Aksi Cepat -->
-        <div>
+        <div class="grid grid-cols-2 gap-2">
             <button type="button" wire:click="splitEvenly" wire:confirm="Bagi rata seluruh JF & Staf 50:50 per bidang? Gunakan saat ada pegawai baru, pindah bidang, atau pensiun."
                 title="Gunakan jika ada pegawai baru, pindah bidang, atau pensiun agar komposisi Grup A & B per bidang kembali seimbang."
                 class="w-full py-1.5 px-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50 (Per Bidang)
+                <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50
+            </button>
+            <button type="button" wire:click="submitApproval" wire:confirm="Ajukan Jadwal WFH ini ke Kepala Dinas untuk disetujui?"
+                class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-paper-plane mr-1"></i>Ajukan Kadis
             </button>
         </div>
 

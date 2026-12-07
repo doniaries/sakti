@@ -470,6 +470,68 @@ class Persetujuan extends Component
         ]);
     }
 
+    public function approveJadwalWfh(int $id): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user || ! $user->hasAnyRole(['super_admin', 'superadmin', 'pa', 'kadis'])) {
+            return;
+        }
+
+        $approval = \App\Models\JadwalWfhApproval::find($id);
+        if (! $approval || $approval->status !== 'menunggu') {
+            return;
+        }
+
+        $approval->update([
+            'status' => 'disetujui',
+            'disetujui_oleh' => $user->id,
+            'disetujui_at' => now(),
+        ]);
+
+        $tanggalLabel = $approval->tanggal_jumat->translatedFormat('d F Y');
+        $targets = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais()
+            ->where('wfh_group', $approval->wfh_group)
+            ->values();
+
+        if ($targets->isNotEmpty()) {
+            \App\Services\PushNotificationService::sendToUsers(
+                $targets,
+                'Jadwal WFH Disetujui',
+                "Anda dijadwalkan WFH pada Jumat, {$tanggalLabel}. Anda dapat melakukan presensi dari mana saja.",
+                ['url' => route('mobile.absensi')],
+                'success'
+            );
+        }
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Jadwal WFH Disetujui',
+            'message' => "Notifikasi telah dikirim ke {$targets->count()} pegawai WFH.",
+        ]);
+    }
+
+    public function rejectJadwalWfh(int $id): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user || ! $user->hasAnyRole(['super_admin', 'superadmin', 'pa', 'kadis'])) {
+            return;
+        }
+
+        $approval = \App\Models\JadwalWfhApproval::find($id);
+        if (! $approval || $approval->status !== 'menunggu') {
+            return;
+        }
+
+        $approval->update(['status' => 'ditolak']);
+        $this->dispatch('notify', [
+            'type' => 'info',
+            'title' => 'Jadwal WFH Ditolak',
+            'message' => 'Pengajuan jadwal WFH ditolak.',
+        ]);
+    }
+
     public function render()
     {
         /** @var User|null $user */
@@ -480,6 +542,10 @@ class Persetujuan extends Component
         $lhkEnabled = PengaturanAplikasi::isModuleEnabled('lhk');
         $spjEnabled = PengaturanAplikasi::isModuleEnabled('spj');
         $stEnabled = PengaturanAplikasi::isModuleEnabled('surat_tugas');
+
+        $wfhApprovals = ($user?->hasAnyRole(['super_admin', 'superadmin', 'pa', 'kadis']) ?? false)
+            ? \App\Models\JadwalWfhApproval::with('pengaju:id,name')->where('status', 'menunggu')->latest()->get()
+            : collect();
 
         $izinList = $izinEnabled
             ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
@@ -606,6 +672,7 @@ class Persetujuan extends Component
             'lhkEnabled' => $lhkEnabled,
             'spjEnabled' => $spjEnabled,
             'stEnabled' => $stEnabled,
+            'wfhApprovals' => $wfhApprovals,
         ]);
     }
 }

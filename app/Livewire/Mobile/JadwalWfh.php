@@ -70,6 +70,20 @@ class JadwalWfh extends Component
         ]);
     }
 
+    public function submitApproval(): void
+    {
+        if (! $this->canManage()) {
+            return;
+        }
+
+        JadwalWfhPage::submitForApproval();
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Terkirim ke Kepala Dinas',
+            'message' => 'Pengajuan Jadwal WFH menunggu persetujuan Kepala Dinas di menu Persetujuan.',
+        ]);
+    }
+
     public function render()
     {
         $all = JadwalWfhPage::getEligiblePegawais();
