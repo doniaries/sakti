@@ -9,12 +9,12 @@
         $kosongCount = $eligible->whereNull('wfh_group')->count();
 
         $tabs = [
-            'semua' => ['label' => "Semua ({$eligible->count()})", 'active' => 'bg-gray-800 text-white border-gray-800 dark:bg-gray-100 dark:text-gray-900'],
-            'wfh' => ['label' => "WFH ({$wfhCount})", 'active' => 'bg-emerald-600 text-white border-emerald-600'],
-            'wfo' => ['label' => "WFO ({$wfoCount})", 'active' => 'bg-sky-600 text-white border-sky-600'],
-            'A' => ['label' => "Grup A ({$grupACount})", 'active' => 'bg-indigo-600 text-white border-indigo-600'],
-            'B' => ['label' => "Grup B ({$grupBCount})", 'active' => 'bg-amber-500 text-white border-amber-500'],
-            'kosong' => ['label' => "Belum Diatur ({$kosongCount})", 'active' => 'bg-rose-600 text-white border-rose-600'],
+            'semua' => ['label' => "Semua ({$eligible->count()})", 'bg' => '#1f2937'],
+            'wfh' => ['label' => "WFH ({$wfhCount})", 'bg' => '#059669'],
+            'wfo' => ['label' => "WFO ({$wfoCount})", 'bg' => '#0284c7'],
+            'A' => ['label' => "Grup A ({$grupACount})", 'bg' => '#4f46e5'],
+            'B' => ['label' => "Grup B ({$grupBCount})", 'bg' => '#d97706'],
+            'kosong' => ['label' => "Belum Diatur ({$kosongCount})", 'bg' => '#e11d48'],
         ];
     @endphp
     <div class="space-y-4">
@@ -26,13 +26,16 @@
 
         <div class="flex flex-wrap items-center gap-2">
             @foreach ($tabs as $key => $tab)
+                @php $isActive = $activeTab === $key; @endphp
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
+                    @if ($isActive)
+                        style="background-color: {{ $tab['bg'] }}; border-color: {{ $tab['bg'] }}; color: #ffffff;"
+                    @endif
                     @class([
                         'px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer border shadow-xs',
-                        $tab['active'] => $activeTab === $key,
-                        'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800' => $activeTab !== $key,
+                        'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800' => ! $isActive,
                     ])
                 >
                     {{ $tab['label'] }}
