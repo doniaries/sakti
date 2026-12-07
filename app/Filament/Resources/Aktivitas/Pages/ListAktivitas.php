@@ -30,6 +30,19 @@ class ListAktivitas extends ListRecords
         ];
     }
 
+    public function getTabs(): array
+    {
+        return [
+            'semua' => Tab::make('Semua'),
+            'umum' => Tab::make('Umum')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('user_id')->whereNull('jabatan_id')),
+            'sub_kegiatan' => Tab::make('Sub Kegiatan')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', '!=', 'Tugas Tambahan'))),
+            'tim_kreatif' => Tab::make('Tim Kreatif')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('rencanaAksi', fn (Builder $ra) => $ra->where('sasaran_sub_kegiatan', 'Tugas Tambahan'))),
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         /** @var User|null $currentUser */
