@@ -76,6 +76,7 @@
                 </tr>
             </thead>
             <tbody>
+                @php $nomorUrut = 0; @endphp
                 @foreach ($grouped as $bidangNama => $users)
                     <tr class="bidang-row">
                         <td></td>
@@ -96,7 +97,7 @@
                             $isWfh = ! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup;
                         @endphp
                         <tr>
-                            <td class="center">{{ $idx + 1 }}</td>
+                            <td class="center">{{ ++$nomorUrut }}</td>
                             <td>{{ $u->name }}</td>
                             <td class="center">{{ $u->jabatan?->nama ?: '-' }}</td>
                             <td class="center">{{ $isWfh ? '' : '√' }}</td>
