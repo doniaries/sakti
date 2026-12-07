@@ -98,6 +98,46 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta');
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushNotificationService::deleteOldPresensiReminders())->dailyAt('00:15')->timezone('Asia/Jakarta');
 
+\Illuminate\Support\Facades\Artisan::command('wfh:pengingat', function () {
+    $now = now('Asia/Jakarta');
+    $today = $now->toDateString();
+
+    if (! $now->isFriday() || \App\Models\HariLibur::whereDate('tanggal', $today)->exists()) {
+        $this->info('Bukan hari Jumat kerja, pengingat WFH dilewati.');
+        return;
+    }
+
+    if (! \Illuminate\Support\Facades\Cache::add("wfh_pengingat_{$today}", true, $now->copy()->endOfDay())) {
+        $this->info('Pengingat WFH hari ini sudah dikirim.');
+        return;
+    }
+
+    $targets = \App\Models\User::query()
+        ->bukanSuperAdmin()
+        ->where('aktif', true)
+        ->with(['jabatan:id,nama', 'roles:id,name'])
+        ->get()
+        ->filter(fn (\App\Models\User $u): bool => $u->isWfhHariIni($now))
+        ->values();
+
+    if ($targets->isEmpty()) {
+        $this->info('Tidak ada pegawai WFH hari ini.');
+        return;
+    }
+
+    \App\Services\PushNotificationService::sendToUsers(
+        $targets,
+        'Jadwal WFH Hari Ini',
+        'Hari ini Anda dijadwalkan WFH (Work From Home). Anda dapat melakukan presensi dari mana saja.',
+        ['url' => route('mobile.absensi')],
+        'info'
+    );
+
+    $this->info("Pengingat WFH dikirim ke {$targets->count()} pegawai.");
+})->purpose('Kirim notifikasi mobile ke pegawai yang dijadwalkan WFH hari ini');
+
+\Illuminate\Support\Facades\Schedule::command('wfh:pengingat')->fridays()->at('06:45')->timezone('Asia/Jakarta');
+
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
     $now = now('Asia/Jakarta');
     $windowEnd = $now->copy()->addMinutes(30);
