@@ -116,12 +116,26 @@ Route::prefix('mobile')->group(function () {
             $user = \Illuminate\Support\Facades\Auth::user();
             abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
 
-            $eligible = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais();
+            $allAsn = \App\Models\User::query()
+                ->bukanSuperAdmin()
+                ->where('aktif', true)
+                ->with(['jabatan:id,nama', 'bidang:id,nama', 'roles:id,name'])
+                ->orderBy('bidang_id')
+                ->orderBy('name')
+                ->get()
+                ->reject(function (\App\Models\User $u): bool {
+                    $statusVal = $u->status_kepegawaian instanceof \BackedEnum
+                        ? (string) $u->status_kepegawaian->value
+                        : (string) ($u->status_kepegawaian ?? '');
+
+                    return $u->hasRole('pegawai_kontrak')
+                        || $statusVal === \App\Enums\StatusKepegawaian::KONTRAK->value;
+                })
+                ->values();
 
             return view('cetak.jadwal-wfh', [
                 'instansi' => \App\Models\Instansi::first(),
-                'grupA' => $eligible->where('wfh_group', 'A')->values(),
-                'grupB' => $eligible->where('wfh_group', 'B')->values(),
+                'allAsn' => $allAsn,
             ]);
         })->name('cetak.jadwal-wfh');
         Route::get('/surat-tugas', \App\Livewire\Mobile\SuratTugas\Index::class)->name('mobile.surat-tugas.index');

@@ -3,38 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jadwal WFH Jumat Pegawai</title>
+    <title>Jadwal ASN WFO dan WFH</title>
     <style>
-        body { font-family: 'Times New Roman', Times, serif; color: #111827; margin: 0; padding: 24px; background: #f3f4f6; }
-        .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 32px 40px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 24px; background: #f3f4f6; }
+        .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 28px 36px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
         .toolbar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
-        .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-family: sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-primary { background: #0284c7; color: #fff; border-color: #0284c7; }
-        .kop { display: flex; align-items: center; gap: 16px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 18px; }
-        .kop img { width: 68px; height: 68px; object-fit: contain; }
-        .kop-text { flex: 1; text-align: center; line-height: 1.25; }
-        .kop-pemkab { font-size: 14px; font-weight: 700; text-transform: uppercase; }
-        .kop-dinas { font-size: 17px; font-weight: 700; text-transform: uppercase; }
-        .kop-alamat { font-size: 11px; margin-top: 2px; }
-        .judul { text-align: center; margin-bottom: 18px; }
-        .judul h2 { font-size: 15px; margin: 0; text-transform: uppercase; text-decoration: underline; }
-        .judul p { font-size: 12px; margin: 4px 0 0; color: #374151; }
-        .group-title { font-size: 13px; font-weight: 700; margin: 16px 0 6px; text-transform: uppercase; }
-        table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 14px; table-layout: fixed; }
-        th, td { border: 1px solid #1f2937; padding: 5px 7px; text-align: left; vertical-align: middle; word-wrap: break-word; }
-        th { background: #f3f4f6; font-weight: 700; text-align: center; }
+        .judul { text-align: center; margin-bottom: 14px; line-height: 1.35; }
+        .judul h2 { font-size: 13px; margin: 0; font-weight: 700; text-transform: uppercase; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+        th, td { border: 1px solid #1f2937; padding: 4px 6px; vertical-align: middle; word-wrap: break-word; }
+        th { background: #ffffff; font-weight: 700; text-align: center; text-transform: uppercase; padding: 6px 4px; }
         col.col-no { width: 32px; }
-        col.col-nama { width: 25%; }
-        col.col-nip { width: 22%; }
-        col.col-jabatan { width: 25%; }
-        col.col-bidang { width: 17%; }
-        col.col-status { width: 52px; }
-        td.no, td.status { text-align: center; font-weight: 700; }
-        td.nip { white-space: nowrap; font-size: 11px; }
+        col.col-nama { width: 33%; }
+        col.col-jabatan { width: 33%; }
+        col.col-wfo { width: 46px; }
+        col.col-wfh { width: 46px; }
+        col.col-ket { width: 70px; }
+        td.center { text-align: center; }
+        tr.bidang-row td { background: #d1d5db; font-weight: 700; text-transform: uppercase; padding: 5px 6px; }
         @media print {
             body { background: #fff; padding: 0; }
             .toolbar { display: none; }
-            .sheet { box-shadow: none; padding: 12px 16px; max-width: none; }
+            .sheet { box-shadow: none; padding: 10px 14px; max-width: none; }
         }
     </style>
 </head>
@@ -44,56 +36,68 @@
         <button type="button" class="btn btn-primary" onclick="window.print()">Cetak</button>
     </div>
 
+    @php
+        $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
+        $tanggalJumat = $info['tanggal_label'];
+        $activeGroup = $info['wfh_group'];
+
+        $grouped = $allAsn->groupBy(function ($u) {
+            if ($u->bidang?->nama) {
+                return strtoupper($u->bidang->nama);
+            }
+            if ($u->atasan_id !== null) {
+                return 'BADAN PENGELOLA GEOPARK';
+            }
+
+            return 'PIMPINAN / SEKRETARIAT';
+        });
+    @endphp
+
     <div class="sheet">
-        <div class="kop">
-            <img src="{{ asset('images/logo-kabupaten.png') }}" alt="Logo Kabupaten">
-            <div class="kop-text">
-                <div class="kop-pemkab">PEMERINTAH KABUPATEN SIJUNJUNG</div>
-                <div class="kop-dinas">{{ $instansi?->nama_dinas ?? 'DINAS PARIWISATA PEMUDA DAN OLAHRAGA' }}</div>
-                <div class="kop-alamat">
-                    {{ $instansi?->alamat ?? '' }}
-                </div>
-            </div>
-        </div>
-
-        @php
-            $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
-            $activeGroup = $info['wfh_group'];
-            $mingguKe = $info['minggu_ke'];
-            $tanggalJumat = $info['tanggal_label'];
-            $pesertaWfh = ($activeGroup === 'A' ? $grupA : $grupB)->sortBy('name')->values();
-        @endphp
-
         <div class="judul">
-            <h2>Daftar Pegawai WFH &mdash; Jumat, {{ $tanggalJumat }}</h2>
-            <p>Jumat Minggu ke-{{ $mingguKe }} (Grup {{ $activeGroup }})</p>
+            <h2>JADWAL ASN YANG MELAKSANAKAN WFO DAN WFH</h2>
+            <h2>{{ strtoupper($instansi?->nama_dinas ?? 'DINAS PARIWISATA PEMUDA DAN OLAHRAGA') }} KABUPATEN SIJUNJUNG</h2>
+            <h2>TANGGAL {{ strtoupper($tanggalJumat) }}</h2>
         </div>
 
         <table>
             <colgroup>
-                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang">
+                <col class="col-no"><col class="col-nama"><col class="col-jabatan"><col class="col-wfo"><col class="col-wfh"><col class="col-ket">
             </colgroup>
             <thead>
                 <tr>
-                    <th>No</th>
-                    <th>Nama Pegawai</th>
-                    <th>NIP</th>
-                    <th>Jabatan</th>
-                    <th>Bidang</th>
+                    <th>NO</th>
+                    <th>NAMA</th>
+                    <th>JABATAN</th>
+                    <th>WFO</th>
+                    <th>WFH</th>
+                    <th>KET</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($pesertaWfh as $i => $u)
-                    <tr>
-                        <td class="no">{{ $i + 1 }}</td>
-                        <td>{{ $u->name }}</td>
-                        <td class="nip">{{ $u->nip ?: '-' }}</td>
-                        <td>{{ $u->jabatan?->nama ?: '-' }}</td>
-                        <td>{{ $u->bidang?->nama ?: '-' }}</td>
+                @foreach ($grouped as $bidangNama => $users)
+                    <tr class="bidang-row">
+                        <td></td>
+                        <td>{{ $bidangNama }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
                     </tr>
-                @empty
-                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai WFH pada jadwal ini.</td></tr>
-                @endforelse
+                    @foreach ($users->values() as $idx => $u)
+                        @php
+                            $isWfh = ! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup;
+                        @endphp
+                        <tr>
+                            <td class="center">{{ $idx + 1 }}</td>
+                            <td>{{ $u->name }}</td>
+                            <td class="center">{{ $u->jabatan?->nama ?: '-' }}</td>
+                            <td class="center">{{ $isWfh ? '' : '√' }}</td>
+                            <td class="center">{{ $isWfh ? '√' : '' }}</td>
+                            <td></td>
+                        </tr>
+                    @endforeach
+                @endforeach
             </tbody>
         </table>
     </div>
