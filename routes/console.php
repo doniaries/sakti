@@ -138,6 +138,25 @@ Artisan::command('inspire', function () {
 
 \Illuminate\Support\Facades\Schedule::command('wfh:pengingat')->fridays()->at('06:45')->timezone('Asia/Jakarta');
 
+\Illuminate\Support\Facades\Schedule::call(function () {
+    $now = now('Asia/Jakarta');
+    if (! $now->isThursday()) {
+        return;
+    }
+
+    $besok = $now->copy()->addDay()->toDateString();
+    $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
+
+    if ($info['tanggal_date'] !== $besok || \App\Models\HariLibur::whereDate('tanggal', $besok)->exists()) {
+        return;
+    }
+
+    $sudahAda = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $besok)->exists();
+    if (! $sudahAda) {
+        \App\Filament\Pages\JadwalWfhPage::submitForApproval();
+    }
+})->thursdays()->at('15:00')->timezone('Asia/Jakarta');
+
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
     $now = now('Asia/Jakarta');
     $windowEnd = $now->copy()->addMinutes(30);
