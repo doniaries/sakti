@@ -129,7 +129,9 @@ Route::prefix('mobile')->group(function () {
                         : (string) ($u->status_kepegawaian ?? '');
 
                     return $u->hasRole('pegawai_kontrak')
-                        || $statusVal === \App\Enums\StatusKepegawaian::KONTRAK->value;
+                        || $statusVal === \App\Enums\StatusKepegawaian::KONTRAK->value
+                        || ($u->bidang_id === null && $u->atasan_id !== null)
+                        || str_contains(strtolower((string) ($u->jabatan?->nama ?? '')), 'geopark');
                 })
                 ->values();
 
