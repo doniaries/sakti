@@ -12,8 +12,8 @@
         }"
         @click.self="$wire.set('showImpersonateModal', false)"
         @keydown.escape.window="$wire.set('showImpersonateModal', false)"
-        class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-24 sm:pb-4">
-        <div class="android-modal-anim w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-3">
+        class="fixed inset-0 z-[9999] bg-slate-900/50 flex items-center justify-center p-4 pb-24 sm:pb-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-lg space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-extrabold text-slate-800">Pindah Akun Pegawai</h3>
                 <button type="button" wire:click="$set('showImpersonateModal', false)"
@@ -21,13 +21,13 @@
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
-            <input type="text" x-model="q" autofocus
+            <input type="text" x-model="q"
                 placeholder="Cari nama atau NIP..."
                 class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-amber-400 focus:outline-none">
             <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
                 <template x-for="cand in filtered" :key="cand.id">
                     <button type="button" @click="$wire.impersonateUser(cand.id)"
-                        class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl transition flex items-center justify-between gap-2 cursor-pointer">
+                        class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl flex items-center justify-between gap-2 cursor-pointer">
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug" x-text="cand.name"></div>
                             <div class="text-xs font-mono text-slate-400 mt-0.5" x-text="cand.nip"></div>
