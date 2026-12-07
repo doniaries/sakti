@@ -190,7 +190,7 @@ class AdminPanelProvider extends PanelProvider
                         'Super Admin' => 'superadmin@gmail.com',
                         'PA / Kadis (Afrineldi)' => 'afrineldi72@gmail.com',
                         'PPK (Julhardianto)' => 'jhohardman@gmail.com',
-                        'Kabid/PPTK Pemasaran (Doni Aries)' => 'doniaries@gmail.com',
+                        'Kabid/PPTK Pariwisata (Doni Aries)' => 'doniaries@gmail.com',
                         'PPTK Sekretariat (Desmawati)' => 'nidessijunjung@gmail.com',
                         'Admin Dinas (Zulfitri)' => 'zulfitri.pit77@gmail.com',
                         'Bendahara (Wiwirna)' => 'wiwirna@gmail.com',
