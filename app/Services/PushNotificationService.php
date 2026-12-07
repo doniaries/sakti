@@ -84,12 +84,12 @@ class PushNotificationService
     }
 
     /**
-     * Hapus notifikasi pengingat absen masuk/pulang yang sudah lebih dari batas jam (default 24 jam).
+     * Hapus notifikasi pengingat absen masuk/pulang dari hari-hari sebelumnya (< 00:00 WIB hari ini).
      */
-    public static function deleteOldPresensiReminders(int $hours = 24): int
+    public static function deleteOldPresensiReminders(): int
     {
         return \Illuminate\Notifications\DatabaseNotification::query()
-            ->where('created_at', '<=', now()->subHours($hours))
+            ->where('created_at', '<', now('Asia/Jakarta')->startOfDay()->utc())
             ->where(function ($q) {
                 $q->where('data', 'like', '%Pengingat Absen Masuk%')
                     ->orWhere('data', 'like', '%Pengingat Absen Pulang%');
