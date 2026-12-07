@@ -119,8 +119,23 @@ class JadwalWfhPage extends Page implements HasTable
     public static function splitEvenly(): int
     {
         $pegawais = self::getEligiblePegawais();
-        foreach ($pegawais as $index => $user) {
-            $user->update(['wfh_group' => $index % 2 === 0 ? 'A' : 'B']);
+        $totalA = 0;
+        $totalB = 0;
+
+        foreach ($pegawais->groupBy('bidang_id') as $groupUsers) {
+            $startWithA = $totalA <= $totalB;
+
+            foreach ($groupUsers->values() as $idx => $user) {
+                $isA = $startWithA ? ($idx % 2 === 0) : ($idx % 2 !== 0);
+                $group = $isA ? 'A' : 'B';
+                $user->update(['wfh_group' => $group]);
+
+                if ($group === 'A') {
+                    $totalA++;
+                } else {
+                    $totalB++;
+                }
+            }
         }
 
         return $pegawais->count();
