@@ -319,7 +319,7 @@
             <!-- Row 2: Jam Live & Status Masuk/Pulang -->
             <div class="mt-3 md:mt-1 flex items-center justify-between gap-3 relative z-10">
                 <div
-                    class="min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:-top-4 md:text-center bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-2 shadow-lg shadow-sky-950/15">
+                    class="min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:-top-4 md:text-center bg-slate-950/25 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-2 shadow-lg shadow-sky-950/15">
                     @php
                         $statusKerjaLabel = strtoupper(
                             (string) ($user->status_kerja instanceof \BackedEnum
@@ -329,7 +329,7 @@
                     @endphp
                     <div
                         class="text-[12px] text-sky-100/90 font-semibold tracking-wide flex items-center gap-1.5 md:justify-center">
-                        <span>{{ now()->translatedFormat('l, d M Y') }}</span>
+                        <span class="text-amber-200">{{ now()->translatedFormat('l, d M Y') }}</span>
                         <span
                             class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold {{ $statusKerjaLabel === 'WFH' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/30' : 'bg-sky-400/25 text-white border border-white/25' }}">{{ $statusKerjaLabel }}</span>
                     </div>
