@@ -55,7 +55,7 @@ class TugasTambahanPage extends Page implements HasTable
 
         $records = [];
         foreach (self::definitions() as $taskKey => $def) {
-            $assigned = $pegawais->filter(fn (User $u): bool => self::userHasTaskStatic($u, $def))->values();
+            $assigned = $pegawais->filter(fn(User $u): bool => self::userHasTaskStatic($u, $def))->values();
             $records[$taskKey] = [
                 'key' => $taskKey,
                 'label' => $def['label'],
@@ -82,7 +82,7 @@ class TugasTambahanPage extends Page implements HasTable
             ->where('aktif', true)
             ->with('roles:id,name')
             ->get(['id', 'anggaran_role', 'is_pengelola_aset'])
-            ->filter(fn (User $u): bool => self::userHasTaskStatic($u, $def))
+            ->filter(fn(User $u): bool => self::userHasTaskStatic($u, $def))
             ->pluck('id')
             ->all();
     }
@@ -236,13 +236,13 @@ class TugasTambahanPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => $this->getTaskRecords())
+            ->records(fn(): array => $this->getTaskRecords())
             ->paginated(false)
             ->columns([
                 TextColumn::make('label')
                     ->label('Tugas Tambahan')
                     ->weight('semibold')
-                    ->description(fn (array $record): string => $record['desc']),
+                    ->description(fn(array $record): string => $record['desc']),
                 TextColumn::make('users')
                     ->label('Petugas Saat Ini')
                     ->badge()
@@ -252,11 +252,11 @@ class TugasTambahanPage extends Page implements HasTable
             ])
             ->recordActions([
                 Action::make('atur_petugas')
-                    ->label('Atur Petugas')
+                    ->label('Atur Pegawai')
                     ->icon('heroicon-m-user-plus')
                     ->color('primary')
-                    ->modalHeading(fn (array $record): string => 'Atur Petugas: ' . $record['label'])
-                    ->modalDescription(fn (array $record): string => $record['key'] === 'operator_keuangan_bidang'
+                    ->modalHeading(fn(array $record): string => 'Atur Pegawai: ' . $record['label'])
+                    ->modalDescription(fn(array $record): string => $record['key'] === 'operator_keuangan_bidang'
                         ? 'Pilih pegawai yang bertugas. Pastikan Atasan Langsung (atasan_id) pegawai tersebut mengarah ke JF yang diurusnya.'
                         : 'Pilih satu atau beberapa pegawai yang memegang tugas tambahan ini.')
                     ->fillForm(function (array $record): array {
@@ -269,7 +269,7 @@ class TugasTambahanPage extends Page implements HasTable
                             ->label('Pegawai Pemegang Tugas')
                             ->multiple()
                             ->searchable()
-                            ->options(fn (): array => User::query()
+                            ->options(fn(): array => User::query()
                                 ->bukanSuperAdmin()
                                 ->where('aktif', true)
                                 ->orderBy('id')
@@ -309,7 +309,7 @@ class TugasTambahanPage extends Page implements HasTable
 
         $records = [];
         foreach (self::definitions() as $taskKey => $def) {
-            $assigned = $pegawais->filter(fn (User $u): bool => $this->userHasTask($u, $def))->values();
+            $assigned = $pegawais->filter(fn(User $u): bool => $this->userHasTask($u, $def))->values();
             $records[$taskKey] = [
                 'key' => $taskKey,
                 'label' => $def['label'],
@@ -350,7 +350,7 @@ class TugasTambahanPage extends Page implements HasTable
             ->where('aktif', true)
             ->with('roles:id,name')
             ->get(['id', 'anggaran_role', 'is_pengelola_aset'])
-            ->filter(fn (User $u): bool => $this->userHasTask($u, $def))
+            ->filter(fn(User $u): bool => $this->userHasTask($u, $def))
             ->pluck('id')
             ->all();
     }
