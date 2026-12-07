@@ -195,7 +195,7 @@ class JadwalWfhPage extends Page implements HasTable
 
         return $table
             ->query(fn (): Builder => User::query()
-                ->whereIntegerInRaw('id', $eligibleIds ?: [0])
+                ->whereKey($eligibleIds ?: [0])
                 ->with(['jabatan:id,nama', 'bidang:id,nama'])
                 ->when($this->activeTab === 'wfh', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfh_group']))
                 ->when($this->activeTab === 'wfo', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfo_group']))
