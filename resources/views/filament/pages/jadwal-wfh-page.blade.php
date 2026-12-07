@@ -9,12 +9,12 @@
         $kosongCount = $eligible->whereNull('wfh_group')->count();
 
         $tabs = [
-            'semua' => "Semua ({$eligible->count()})",
-            'wfh' => "WFH ({$wfhCount})",
-            'wfo' => "WFO ({$wfoCount})",
-            'A' => "Grup A ({$grupACount})",
-            'B' => "Grup B ({$grupBCount})",
-            'kosong' => "Belum Diatur ({$kosongCount})",
+            'semua' => ['label' => "Semua ({$eligible->count()})", 'active' => 'bg-gray-800 text-white border-gray-800 dark:bg-gray-100 dark:text-gray-900'],
+            'wfh' => ['label' => "WFH ({$wfhCount})", 'active' => 'bg-emerald-600 text-white border-emerald-600'],
+            'wfo' => ['label' => "WFO ({$wfoCount})", 'active' => 'bg-sky-600 text-white border-sky-600'],
+            'A' => ['label' => "Grup A ({$grupACount})", 'active' => 'bg-indigo-600 text-white border-indigo-600'],
+            'B' => ['label' => "Grup B ({$grupBCount})", 'active' => 'bg-amber-500 text-white border-amber-500'],
+            'kosong' => ['label' => "Belum Diatur ({$kosongCount})", 'active' => 'bg-rose-600 text-white border-rose-600'],
         ];
     @endphp
     <div class="space-y-4">
@@ -25,17 +25,17 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @foreach ($tabs as $key => $label)
+            @foreach ($tabs as $key => $tab)
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
                     @class([
-                        'px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer border',
-                        'bg-primary-600 text-white border-primary-600 shadow-xs' => $activeTab === $key,
+                        'px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer border shadow-xs',
+                        $tab['active'] => $activeTab === $key,
                         'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800' => $activeTab !== $key,
                     ])
                 >
-                    {{ $label }}
+                    {{ $tab['label'] }}
                 </button>
             @endforeach
         </div>

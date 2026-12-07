@@ -47,6 +47,7 @@ class JadwalWfhPage extends Page implements HasTable
     public function setTab(string $tab): void
     {
         $this->activeTab = $tab;
+        $this->flushCachedTableRecords();
         $this->resetTable();
     }
 
@@ -175,15 +176,14 @@ class JadwalWfhPage extends Page implements HasTable
         $info = self::getActiveFridayInfo();
 
         return $table
-            ->query(
-                User::query()
-                    ->whereIn('id', $eligibleIds ?: [0])
-                    ->with(['jabatan:id,nama', 'bidang:id,nama'])
-                    ->when($this->activeTab === 'wfh', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfh_group']))
-                    ->when($this->activeTab === 'wfo', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfo_group']))
-                    ->when($this->activeTab === 'A', fn (Builder $q): Builder => $q->where('wfh_group', 'A'))
-                    ->when($this->activeTab === 'B', fn (Builder $q): Builder => $q->where('wfh_group', 'B'))
-                    ->when($this->activeTab === 'kosong', fn (Builder $q): Builder => $q->whereNull('wfh_group'))
+            ->query(fn (): Builder => User::query()
+                ->whereIn('id', $eligibleIds ?: [0])
+                ->with(['jabatan:id,nama', 'bidang:id,nama'])
+                ->when($this->activeTab === 'wfh', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfh_group']))
+                ->when($this->activeTab === 'wfo', fn (Builder $q): Builder => $q->where('wfh_group', $info['wfo_group']))
+                ->when($this->activeTab === 'A', fn (Builder $q): Builder => $q->where('wfh_group', 'A'))
+                ->when($this->activeTab === 'B', fn (Builder $q): Builder => $q->where('wfh_group', 'B'))
+                ->when($this->activeTab === 'kosong', fn (Builder $q): Builder => $q->whereNull('wfh_group'))
             )
             ->defaultSort('name')
             ->columns([
