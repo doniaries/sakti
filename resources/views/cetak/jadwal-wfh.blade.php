@@ -20,10 +20,17 @@
         .judul h2 { font-size: 15px; margin: 0; text-transform: uppercase; text-decoration: underline; }
         .judul p { font-size: 12px; margin: 4px 0 0; color: #374151; }
         .group-title { font-size: 13px; font-weight: 700; margin: 16px 0 6px; text-transform: uppercase; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
-        th, td { border: 1px solid #1f2937; padding: 6px 8px; text-align: left; }
+        table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 14px; table-layout: fixed; }
+        th, td { border: 1px solid #1f2937; padding: 5px 7px; text-align: left; vertical-align: middle; word-wrap: break-word; }
         th { background: #f3f4f6; font-weight: 700; text-align: center; }
-        td.no { width: 32px; text-align: center; }
+        col.col-no { width: 32px; }
+        col.col-nama { width: 25%; }
+        col.col-nip { width: 22%; }
+        col.col-jabatan { width: 25%; }
+        col.col-bidang { width: 17%; }
+        col.col-status { width: 52px; }
+        td.no, td.status { text-align: center; font-weight: 700; }
+        td.nip { white-space: nowrap; font-size: 11px; }
         @media print {
             body { background: #fff; padding: 0; }
             .toolbar { display: none; }
@@ -61,10 +68,14 @@
                 : $startOfMonth->copy()->next(\Carbon\Carbon::FRIDAY);
             $jumatMinggu2 = $firstFriday->copy()->addWeek()->translatedFormat('d F Y');
             $jumatMinggu3 = $firstFriday->copy()->addWeeks(2)->translatedFormat('d F Y');
+            $semuaPeserta = $grupA->concat($grupB)->sortBy('name')->values();
         @endphp
 
-        <div class="group-title">Grup A — WFH Jumat Minggu ke-2 (Jumat, {{ $jumatMinggu2 }})</div>
+        <div class="group-title">Jumat Minggu ke-2 (Jumat, {{ $jumatMinggu2 }}) — WFH: Grup A | WFO: Grup B</div>
         <table>
+            <colgroup>
+                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang"><col class="col-status">
+            </colgroup>
             <thead>
                 <tr>
                     <th>No</th>
@@ -72,25 +83,30 @@
                     <th>NIP</th>
                     <th>Jabatan</th>
                     <th>Bidang</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($grupA as $i => $u)
+                @forelse ($semuaPeserta as $i => $u)
                     <tr>
                         <td class="no">{{ $i + 1 }}</td>
                         <td>{{ $u->name }}</td>
-                        <td>{{ $u->nip ?: '-' }}</td>
+                        <td class="nip">{{ $u->nip ?: '-' }}</td>
                         <td>{{ $u->jabatan?->nama ?: '-' }}</td>
                         <td>{{ $u->bidang?->nama ?: '-' }}</td>
+                        <td class="status">{{ strtoupper((string) $u->wfh_group) === 'A' ? 'WFH' : 'WFO' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai di Grup A.</td></tr>
+                    <tr><td colspan="6" style="text-align:center;">Belum ada pegawai yang diatur.</td></tr>
                 @endforelse
             </tbody>
         </table>
 
-        <div class="group-title">Grup B — WFH Jumat Minggu ke-3 (Jumat, {{ $jumatMinggu3 }})</div>
+        <div class="group-title">Jumat Minggu ke-3 (Jumat, {{ $jumatMinggu3 }}) — WFH: Grup B | WFO: Grup A</div>
         <table>
+            <colgroup>
+                <col class="col-no"><col class="col-nama"><col class="col-nip"><col class="col-jabatan"><col class="col-bidang"><col class="col-status">
+            </colgroup>
             <thead>
                 <tr>
                     <th>No</th>
@@ -98,19 +114,21 @@
                     <th>NIP</th>
                     <th>Jabatan</th>
                     <th>Bidang</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($grupB as $i => $u)
+                @forelse ($semuaPeserta as $i => $u)
                     <tr>
                         <td class="no">{{ $i + 1 }}</td>
                         <td>{{ $u->name }}</td>
-                        <td>{{ $u->nip ?: '-' }}</td>
+                        <td class="nip">{{ $u->nip ?: '-' }}</td>
                         <td>{{ $u->jabatan?->nama ?: '-' }}</td>
                         <td>{{ $u->bidang?->nama ?: '-' }}</td>
+                        <td class="status">{{ strtoupper((string) $u->wfh_group) === 'B' ? 'WFH' : 'WFO' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" style="text-align:center;">Belum ada pegawai di Grup B.</td></tr>
+                    <tr><td colspan="6" style="text-align:center;">Belum ada pegawai yang diatur.</td></tr>
                 @endforelse
             </tbody>
         </table>
