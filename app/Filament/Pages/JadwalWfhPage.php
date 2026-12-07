@@ -131,6 +131,11 @@ class JadwalWfhPage extends Page implements HasTable
     public static function submitForApproval(?int $userId = null): \App\Models\JadwalWfhApproval
     {
         $info = self::getActiveFridayInfo();
+        $existing = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->first();
+        if ($existing && in_array($existing->status, ['menunggu', 'disetujui'], true)) {
+            return $existing;
+        }
+
         $approval = \App\Models\JadwalWfhApproval::updateOrCreate(
             ['tanggal_jumat' => $info['tanggal_date']],
             [

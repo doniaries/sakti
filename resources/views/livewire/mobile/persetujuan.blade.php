@@ -48,12 +48,12 @@
                         </a>
                     </div>
                     <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" wire:click="rejectJadwalWfh({{ $wfhApp->id }})" wire:confirm="Tolak pengajuan Jadwal WFH ini?"
-                            class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
+                        <button type="button" wire:click="rejectJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Tolak pengajuan Jadwal WFH ini?"
+                            class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50">
                             Tolak
                         </button>
-                        <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                        <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
+                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50">
                             Setujui &amp; Kirim Notif
                         </button>
                     </div>
