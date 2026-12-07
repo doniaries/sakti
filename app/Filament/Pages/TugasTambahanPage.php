@@ -42,6 +42,141 @@ class TugasTambahanPage extends Page implements HasTable
     }
 
     /**
+     * @return array<string, array{key: string, label: string, desc: string, users: array<int, string>}>
+     */
+    public static function getTaskRecordsData(): array
+    {
+        $pegawais = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->with('roles:id,name')
+            ->orderBy('id')
+            ->get(['id', 'name', 'anggaran_role', 'is_pengelola_aset']);
+
+        $records = [];
+        foreach (self::definitions() as $taskKey => $def) {
+            $assigned = $pegawais->filter(fn (User $u): bool => self::userHasTaskStatic($u, $def))->values();
+            $records[$taskKey] = [
+                'key' => $taskKey,
+                'label' => $def['label'],
+                'desc' => $def['desc'],
+                'users' => $assigned->pluck('name')->all(),
+            ];
+        }
+
+        return $records;
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public static function getAssignedUserIdsForKey(string $taskKey): array
+    {
+        $def = self::definitions()[$taskKey] ?? null;
+        if (! $def) {
+            return [];
+        }
+
+        return User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->with('roles:id,name')
+            ->get(['id', 'anggaran_role', 'is_pengelola_aset'])
+            ->filter(fn (User $u): bool => self::userHasTaskStatic($u, $def))
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * @param  array<int, int>  $selectedIds
+     */
+    public static function syncTaskUsersForKey(string $taskKey, array $selectedIds): ?array
+    {
+        $def = self::definitions()[$taskKey] ?? null;
+        if (! $def) {
+            return null;
+        }
+
+        $selectedIds = array_values(array_unique(array_map('intval', $selectedIds)));
+
+        if ($def['type'] === 'anggaran') {
+            $roleEnum = AnggaranRole::tryFrom($def['key']);
+            $spatieRole = strtolower($def['key']);
+            Role::firstOrCreate(['name' => $spatieRole, 'guard_name' => 'web']);
+
+            User::query()
+                ->where('anggaran_role', $def['key'])
+                ->whereKeyNot($selectedIds ?: [0])
+                ->each(function (User $u) use ($spatieRole): void {
+                    $u->update(['anggaran_role' => null]);
+                    $u->removeRole($spatieRole);
+                });
+
+            if ($selectedIds !== []) {
+                User::query()->whereKey($selectedIds)->each(function (User $u) use ($roleEnum, $spatieRole): void {
+                    $u->update(['anggaran_role' => $roleEnum?->value]);
+                    if (! $u->hasRole($spatieRole)) {
+                        $u->assignRole($spatieRole);
+                    }
+                });
+            }
+
+            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+            return $def;
+        }
+
+        $roleName = $def['key'];
+        Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+
+        $currentIds = self::getAssignedUserIdsForKey($taskKey);
+        $toRemove = array_diff($currentIds, $selectedIds);
+        $toAdd = array_diff($selectedIds, $currentIds);
+
+        if ($toRemove !== []) {
+            User::query()->whereKey($toRemove)->each(function (User $u) use ($def, $roleName): void {
+                if ($def['type'] === 'aset') {
+                    $u->update(['is_pengelola_aset' => false]);
+                }
+                $u->removeRole($roleName);
+            });
+        }
+
+        if ($toAdd !== []) {
+            User::query()->whereKey($toAdd)->each(function (User $u) use ($def, $roleName): void {
+                if ($def['type'] === 'aset') {
+                    $u->update(['is_pengelola_aset' => true]);
+                }
+                if (! $u->hasRole($roleName)) {
+                    $u->assignRole($roleName);
+                }
+            });
+        }
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return $def;
+    }
+
+    /**
+     * @param  array{label: string, desc: string, type: string, key: string}  $def
+     */
+    private static function userHasTaskStatic(User $user, array $def): bool
+    {
+        if ($def['type'] === 'anggaran') {
+            $val = $user->anggaran_role instanceof \BackedEnum ? $user->anggaran_role->value : $user->anggaran_role;
+
+            return strtoupper((string) $val) === $def['key'];
+        }
+
+        if ($def['type'] === 'aset') {
+            return (bool) $user->is_pengelola_aset || $user->hasRole('pengelola_aset');
+        }
+
+        return $user->hasRole($def['key']);
+    }
+
+    /**
      * @return array<string, array{label: string, desc: string, type: string, key: string}>
      */
     public static function definitions(): array

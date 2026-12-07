@@ -2,6 +2,13 @@
     <x-mobile.page-header title="Data Pegawai" subtitle="Total {{ $totalAktif }} pegawai aktif">
         @if ($canManage)
             <x-slot:actions>
+                @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
+                    <a href="{{ route('mobile.tugas-tambahan') }}" wire:navigate
+                        class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm active:scale-95 transition cursor-pointer">
+                        <span class="material-symbols-rounded text-[16px]">work</span>
+                        <span>Tugas</span>
+                    </a>
+                @endif
                 <button type="button" wire:click="openCreate"
                     class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm active:scale-95 transition cursor-pointer">
                     <span class="material-symbols-rounded text-[16px]">person_add</span>

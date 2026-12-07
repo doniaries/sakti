@@ -109,6 +109,7 @@ Route::prefix('mobile')->group(function () {
         Route::get('/agenda/buat', \App\Livewire\Mobile\AgendaForm::class)->name('mobile.agenda.create');
         Route::get('/agenda/{agenda}/ubah', \App\Livewire\Mobile\AgendaForm::class)->name('mobile.agenda.edit');
         Route::get('/pegawai', \App\Livewire\Mobile\Pegawai::class)->name('mobile.pegawai');
+        Route::get('/tugas-tambahan', \App\Livewire\Mobile\TugasTambahan::class)->name('mobile.tugas-tambahan');
         Route::get('/surat-tugas', \App\Livewire\Mobile\SuratTugas\Index::class)->name('mobile.surat-tugas.index');
         Route::get('/surat-tugas/buat', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.create');
         Route::get('/surat-tugas/{suratTugas}/edit', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.edit');
