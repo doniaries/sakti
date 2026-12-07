@@ -659,6 +659,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'pa',
             'ppk',
             'pptk',
+            'penerima_hibah',
         ])) {
             return true;
         }

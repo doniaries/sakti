@@ -140,6 +140,38 @@ Route::prefix('mobile')->group(function () {
                 'allAsn' => $allAsn,
             ]);
         })->name('cetak.jadwal-wfh');
+
+        Route::get('/cetak/hibah-dpa/{hibah}', function (\App\Models\Hibah $hibah) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'penerima_hibah']), 403);
+            if ($user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa'])) {
+                abort_unless($hibah->penerimaHibah?->user_id === $user->id, 403);
+            }
+
+            $hibah->load(['penerimaHibah', 'kegiatans.rincians']);
+
+            return view('cetak.hibah-dpa', [
+                'instansi' => \App\Models\Instansi::first(),
+                'hibah' => $hibah,
+            ]);
+        })->name('cetak.hibah-dpa');
+
+        Route::get('/cetak/hibah-lpj/{hibahLpj}', function (\App\Models\HibahLpj $hibahLpj) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'penerima_hibah']), 403);
+            if ($user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa'])) {
+                abort_unless($hibahLpj->hibah?->penerimaHibah?->user_id === $user->id, 403);
+            }
+
+            $hibahLpj->load(['hibah.penerimaHibah', 'details.hibahRincian']);
+
+            return view('cetak.hibah-lpj', [
+                'instansi' => \App\Models\Instansi::first(),
+                'lpj' => $hibahLpj,
+            ]);
+        })->name('cetak.hibah-lpj');
         Route::get('/surat-tugas', \App\Livewire\Mobile\SuratTugas\Index::class)->name('mobile.surat-tugas.index');
         Route::get('/surat-tugas/buat', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.create');
         Route::get('/surat-tugas/{suratTugas}/edit', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.edit');
