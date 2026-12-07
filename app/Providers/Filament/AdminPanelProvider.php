@@ -188,18 +188,17 @@ class AdminPanelProvider extends PanelProvider
                     })
                     ->users([
                         'Super Admin' => 'superadmin@gmail.com',
-                        'Kabid/PPTK Pemasaran (Doni Aries)' => 'doniaries@gmail.com',
-                        'Admin Dinas (Zulfitri)' => 'zulfitri.pit77@gmail.com',
                         'PA / Kadis (Afrineldi)' => 'afrineldi72@gmail.com',
                         'PPK (Julhardianto)' => 'jhohardman@gmail.com',
+                        'Kabid/PPTK Pemasaran (Doni Aries)' => 'doniaries@gmail.com',
                         'PPTK Sekretariat (Desmawati)' => 'nidessijunjung@gmail.com',
-                        'PPTK Destinasi (Wilda Ardes)' => 'Wildaardes@gmail.com',
-                        'PPTK Dispora (Indrawadi)' => 'indrawadiakura1007@gmail.com',
+                        'Admin Dinas (Zulfitri)' => 'zulfitri.pit77@gmail.com',
+                        'Bendahara (Wiwirna)' => 'wiwirna@gmail.com',
+                        'Pengelola Absensi (Septia Jumaidar)' => 'septiajumaidar@gmail.com',
+                        'Pengelola Aset (Imelda Sanggeta)' => 'imeldasanggeta@gmail.com',
                         'JF (Diki Zulfikar)' => 'dikizulfikar15@gmail.com',
-                        'JF (Novrizal)' => 'novrizal@gmail.com',
-                        'Staf (Andra Pebtaliyus)' => 'andrapebtaliyus@gmail.com',
-                        'Staf (Maulana Ibrahim)' => 'maulanaibrahim@gmail.com',
                         'Staf (Roni Rivandra)' => 'princesikabu@gmail.com',
+                        'Penerima Hibah (BP Geopark)' => 'geopark@sijunjung.go.id',
                     ]),
             ]);
     }
