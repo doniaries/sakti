@@ -85,7 +85,13 @@
                         <td></td>
                         <td></td>
                     </tr>
-                    @foreach ($users->values() as $idx => $u)
+                    @php
+                        $sortedUsers = $users->sortBy(fn ($u) => [
+                            (! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup) ? 1 : 0,
+                            $u->name,
+                        ])->values();
+                    @endphp
+                    @foreach ($sortedUsers as $idx => $u)
                         @php
                             $isWfh = ! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup;
                         @endphp
@@ -94,7 +100,7 @@
                             <td>{{ $u->name }}</td>
                             <td class="center">{{ $u->jabatan?->nama ?: '-' }}</td>
                             <td class="center">{{ $isWfh ? '' : '√' }}</td>
-                            <td class="center">{{ $isWfh ? '√' : '' }}</td>
+                            <td class="center" style="font-weight: 900; font-size: 13px;">{{ $isWfh ? '✔' : '' }}</td>
                             <td></td>
                         </tr>
                     @endforeach
