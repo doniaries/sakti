@@ -22,7 +22,7 @@
         col.col-wfh { width: 46px; }
         col.col-ket { width: 70px; }
         td.center { text-align: center; }
-        tr.bidang-row td { background: #d1d5db; font-weight: 700; text-transform: uppercase; padding: 5px 6px; }
+        tr.bidang-row td { background: #d1d5db !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; text-transform: uppercase; padding: 5px 6px; }
         @media print {
             body { background: #fff; padding: 0; }
             .toolbar { display: none; }
