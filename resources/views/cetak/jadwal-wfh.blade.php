@@ -39,16 +39,12 @@
 
     <div class="sheet">
         <div class="kop">
-            @if (!empty($instansi?->logo))
-                <img src="{{ asset('storage/' . $instansi->logo) }}" alt="Logo">
-            @endif
+            <img src="{{ asset('images/logo-kabupaten.png') }}" alt="Logo Kabupaten">
             <div class="kop-text">
-                <div class="kop-pemkab">{{ $instansi?->nama_pemerintah ?? 'PEMERINTAH KABUPATEN' }}</div>
-                <div class="kop-dinas">{{ $instansi?->nama_instansi ?? 'DINAS / INSTANSI' }}</div>
+                <div class="kop-pemkab">PEMERINTAH KABUPATEN SIJUNJUNG</div>
+                <div class="kop-dinas">{{ $instansi?->nama_dinas ?? 'DINAS PARIWISATA PEMUDA DAN OLAHRAGA' }}</div>
                 <div class="kop-alamat">
                     {{ $instansi?->alamat ?? '' }}
-                    @if (!empty($instansi?->telepon)) | Telp: {{ $instansi->telepon }} @endif
-                    @if (!empty($instansi?->email)) | Email: {{ $instansi->email }} @endif
                 </div>
             </div>
         </div>
