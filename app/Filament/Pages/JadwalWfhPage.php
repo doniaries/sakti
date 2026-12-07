@@ -79,7 +79,15 @@ class JadwalWfhPage extends Page implements HasTable
                     return true;
                 }
 
-                if ($u->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang'])) {
+                if ($u->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang', 'pegawai_kontrak'])) {
+                    return true;
+                }
+
+                $statusVal = $u->status_kepegawaian instanceof \BackedEnum
+                    ? (string) $u->status_kepegawaian->value
+                    : (string) ($u->status_kepegawaian ?? '');
+
+                if ($statusVal === \App\Enums\StatusKepegawaian::KONTRAK->value) {
                     return true;
                 }
 
@@ -87,9 +95,7 @@ class JadwalWfhPage extends Page implements HasTable
 
                 return str_contains($jabatanNama, 'kepala dinas')
                     || str_contains($jabatanNama, 'sekretaris')
-                    || str_contains($jabatanNama, 'kepala bidang')
-                    || str_contains($jabatanNama, 'geopark')
-                    || ($u->bidang_id === null && $u->atasan_id !== null);
+                    || str_contains($jabatanNama, 'kepala bidang');
             })
             ->values();
 

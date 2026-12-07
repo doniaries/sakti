@@ -783,12 +783,15 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return true;
         }
 
-        if ($this->isPejabatEselon()) {
+        if ($this->isPejabatEselon() || $this->hasRole('pegawai_kontrak')) {
             return false;
         }
 
-        $jabatanNama = strtolower((string) ($this->jabatan?->nama ?? ''));
-        if (str_contains($jabatanNama, 'geopark') || ($this->bidang_id === null && $this->atasan_id !== null)) {
+        $statusVal = $this->status_kepegawaian instanceof \BackedEnum
+            ? (string) $this->status_kepegawaian->value
+            : (string) ($this->status_kepegawaian ?? '');
+
+        if ($statusVal === \App\Enums\StatusKepegawaian::KONTRAK->value) {
             return false;
         }
 
