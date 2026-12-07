@@ -19,14 +19,10 @@
         </div>
 
         <!-- Aksi Cepat -->
-        <div class="grid grid-cols-2 gap-2">
-            <button type="button" wire:click="rotate" wire:confirm="Rotasi seluruh Grup A ↔ B?"
-                class="py-1.5 px-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-arrows-rotate mr-1"></i>Rotasi A ↔ B
-            </button>
+        <div>
             <button type="button" wire:click="splitEvenly" wire:confirm="Bagi rata seluruh JF & Staf 50:50 ke Grup A & B?"
-                class="py-1.5 px-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50
+                class="w-full py-1.5 px-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-scale-balanced mr-1"></i>Bagi Rata 50:50 (Per Bidang)
             </button>
         </div>
 

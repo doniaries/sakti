@@ -144,22 +144,6 @@ class JadwalWfhPage extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('rotasi_grup')
-                ->label('Rotasi A ↔ B')
-                ->icon('heroicon-o-arrows-right-left')
-                ->color('warning')
-                ->requiresConfirmation()
-                ->modalHeading('Rotasi Grup WFH (A ↔ B)')
-                ->modalDescription('Seluruh pegawai Grup A akan dipindah ke Grup B, dan Grup B ke Grup A.')
-                ->action(function (): void {
-                    $count = self::rotateGroups();
-                    $this->flushCachedTableRecords();
-                    Notification::make()
-                        ->title("Berhasil merotasi {$count} pegawai (A ↔ B)")
-                        ->success()
-                        ->send();
-                }),
-
             Action::make('bagi_rata')
                 ->label('Bagi Rata 50:50')
                 ->icon('heroicon-o-scale')
