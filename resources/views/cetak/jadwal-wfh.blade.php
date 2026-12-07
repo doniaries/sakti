@@ -87,10 +87,12 @@
                         <td></td>
                     </tr>
                     @php
-                        $sortedUsers = $users->sortBy(fn ($u) => [
-                            (! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup) ? 1 : 0,
-                            $u->name,
-                        ])->values();
+                        $sortedUsers = $users->sortBy(function ($u) use ($activeGroup) {
+                            $isWfh = ! $u->isPejabatEselon() && strtoupper((string) $u->wfh_group) === $activeGroup;
+                            $rank = $u->isPejabatEselon() ? 0 : ($u->isJf() ? 1 : 2);
+
+                            return [$isWfh ? 1 : 0, $rank, $u->name];
+                        })->values();
                     @endphp
                     @foreach ($sortedUsers as $idx => $u)
                         @php
