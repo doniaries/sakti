@@ -787,6 +787,11 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return false;
         }
 
+        $jabatanNama = strtolower((string) ($this->jabatan?->nama ?? ''));
+        if (str_contains($jabatanNama, 'geopark') || ($this->bidang_id === null && $this->atasan_id !== null)) {
+            return false;
+        }
+
         $tanggal = ($date ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
         if (! $tanggal->isFriday()) {
             return false;

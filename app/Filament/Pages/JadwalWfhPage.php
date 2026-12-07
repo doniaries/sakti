@@ -64,7 +64,16 @@ class JadwalWfhPage extends Page implements HasTable
             ->orderBy('bidang_id')
             ->orderBy('name')
             ->get()
-            ->reject(fn (User $u): bool => $u->isPejabatEselon())
+            ->reject(function (User $u): bool {
+                if ($u->isPejabatEselon()) {
+                    return true;
+                }
+
+                $jabatanNama = strtolower((string) ($u->jabatan?->nama ?? ''));
+
+                return str_contains($jabatanNama, 'geopark')
+                    || ($u->bidang_id === null && $u->atasan_id !== null);
+            })
             ->values();
     }
 
