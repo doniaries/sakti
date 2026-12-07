@@ -775,31 +775,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_role_massal')
                         ->label('Ubah Role Massal')
@@ -913,31 +888,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_shift_massal')
                         ->label('Ubah Shift / Jadwal Kerja (Massal)')
@@ -962,31 +912,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('tempatkan_ke_jf_massal')
                         ->label('Tempatkan ke JF (Sesuai SK)')
@@ -1039,31 +964,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_bidang_massal')
                         ->label('Ubah Bidang (Massal)')
@@ -1207,31 +1107,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_atasan_massal')
                         ->label('Ubah Atasan Langsung (Massal)')
@@ -1293,31 +1168,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_role_massal')
                         ->label('Ubah Hak Akses / Role (Massal)')
@@ -1356,31 +1206,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_kuota_cuti_massal')
                         ->label('Input Kuota Cuti Tahunan (Massal)')
@@ -1411,31 +1236,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('ubah_jadwal_kerja_massal')
                         ->label('Ubah Shift Kerja (Massal)')
@@ -1460,31 +1260,6 @@ class UsersTable
                         })
                         ->deselectRecordsAfterCompletion(),
 
-                    BulkAction::make('ubah_grup_wfh_massal')
-                        ->label('Atur Grup WFH Jumat (A/B)')
-                        ->icon('heroicon-o-calendar-days')
-                        ->color('info')
-                        ->form([
-                            Select::make('wfh_group')
-                                ->label('Pilih Grup WFH Jumat')
-                                ->options([
-                                    'A' => 'Grup A (WFH Jumat Minggu ke-2)',
-                                    'B' => 'Grup B (WFH Jumat Minggu ke-3)',
-                                ])
-                                ->placeholder('Kosongkan (Tidak ikut jadwal WFH)'),
-                        ])
-                        ->action(function (Collection $records, array $data) {
-                            $group = $data['wfh_group'] ?: null;
-                            $count = $records->count();
-                            $records->each(fn($user) => $user->update(['wfh_group' => $group]));
-
-                            $label = $group ? "Grup {$group}" : 'Tidak ikut jadwal WFH';
-                            Notification::make()
-                                ->title("Berhasil mengatur {$count} pegawai ke {$label}")
-                                ->success()
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
 
                     \Filament\Actions\BulkAction::make('kirim_ke_mesin_bulk')
                         ->label('Kirim ke Mesin (Massal)')
