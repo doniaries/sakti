@@ -83,6 +83,10 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn(): string => route('mobile.dashboard'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-device-phone-mobile')
                     ->sort(3),
+                NavigationItem::make('Panduan Pengguna')
+                    ->url(fn(): string => route('panduan.filament'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-book-open')
+                    ->sort(4),
             ])
             ->navigationGroups([
                 NavigationGroup::make('Absensi'),

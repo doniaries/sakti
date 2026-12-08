@@ -297,6 +297,13 @@
             <p class="text-[11px] text-center text-slate-400 dark:text-zinc-500 mt-2.5">
                 hanya bisa satu akun satu device
             </p>
+            <div class="mt-2.5">
+                <a href="{{ route('panduan') }}" target="_blank"
+                    class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-sky-600 dark:text-sky-400"></i>
+                    <span>Panduan Pengguna</span>
+                </a>
+            </div>
         </div>
     </div>
 
