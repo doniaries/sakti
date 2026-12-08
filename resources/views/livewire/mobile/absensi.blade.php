@@ -502,8 +502,8 @@
                             const d = this.calcDistance(this.officeLat, this.officeLng, uLat, uLng);
                             this.currentDistance = Math.round(d);
                             this.currentDistanceText = `${this.currentDistance} meter`;
-                            this.isWithinRadius = this.modeSimulasi || this.isWfh || (this.currentDistance <= this
-                                .maxRadius);
+                            const gpsTolerance = Math.min(this.gpsAccuracy || 0, 50);
+                            this.isWithinRadius = this.modeSimulasi || this.isWfh || (this.currentDistance <= (this.maxRadius + gpsTolerance));
                             this.updateUserMarker(uLat, uLng);
 
                             if (isFinal && manual) {
