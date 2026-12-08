@@ -277,7 +277,7 @@
                 $randomImg = asset('images/login-bg/' . rand(1, 3) . '.webp');
             @endphp
             <div class="flex-1 flex items-center justify-center min-h-0 py-2 overflow-hidden">
-                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" loading="lazy" decoding="async"
+                <img src="{{ $randomImg }}" alt="Ilustrasi Sijunjung" width="240" height="155" loading="lazy" decoding="async"
                     style="max-height: 155px; width: auto;" class="object-contain rounded-2xl">
             </div>
         @endif
