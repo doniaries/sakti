@@ -24,6 +24,8 @@ class Form extends Component
     public $jenis_izin_id = '';
     public ?string $tanggal_mulai = null;
     public ?string $tanggal_selesai = null;
+    public array $selectedDates = [];
+    public ?string $pickerDate = null;
     public $jumlah_hari = 1;
     public $alasan = '';
     public mixed $lampiran = null;
@@ -136,6 +138,40 @@ class Form extends Component
         }
     }
 
+    public function updatedPickerDate(?string $value): void
+    {
+        if (! $value) {
+            return;
+        }
+        $minDate = now()->addDay()->format('Y-m-d');
+        if ($value < $minDate) {
+            $value = $minDate;
+        }
+        if (! in_array($value, $this->selectedDates, true)) {
+            $this->selectedDates[] = $value;
+            sort($this->selectedDates);
+        }
+        $this->pickerDate = null;
+        $this->jumlah_hari = count($this->selectedDates) ?: 1;
+        if (! empty($this->selectedDates)) {
+            $this->tanggal_mulai = $this->selectedDates[0];
+            $this->tanggal_selesai = end($this->selectedDates);
+        }
+    }
+
+    public function removeSelectedDate(string $date): void
+    {
+        $this->selectedDates = array_values(array_filter(
+            $this->selectedDates,
+            fn (string $d) => $d !== $date
+        ));
+        $this->jumlah_hari = count($this->selectedDates) ?: 1;
+        if (! empty($this->selectedDates)) {
+            $this->tanggal_mulai = $this->selectedDates[0];
+            $this->tanggal_selesai = end($this->selectedDates);
+        }
+    }
+
     public function save()
     {
         /** @var \App\Models\User $user */
@@ -213,16 +249,32 @@ class Form extends Component
             ]);
             $isUpdate = true;
         } else {
-            $pengajuan = PengajuanIzin::create([
-                'user_id' => $user->id,
-                'jenis_izin_id' => $this->jenis_izin_id,
-                'tanggal_mulai' => $this->tanggal_mulai,
-                'tanggal_selesai' => $this->tanggal_selesai,
-                'jumlah_hari' => $this->jumlah_hari,
-                'alasan' => $this->alasan,
-                'lampiran' => $pathLampiran,
-                'status' => 'menunggu',
-            ]);
+            $datesToCreate = ! empty($this->selectedDates) ? $this->selectedDates : null;
+            if ($datesToCreate) {
+                foreach ($datesToCreate as $tgl) {
+                    $pengajuan = PengajuanIzin::create([
+                        'user_id' => $user->id,
+                        'jenis_izin_id' => $this->jenis_izin_id,
+                        'tanggal_mulai' => $tgl,
+                        'tanggal_selesai' => $tgl,
+                        'jumlah_hari' => 1,
+                        'alasan' => $this->alasan,
+                        'lampiran' => $pathLampiran,
+                        'status' => 'menunggu',
+                    ]);
+                }
+            } else {
+                $pengajuan = PengajuanIzin::create([
+                    'user_id' => $user->id,
+                    'jenis_izin_id' => $this->jenis_izin_id,
+                    'tanggal_mulai' => $this->tanggal_mulai,
+                    'tanggal_selesai' => $this->tanggal_selesai,
+                    'jumlah_hari' => $this->jumlah_hari,
+                    'alasan' => $this->alasan,
+                    'lampiran' => $pathLampiran,
+                    'status' => 'menunggu',
+                ]);
+            }
         }
 
         // Kirim Push Notification ke Atasan Langsung yang dituju

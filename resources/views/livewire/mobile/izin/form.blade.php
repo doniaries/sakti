@@ -222,6 +222,30 @@
                 @endif
             </div>
 
+            @if (! $editingId)
+                <!-- Pilih Tanggal Satuan / Multi-Tanggal -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">
+                        Pilih Tanggal Cuti / Izin <span class="text-slate-400 font-normal">(bisa pilih lebih dari 1 tanggal)</span>
+                    </label>
+                    <x-mobile.date-picker
+                        wire:model.live="pickerDate"
+                        :min="now()->addDay()->format('Y-m-d')"
+                        buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
+                    />
+                    @if (! empty($selectedDates))
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            @foreach ($selectedDates as $tgl)
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">
+                                    {{ \Illuminate\Support\Carbon::parse($tgl)->format('d/m/Y') }}
+                                    <button type="button" wire:click="removeSelectedDate('{{ $tgl }}')" class="text-sky-600 hover:text-rose-600 font-bold cursor-pointer">&times;</button>
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <!-- Tanggal Mulai & Tanggal Selesai Grid -->
             <div class="grid grid-cols-2 gap-3">
                 <div>
