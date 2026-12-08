@@ -29,6 +29,10 @@
                     class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {{ $isFilament ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                     Filament (Web)
                 </a>
+                <a href="{{ $isFilament ? url('/admin/login') : route('mobile.login') }}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                    Halaman Login
+                </a>
             </div>
         </div>
     </header>
