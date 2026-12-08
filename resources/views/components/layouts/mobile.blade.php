@@ -310,7 +310,7 @@
                         @mode-simulasi-updated.window="simAktif = Boolean($event.detail?.active ?? $event.detail?.[0]?.active ?? false)">
                         <button type="button" disabled aria-disabled="true" x-show="isLibur && !simAktif"
                             @if (!$disablePresensiNav) x-cloak @endif
-                            class="center-absen-btn center-absen-glass !shadow-none ring-4 ring-slate-200 dark:ring-zinc-700 opacity-75 cursor-not-allowed"
+                            class="center-absen-btn center-absen-glass !shadow-none ring-4 ring-slate-200 dark:ring-zinc-700 cursor-not-allowed"
                             title="{{ $infoLiburNav['label'] ?? 'Bukan Jadwal Kerja' }}">
                             <img src="{{ asset('images/geopark-silokek.png') }}" alt="Geopark Silokek" class="w-full h-full object-cover rounded-full">
                         </button>
