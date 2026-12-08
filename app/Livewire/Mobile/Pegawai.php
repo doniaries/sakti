@@ -260,12 +260,16 @@ class Pegawai extends Component
         $canManage = $this->canManage();
         $canQuickAbsen = $this->canQuickAbsen();
 
-        $bidangs = Bidang::query()
-            ->withCount(['users' => fn ($q) => $q->bukanSuperAdmin()->where('aktif', true)])
-            ->orderBy('nama')
-            ->get(['id', 'nama']);
+        $bidangs = \Illuminate\Support\Facades\Cache::remember('mobile_pegawai_bidang_counts', 60, function () {
+            return Bidang::query()
+                ->withCount(['users' => fn ($q) => $q->bukanSuperAdmin()->where('aktif', true)])
+                ->orderBy('nama')
+                ->get(['id', 'nama']);
+        });
 
-        $totalAktif = User::query()->bukanSuperAdmin()->where('aktif', true)->count();
+        $totalAktif = \Illuminate\Support\Facades\Cache::remember('mobile_pegawai_total_aktif', 60, function () {
+            return User::query()->bukanSuperAdmin()->where('aktif', true)->count();
+        });
 
         $baseQuery = User::query()
             ->bukanSuperAdmin()
@@ -277,8 +281,7 @@ class Pegawai extends Component
                 $q->where(function ($sub) use ($term) {
                     $sub->where('name', 'like', $term)
                         ->orWhere('nip', 'like', $term)
-                        ->orWhereHas('jabatan', fn ($j) => $j->where('nama', 'like', $term))
-                        ->orWhereHas('bidang', fn ($b) => $b->where('nama', 'like', $term));
+                        ->orWhereHas('jabatan', fn ($j) => $j->where('nama', 'like', $term));
                 });
             });
 
