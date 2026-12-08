@@ -26,6 +26,24 @@
                     </span>
                 @endif
             </button>
+            <button type="button" wire:click="setTab('semua_pegawai')"
+                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <i class="fa-solid fa-users text-[13px]"></i>
+                <span>Daftar Izin</span>
+            </button>
+        </div>
+    @else
+        <div class="bg-slate-200/70 p-1 rounded-2xl flex items-center gap-1 shadow-inner">
+            <button type="button" wire:click="setTab('saya')"
+                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <i class="fa-solid fa-user text-[13px]"></i>
+                <span>Pengajuan Saya</span>
+            </button>
+            <button type="button" wire:click="setTab('semua_pegawai')"
+                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <i class="fa-solid fa-users text-[13px]"></i>
+                <span>Daftar Izin</span>
+            </button>
         </div>
     @endif
 
@@ -124,7 +142,7 @@
                             @endif
                         </div>
                         <div class="min-w-0">
-                            @if ($activeTab === 'verifikasi')
+                            @if (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true))
                                 <h3 class="text-xs font-extrabold text-slate-800 truncate">
                                     {{ $item->user->name ?? 'Pegawai' }}</h3>
                                 <p class="text-xs text-slate-400 font-semibold truncate">

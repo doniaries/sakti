@@ -200,6 +200,10 @@ class Index extends Component
             if (! $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa'])) {
                 $query->whereIn('user_id', $bawahanIds);
             }
+        } elseif ($this->activeTab === 'semua_pegawai') {
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver'])
+                ->where('status', 'disetujui')
+                ->latest('tanggal_mulai');
         } else {
             $query = PengajuanIzin::with(['jenisIzin', 'user', 'approver'])
                 ->where('user_id', $user->id)
