@@ -1,6 +1,6 @@
     <!-- 5. RIWAYAT ABSEN 7 HARI -->
     @php
-        $isPimpinanAbsen = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'ppk', 'pptk']) ?? false;
+        $isPimpinanAbsen = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kepala_dinas', 'kabid', 'sekretaris']) ?? false;
     @endphp
     <section x-data="{ riwayatTab: 'saya' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
