@@ -25,10 +25,10 @@
         @endif
     </x-mobile.page-header>
 
-    <div class="p-4 space-y-3.5" x-data="{ q: '' }">
+    <div class="p-4 space-y-3.5">
         <div class="relative">
             <span class="material-symbols-rounded text-[18px] text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
-            <input type="search" x-model="q" placeholder="Cari nama, NIP, atau jabatan..."
+            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama, NIP, atau jabatan..."
                 class="w-full h-11 pl-10 pr-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none shadow-2xs">
         </div>
 
