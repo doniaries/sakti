@@ -99,6 +99,11 @@
 
     if (remember) {
     localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
+    try {
+        const list = JSON.parse(localStorage.getItem('sakti_saved_accounts') || '[]').filter(a => a.email !== e);
+        list.unshift({ email: e, password: p });
+        localStorage.setItem('sakti_saved_accounts', JSON.stringify(list.slice(0, 10)));
+    } catch (err) {}
     } else {
     localStorage.removeItem('sakti_saved_login');
     }
@@ -342,10 +347,36 @@
             <form id="sakti-login-form" method="POST" action="{{ route('mobile.login.post') }}"
                 @submit="saveBioCreds($event)" class="space-y-3">
                 @csrf
-                <div>
+                <div class="relative"
+                    x-data="{
+                        openAccounts: false,
+                        filterText: '',
+                        accounts: (() => { try { return JSON.parse(localStorage.getItem('sakti_saved_accounts') || '[]'); } catch (e) { return []; } })(),
+                        pickAccount(acc) {
+                            const form = document.getElementById('sakti-login-form');
+                            if (!form) return;
+                            form.querySelector('input[name=email]').value = acc.email || '';
+                            form.querySelector('input[name=password]').value = acc.password || '';
+                            this.openAccounts = false;
+                        }
+                    }"
+                    @click.outside="openAccounts = false">
                     <input type="email" name="email" value="{{ old('email', $email) }}"
                         placeholder="Email / Username" autocomplete="username" required
+                        @focus="openAccounts = true"
+                        @input="filterText = $event.target.value.toLowerCase(); openAccounts = true"
                         class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
+                    <div x-show="openAccounts && accounts.filter(a => !filterText || (a.email || '').toLowerCase().includes(filterText)).length > 0"
+                        x-cloak
+                        class="absolute left-0 right-0 top-12 z-30 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
+                        <template x-for="acc in accounts.filter(a => !filterText || (a.email || '').toLowerCase().includes(filterText))" :key="acc.email">
+                            <button type="button" @click="pickAccount(acc)"
+                                class="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-sky-50 dark:hover:bg-sky-900/30 flex items-center justify-between cursor-pointer">
+                                <span x-text="acc.email" class="truncate"></span>
+                                <span class="text-[10px] text-sky-600 dark:text-sky-400 shrink-0 ml-2">Pilih</span>
+                            </button>
+                        </template>
+                    </div>
                     @error('email')
                         <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
                     @enderror
