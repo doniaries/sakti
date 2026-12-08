@@ -320,7 +320,7 @@ class Pegawai extends Component
             'canManage' => $canManage,
             'canQuickAbsen' => $canQuickAbsen,
             'canChangeRole' => $canChangeRole = ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false),
-            'roles' => (($canManage && $this->showFormModal) || $canChangeRole) ? \Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name', 'name')->all() : [],
+            'roles' => (($canManage && $this->showFormModal) || $canChangeRole) ? \Spatie\Permission\Models\Role::query()->whereIn('name', ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'])->orderBy('name')->pluck('name', 'name')->all() : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
             'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
         ]);

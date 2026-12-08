@@ -133,6 +133,8 @@ class UserForm
                                                 ->relationship('roles', 'name', function ($query) {
                                                     /** @var \App\Models\User|null $user */
                                                     $user = Auth::user();
+                                                    $coreRoles = ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'];
+                                                    $query->whereIn('name', $coreRoles);
 
                                                     return $user?->hasRole('super_admin') ? $query : $query->where('name', '!=', 'super_admin');
                                                 }),
