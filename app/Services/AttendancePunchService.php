@@ -37,6 +37,30 @@ class AttendancePunchService
      */
     public static function punch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null): array
     {
+        $result = self::executePunch($user, $action, $lat, $lng, $force, $extraKet);
+
+        if (! ($result['success'] ?? false)) {
+            ActivityLogger::log(
+                event: 'gagal_absen',
+                module: 'Presensi',
+                description: ($result['title'] ?? 'Gagal Absen') . ': ' . ($result['message'] ?? '-'),
+                subject: $user,
+                properties: [
+                    'action' => $action,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                    'error_title' => $result['title'] ?? null,
+                    'error_message' => $result['message'] ?? null,
+                ],
+                user: $user,
+            );
+        }
+
+        return $result;
+    }
+
+    private static function executePunch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null): array
+    {
         $pengaturan = PengaturanAplikasi::getPengaturan();
         $officeLat = (float) ($pengaturan->latitude_kantor ?? -0.69752300);
         $officeLng = (float) ($pengaturan->longitude_kantor ?? 100.98547200);
