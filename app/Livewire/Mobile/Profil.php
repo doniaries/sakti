@@ -103,6 +103,12 @@ class Profil extends Component
     public string $status_kepegawaian = '';
     public ?int $jabatan_id = null;
     public ?int $bidang_id = null;
+
+    // Ganti Password
+    public bool $showPasswordModal = false;
+    public string $password_lama = '';
+    public string $password_baru = '';
+    public string $password_baru_confirmation = '';
     public ?int $atasan_id = null;
     public ?int $editingJabatanId = null;
     public string $jab_nama_jabatan = '';
@@ -441,6 +447,37 @@ class Profil extends Component
         if ($label && str_contains($label, ' - ')) {
             $this->gol_nama_pangkat = trim((string) str($label)->after(' - '));
         }
+    }
+
+    public function ubahPassword(): void
+    {
+        $this->validate([
+            'password_lama' => 'required|string',
+            'password_baru' => 'required|string|min:6|confirmed',
+        ], [
+            'password_lama.required' => 'Password lama wajib diisi.',
+            'password_baru.required' => 'Password baru wajib diisi.',
+            'password_baru.min' => 'Password baru minimal 6 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        if (! \Illuminate\Support\Facades\Hash::check($this->password_lama, $user->password)) {
+            $this->addError('password_lama', 'Password lama tidak sesuai.');
+            return;
+        }
+
+        $user->update([
+            'password' => \Illuminate\Support\Facades\Hash::make($this->password_baru),
+        ]);
+
+        $this->reset(['password_lama', 'password_baru', 'password_baru_confirmation', 'showPasswordModal']);
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Password Diperbarui',
+            'message' => 'Password Anda berhasil diubah.',
+        ]);
     }
 
     public function updatedNewAvatar()

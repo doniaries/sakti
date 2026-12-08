@@ -222,6 +222,56 @@
         </div>
         <i class="fa-solid fa-chevron-right text-xs text-sky-500"></i>
     </a>
+
+    <button type="button" wire:click="$set('showPasswordModal', true)"
+        class="mx-4 mb-2 w-[calc(100%-2rem)] flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 transition cursor-pointer text-left">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-key text-sm"></i>
+            </span>
+            <div>
+                <div class="text-xs font-extrabold">Ganti Password</div>
+                <div class="text-[11px] text-amber-700 dark:text-amber-400">Perbarui kata sandi akun Anda</div>
+            </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-amber-500"></i>
+    </button>
+
+    @if ($showPasswordModal)
+        <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="w-full sm:max-w-md bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-zinc-800">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ganti Password</h3>
+                    <button type="button" wire:click="$set('showPasswordModal', false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center cursor-pointer">&times;</button>
+                </div>
+                <form wire:submit="ubahPassword" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Password Lama</label>
+                        <input type="password" wire:model="password_lama" required
+                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                        @error('password_lama') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Password Baru (min. 6 karakter)</label>
+                        <input type="password" wire:model="password_baru" required
+                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                        @error('password_baru') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Konfirmasi Password Baru</label>
+                        <input type="password" wire:model="password_baru_confirmation" required
+                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" wire:click="$set('showPasswordModal', false)"
+                            class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold cursor-pointer">Batal</button>
+                        <button type="submit"
+                            class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Simpan Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
                         @include('livewire.mobile.profil.modals.pengaturan-aplikasi')
                         <div x-show="appSettingsOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
