@@ -244,23 +244,29 @@
                     <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ganti Password</h3>
                     <button type="button" wire:click="$set('showPasswordModal', false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center cursor-pointer">&times;</button>
                 </div>
-                <form wire:submit="ubahPassword" class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Password Lama</label>
-                        <input type="password" wire:model="password_lama" required
-                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
-                        @error('password_lama') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                    </div>
+                <form wire:submit="ubahPassword" class="space-y-3" x-data="{ showNew: false, showConfirm: false }">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Password Baru (min. 6 karakter)</label>
-                        <input type="password" wire:model="password_baru" required
-                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                        <div class="relative">
+                            <input :type="showNew ? 'text' : 'password'" wire:model="password_baru" required
+                                class="w-full h-10 pl-3 pr-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                            <button type="button" @click="showNew = !showNew"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <i class="fa-solid text-xs" :class="showNew ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
+                        </div>
                         @error('password_baru') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Konfirmasi Password Baru</label>
-                        <input type="password" wire:model="password_baru_confirmation" required
-                            class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">Ulangi Konfirmasi Password Baru</label>
+                        <div class="relative">
+                            <input :type="showConfirm ? 'text' : 'password'" wire:model="password_baru_confirmation" required
+                                class="w-full h-10 pl-3 pr-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm">
+                            <button type="button" @click="showConfirm = !showConfirm"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <i class="fa-solid text-xs" :class="showConfirm ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="flex gap-2 pt-2">
                         <button type="button" wire:click="$set('showPasswordModal', false)"

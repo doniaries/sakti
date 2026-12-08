@@ -452,10 +452,8 @@ class Profil extends Component
     public function ubahPassword(): void
     {
         $this->validate([
-            'password_lama' => 'required|string',
             'password_baru' => 'required|string|min:6|confirmed',
         ], [
-            'password_lama.required' => 'Password lama wajib diisi.',
             'password_baru.required' => 'Password baru wajib diisi.',
             'password_baru.min' => 'Password baru minimal 6 karakter.',
             'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
@@ -463,11 +461,6 @@ class Profil extends Component
 
         /** @var User $user */
         $user = Auth::user();
-        if (! \Illuminate\Support\Facades\Hash::check($this->password_lama, $user->password)) {
-            $this->addError('password_lama', 'Password lama tidak sesuai.');
-            return;
-        }
-
         $user->update([
             'password' => \Illuminate\Support\Facades\Hash::make($this->password_baru),
         ]);

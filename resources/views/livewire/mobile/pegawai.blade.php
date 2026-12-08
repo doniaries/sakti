@@ -406,7 +406,13 @@
                             <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                                 Password {{ $editingId ? '(Kosongkan jika tidak diubah)' : '*' }}
                             </label>
-                            <input type="password" wire:model="password" class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-sm">
+                            <div class="relative" x-data="{ showPwd: false }">
+                                <input :type="showPwd ? 'text' : 'password'" wire:model="password" class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 pl-3 pr-10 text-sm">
+                                <button type="button" @click="showPwd = !showPwd"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer">
+                                    <i class="fa-solid text-xs" :class="showPwd ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                </button>
+                            </div>
                             @error('password') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                         </div>
 
