@@ -17,7 +17,8 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     return view($view, compact('pengaturan', 'portalLinks'));
 })->name('portal');
 
-Route::get('/panduan', fn () => view('panduan'))->name('panduan');
+Route::get('/panduan', fn () => view('panduan', ['mode' => 'mobile']))->name('panduan');
+Route::get('/panduan/filament', fn () => view('panduan', ['mode' => 'filament']))->name('panduan.filament');
 Route::get('/mobile', fn () => redirect()->route('mobile.absensi'));
 
 Route::post('/portal/logout', function () {

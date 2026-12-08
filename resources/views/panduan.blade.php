@@ -3,52 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panduan Pengguna — SAKTI</title>
+    <title>Panduan {{ ($mode ?? 'mobile') === 'filament' ? 'Admin / Web (Filament)' : 'Pegawai (Mobile)' }} — SAKTI</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
+    @php $isFilament = ($mode ?? 'mobile') === 'filament'; @endphp
+
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <img src="{{ asset('images/geopark-silokek.png') }}" alt="SAKTI" class="w-8 h-8 rounded-full object-cover ring-2 ring-sky-500/20">
                 <div>
-                    <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Panduan Pengguna SAKTI</h1>
+                    <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+                        Panduan Pengguna SAKTI — {{ $isFilament ? 'Web / Filament' : 'Mobile' }}
+                    </h1>
                     <p class="text-[11px] text-slate-500">Sistem Administrasi Kinerja Terintegrasi</p>
                 </div>
             </div>
-            <a href="{{ url('/') }}" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
-                Buka Aplikasi
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('panduan') }}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {{ ! $isFilament ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                    Mobile
+                </a>
+                <a href="{{ route('panduan.filament') }}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {{ $isFilament ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                    Filament (Web)
+                </a>
+            </div>
         </div>
     </header>
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <!-- Daftar Isi -->
-        <nav class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Urutan Panduan</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold">
-                <a href="#login" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">1. Login</a>
-                <a href="#beranda" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">2. Beranda</a>
-                <a href="#absen" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">3. Ambil Absen</a>
-                <a href="#izin" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">4. Izin &amp; Cuti</a>
-                <a href="#lhk" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">5. Laporan LHK</a>
-                <a href="#surat-tugas" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">6. Surat Tugas</a>
-                <a href="#profil" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/70 transition">7. Profil &amp; Akun</a>
-            </div>
-        </nav>
-
         @php
-            $steps = [
+            $steps = $isFilament ? [
                 [
                     'id' => 'login',
                     'no' => '1',
-                    'title' => 'Login ke Aplikasi SAKTI',
+                    'title' => 'Login ke Panel Web (Filament)',
                     'badge' => 'Langkah Awal',
-                    'img' => 'images/panduan/01-login.png',
+                    'img' => 'images/panduan/filament-login.jpg',
                     'points' => [
-                        'Buka aplikasi SAKTI melalui browser HP atau komputer.',
-                        'Masukkan NIP (atau Email) dan Password Anda.',
-                        'Tekan tombol Masuk. Jika lupa password, hubungi Admin Kepegawaian untuk reset.',
+                        'Buka halaman login web SAKTI (/admin/login).',
+                        'Masukkan Alamat email dan Kata sandi Anda, lalu tekan Masuk.',
+                        'Anda juga dapat menggunakan tombol Masuk dengan Google jika akun Google sudah terhubung.',
+                    ],
+                ],
+                [
+                    'id' => 'kelola-lhk',
+                    'no' => '2',
+                    'title' => 'Kelola Laporan LHK & Bank Aktivitas',
+                    'badge' => 'LHK',
+                    'img' => 'images/panduan/filament-lhk.png',
+                    'points' => [
+                        'Buka menu LHK → Bank Aktivitas untuk melihat atau menambah daftar aktivitas sesuai jabatan/bidang.',
+                        'Gunakan tab filter Umum, Sub Kegiatan, dan Tim Kreatif untuk memilah aktivitas.',
+                        'Buka menu Laporan LHK untuk memantau atau memverifikasi LHK pegawai.',
+                    ],
+                ],
+                [
+                    'id' => 'kelola-izin',
+                    'no' => '3',
+                    'title' => 'Kelola Pengajuan Izin & Cuti',
+                    'badge' => 'Kepegawaian',
+                    'img' => 'images/panduan/filament-izin.png',
+                    'points' => [
+                        'Buka menu Pengajuan Izin untuk melihat daftar seluruh pengambil izin dan cuti.',
+                        'Atasan atau admin dapat memverifikasi pengajuan sesuai kewenangan.',
+                    ],
+                ],
+                [
+                    'id' => 'log-absen',
+                    'no' => '4',
+                    'title' => 'Cek Log Aktivitas & Kendala Absen',
+                    'badge' => 'Monitoring',
+                    'img' => 'images/panduan/filament-log.png',
+                    'points' => [
+                        'Buka menu Log Aktivitas dan filter modul Presensi.',
+                        'Admin dapat melihat pegawai yang gagal absen beserta alasan error dan titik koordinatnya.',
+                    ],
+                ],
+            ] : [
+                [
+                    'id' => 'login',
+                    'no' => '1',
+                    'title' => 'Login ke Aplikasi SAKTI Mobile',
+                    'badge' => 'Langkah Awal',
+                    'img' => 'images/panduan/mobile-login.jpg',
+                    'points' => [
+                        'Buka aplikasi SAKTI Mobile melalui browser HP.',
+                        'Tekan tombol Login, lalu masukkan NIP/Email dan Password Anda (1 akun hanya untuk 1 perangkat).',
+                        'Setelah masuk, Anda juga dapat mengaktifkan login sidik jari jika perangkat mendukung.',
                     ],
                 ],
                 [
@@ -86,7 +130,6 @@
                         'Buka menu Izin & Cuti, lalu tekan Ajukan Izin / Cuti.',
                         'Pilih jenis izin atau cuti yang sesuai (sisa cuti tahunan tampil otomatis).',
                         'Pilih tanggal satuan/tidak berurut pada kolom Pilih Tanggal Cuti / Izin, atau isi rentang Tanggal Mulai & Tanggal Selesai.',
-                        'Isi alasan dan unggah lampiran (jika ada), lalu tekan Kirim Pengajuan.',
                         'Gunakan tab Daftar Izin untuk melihat daftar pegawai yang sedang mengambil izin/cuti.',
                     ],
                 ],
@@ -98,24 +141,12 @@
                     'img' => 'images/panduan/05-lhk.png',
                     'points' => [
                         'Buka menu LHK lalu tekan Buat LHK.',
-                        'Pilih tanggal kerja, lalu tambahkan aktivitas dari Bank Aktivitas beserta jam mulai, jam selesai, dan hasil pekerjaan.',
-                        'Unggah foto bukti kegiatan jika diperlukan, lalu simpan.',
-                    ],
-                ],
-                [
-                    'id' => 'surat-tugas',
-                    'no' => '6',
-                    'title' => 'Surat Tugas & Kegiatan',
-                    'badge' => 'Penugasan',
-                    'img' => 'images/panduan/06-surat-tugas.png',
-                    'points' => [
-                        'Buka menu Surat Tugas untuk melihat daftar penugasan yang melibatkan Anda.',
-                        'Lakukan Konfirmasi Kehadiran dan unggah Laporan Kegiatan setelah tugas selesai.',
+                        'Pilih tanggal kerja, tambahkan aktivitas dari Bank Aktivitas beserta jam mulai, jam selesai, dan hasil pekerjaan.',
                     ],
                 ],
                 [
                     'id' => 'profil',
-                    'no' => '7',
+                    'no' => '6',
                     'title' => 'Profil & Keamanan Akun',
                     'badge' => 'Pengaturan',
                     'img' => 'images/panduan/07-profil.png',
@@ -150,7 +181,7 @@
 
                     <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2 overflow-hidden">
                         @if (file_exists(public_path($step['img'])))
-                            <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" class="w-full rounded-lg object-contain max-h-72 mx-auto">
+                            <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" class="w-full rounded-lg object-contain max-h-80 mx-auto">
                         @else
                             <div class="h-44 flex flex-col items-center justify-center text-center px-4 text-slate-400">
                                 <span class="text-xs font-bold text-slate-500">Slot Screenshot: {{ $step['title'] }}</span>
