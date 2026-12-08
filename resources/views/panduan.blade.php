@@ -82,6 +82,17 @@
                         'Admin dapat melihat pegawai yang gagal absen beserta alasan error dan titik koordinatnya.',
                     ],
                 ],
+                [
+                    'id' => 'role-akses',
+                    'no' => '5',
+                    'title' => 'Memahami Role Akses & Tugas Tambahan',
+                    'badge' => 'Hak Akses',
+                    'img' => 'images/panduan/filament-role.png',
+                    'points' => [
+                        'Role Akses Utama cukup diisi sesuai level struktural/sistem: super_admin, admin, kepala_dinas (PA), sekretaris, kabid, atau pegawai (untuk JF & Staf).',
+                        'Tugas Tambahan seperti PPTK, PPK, Bendahara, Ajudan, atau Tim Kreatif diatur melalui atribut tugas tambahan (bukan role privasi) agar hak akses tetap aman dan tidak membingungkan.',
+                    ],
+                ],
             ] : [
                 [
                     'id' => 'login',
