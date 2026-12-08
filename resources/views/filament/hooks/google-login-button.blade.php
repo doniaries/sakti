@@ -30,3 +30,9 @@
     </div>
 </div>
 
+
+<div class="mt-4 text-center">
+    <a href="{{ route('panduan') }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline">
+        <span>Baca Panduan Pengguna SAKTI</span>
+    </a>
+</div>

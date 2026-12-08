@@ -208,6 +208,20 @@
                         @endif
 
                         @include('livewire.mobile.profil.modals.menu-pengaturan')
+
+    <a href="{{ route('panduan') }}" target="_blank"
+        class="mx-4 mt-3 mb-2 flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-100/70 transition">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-book-open text-sm"></i>
+            </span>
+            <div>
+                <div class="text-xs font-extrabold">Panduan Pengguna SAKTI</div>
+                <div class="text-[11px] text-sky-600 dark:text-sky-400">Urutan lengkap login, absen, cuti &amp; LHK</div>
+            </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-sky-500"></i>
+    </a>
                         @include('livewire.mobile.profil.modals.pengaturan-aplikasi')
                         <div x-show="appSettingsOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"

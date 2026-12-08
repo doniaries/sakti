@@ -412,6 +412,13 @@
                     <span>Masuk dengan Sidik Jari</span>
                 </button>
             </div>
+            <div class="mt-3 text-center">
+                <a href="{{ route('panduan') }}" target="_blank"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                    <i class="fa-solid fa-book-open text-[11px]"></i>
+                    <span>Panduan Pengguna SAKTI</span>
+                </a>
+            </div>
         </div>
     </div>
     @include('livewire.mobile.auth.partials.onboarding-checklist')
