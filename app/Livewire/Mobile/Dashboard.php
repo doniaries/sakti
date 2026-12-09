@@ -388,7 +388,7 @@ class Dashboard extends Component
                 })
                 ->first(['id', 'name']);
             if ($kadisUser) {
-                $tglKadis = $this->kadisAbsenTanggal ?: $todayStr;
+                $tglKadis = $this->kadisAbsenTanggal ?: now()->format('Y-m-d');
                 $absenKadis = \App\Models\AbsensiHarian::where('user_id', $kadisUser->id)
                     ->whereDate('tanggal', $tglKadis)
                     ->first(['jam_masuk', 'jam_pulang']);
