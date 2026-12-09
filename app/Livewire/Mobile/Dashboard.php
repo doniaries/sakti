@@ -305,6 +305,8 @@ class Dashboard extends Component
         ]);
     }
 
+    public string $kadisAbsenTanggal = '';
+
     public function absenCepatKadis(string $tipe = 'masuk'): void
     {
         /** @var User|null $user */
@@ -326,11 +328,34 @@ class Dashboard extends Component
             return;
         }
 
-        $result = \App\Services\AttendancePunchService::punch($kadis, $tipe, null, null, true, 'Absen cepat oleh Ajudan: ' . $user->name);
+        $tanggal = $this->kadisAbsenTanggal ?: now()->format('Y-m-d');
+        if ($tanggal === now()->format('Y-m-d')) {
+            $result = \App\Services\AttendancePunchService::punch($kadis, $tipe, null, null, true, 'Absen cepat oleh Ajudan: ' . $user->name);
+            $msg = $result['message'] ?? 'Proses selesai.';
+            $ok = (bool) ($result['success'] ?? false);
+        } else {
+            $pengaturan = \App\Models\PengaturanAplikasi::getPengaturan();
+            $lat = (float) ($pengaturan->latitude_kantor ?? -0.69752300);
+            $lng = (float) ($pengaturan->longitude_kantor ?? 100.98547200);
+            $payload = ['status' => 'hadir', 'is_absen_mobile' => true];
+            if ($tipe === 'masuk') {
+                $payload['jam_masuk'] = '07:25:00';
+                $payload['latitude_masuk'] = $lat;
+                $payload['longitude_masuk'] = $lng;
+            } else {
+                $payload['jam_pulang'] = '16:05:00';
+                $payload['latitude_pulang'] = $lat;
+                $payload['longitude_pulang'] = $lng;
+            }
+            \App\Models\AbsensiHarian::updateOrCreate(['user_id' => $kadis->id, 'tanggal' => $tanggal], $payload);
+            $ok = true;
+            $msg = "Absen {$tipe} Kepala Dinas tanggal " . Carbon::parse($tanggal)->format('d/m/Y') . ' berhasil disimpan.';
+        }
+
         $this->dispatch('notify', [
-            'type' => ($result['success'] ?? false) ? 'success' : 'error',
+            'type' => $ok ? 'success' : 'error',
             'title' => 'Absen Cepat Kepala Dinas',
-            'message' => $result['message'] ?? 'Proses selesai.',
+            'message' => $msg,
         ]);
     }
 
