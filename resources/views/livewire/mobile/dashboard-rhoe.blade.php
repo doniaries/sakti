@@ -573,10 +573,14 @@
         );
     @endphp
     @if ($isAjudanDash)
-        <section class="rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-3.5 shadow-md flex items-center justify-between gap-3">
+        <section class="rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-3.5 shadow-md flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
                 <div class="text-xs font-extrabold">Absen Cepat Kepala Dinas</div>
-                <div class="text-[11px] text-sky-100">1-klik absen datang / pulang pimpinan</div>
+                <div class="text-[11px] text-sky-100">
+                    Masuk: <span class="font-bold text-white">{{ $kadisAbsenInfo['jam_masuk'] ?? '--:--' }}</span>
+                    &bull;
+                    Pulang: <span class="font-bold text-white">{{ $kadisAbsenInfo['jam_pulang'] ?? '--:--' }}</span>
+                </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <div class="w-32">

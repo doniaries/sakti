@@ -378,6 +378,28 @@ class Dashboard extends Component
         $user = User::with(['jabatan', 'bidang', 'atasan', 'jadwalKerja'])->find(Auth::id()) ?? Auth::user();
         $today = Carbon::today();
 
+        $kadisAbsenInfo = null;
+        if ($this->isAjudanUser($user)) {
+            $kadisUser = User::query()
+                ->where('aktif', true)
+                ->where(function ($q) {
+                    $q->whereHas('roles', fn ($r) => $r->where('name', 'pa'))
+                        ->orWhereHas('jabatan', fn ($j) => $j->where('nama', 'like', '%Kepala Dinas%'));
+                })
+                ->first(['id', 'name']);
+            if ($kadisUser) {
+                $tglKadis = $this->kadisAbsenTanggal ?: $todayStr;
+                $absenKadis = \App\Models\AbsensiHarian::where('user_id', $kadisUser->id)
+                    ->whereDate('tanggal', $tglKadis)
+                    ->first(['jam_masuk', 'jam_pulang']);
+                $kadisAbsenInfo = [
+                    'nama' => $kadisUser->name,
+                    'jam_masuk' => $absenKadis?->jam_masuk ? substr((string) $absenKadis->jam_masuk, 0, 5) : '--:--',
+                    'jam_pulang' => $absenKadis?->jam_pulang ? substr((string) $absenKadis->jam_pulang, 0, 5) : '--:--',
+                ];
+            }
+        }
+
         $todayStr = $today->format('Y-m-d');
         $pengaturan = \App\Models\PengaturanAplikasi::getPengaturan();
         $modeSimulasi = (bool) ($pengaturan->mode_simulasi || session('mode_simulasi_absensi', false));
@@ -462,6 +484,7 @@ class Dashboard extends Component
         $tema = request()->query('tema', $pengaturan->portal_theme ?? 'default');
 
         return view('livewire.mobile.dashboard-rhoe', [
+            'kadisAbsenInfo' => $kadisAbsenInfo,
             'user' => $user,
             'modeSimulasi' => $modeSimulasi,
             'hariLiburHariIni' => $hariLiburHariIni,
