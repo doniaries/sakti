@@ -272,6 +272,28 @@
             class="fixed top-0 inset-x-0 z-50 h-1 bg-sky-500/90 animate-pulse pointer-events-none">
         </div>
 
+        <!-- Global Livewire File Upload Progress (Agenda, Surat Tugas, Izin, LHK, Profil) -->
+        <div x-data="{ uploading: false, progress: 0, status: '' }"
+            x-on:livewire-upload-start.window="uploading = true; progress = 0; status = 'uploading'"
+            x-on:livewire-upload-progress.window="progress = $event.detail.progress"
+            x-on:livewire-upload-finish.window="progress = 100; status = 'done'; setTimeout(() => { uploading = false; status = ''; }, 2000)"
+            x-on:livewire-upload-error.window="status = 'error'; setTimeout(() => { uploading = false; status = ''; }, 3000)"
+            x-show="uploading" x-cloak
+            class="fixed top-3 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+            <div class="w-full max-w-xs rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg px-3.5 py-2.5 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span x-text="status === 'done' ? 'Upload berhasil!' : (status === 'error' ? 'Upload gagal!' : 'Mengunggah file...')"
+                        :class="status === 'done' ? 'text-emerald-600' : (status === 'error' ? 'text-rose-600' : 'text-sky-600')"></span>
+                    <span x-text="progress + '%'" class="text-slate-500 font-mono"></span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                    <div class="h-full transition-all duration-150"
+                        :class="status === 'done' ? 'bg-emerald-500' : (status === 'error' ? 'bg-rose-500' : 'bg-sky-500')"
+                        :style="`width: ${progress}%`"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Content -->
         <div class="content-area {{ !auth()->check() ? '!pb-0 h-screen overflow-hidden' : '' }}">
             {{ $slot }}
