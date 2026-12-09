@@ -135,6 +135,12 @@
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-mono text-[11px] text-zinc-500">{{ $jamMasuk }} - {{ $jamPulang }}</span>
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $badgeClass }}">{{ $stLabel }}</span>
+                                    @if ($st === '' && (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']) ?? false))
+                                        <button type="button" wire:click="absenCepatPegawai({{ $pgw->id }}, 'masuk')"
+                                            class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer transition">
+                                            + Absen
+                                        </button>
+                                    @endif
                                 </div>
                             </li>
                         @endforeach

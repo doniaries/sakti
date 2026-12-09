@@ -307,6 +307,21 @@ class Dashboard extends Component
 
     public string $kadisAbsenTanggal = '';
 
+    public function absenCepatPegawai(int $userId, string $tipe = 'masuk'): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $target = User::findOrFail($userId);
+        $result = \App\Services\AttendancePunchService::punch($target, $tipe, null, null, true, 'Absen cepat oleh Super Admin: ' . $user->name);
+        $this->dispatch('notify', [
+            'type' => ($result['success'] ?? false) ? 'success' : 'error',
+            'title' => 'Absen Cepat Pegawai',
+            'message' => ($result['success'] ?? false) ? "{$target->name}: " . ($result['message'] ?? 'Berhasil') : ($result['message'] ?? 'Gagal'),
+        ]);
+    }
+
     public function absenCepatKadis(string $tipe = 'masuk'): void
     {
         /** @var User|null $user */
