@@ -1,4 +1,4 @@
-<div x-data="{ detailItem: null }" class="pb-24">
+<div x-data="{ detailItem: null, previewSuratUrl: null }" class="pb-24">
     <x-mobile.page-header title="Agenda Kegiatan" subtitle="Jadwal kegiatan &amp; disposisi Anda">
         <x-slot:actions>
             @php
@@ -196,11 +196,11 @@
                                     @php
                                         $suratUrl = url('/media-file/' . ltrim((string) $item->lampiran_file, '/'));
                                     @endphp
-                                    <a href="{{ $suratUrl }}" download target="_blank" rel="noopener"
-                                        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 hover:bg-sky-100 text-xs font-bold transition">
-                                        <span class="material-symbols-rounded text-[16px]">download</span>
+                                    <button type="button" @click.stop="previewSuratUrl = '{{ $suratUrl }}'"
+                                        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 hover:bg-sky-100 text-xs font-bold transition cursor-pointer">
+                                        <span class="material-symbols-rounded text-[16px]">visibility</span>
                                         <span>Surat Undangan</span>
-                                    </a>
+                                    </button>
                                 @endif
                                 <template x-if="detailItem">
                                 </template>
@@ -286,3 +286,32 @@
         </div>
     </div>
 </div>
+
+<!-- In-App Preview Modal Surat Undangan -->
+<template x-if="previewSuratUrl">
+    <div @click.self="previewSuratUrl = null"
+        class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div class="w-full max-w-2xl bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-zinc-700 flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">Preview Surat Undangan</span>
+                <div class="flex items-center gap-2">
+                    <a :href="previewSuratUrl" download
+                        class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1">
+                        <span class="material-symbols-rounded text-[15px]">download</span>
+                        <span>Unduh</span>
+                    </a>
+                    <button type="button" @click="previewSuratUrl = null"
+                        class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-bold cursor-pointer">&times;</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-auto bg-slate-100 dark:bg-zinc-950 p-2 flex items-center justify-center">
+                <template x-if="/\.(jpe?g|png|webp)(\?|$)/i.test(previewSuratUrl)">
+                    <img :src="previewSuratUrl" alt="Surat Undangan" class="max-w-full max-h-[72vh] rounded-lg object-contain">
+                </template>
+                <template x-if="!/\.(jpe?g|png|webp)(\?|$)/i.test(previewSuratUrl)">
+                    <iframe :src="previewSuratUrl" class="w-full h-[72vh] rounded-lg bg-white border-0"></iframe>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>
