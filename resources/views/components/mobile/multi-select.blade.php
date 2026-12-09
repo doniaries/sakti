@@ -46,14 +46,16 @@
             this.$dispatch('multi-select-all', { allSelected: willSelectAll });
         },
         emitChanged() {
-            const ids = Array.isArray(this.selectedIds) ? this.selectedIds.map(String) : [];
+            const checked = Array.from(this.$el.querySelectorAll('input[type="checkbox"]:checked'));
             const labels = [];
-            ids.forEach(id => {
-                const found = (this.allItems || []).find(i => String(i.id) === id);
-                const lbl = found ? (found.sublabel || found.label) : null;
+            checked.forEach(cb => {
+                const row = cb.closest('label');
+                if (!row) return;
+                const spans = row.querySelectorAll('div > div');
+                const lbl = (spans[1]?.innerText || spans[0]?.innerText || '').trim();
                 if (lbl && !labels.includes(lbl)) labels.push(lbl);
             });
-            this.$dispatch('multi-select-changed', { count: ids.length, labels });
+            this.$dispatch('multi-select-changed', { count: checked.length, labels });
         },
         init() {
             if (!Array.isArray(this.selectedIds)) {
