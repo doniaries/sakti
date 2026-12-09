@@ -127,7 +127,7 @@ class AgendaKegiatan extends Model
 
             PushNotificationService::sendToUsers(
                 $recipients,
-                'Perintah Menghadiri Agenda',
+                'Agenda Kegiatan',
                 "{$nomorPrefix}{$judul} ({$waktu} di {$tempat}) — {$instruksiTeks}",
                 ['url' => $agendaUrl],
                 'info'
