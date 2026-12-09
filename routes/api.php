@@ -15,6 +15,13 @@ use Illuminate\Support\Facades\Route;
 // ─── Public Routes ─────────────────────────────────────────────────────────
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 Route::get('/public/greeting', PublicGreetingController::class)->middleware('throttle:60,1');
+Route::get('/app-updates', function () {
+    $path = public_path('changelog.json');
+    if (! file_exists($path)) {
+        return response()->json(['success' => true, 'latest_version' => '1.3.0', 'releases' => []]);
+    }
+    return response()->json(array_merge(['success' => true], json_decode(file_get_contents($path), true) ?? []));
+})->middleware('throttle:60,1');
 Route::get('/lhk/bank-aktivitas-sync', [LhkController::class, 'bankAktivitasSync'])->middleware('throttle:60,1');
 
 // ─── Protected Routes (Sanctum + 1 Akun 1 Device) ──────────────────────────
