@@ -51,6 +51,16 @@
             } else if (this.selectedIds.some(v => typeof v !== 'string')) {
                 this.selectedIds = this.selectedIds.map(v => String(v));
             }
+            this.$watch('selectedIds', (val) => {
+                const ids = Array.isArray(val) ? val.map(String) : [];
+                const labels = [];
+                ids.forEach(id => {
+                    const found = this.items.find(i => String(i.id) === id);
+                    const lbl = found ? (found.sublabel || found.label) : null;
+                    if (lbl && !labels.includes(lbl)) labels.push(lbl);
+                });
+                this.$dispatch('multi-select-changed', { count: ids.length, labels });
+            });
         }
     }"
     x-modelable="selectedIds"
