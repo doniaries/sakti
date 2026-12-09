@@ -248,6 +248,7 @@ class AgendaForm extends Component
             'pegawais' => Cache::remember('mobile.agenda.pegawais_aktif', 300, fn () => User::query()
                 ->bukanSuperAdmin()
                 ->where('aktif', true)
+                ->whereDoesntHave('jabatan', fn ($j) => $j->where('nama', 'like', '%Pengelola Geopark%'))
                 ->with('jabatan:id,nama')
                 ->orderBy('id')
                 ->get(['id', 'name', 'jabatan_id'])),
