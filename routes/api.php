@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 // ─── Public Routes ─────────────────────────────────────────────────────────
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 Route::get('/public/greeting', PublicGreetingController::class)->middleware('throttle:60,1');
+Route::middleware(['auth:sanctum', 'throttle:30,1'])->post('/absensi/presency-sync', [AbsensiController::class, 'presencySync']);
 Route::get('/app-updates', function () {
     $path = public_path('changelog.json');
     if (! file_exists($path)) {
@@ -49,7 +50,6 @@ Route::middleware(['auth:sanctum', EnsureApiDeviceBound::class, 'throttle:120,1'
         Route::get('/riwayat/pdf-url', [AbsensiController::class, 'riwayatPdfUrl']);
         Route::post('/reset-today', [AbsensiController::class, 'resetToday']);
         Route::post('/office-location', [AbsensiController::class, 'setOfficeLocation']);
-        Route::post('/presency-sync', [AbsensiController::class, 'presencySync']);
         Route::get('/', [AbsensiController::class, 'index']);
         Route::post('/', [AbsensiController::class, 'store']);
     });
