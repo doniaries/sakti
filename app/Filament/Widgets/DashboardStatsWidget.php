@@ -40,6 +40,12 @@ class DashboardStatsWidget extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-rectangle-group')
                 ->color('success')
                 ->url(\App\Filament\Resources\Bidangs\BidangResource::getUrl('index')),
+
+            Stat::make('Penerima Hibah', \App\Models\User::query()->penerimaHibah()->count())
+                ->description('Di luar daftar pegawai & absensi (Klik untuk detail)')
+                ->descriptionIcon('heroicon-m-banknotes')
+                ->color('info')
+                ->url(\App\Filament\Resources\Users\UserResource::getUrl('index', ['tableSearch' => 'Bendahara'])),
         ];
     }
 }

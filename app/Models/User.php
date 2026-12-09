@@ -461,9 +461,30 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      * Scope untuk mengecualikan akun murni IT/SuperAdmin & Admin Sistem (yang bukan pegawai dinas).
      * Pegawai definitif yang juga memegang role manajerial tetap disertakan sebagai pegawai.
      */
+    public function scopePenerimaHibah(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where(function ($q) {
+            $q->where('status_kepegawaian', 'Penerima Hibah')
+                ->orWhere(function ($sub) {
+                    $sub->whereNull('jabatan_id')
+                        ->whereNull('bidang_id')
+                        ->where('name', 'like', 'Bendahara %');
+                });
+        });
+    }
+
     public function scopeBukanSuperAdmin(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->whereNotIn('email', ['superadmin@gmail.com', 'adminkeuangan@gmail.com', 'operator.sakti@sijunjung.go.id'])
+            ->where(function ($q) {
+                $q->whereNull('status_kepegawaian')
+                    ->orWhere('status_kepegawaian', '!=', 'Penerima Hibah');
+            })
+            ->where(function ($q) {
+                $q->whereNotNull('jabatan_id')
+                    ->orWhereNotNull('bidang_id')
+                    ->orWhere('name', 'not like', 'Bendahara %');
+            })
             ->where(function ($q) {
                 $q->whereDoesntHave('roles', function ($sub) {
                     $sub->whereIn('name', ['super_admin', 'admin_kepegawaian', 'admin_keuangan']);
