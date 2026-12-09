@@ -222,14 +222,21 @@
                                         </template>
                                     </div>
                                     <div class="flex flex-wrap gap-1.5">
-                                        @foreach ($item->disposisis as $disp)
-                                            <span
-                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200">
-                                                <span
-                                                    class="material-symbols-rounded text-[14px] text-sky-500">person</span>
-                                                <span>{{ $disp->user?->name ?? 'Pegawai' }}</span>
+                                        @if ($item->disposisis->count() >= 10)
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-900/30 border border-sky-200/70 dark:border-sky-800 text-xs font-bold text-sky-700 dark:text-sky-300">
+                                                <span class="material-symbols-rounded text-[15px]">groups</span>
+                                                <span>Semua Pegawai ({{ $item->disposisis->count() }})</span>
                                             </span>
-                                        @endforeach
+                                        @else
+                                            @foreach ($item->disposisis as $disp)
+                                                <span
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                                                    <span
+                                                        class="material-symbols-rounded text-[14px] text-sky-500">person</span>
+                                                    <span>{{ $disp->user?->name ?? 'Pegawai' }}</span>
+                                                </span>
+                                            @endforeach
+                                        @endif
                                         <template x-if="detailItem">
                                         </template>
                                     </div>
