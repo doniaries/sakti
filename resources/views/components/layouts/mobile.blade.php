@@ -268,17 +268,8 @@
         }" x-init="document.addEventListener('livewire:navigate', () => startNav());
         document.addEventListener('livewire:navigated', () => endNav());
         document.addEventListener('livewire:navigate-failed', () => endNav());" x-show="navigating" x-cloak
-            x-transition.opacity.duration.150ms
-            class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/15 pointer-events-none">
-            <div
-                class="px-5 py-3 rounded-full bg-white/95 dark:bg-zinc-900/95 border border-slate-200/90 dark:border-zinc-800 shadow-xl flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 dark:bg-sky-400 android-wave-dot"
-                    style="animation-delay: 0ms"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 dark:bg-sky-400 android-wave-dot"
-                    style="animation-delay: 160ms"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 dark:bg-sky-400 android-wave-dot"
-                    style="animation-delay: 320ms"></span>
-            </div>
+            x-transition.opacity.duration.100ms
+            class="fixed top-0 inset-x-0 z-50 h-1 bg-sky-500/90 animate-pulse pointer-events-none">
         </div>
 
         <!-- Content -->
