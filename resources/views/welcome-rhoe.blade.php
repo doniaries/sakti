@@ -194,11 +194,6 @@
                     <i class="fa-solid fa-book-open text-[10px]"></i>
                     <span>Panduan</span>
                 </a>
-                <a href="{{ url('/admin') }}"
-                    class="px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold rhoe-surface bg-white/10 hover:bg-white/15 border border-white/10 transition-colors inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
-                    <span>Masuk</span>
-                </a>
             </div>
         </div>
     </header>

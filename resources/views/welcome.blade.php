@@ -27,10 +27,6 @@
                     class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
                     Panduan
                 </a>
-                <a href="{{ route('mobile.login') }}"
-                    class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-                    Masuk Mobile
-                </a>
             </div>
         </div>
     </header>
