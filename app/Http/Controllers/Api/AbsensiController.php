@@ -54,11 +54,12 @@ class AbsensiController extends Controller
             ->with('user:id,name,nip')
             ->whereMonth('tanggal', now()->month)
             ->whereYear('tanggal', now()->year)
-            ->get(['user_id', 'tanggal', 'jam_masuk', 'jam_pulang'])
+            ->get(['user_id', 'tanggal', 'status', 'jam_masuk', 'jam_pulang'])
             ->map(fn ($a) => [
                 'nip' => preg_replace('/\D+/', '', (string) ($a->user?->nip ?? '')),
                 'nama' => $a->user?->name ?? '',
                 'tanggal' => $a->tanggal?->format('Y-m-d'),
+                'status' => $a->status instanceof \BackedEnum ? $a->status->value : (string) ($a->status ?? 'hadir'),
                 'jam_masuk' => $a->jam_masuk ? substr((string) $a->jam_masuk, 0, 5) : '',
                 'jam_pulang' => $a->jam_pulang ? substr((string) $a->jam_pulang, 0, 5) : '',
             ])
