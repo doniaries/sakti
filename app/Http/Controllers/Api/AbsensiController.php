@@ -55,14 +55,39 @@ class AbsensiController extends Controller
             ->whereMonth('tanggal', now()->month)
             ->whereYear('tanggal', now()->year)
             ->get(['user_id', 'tanggal', 'status', 'jam_masuk', 'jam_pulang'])
-            ->map(fn ($a) => [
-                'nip' => preg_replace('/\D+/', '', (string) ($a->user?->nip ?? '')),
-                'nama' => $a->user?->name ?? '',
-                'tanggal' => $a->tanggal?->format('Y-m-d'),
-                'status' => $a->status instanceof \BackedEnum ? $a->status->value : (string) ($a->status ?? 'hadir'),
-                'jam_masuk' => $a->jam_masuk ? substr((string) $a->jam_masuk, 0, 5) : '',
-                'jam_pulang' => $a->jam_pulang ? substr((string) $a->jam_pulang, 0, 5) : '',
-            ])
+            ->map(function ($a) {
+                $statusVal = $a->status instanceof \BackedEnum ? $a->status->value : (string) ($a->status ?? 'hadir');
+                $keterangan = match ($statusVal) {
+                    'dinas_luar', 'dl' => 'Dinas Luar',
+                    'izin' => 'Izin',
+                    'sakit' => 'Sakit Dengan Keterangan Dokter',
+                    'cuti' => 'Cuti Tahunan',
+                    'alpha', 'tidak_hadir' => 'Tanpa Keterangan',
+                    default => 'Hadir',
+                };
+
+                if (in_array($statusVal, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true) && $a->tanggal) {
+                    $izin = \App\Models\PengajuanIzin::with('jenisIzin:id,nama')
+                        ->where('user_id', $a->user_id)
+                        ->where('status', 'disetujui')
+                        ->whereDate('tanggal_mulai', '<=', $a->tanggal)
+                        ->whereDate('tanggal_selesai', '>=', $a->tanggal)
+                        ->first();
+                    if ($izin?->jenisIzin?->nama) {
+                        $keterangan = $izin->jenisIzin->nama;
+                    }
+                }
+
+                return [
+                    'nip' => preg_replace('/\D+/', '', (string) ($a->user?->nip ?? '')),
+                    'nama' => $a->user?->name ?? '',
+                    'tanggal' => $a->tanggal?->format('Y-m-d'),
+                    'status' => $statusVal,
+                    'keterangan' => $keterangan,
+                    'jam_masuk' => $a->jam_masuk ? substr((string) $a->jam_masuk, 0, 5) : '',
+                    'jam_pulang' => $a->jam_pulang ? substr((string) $a->jam_pulang, 0, 5) : '',
+                ];
+            })
             ->filter(fn ($r) => $r['nip'] !== '' && $r['tanggal'] !== null)
             ->values();
 
