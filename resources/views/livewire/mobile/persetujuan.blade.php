@@ -209,23 +209,36 @@
             @if ($recentIzinList->isNotEmpty())
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-700/70 space-y-2">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Baru Diproses Hari Ini (Bisa Diubah)
+                        Riwayat Persetujuan (Klik untuk Detail)
                     </p>
                     @foreach ($recentIzinList as $recent)
-                        <div wire:key="recent-izin-{{ $recent->id }}" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $recent->user?->name ?? 'Pegawai' }}</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                                    {{ $recent->jenisIzin?->nama ?? 'Izin/Cuti' }} •
-                                    <span class="font-semibold {{ $recent->status === 'disetujui' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
-                                        {{ ucfirst($recent->status) }}
-                                    </span>
-                                </p>
+                        <div wire:key="recent-izin-{{ $recent->id }}" x-data="{ openDetail: false }"
+                            class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+                            <div @click="openDetail = !openDetail" class="flex items-center justify-between gap-2 cursor-pointer">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $recent->user?->name ?? 'Pegawai' }}</p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                        {{ $recent->jenisIzin?->nama ?? 'Izin/Cuti' }} •
+                                        <span class="font-semibold {{ $recent->status === 'disetujui' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                            {{ ucfirst($recent->status) }}
+                                        </span>
+                                        @if ($recent->user?->bidang?->nama)
+                                            • {{ $recent->user->bidang->nama }}
+                                        @endif
+                                    </p>
+                                </div>
+                                <button type="button" @click.stop wire:click="resetIzinStatus({{ $recent->id }})"
+                                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 hover:text-amber-700 transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Ubah
+                                </button>
                             </div>
-                            <button type="button" wire:click="resetIzinStatus({{ $recent->id }})"
-                                class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 hover:text-amber-700 transition">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Ubah
-                            </button>
+                            <div x-show="openDetail" x-cloak class="mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                                <div><span class="font-semibold">Tanggal:</span> {{ $recent->tanggal_mulai?->format('d/m/Y') }} s.d. {{ $recent->tanggal_selesai?->format('d/m/Y') }} ({{ $recent->jumlah_hari }} hari)</div>
+                                <div><span class="font-semibold">Alasan:</span> {{ $recent->alasan ?: '-' }}</div>
+                                @if ($recent->catatan_atasan)
+                                    <div><span class="font-semibold">Catatan:</span> {{ $recent->catatan_atasan }}</div>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>

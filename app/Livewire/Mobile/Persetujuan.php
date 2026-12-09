@@ -637,14 +637,16 @@ class Persetujuan extends Component
             'recentIzinList' => $izinEnabled
                 ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
                     ->whereIn('status', ['disetujui', 'ditolak'])
+                    ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user->bidang_id, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
                     ->latest('updated_at')
                     ->limit(20)
                     ->get()
                 : collect(),
             'lhkList' => $lhkList,
             'recentLhkList' => $lhkEnabled
-                ? LhkPekerjaan::with('lhk.user:id,name')
+                ? LhkPekerjaan::with('lhk.user.bidang:id,nama')
                     ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
+                    ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user->bidang_id, fn ($q) => $q->whereHas('lhk.user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
                     ->latest('updated_at')
                     ->limit(20)
                     ->get()
