@@ -285,7 +285,6 @@
             </div>
         </div>
     </div>
-</div>
 
 <!-- In-App Preview Modal Surat Undangan -->
 <template x-if="previewSuratUrl">
@@ -315,3 +314,4 @@
         </div>
     </div>
 </template>
+</div>
