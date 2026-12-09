@@ -21,7 +21,7 @@ class Agenda extends Component
             return;
         }
 
-        $canManage = $user && ($user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ajudan']) || str_contains(strtolower((string) $user->jabatan_tim_kreatif), 'ajudan'));
+        $canManage = $this->canManageAgenda($user);
         abort_unless($canManage, 403);
 
         $agenda->delete();
@@ -29,11 +29,30 @@ class Agenda extends Component
         $this->dispatch('notify', type: 'success', title: 'Agenda Dihapus', message: 'Agenda kegiatan berhasil dihapus.');
     }
 
+    private function canManageAgenda(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        if ($user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'sekretaris', 'kabid', 'ajudan'])) {
+            return true;
+        }
+        $jabatan = strtolower((string) ($user->jabatan?->nama ?? ''));
+        $tim = strtolower((string) ($user->jabatan_tim_kreatif ?? ''));
+
+        return str_contains($jabatan, 'kabid')
+            || str_contains($jabatan, 'kepala bidang')
+            || str_contains($jabatan, 'jf')
+            || str_contains($jabatan, 'fungsional')
+            || str_contains($jabatan, 'ajudan')
+            || str_contains($tim, 'ajudan');
+    }
+
     public function ingatkanAgenda(int $id): void
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
-        abort_unless($user && $user->hasAnyRole(['ajudan', 'super_admin', 'sekretaris', 'admin', 'kabid']), 403);
+        abort_unless($this->canManageAgenda($user), 403);
 
         $agenda = AgendaKegiatan::with('disposisis.user')->find($id);
         if (! $agenda) {

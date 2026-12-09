@@ -46,6 +46,10 @@ class Pegawai extends Component
     public function openAbsenCepat(int $userId, string $userName): void
     {
         abort_unless($this->canQuickAbsen(), 403);
+        if (! $this->canManage() && $this->isAjudan(Auth::user())) {
+            $target = User::with('jabatan:id,nama')->findOrFail($userId);
+            abort_unless($this->isKepalaDinas($target), 403);
+        }
         $this->absenUserId = $userId;
         $this->absenUserName = $userName;
         $this->absenTanggal = now()->format('Y-m-d');
@@ -153,7 +157,26 @@ class Pegawai extends Component
         /** @var User|null $user */
         $user = Auth::user();
 
-        return $this->canManage() || ($user?->hasAnyRole(['admin', 'pengelola_absensi']) ?? false);
+        return $this->canManage()
+            || ($user?->hasAnyRole(['admin', 'pengelola_absensi']) ?? false)
+            || $this->isAjudan($user);
+    }
+
+    private function isAjudan(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $user->hasRole('ajudan')
+            || str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
+            || str_contains(strtolower((string) ($user->jabatan_tim_kreatif ?? '')), 'ajudan');
+    }
+
+    private function isKepalaDinas(User $target): bool
+    {
+        return $target->hasRole('pa')
+            || str_contains(strtolower((string) ($target->jabatan?->nama ?? '')), 'kepala dinas');
     }
 
     public function openCreate(): void
