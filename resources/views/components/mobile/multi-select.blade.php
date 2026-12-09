@@ -46,7 +46,7 @@
             this.$dispatch('multi-select-all', { allSelected: willSelectAll });
         },
         emitChanged() {
-            const checked = Array.from(this.$el.querySelectorAll('input[type="checkbox"]:checked'));
+            const checked = Array.from(this.$el.querySelectorAll('input[type=checkbox]:checked'));
             const labels = [];
             checked.forEach(cb => {
                 const row = cb.closest('label');
