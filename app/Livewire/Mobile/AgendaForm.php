@@ -44,6 +44,24 @@ class AgendaForm extends Component
     /** @var array<int, int|string> */
     public array $disposisi_user_ids = [];
     public string $instruksi = '';
+
+    public function updatedDisposisiUserIds(): void
+    {
+        $ids = array_filter(array_map('intval', $this->disposisi_user_ids));
+        if (empty($ids)) {
+            if (str_starts_with($this->instruksi, 'Dihadiri oleh ')) {
+                $this->instruksi = '';
+            }
+            return;
+        }
+
+        if ($this->instruksi === '' || str_starts_with($this->instruksi, 'Dihadiri oleh ')) {
+            $names = User::whereIn('id', $ids)->orderBy('name')->pluck('name')->all();
+            if (! empty($names)) {
+                $this->instruksi = 'Dihadiri oleh ' . implode(', ', $names);
+            }
+        }
+    }
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|string|null */
     public mixed $lampiran_file = null;
 

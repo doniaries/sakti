@@ -33,6 +33,34 @@
                                 </template>
                             </div>
                         </div>
+                        @php
+                            $uDel = auth()->user();
+                            $jabDel = strtolower((string) ($uDel?->jabatan?->nama ?? ''));
+                            $canDelegate = $uDel && (str_contains($jabDel, 'kabid') || str_contains($jabDel, 'kepala bidang') || str_contains($jabDel, 'sekretaris'));
+                            $jfStafList = $canDelegate
+                                ? \App\Models\User::query()->bukanSuperAdmin()->where('aktif', true)->where('id', '!=', $uDel->id)
+                                    ->when($uDel->bidang_id, fn ($q) => $q->where('bidang_id', $uDel->bidang_id))
+                                    ->orderBy('name')->get(['id', 'name'])
+                                : collect();
+                        @endphp
+                        @if ($canDelegate && $jfStafList->isNotEmpty())
+                            <div x-data="{ penggantiId: '' }" class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200/70 space-y-2">
+                                <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300">Berhalangan? Delegasikan ke JF / Staf</div>
+                                <div class="flex gap-2">
+                                    <select x-model="penggantiId" class="flex-1 h-9 px-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                                        <option value="">-- Pilih Pengganti --</option>
+                                        @foreach ($jfStafList as $staf)
+                                            <option value="{{ $staf->id }}">{{ $staf->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button"
+                                        @click="if(penggantiId) { $wire.delegasikanAgenda(detailItem.id, Number(penggantiId)); detailOpen = false; }"
+                                        class="px-3 h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                                        Delegasikan
+                                    </button>
+                                </div>
+                            </div>
+                        @endif
                         <template x-if="detailItem.lampiran">
                             <a :href="detailItem.lampiran" target="_blank"
                                 class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-2 transition">

@@ -51,6 +51,36 @@ class Agenda extends Component
             || str_contains($tim, 'ajudan');
     }
 
+    public function delegasikanAgenda(int $agendaId, int $penggantiId): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        $disposisi = \App\Models\AgendaDisposisi::where('agenda_kegiatan_id', $agendaId)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if (! $disposisi) {
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Tidak Diizinkan', 'message' => 'Anda tidak terdaftar pada disposisi agenda ini.']);
+            return;
+        }
+
+        $pengganti = User::findOrFail($penggantiId);
+        $disposisi->update([
+            'user_id' => $pengganti->id,
+            'instruksi' => "Dihadiri oleh {$pengganti->name} (menggantikan {$user->name})",
+        ]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Berhasil Didelegasikan',
+            'message' => "Agenda didelegasikan kepada {$pengganti->name}.",
+        ]);
+    }
+
     public function ingatkanAgenda(int $id): void
     {
         /** @var \App\Models\User|null $user */
