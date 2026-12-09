@@ -41,7 +41,9 @@
             return this.allIds.length > 0 && this.selectedIds.length >= this.allIds.length;
         },
         toggleAll() {
-            this.selectedIds = this.isAllSelected ? [] : [...this.allIds];
+            const willSelectAll = !this.isAllSelected;
+            this.selectedIds = willSelectAll ? [...this.allIds] : [];
+            this.$dispatch('multi-select-all', { allSelected: willSelectAll });
         },
         init() {
             if (!Array.isArray(this.selectedIds)) {
