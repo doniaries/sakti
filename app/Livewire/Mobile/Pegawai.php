@@ -168,8 +168,12 @@ class Pegawai extends Component
             return false;
         }
 
+        $tim = $user->jabatan_tim_kreatif instanceof \BackedEnum
+            ? $user->jabatan_tim_kreatif->value
+            : (string) ($user->jabatan_tim_kreatif ?? '');
+
         return str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
-            || str_contains(strtolower((string) ($user->jabatan_tim_kreatif ?? '')), 'ajudan');
+            || str_contains(strtolower($tim), 'ajudan');
     }
 
     private function isKepalaDinas(User $target): bool

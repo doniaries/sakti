@@ -38,7 +38,10 @@ class Agenda extends Component
             return true;
         }
         $jabatan = strtolower((string) ($user->jabatan?->nama ?? ''));
-        $tim = strtolower((string) ($user->jabatan_tim_kreatif ?? ''));
+        $timRaw = $user->jabatan_tim_kreatif instanceof \BackedEnum
+            ? $user->jabatan_tim_kreatif->value
+            : (string) ($user->jabatan_tim_kreatif ?? '');
+        $tim = strtolower($timRaw);
 
         return str_contains($jabatan, 'kabid')
             || str_contains($jabatan, 'kepala bidang')
