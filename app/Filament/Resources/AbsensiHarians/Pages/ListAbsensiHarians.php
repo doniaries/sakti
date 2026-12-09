@@ -357,44 +357,42 @@ class ListAbsensiHarians extends ListRecords
                 ->modalHeading('Export Data Absensi untuk Presency Kominfo')
                 ->modalDescription('Pencocokan pegawai menggunakan NIP (bukan email). Pilih 1 pegawai jika ingin uji coba pada akun Anda sendiri terlebih dahulu.')
                 ->schema([
-                    Select::make('bulan')
-                        ->label('Bulan')
-                        ->options([
-                            1 => 'Januari',
-                            2 => 'Februari',
-                            3 => 'Maret',
-                            4 => 'April',
-                            5 => 'Mei',
-                            6 => 'Juni',
-                            7 => 'Juli',
-                            8 => 'Agustus',
-                            9 => 'September',
-                            10 => 'Oktober',
-                            11 => 'November',
-                            12 => 'Desember',
-                        ])
-                        ->default((int) now()->format('n'))
-                        ->required(),
-                    TextInput::make('tahun')
-                        ->label('Tahun')
-                        ->numeric()
-                        ->default((int) now()->format('Y'))
-                        ->minValue(2020)
-                        ->maxValue(2100)
-                        ->required(),
-                    DatePicker::make('tanggal_dari')
-                        ->label('Dari Tanggal (Opsional)')
-                        ->displayFormat('d/m/Y')
-                        ->placeholder('Kosongkan untuk 1 bulan penuh')
-                        ->helperText('Isi rentang tanggal jika tidak ingin export 1 bulan penuh.'),
-                    DatePicker::make('tanggal_sampai')
-                        ->label('Sampai Tanggal (Opsional)')
-                        ->displayFormat('d/m/Y')
-                        ->placeholder('Kosongkan untuk 1 bulan penuh'),
-                    Toggle::make('timpa_data')
-                        ->label('Timpa Data di Presency?')
-                        ->helperText('Aktifkan jika ingin menimpa sel yang sudah terisi di Presency, atau nonaktifkan untuk hanya mengisi sel kosong.')
-                        ->default(false),
+                    \Filament\Schemas\Components\Grid::make(2)->schema([
+                        TextInput::make('tahun')
+                            ->label('Tahun')
+                            ->numeric()
+                            ->default((int) now()->format('Y'))
+                            ->minValue(2020)
+                            ->maxValue(2100)
+                            ->required(),
+                        Select::make('bulan')
+                            ->label('Bulan')
+                            ->options([
+                                1 => 'Januari',
+                                2 => 'Februari',
+                                3 => 'Maret',
+                                4 => 'April',
+                                5 => 'Mei',
+                                6 => 'Juni',
+                                7 => 'Juli',
+                                8 => 'Agustus',
+                                9 => 'September',
+                                10 => 'Oktober',
+                                11 => 'November',
+                                12 => 'Desember',
+                            ])
+                            ->default((int) now()->format('n'))
+                            ->required(),
+                        DatePicker::make('tanggal_dari')
+                            ->label('Dari Tanggal (Opsional)')
+                            ->displayFormat('d/m/Y')
+                            ->placeholder('Kosongkan untuk 1 bulan penuh')
+                            ->helperText('Isi rentang tanggal jika tidak ingin export 1 bulan penuh.'),
+                        DatePicker::make('tanggal_sampai')
+                            ->label('Sampai Tanggal (Opsional)')
+                            ->displayFormat('d/m/Y')
+                            ->placeholder('Kosongkan untuk 1 bulan penuh'),
+                    ]),
                     Select::make('user_id')
                         ->label('Filter Pegawai (Per Nama / Semua)')
                         ->placeholder('Semua Pegawai')
