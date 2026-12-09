@@ -56,9 +56,16 @@ class AgendaForm extends Component
         }
 
         if ($this->instruksi === '' || str_starts_with($this->instruksi, 'Dihadiri oleh ')) {
-            $names = User::whereIn('id', $ids)->orderBy('name')->pluck('name')->all();
-            if (! empty($names)) {
-                $this->instruksi = 'Dihadiri oleh ' . implode(', ', $names);
+            $labels = User::with('jabatan:id,nama')
+                ->whereIn('id', $ids)
+                ->orderBy('name')
+                ->get(['id', 'name', 'jabatan_id'])
+                ->map(fn (User $u): string => $u->jabatan?->nama ?: $u->name)
+                ->unique()
+                ->values()
+                ->all();
+            if (! empty($labels)) {
+                $this->instruksi = 'Dihadiri oleh ' . implode(', ', $labels);
             }
         }
     }
