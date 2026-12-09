@@ -55,7 +55,11 @@ class AgendaForm extends Component
             return;
         }
 
-        if ($this->instruksi === '' || str_starts_with($this->instruksi, 'Dihadiri oleh ')) {
+        if ($this->instruksi === '' || str_starts_with($this->instruksi, 'Dihadiri oleh ') || $this->instruksi === 'Diikuti semua ASN') {
+            if (count($ids) >= 10) {
+                $this->instruksi = 'Diikuti semua ASN';
+                return;
+            }
             $labels = User::with('jabatan:id,nama')
                 ->whereIn('id', $ids)
                 ->orderBy('name')
