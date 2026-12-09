@@ -69,10 +69,16 @@ class Agenda extends Component
         }
 
         $pengganti = User::findOrFail($penggantiId);
+        $instruksiBaru = "Dihadiri oleh {$pengganti->name} (menggantikan {$user->name})";
         $disposisi->update([
             'user_id' => $pengganti->id,
-            'instruksi' => "Dihadiri oleh {$pengganti->name} (menggantikan {$user->name})",
+            'instruksi' => $instruksiBaru,
         ]);
+
+        try {
+            $disposisi->agendaKegiatan?->notifyDisposisiRecipients([$pengganti->id], $instruksiBaru);
+        } catch (\Throwable) {
+        }
 
         $this->dispatch('notify', [
             'type' => 'success',
