@@ -168,8 +168,7 @@ class Pegawai extends Component
             return false;
         }
 
-        return $user->hasRole('ajudan')
-            || str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
+        return str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
             || str_contains(strtolower((string) ($user->jabatan_tim_kreatif ?? '')), 'ajudan');
     }
 
