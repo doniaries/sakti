@@ -445,7 +445,7 @@ class BankAktivitas extends Component
                     || str_contains(mb_strtolower((string) ($a->rencanaAksi?->sasaran_sub_kegiatan ?? '')), $searchTerm)
             ))
             ->when($this->filterSubKegiatan === 'global', fn($col) => $col->filter(
-                fn(Aktivitas $a): bool => is_null($a->rencana_aksi_id)
+                fn(Aktivitas $a): bool => is_null($a->user_id) && is_null($a->jabatan_id)
             ))
             ->when($this->filterSubKegiatan === 'bidang', fn($col) => $col->filter(
                 fn(Aktivitas $a): bool => ! is_null($a->rencana_aksi_id)
