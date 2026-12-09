@@ -117,7 +117,12 @@ class LhkController extends Controller
      */
     public function aktivitas(Request $request)
     {
-        $data = Aktivitas::untukUser($request->user())->get(['id', 'user_id', 'kode', 'nama_aktivitas', 'menit']);
+        $user = $request->user();
+        $data = \Illuminate\Support\Facades\Cache::remember(
+            "api_lhk_aktivitas_u_{$user->id}",
+            120,
+            fn () => Aktivitas::untukUser($user)->get(['id', 'user_id', 'kode', 'nama_aktivitas', 'menit'])
+        );
         return response()->json(['success' => true, 'data' => $data]);
     }
 
