@@ -246,6 +246,7 @@ class AgendaForm extends Component
     {
         return view('livewire.mobile.agenda-form', [
             'pegawais' => Cache::remember('mobile.agenda.pegawais_aktif', 300, fn () => User::query()
+                ->bukanSuperAdmin()
                 ->where('aktif', true)
                 ->with('jabatan:id,nama')
                 ->orderBy('id')
