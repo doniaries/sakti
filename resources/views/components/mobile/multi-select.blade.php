@@ -45,22 +45,23 @@
             this.selectedIds = willSelectAll ? [...this.allIds] : [];
             this.$dispatch('multi-select-all', { allSelected: willSelectAll });
         },
+        emitChanged() {
+            const ids = Array.isArray(this.selectedIds) ? this.selectedIds.map(String) : [];
+            const labels = [];
+            ids.forEach(id => {
+                const found = (this.allItems || []).find(i => String(i.id) === id);
+                const lbl = found ? (found.sublabel || found.label) : null;
+                if (lbl && !labels.includes(lbl)) labels.push(lbl);
+            });
+            this.$dispatch('multi-select-changed', { count: ids.length, labels });
+        },
         init() {
             if (!Array.isArray(this.selectedIds)) {
                 this.selectedIds = [];
             } else if (this.selectedIds.some(v => typeof v !== 'string')) {
                 this.selectedIds = this.selectedIds.map(v => String(v));
             }
-            this.$watch('selectedIds', (val) => {
-                const ids = Array.isArray(val) ? val.map(String) : [];
-                const labels = [];
-                ids.forEach(id => {
-                    const found = this.allItems.find(i => String(i.id) === id);
-                    const lbl = found ? (found.sublabel || found.label) : null;
-                    if (lbl && !labels.includes(lbl)) labels.push(lbl);
-                });
-                this.$dispatch('multi-select-changed', { count: ids.length, labels });
-            });
+            this.$watch('selectedIds', () => this.$nextTick(() => this.emitChanged()));
         }
     }"
     x-modelable="selectedIds"
