@@ -45,7 +45,7 @@ class DashboardStatsWidget extends StatsOverviewWidget
                 ->description('Di luar daftar pegawai & absensi (Klik untuk detail)')
                 ->descriptionIcon('heroicon-m-banknotes')
                 ->color('info')
-                ->url(\App\Filament\Resources\Users\UserResource::getUrl('index', ['tableSearch' => 'Bendahara'])),
+                ->url(\App\Filament\Resources\PenerimaHibahs\PenerimaHibahResource::getUrl('index')),
         ];
     }
 }
