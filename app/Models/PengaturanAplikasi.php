@@ -249,8 +249,8 @@ class PengaturanAplikasi extends Model
                     'radius_meter' => 50,
                     'alamat_kantor' => $instansi?->alamat ?? 'Gedung Bersama Lt. III, Jl. Prof. M. Yamin, SH No. 1, Muaro Sijunjung, Sumatera Barat',
                     'logo' => $instansi?->logo,
-                    'versi_aplikasi' => 'v1.0.0',
-                    'pembuat_aplikasi' => 'Don Borland',
+                    'versi_aplikasi' => 'v1.3.1',
+                    'pembuat_aplikasi' => 'Disparpora Kab. Sijunjung',
                     'kontak_bantuan' => 'helpdesk@sakti.sijunjung.cloud',
                     'deskripsi' => 'Sistem Administrasi Kinerja Terintegrasi',
                 ]);
