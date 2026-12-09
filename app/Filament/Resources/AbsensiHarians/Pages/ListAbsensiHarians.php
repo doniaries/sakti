@@ -491,7 +491,7 @@ class ListAbsensiHarians extends ListRecords
                         'records' => $records,
                     ];
 
-                    $filename = sprintf('presency-sync-%s.json', $periodeLabel);
+                    $filename = sprintf('dari-sakti-ke-absensi-%s.json', $periodeLabel);
 
                     return response()->streamDownload(
                         function () use ($payload): void {
