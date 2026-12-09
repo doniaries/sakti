@@ -579,9 +579,13 @@
                 <div class="text-[11px] text-sky-100">1-klik absen datang / pulang pimpinan</div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <input type="date" wire:model="kadisAbsenTanggal" max="{{ now()->format('Y-m-d') }}"
-                    value="{{ $kadisAbsenTanggal ?: now()->format('Y-m-d') }}"
-                    class="h-8 px-2 rounded-xl bg-white/95 text-slate-800 text-[11px] font-bold border-0 outline-none">
+                <div class="w-32">
+                    <x-mobile.date-picker
+                        wire:model="kadisAbsenTanggal"
+                        :max="now()->format('Y-m-d')"
+                        buttonClass="w-full h-8 px-2.5 rounded-xl bg-white/95 text-slate-800 text-[11px] font-bold border-0"
+                    />
+                </div>
                 <button type="button" wire:click="absenCepatKadis('masuk')" wire:loading.attr="disabled"
                     class="px-3 py-1.5 rounded-xl bg-white text-sky-700 text-xs font-extrabold shadow-xs active:scale-95 transition cursor-pointer">
                     Masuk
