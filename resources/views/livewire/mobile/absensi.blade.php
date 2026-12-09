@@ -633,12 +633,33 @@
                             this.loadingPulang = false;
                         };
 
+                        const saveOfflineQueue = (lat, lng) => {
+                            try {
+                                const q = JSON.parse(localStorage.getItem('sakti_offline_absen_queue') || '[]');
+                                q.push({ jenis, latitude: lat, longitude: lng, waktu_absen: new Date().toISOString(), is_offline_sync: true });
+                                localStorage.setItem('sakti_offline_absen_queue', JSON.stringify(q));
+                            } catch (e) {}
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    type: 'warning',
+                                    title: 'Tersimpan Offline',
+                                    message: 'Sinyal lemah/offline. Absen disimpan di perangkat dan akan dikirim saat sinyal kembali.'
+                                }
+                            }));
+                        };
+
                         const executeCall = (lat, lng) => {
+                            if (!navigator.onLine) {
+                                saveOfflineQueue(lat, lng);
+                                resetBtn();
+                                return;
+                            }
                             const call = (jenis === 'masuk') ? $wire.punchMasuk(lat, lng) : $wire.punchPulang(lat, lng);
                             call.then(() => {
                                 resetBtn();
                             }).catch((err) => {
                                 console.error('[ABSEN] Punch error:', err);
+                                saveOfflineQueue(lat, lng);
                                 resetBtn();
                             });
                         };
