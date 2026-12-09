@@ -150,7 +150,7 @@ class AttendancePunchService
         $jamMasukResmi = $jadwal ? $jadwal->getJamMasukHari($today) : '07:30';
         $jamPulangResmi = $jadwal ? $jadwal->getJamPulangHari($today) : '16:00';
         $tutupPulang = $jadwal ? substr($jadwal->tutup_absen_pulang, 0, 5) : '23:59';
-        $toleransi = $jadwal ? (int) $jadwal->toleransi_terlambat_menit : 0;
+        $toleransi = $jadwal ? (int) ($jadwal->toleransi_terlambat_menit ?? 2) : 2;
 
         $sessionKey = "simulasi_absen_{$user->id}_{$today}";
         $virtualData = (! $isPegawai && $isSimulasi) ? session($sessionKey) : null;
