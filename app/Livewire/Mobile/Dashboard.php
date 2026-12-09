@@ -305,6 +305,48 @@ class Dashboard extends Component
         ]);
     }
 
+    public function absenCepatKadis(string $tipe = 'masuk'): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user || (! $this->isAjudanUser($user) && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin']))) {
+            abort(403);
+        }
+
+        $kadis = User::query()
+            ->where('aktif', true)
+            ->where(function ($q) {
+                $q->whereHas('roles', fn ($r) => $r->where('name', 'pa'))
+                    ->orWhereHas('jabatan', fn ($j) => $j->where('nama', 'like', '%Kepala Dinas%'));
+            })
+            ->first();
+
+        if (! $kadis) {
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Tidak Ditemukan', 'message' => 'Data Kepala Dinas tidak ditemukan.']);
+            return;
+        }
+
+        $result = \App\Services\AttendancePunchService::punch($kadis, $tipe, null, null, true, 'Absen cepat oleh Ajudan: ' . $user->name);
+        $this->dispatch('notify', [
+            'type' => ($result['success'] ?? false) ? 'success' : 'error',
+            'title' => 'Absen Cepat Kepala Dinas',
+            'message' => $result['message'] ?? 'Proses selesai.',
+        ]);
+    }
+
+    private function isAjudanUser(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        $tim = $user->jabatan_tim_kreatif instanceof \BackedEnum
+            ? $user->jabatan_tim_kreatif->value
+            : (string) ($user->jabatan_tim_kreatif ?? '');
+
+        return str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
+            || str_contains(strtolower($tim), 'ajudan');
+    }
+
     public function render()
     {
         /** @var User $user */

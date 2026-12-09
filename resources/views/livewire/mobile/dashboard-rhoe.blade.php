@@ -562,6 +562,35 @@
             && ! ($hariIni['sudah_pulang'] ?? false)
             && (! ($hariIni['lewat_batas_pulang'] ?? false) || ($modeSimulasi ?? false));
     @endphp
+    @php
+        $authUserDash = auth()->user();
+        $timDash = $authUserDash?->jabatan_tim_kreatif instanceof \BackedEnum
+            ? $authUserDash->jabatan_tim_kreatif->value
+            : (string) ($authUserDash?->jabatan_tim_kreatif ?? '');
+        $isAjudanDash = $authUserDash && (
+            str_contains(strtolower((string) ($authUserDash->jabatan?->nama ?? '')), 'ajudan')
+            || str_contains(strtolower($timDash), 'ajudan')
+        );
+    @endphp
+    @if ($isAjudanDash)
+        <section class="rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-3.5 shadow-md flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div class="text-xs font-extrabold">Absen Cepat Kepala Dinas</div>
+                <div class="text-[11px] text-sky-100">1-klik absen datang / pulang pimpinan</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" wire:click="absenCepatKadis('masuk')" wire:loading.attr="disabled"
+                    class="px-3 py-1.5 rounded-xl bg-white text-sky-700 text-xs font-extrabold shadow-xs active:scale-95 transition cursor-pointer">
+                    Masuk
+                </button>
+                <button type="button" wire:click="absenCepatKadis('pulang')" wire:loading.attr="disabled"
+                    class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs active:scale-95 transition cursor-pointer">
+                    Pulang
+                </button>
+            </div>
+        </section>
+    @endif
+
     @if ($bisaAbsenMasuk || $bisaAbsenPulang)
         <style>
             @keyframes absen-shimmer {
