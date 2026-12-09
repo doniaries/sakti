@@ -37,16 +37,30 @@ class AbsensiController extends Controller
                 continue;
             }
             $existing = \App\Models\AbsensiHarian::where('user_id', $pegawai->id)->whereDate('tanggal', $tgl)->first();
+            $jamMasuk = ! empty($rec['jam_masuk']) ? substr((string) $rec['jam_masuk'], 0, 5) . ':00' : null;
+            $jamPulang = ! empty($rec['jam_pulang']) ? substr((string) $rec['jam_pulang'], 0, 5) . ':00' : null;
             if (! $existing) {
                 \App\Models\AbsensiHarian::create([
                     'user_id' => $pegawai->id,
                     'tanggal' => $tgl,
                     'status' => 'hadir',
-                    'jam_masuk' => $rec['jam_masuk'] ?: null,
-                    'jam_pulang' => $rec['jam_pulang'] ?: null,
+                    'jam_masuk' => $jamMasuk,
+                    'jam_pulang' => $jamPulang,
                     'is_absen_mobile' => false,
                 ]);
                 $imported++;
+            } else {
+                $updates = [];
+                if (empty($existing->jam_masuk) && $jamMasuk) {
+                    $updates['jam_masuk'] = $jamMasuk;
+                }
+                if (empty($existing->jam_pulang) && $jamPulang) {
+                    $updates['jam_pulang'] = $jamPulang;
+                }
+                if (! empty($updates)) {
+                    $existing->update($updates);
+                    $imported++;
+                }
             }
         }
 
