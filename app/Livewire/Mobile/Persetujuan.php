@@ -637,18 +637,16 @@ class Persetujuan extends Component
             'recentIzinList' => $izinEnabled
                 ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
                     ->whereIn('status', ['disetujui', 'ditolak'])
-                    ->whereDate('updated_at', today())
                     ->latest('updated_at')
-                    ->limit(5)
+                    ->limit(20)
                     ->get()
                 : collect(),
             'lhkList' => $lhkList,
             'recentLhkList' => $lhkEnabled
                 ? LhkPekerjaan::with('lhk.user:id,name')
                     ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
-                    ->whereDate('updated_at', today())
                     ->latest('updated_at')
-                    ->limit(5)
+                    ->limit(20)
                     ->get()
                 : collect(),
             'spjList' => $spjList,
