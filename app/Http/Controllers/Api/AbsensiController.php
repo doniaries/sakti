@@ -15,6 +15,62 @@ use Illuminate\Support\Facades\URL;
 
 class AbsensiController extends Controller
 {
+    public function presencySync(Request $request)
+    {
+        /** @var \App\Models\User|null $authUser */
+        $authUser = $request->user();
+        if (! $authUser || ! $authUser->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
+            return response()->json(['success' => false, 'message' => 'Hanya admin yang diizinkan.'], 403);
+        }
+
+        $records = (array) $request->input('records', []);
+        $imported = 0;
+
+        foreach ($records as $rec) {
+            $nip = preg_replace('/\D+/', '', (string) ($rec['nip'] ?? ''));
+            $tgl = (string) ($rec['tanggal'] ?? '');
+            if ($nip === '' || $tgl === '') {
+                continue;
+            }
+            $pegawai = \App\Models\User::query()->whereRaw("REPLACE(nip, ' ', '') = ?", [$nip])->first(['id']);
+            if (! $pegawai) {
+                continue;
+            }
+            $existing = \App\Models\AbsensiHarian::where('user_id', $pegawai->id)->whereDate('tanggal', $tgl)->first();
+            if (! $existing) {
+                \App\Models\AbsensiHarian::create([
+                    'user_id' => $pegawai->id,
+                    'tanggal' => $tgl,
+                    'status' => 'hadir',
+                    'jam_masuk' => $rec['jam_masuk'] ?: null,
+                    'jam_pulang' => $rec['jam_pulang'] ?: null,
+                    'is_absen_mobile' => false,
+                ]);
+                $imported++;
+            }
+        }
+
+        $saktiRecords = \App\Models\AbsensiHarian::query()
+            ->with('user:id,name,nip')
+            ->whereMonth('tanggal', now()->month)
+            ->whereYear('tanggal', now()->year)
+            ->get(['user_id', 'tanggal', 'jam_masuk', 'jam_pulang'])
+            ->map(fn ($a) => [
+                'nip' => preg_replace('/\D+/', '', (string) ($a->user?->nip ?? '')),
+                'nama' => $a->user?->name ?? '',
+                'tanggal' => $a->tanggal?->format('Y-m-d'),
+                'jam_masuk' => $a->jam_masuk ? substr((string) $a->jam_masuk, 0, 5) : '',
+                'jam_pulang' => $a->jam_pulang ? substr((string) $a->jam_pulang, 0, 5) : '',
+            ])
+            ->filter(fn ($r) => $r['nip'] !== '' && $r['tanggal'] !== null)
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'imported' => $imported,
+            'records' => $saktiRecords,
+        ]);
+    }
     /**
      * Daftar absensi bulan ini (riwayat)
      */

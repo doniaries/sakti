@@ -49,6 +49,7 @@ Route::middleware(['auth:sanctum', EnsureApiDeviceBound::class, 'throttle:120,1'
         Route::get('/riwayat/pdf-url', [AbsensiController::class, 'riwayatPdfUrl']);
         Route::post('/reset-today', [AbsensiController::class, 'resetToday']);
         Route::post('/office-location', [AbsensiController::class, 'setOfficeLocation']);
+        Route::post('/presency-sync', [AbsensiController::class, 'presencySync']);
         Route::get('/', [AbsensiController::class, 'index']);
         Route::post('/', [AbsensiController::class, 'store']);
     });
