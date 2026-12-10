@@ -185,35 +185,43 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-emerald-600 uppercase">Hadir</div>
-                <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">{{ $summary['hadir'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-amber-600 uppercase">Telat</div>
-                <div class="text-base font-extrabold text-amber-700 dark:text-amber-300">{{ $summary['terlambat'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-sky-600 uppercase">Izin</div>
-                <div class="text-base font-extrabold text-sky-700 dark:text-sky-300">{{ $summary['izin'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200/70 dark:border-purple-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-purple-600 uppercase">Sakit</div>
-                <div class="text-base font-extrabold text-purple-700 dark:text-purple-300">{{ $summary['sakit'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200/70 dark:border-teal-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-teal-600 uppercase">Cuti</div>
-                <div class="text-base font-extrabold text-teal-700 dark:text-teal-300">{{ $summary['cuti'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-indigo-600 uppercase">DL</div>
-                <div class="text-base font-extrabold text-indigo-700 dark:text-indigo-300">{{ $summary['dinas_luar'] }}</div>
-            </div>
-            <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30 p-2.5 text-center">
-                <div class="text-[10px] font-bold text-rose-600 uppercase">Alpa</div>
-                <div class="text-base font-extrabold text-rose-700 dark:text-rose-300">{{ $summary['tidak_hadir'] }}</div>
-            </div>
+        @php
+            $highlightCategories = [
+                'terlambat' => ['label' => 'Sering Telat', 'bg' => 'bg-amber-50 dark:bg-amber-500/10 border-amber-200/70', 'title' => 'text-amber-700 dark:text-amber-300', 'pill' => 'bg-amber-100 text-amber-800'],
+                'izin' => ['label' => 'Sering Izin', 'bg' => 'bg-sky-50 dark:bg-sky-500/10 border-sky-200/70', 'title' => 'text-sky-700 dark:text-sky-300', 'pill' => 'bg-sky-100 text-sky-800'],
+                'sakit' => ['label' => 'Sering Sakit', 'bg' => 'bg-purple-50 dark:bg-purple-500/10 border-purple-200/70', 'title' => 'text-purple-700 dark:text-purple-300', 'pill' => 'bg-purple-100 text-purple-800'],
+                'cuti' => ['label' => 'Sering Cuti', 'bg' => 'bg-teal-50 dark:bg-teal-500/10 border-teal-200/70', 'title' => 'text-teal-700 dark:text-teal-300', 'pill' => 'bg-teal-100 text-teal-800'],
+                'dinas_luar' => ['label' => 'Sering DL', 'bg' => 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200/70', 'title' => 'text-indigo-700 dark:text-indigo-300', 'pill' => 'bg-indigo-100 text-indigo-800'],
+                'tidak_hadir' => ['label' => 'Sering Alpa', 'bg' => 'bg-rose-50 dark:bg-rose-500/10 border-rose-200/70', 'title' => 'text-rose-700 dark:text-rose-300', 'pill' => 'bg-rose-100 text-rose-800'],
+            ];
+        @endphp
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            @foreach ($highlightCategories as $catKey => $catMeta)
+                @php
+                    $topPegawai = $rows->filter(fn ($r) => (int) ($r[$catKey] ?? 0) > 0)
+                        ->sortByDesc($catKey)
+                        ->take(3);
+                @endphp
+                <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
+                    class="rounded-2xl border p-2.5 text-left space-y-1.5 cursor-pointer hover:opacity-90 transition {{ $catMeta['bg'] }}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-extrabold uppercase {{ $catMeta['title'] }}">{{ $catMeta['label'] }}</span>
+                        <span class="text-[10px] font-black {{ $catMeta['title'] }}">{{ $summary[$catKey] ?? 0 }}x</span>
+                    </div>
+                    @if ($topPegawai->isNotEmpty())
+                        <div class="space-y-1">
+                            @foreach ($topPegawai as $tp)
+                                <div class="flex items-center justify-between gap-1 text-[11px]">
+                                    <span class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
+                                    <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">{{ $tp[$catKey] }}x</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-[11px] text-slate-400">Tidak ada</div>
+                    @endif
+                </button>
+            @endforeach
         </div>
 
         {{-- Daftar Statistik Per Pegawai --}}
