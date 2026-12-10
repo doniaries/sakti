@@ -76,22 +76,6 @@
                             }
                         }
                     }" class="contents">
-                        <button type="button" @click="pengaturanOpen = true"
-                            class="col-span-3 bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs hover:shadow-md hover:border-sky-300 active:scale-[0.99] transition-all duration-150 text-left flex items-center justify-between gap-3 cursor-pointer">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-base shrink-0">
-                                    <i class="fa-solid fa-sliders"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-extrabold text-slate-800 leading-tight">Pengaturan &amp;
-                                        Preferensi</div>
-                                    <div class="text-xs text-slate-400 mt-0.5 truncate">Role, Modul, Sidik Jari &amp;
-                                        Notifikasi</div>
-                                </div>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
-                        </button>
 
                         @if (auth()->user()
                                 ?->hasAnyRole(['super_admin', 'superadmin', 'admin']))
