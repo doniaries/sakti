@@ -1,4 +1,4 @@
-<div class="rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm space-y-4">
+<div class="col-span-full rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm space-y-4">
     <div>
         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pengaturan</h3>
         <p class="text-[11px] text-slate-500">Kelola sistem, presensi, dan preferensi aplikasi</p>
