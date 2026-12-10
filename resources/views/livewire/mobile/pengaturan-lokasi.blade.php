@@ -306,6 +306,18 @@
                 <span>Radius <span x-text="radiusValue">{{ $radius_meter }}</span> m</span>
             </div>
         </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+            <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Latitude</label>
+                <input type="number" step="any" x-model.number="lat" @change="updatePosition(Number(lat), Number(lng))"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Longitude</label>
+                <input type="number" step="any" x-model.number="lng" @change="updatePosition(Number(lat), Number(lng))"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+        </div>
     </div>
 
     <!-- CONFIGURATION FORM -->
@@ -609,9 +621,21 @@
                     <div class="flex items-center justify-between text-[11px]">
                         <span class="font-mono text-slate-600 dark:text-zinc-300">
                             <i class="fa-solid fa-location-dot text-amber-600 mr-1"></i>
-                            <span x-text="`${tmLat.toFixed(6)}, ${tmLng.toFixed(6)}`"></span>
+                            <span x-text="`${Number(tmLat).toFixed(6)}, ${Number(tmLng).toFixed(6)}`"></span>
                         </span>
                         <span class="font-extrabold text-amber-700" x-text="`Radius ${tmRadius} m`"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">Latitude</label>
+                            <input type="number" step="any" x-model.number="tmLat" @change="tmSetPos(tmLat, tmLng); if (tmMap) tmMap.flyTo([tmLat, tmLng], 17, { duration: 0.6 })"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">Longitude</label>
+                            <input type="number" step="any" x-model.number="tmLng" @change="tmSetPos(tmLat, tmLng); if (tmMap) tmMap.flyTo([tmLat, tmLng], 17, { duration: 0.6 })"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
                     </div>
                     <p class="text-[11px] text-slate-500">Geser pin atau ketuk peta untuk memindahkan titik.</p>
                     <div class="grid grid-cols-5 gap-1.5">
