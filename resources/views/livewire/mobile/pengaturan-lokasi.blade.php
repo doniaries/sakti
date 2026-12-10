@@ -695,7 +695,8 @@
             </div>
 
             @foreach ($lokasiTambahan as $loc)
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2 transition"
+                <div @click="if (!$event.target.closest('button, input, select, label, a')) tmPilih(@js(['id' => $loc->id, 'nama' => $loc->nama, 'lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude, 'radius' => (int) $loc->radius_meter]))"
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2 transition cursor-pointer hover:border-sky-300"
                     :class="tmId === {{ $loc->id }} ? 'ring-2 ring-amber-500 border-amber-300' : ''">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 space-y-1">
