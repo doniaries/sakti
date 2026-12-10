@@ -359,6 +359,7 @@
             $layanan = [
                 [
                     'route' => 'mobile.absensi',
+                    'module' => 'presensi',
                     'icon' => 'fingerprint',
                     'label' => 'Presensi',
                     'color' => 'bg-emerald-500 text-white shadow-md',
@@ -383,6 +384,7 @@
                 ],
                 [
                     'route' => 'mobile.riwayat',
+                    'module' => 'riwayat',
                     'icon' => 'history',
                     'label' => 'Riwayat',
                     'color' => 'bg-violet-500 text-white shadow-md',
@@ -390,6 +392,7 @@
                 ],
                 [
                     'route' => 'mobile.statistik-absensi',
+                    'module' => 'statistik',
                     'icon' => 'bar_chart',
                     'label' => 'Statistik',
                     'color' => 'bg-teal-500 text-white shadow-md',
@@ -397,6 +400,7 @@
                 ],
                 [
                     'route' => 'mobile.hari-libur',
+                    'module' => 'hari_libur',
                     'icon' => 'event_busy',
                     'label' => 'Hari Libur',
                     'color' => 'bg-rose-500 text-white shadow-md',
@@ -404,7 +408,7 @@
                 ],
                 [
                     'route' => 'mobile.lhk.bank-aktivitas',
-                    'module' => 'lhk',
+                    'module' => 'bank_aktivitas',
                     'icon' => 'inventory_2',
                     'label' => 'Bank Aktivitas',
                     'count' => $menuCounts['bank_aktivitas'] ?? 0,
@@ -430,6 +434,7 @@
                 ],
                 [
                     'route' => 'mobile.pegawai',
+                    'module' => 'pegawai',
                     'icon' => 'groups',
                     'label' => 'Pegawai',
                     'count' => $menuCounts['pegawai'] ?? 0,
@@ -438,6 +443,7 @@
                 ],
                 [
                     'route' => 'mobile.persetujuan',
+                    'module' => 'persetujuan',
                     'roles' => [
                         'super_admin',
                         'admin',
@@ -602,7 +608,7 @@
         </section>
     @endif
 
-    @if ($bisaAbsenMasuk || $bisaAbsenPulang)
+    @if (\App\Models\PengaturanAplikasi::isModuleEnabled('card_tombol_absen') && ($bisaAbsenMasuk || $bisaAbsenPulang))
         <style>
             @keyframes absen-shimmer {
                 0% { transform: translateX(-120%) skewX(-20deg); }
@@ -925,7 +931,9 @@
 
         </div>
 
-    @include('livewire.mobile.partials.dashboard-ringkasan-absensi')
+    @if (\App\Models\PengaturanAplikasi::isModuleEnabled('card_ringkasan_absensi'))
+        @include('livewire.mobile.partials.dashboard-ringkasan-absensi')
+    @endif
 
     @include('livewire.mobile.partials.dashboard-status-presensi')
 </div>

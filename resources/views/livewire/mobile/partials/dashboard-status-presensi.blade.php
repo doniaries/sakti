@@ -1,5 +1,6 @@
     <!-- 3. STATUS PRESENSI HARI INI -->
-    @if ($infoLiburHariIni['is_libur'] && !$hariIni['sudah_masuk'] && !$modeSimulasi)
+    @if (\App\Models\PengaturanAplikasi::isModuleEnabled('card_status_presensi'))
+        @if ($infoLiburHariIni['is_libur'] && !$hariIni['sudah_masuk'] && !$modeSimulasi)
         <div
             class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 p-4 flex items-center gap-3 shadow-sm">
             <div
@@ -30,7 +31,10 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-sky-200"></i>
         </a>
+        @endif
     @endif
 
-    @include('livewire.mobile.dashboard.partials.riwayat-dan-surat-tugas')
+    @if (\App\Models\PengaturanAplikasi::isModuleEnabled('card_riwayat_absen'))
+        @include('livewire.mobile.dashboard.partials.riwayat-dan-surat-tugas')
+    @endif
     @include('livewire.mobile.dashboard.partials.modals')

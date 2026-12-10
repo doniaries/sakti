@@ -48,11 +48,24 @@ class PengaturanAplikasi extends Model
      * @var array<string, bool>
      */
     public const DEFAULT_MODULES = [
+        'presensi' => true,
         'lhk' => false,
+        'bank_aktivitas' => false,
         'izin' => true,
+        'riwayat' => true,
+        'statistik' => true,
+        'hari_libur' => true,
+        'reputasi' => false,
+        'agenda' => true,
+        'pegawai' => true,
+        'persetujuan' => true,
         'wfh' => true,
         'surat_tugas' => true,
         'spj' => true,
+        'card_tombol_absen' => true,
+        'card_ringkasan_absensi' => true,
+        'card_status_presensi' => true,
+        'card_riwayat_absen' => true,
     ];
 
     public function kepala(): \Illuminate\Database\Eloquent\Relations\BelongsTo

@@ -486,6 +486,7 @@
         @include('livewire.mobile.profil.tabs.utama')
         @include('livewire.mobile.profil.modals.pengaturan-peran')
         @include('livewire.mobile.profil.modals.pengaturan-instansi')
+        @include('livewire.mobile.profil.modals.pengaturan-modul')
 @if ($activeTab === 'administrasi')
     <div x-data="{
             copiedKey: null,
