@@ -207,7 +207,7 @@
                             </div>
                         @endif
 
-    <div class="col-span-full w-full space-y-3">
+    <div class="col-span-full shrink-0 w-full space-y-3">
         @include('livewire.mobile.profil.modals.menu-pengaturan')
 
         <a href="{{ route('panduan') }}" target="_blank"
