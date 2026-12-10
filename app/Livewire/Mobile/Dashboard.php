@@ -487,8 +487,10 @@ class Dashboard extends Component
         // Hitung Jam Kerja Efektif ASN (Standar 7j 30m/hari atau 37j 30m/minggu, non-istirahat)
         $menitHariIni = $absensiHariIni ? $absensiHariIni->hitungMenitKerjaEfektif() : 0;
         $allBulanIni = AbsensiHarian::where('user_id', $user->id)
-            ->whereMonth('tanggal', $today->month)
-            ->whereYear('tanggal', $today->year)
+            ->whereBetween('tanggal', [
+                $today->copy()->startOfMonth()->toDateString(),
+                $today->copy()->endOfMonth()->toDateString(),
+            ])
             ->get();
         $totalMenitBulanIni = (int) $allBulanIni->sum(fn(AbsensiHarian $a) => $a->hitungMenitKerjaEfektif());
         $targetBulananAsn = AbsensiHarian::hitungTargetBulananAsn($today->month, $today->year);
