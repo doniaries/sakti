@@ -567,20 +567,32 @@
                     </div>
 
                     @if ($editingLokasiId === $loc->id && ! $loc->untuk_semua_pegawai)
-                        <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
-                            <div class="max-h-44 overflow-y-auto space-y-1 pr-1">
-                                @foreach ($daftarPegawai as $pg)
-                                    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-200 py-0.5 cursor-pointer">
-                                        <input type="checkbox" wire:model="editingUserIds" value="{{ $pg->id }}"
-                                            class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
-                                        <span>{{ $pg->name }}</span>
-                                    </label>
-                                @endforeach
+                        <div class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+                            <div class="w-full sm:max-w-md bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Atur Pegawai Lokasi</h4>
+                                        <p class="text-[11px] text-slate-500">{{ $loc->nama }}</p>
+                                    </div>
+                                    <button type="button" wire:click="$set('editingLokasiId', null)"
+                                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                                        &times;
+                                    </button>
+                                </div>
+                                <div class="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                                    @foreach ($daftarPegawai as $pg)
+                                        <label class="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-200 py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
+                                            <input type="checkbox" wire:model="editingUserIds" value="{{ $pg->id }}"
+                                                class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                                            <span>{{ $pg->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <button type="button" wire:click="simpanLokasiPegawai"
+                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                                    Simpan Pegawai Lokasi
+                                </button>
                             </div>
-                            <button type="button" wire:click="simpanLokasiPegawai"
-                                class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
-                                Simpan Pegawai Lokasi
-                            </button>
                         </div>
                     @endif
                 </div>
