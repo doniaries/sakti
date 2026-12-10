@@ -330,7 +330,11 @@ class HibahResource extends Resource
                         DatePicker::make('tanggal_sk_penetapan')->label('Tanggal SK')->displayFormat('d/m/Y')->required(),
                         TextInput::make('nomor_nphd')->label('Nomor NPHD')->required(),
                         DatePicker::make('tanggal_nphd')->label('Tanggal NPHD')->displayFormat('d/m/Y')->required(),
-                        FileUpload::make('file_nphd')->label('File NPHD (PDF)')->directory('hibah/nphd'),
+                        FileUpload::make('file_nphd')
+                            ->label('File NPHD (PDF)')
+                            ->directory('hibah/nphd')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->maxSize(5120),
                     ])
                     ->action(function (Hibah $record, array $data): void {
                         $prev = $record->status;
@@ -362,7 +366,11 @@ class HibahResource extends Resource
                         TextInput::make('termin_ke')->label('Termin Ke')->numeric()->default(fn (Hibah $r) => $r->pencairans()->count() + 1)->required(),
                         DatePicker::make('tanggal')->label('Tanggal Pencairan')->displayFormat('d/m/Y')->default(now())->required(),
                         TextInput::make('jumlah')->label('Jumlah (Rp)')->numeric()->required(),
-                        FileUpload::make('file_bukti_transfer')->label('Bukti Transfer')->directory('hibah/pencairan'),
+                        FileUpload::make('file_bukti_transfer')
+                            ->label('Bukti Transfer')
+                            ->directory('hibah/pencairan')
+                            ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(5120),
                         Textarea::make('keterangan')->label('Keterangan'),
                     ])
                     ->action(function (Hibah $record, array $data): void {

@@ -100,7 +100,9 @@ class HibahLpjResource extends Resource
                         ->label('LPJ Akhir Tahun (Batas 10 Januari)'),
                     FileUpload::make('file_sptjm')
                         ->label('File SPTJM (Wajib Sebelum Disampaikan)')
-                        ->directory('hibah/sptjm'),
+                        ->directory('hibah/sptjm')
+                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                        ->maxSize(5120),
                     TextInput::make('ttd_ketua_penerima')
                         ->label('Nama Ketua Penerima'),
                     TextInput::make('ttd_bendahara_penerima')
@@ -146,7 +148,13 @@ class HibahLpjResource extends Resource
                             TextInput::make('kuantitas_realisasi')->label('Vol Realisasi')->numeric()->required(),
                             TextInput::make('harga_realisasi')->label('Harga Realisasi (Rp)')->numeric()->required(),
                             TextInput::make('nomor_bukti')->label('Nomor Bukti / Kuitansi')->required(),
-                            FileUpload::make('file_bukti')->label('File Bukti (Wajib)')->directory('hibah/bukti')->required()->columnSpanFull(),
+                            FileUpload::make('file_bukti')
+                                ->label('File Bukti (Wajib)')
+                                ->directory('hibah/bukti')
+                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                ->maxSize(5120)
+                                ->required()
+                                ->columnSpanFull(),
                         ]),
                 ]),
         ]);
