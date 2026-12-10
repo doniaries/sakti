@@ -311,14 +311,40 @@ class Dashboard extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $isAjudan = $user ? $this->isAjudanUser($user) : false;
 
-        $target = User::findOrFail($userId);
-        $result = \App\Services\AttendancePunchService::punch($target, $tipe, null, null, true, 'Absen cepat oleh Super Admin: ' . $user->name);
+        abort_unless($user && ($canAll || $isAjudan), 403);
+
+        $target = User::with(['roles:id,name', 'jabatan:id,nama'])->findOrFail($userId);
+
+        if (! $canAll) {
+            $isTargetKadis = $target->hasRole('pa')
+                || str_contains(strtolower((string) ($target->jabatan?->nama ?? '')), 'kepala dinas');
+            abort_unless($isTargetKadis, 403);
+        }
+
+        $tanggal = now()->toDateString();
+        $payload = $tipe === 'pulang'
+            ? [
+                'jam_pulang' => now()->format('H:i:s'),
+                'keterangan' => 'Isi absen cepat (Pulang) oleh ' . $user->name,
+            ]
+            : [
+                'jam_masuk' => now()->format('H:i:s'),
+                'status' => 'hadir',
+                'keterangan' => 'Isi absen cepat oleh ' . $user->name,
+            ];
+
+        AbsensiHarian::updateOrCreate(
+            ['user_id' => $target->id, 'tanggal' => $tanggal],
+            $payload
+        );
+
         $this->dispatch('notify', [
-            'type' => ($result['success'] ?? false) ? 'success' : 'error',
-            'title' => 'Absen Cepat Pegawai',
-            'message' => ($result['success'] ?? false) ? "{$target->name}: " . ($result['message'] ?? 'Berhasil') : ($result['message'] ?? 'Gagal'),
+            'type' => 'success',
+            'title' => 'Isi Absen Cepat',
+            'message' => "{$target->name}: Absen cepat berhasil disimpan.",
         ]);
     }
 

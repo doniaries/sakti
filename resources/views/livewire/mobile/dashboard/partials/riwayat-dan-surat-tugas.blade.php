@@ -158,7 +158,14 @@
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-mono text-[11px] text-zinc-500">{{ $jamMasuk }} - {{ $jamPulang }}</span>
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $badgeClass }}">{{ $stLabel }}</span>
-                                    @if ($st === '' && (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']) ?? false))
+                                    @php
+                                        /** @var \App\Models\User|null $authUser */
+                                        $authUser = auth()->user();
+                                        $canAbsenSemua = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+                                        $isAjudan = $authUser && ($authUser->hasRole('ajudan') || str_contains(strtolower((string) ($authUser->jabatan?->nama ?? '')), 'ajudan'));
+                                        $isTargetKadis = $pgw->hasRole('pa') || str_contains(strtolower((string) ($pgw->jabatan?->nama ?? '')), 'kepala dinas');
+                                    @endphp
+                                    @if ($st === '' && ($canAbsenSemua || ($isAjudan && $isTargetKadis)))
                                         <button type="button" wire:click="absenCepatPegawai({{ $pgw->id }}, 'masuk')"
                                             class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer transition">
                                             + Absen
