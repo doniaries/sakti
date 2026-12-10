@@ -156,7 +156,7 @@ class PengaturanLokasi extends Component
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
     }
 
-    public function simpanTanggalLokasiById(int $id, ?string $mulai = null, ?string $selesai = null): void
+    public function simpanTanggalLokasiById(int $id, ?string $mulai = null, ?string $selesai = null, ?int $radius = null): void
     {
         /** @var User|null $user */
         $user = Auth::user();
@@ -167,15 +167,20 @@ class PengaturanLokasi extends Component
             return;
         }
 
-        $loc->update([
+        $payload = [
             'tanggal_mulai' => $mulai ?: null,
             'tanggal_selesai' => $selesai ?: null,
-        ]);
+        ];
+        if ($radius !== null && $radius >= 10 && $radius <= 5000) {
+            $payload['radius_meter'] = $radius;
+        }
+
+        $loc->update($payload);
 
         $this->dispatch('notify', [
             'type' => 'success',
-            'title' => 'Tanggal Lokasi Diperbarui',
-            'message' => "Jadwal berlaku {$loc->nama} berhasil disimpan.",
+            'title' => 'Lokasi Diperbarui',
+            'message' => "Tanggal & radius {$loc->nama} berhasil disimpan.",
         ]);
     }
 

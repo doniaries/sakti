@@ -534,12 +534,13 @@
                     <div x-data="{
                         openTgl: false,
                         mulai: '{{ $loc->tanggal_mulai?->format('Y-m-d') ?? '' }}',
-                        selesai: '{{ $loc->tanggal_selesai?->format('Y-m-d') ?? '' }}'
+                        selesai: '{{ $loc->tanggal_selesai?->format('Y-m-d') ?? '' }}',
+                        radius: {{ (int) $loc->radius_meter }}
                     }" class="space-y-2">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" @click="openTgl = !openTgl"
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
-                                <span x-text="openTgl ? 'Tutup Tanggal' : 'Atur Tanggal'"></span>
+                                <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal & Radius'"></span>
                             </button>
                         </div>
 
@@ -558,7 +559,7 @@
                                     Selamanya (Kosongkan)
                                 </button>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
+                            <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
                                     <input type="date" x-model="mulai" @click="$el.showPicker?.()"
@@ -569,10 +570,15 @@
                                     <input type="date" x-model="selesai" @click="$el.showPicker?.()"
                                         class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Radius (m)</label>
+                                    <input type="number" x-model.number="radius" min="10" max="5000"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                </div>
                             </div>
-                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
+                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai, radius); openTgl = false"
                                 class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                                Simpan Tanggal
+                                Simpan Tanggal &amp; Radius
                             </button>
                         </div>
                     </div>
