@@ -40,23 +40,27 @@
         </thead>
         <tbody>
             @forelse ($rows as $idx => $row)
+                @php
+                    $isTopFiltered = filled($sortBy ?? null) && $idx === 0;
+                    $activeCol = $sortBy ?? '';
+                @endphp
                 <tr>
                     <td>{{ $idx + 1 }}</td>
                     <td class="left">
-                        <strong>{{ $row['name'] }}</strong>
+                        <strong style="{{ $isTopFiltered ? 'font-size: 13px;' : '' }}">{{ $row['name'] }}</strong>
                         @if ($row['nip'])
                             <br><span style="font-size: 8.5px; color: #64748b;">NIP. {{ $row['nip'] }}</span>
                         @endif
                     </td>
                     <td class="left">{{ $row['bidang'] }}</td>
                     <td style="font-weight: bold; color: #334155;">{{ $hariKerja ?? '-' }}</td>
-                    <td style="font-weight: bold; color: {{ $row['hadir'] > 0 ? '#047857' : '#94a3b8' }};">{{ $row['hadir'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['terlambat'] > 0 ? '#b45309' : '#94a3b8' }};">{{ $row['terlambat'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['izin'] > 0 ? '#0369a1' : '#94a3b8' }};">{{ $row['izin'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['sakit'] > 0 ? '#7e22ce' : '#94a3b8' }};">{{ $row['sakit'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['cuti'] > 0 ? '#0f766e' : '#94a3b8' }};">{{ $row['cuti'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['dinas_luar'] > 0 ? '#4338ca' : '#94a3b8' }};">{{ $row['dinas_luar'] }}</td>
-                    <td style="font-weight: bold; color: {{ $row['tidak_hadir'] > 0 ? '#be123c' : '#94a3b8' }};">{{ $row['tidak_hadir'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'hadir' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['hadir'] > 0 ? '#047857' : '#94a3b8' }};">{{ $row['hadir'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'terlambat' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['terlambat'] > 0 ? '#b45309' : '#94a3b8' }};">{{ $row['terlambat'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'izin' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['izin'] > 0 ? '#0369a1' : '#94a3b8' }};">{{ $row['izin'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'sakit' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['sakit'] > 0 ? '#7e22ce' : '#94a3b8' }};">{{ $row['sakit'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'cuti' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['cuti'] > 0 ? '#0f766e' : '#94a3b8' }};">{{ $row['cuti'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'dinas_luar' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['dinas_luar'] > 0 ? '#4338ca' : '#94a3b8' }};">{{ $row['dinas_luar'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'tidak_hadir' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['tidak_hadir'] > 0 ? '#be123c' : '#94a3b8' }};">{{ $row['tidak_hadir'] }}</td>
                     <td class="badge" style="color: {{ $row['persen'] >= 90 ? '#047857' : ($row['persen'] >= 75 ? '#b45309' : '#be123c') }};">{{ $row['persen'] }}%</td>
                 </tr>
             @empty

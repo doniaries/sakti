@@ -318,14 +318,27 @@ class CetakLaporanController extends Controller
         }
 
         $rekap = \App\Services\AbsensiRekapService::rekapBulanan($pegawais, $tahun, $bulan);
+        $sortBy = (string) $request->query('sort_by', '');
+        $rows = match ($sortBy) {
+            'terlambat' => $rekap['rows']->sortByDesc('terlambat')->values(),
+            'tidak_hadir' => $rekap['rows']->sortByDesc('tidak_hadir')->values(),
+            'izin' => $rekap['rows']->sortByDesc('izin')->values(),
+            'sakit' => $rekap['rows']->sortByDesc('sakit')->values(),
+            'cuti' => $rekap['rows']->sortByDesc('cuti')->values(),
+            'dinas_luar' => $rekap['rows']->sortByDesc('dinas_luar')->values(),
+            'hadir' => $rekap['rows']->sortByDesc('persen')->values(),
+            default => $rekap['rows'],
+        };
+
         $namaBulan = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
         $periodeLabel = $bulan > 0 ? (($namaBulan[$bulan] ?? $bulan) . ' ' . $tahun) : "Tahun {$tahun}";
 
         $viewData = [
-            'rows' => $rekap['rows'],
+            'rows' => $rows,
             'hariKerja' => $rekap['hariKerja'],
             'instansi' => $instansi,
             'periodeLabel' => $periodeLabel,
+            'sortBy' => $sortBy,
         ];
 
         if ($request->boolean('preview')) {
