@@ -900,9 +900,10 @@
                                         </label>
                                     @endforeach
                                 </div>
-                                <button type="button" wire:click="simpanLokasiPegawai"
-                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
-                                    Simpan Pegawai Lokasi
+                                <button type="button" wire:click="simpanLokasiPegawai" wire:loading.attr="disabled" wire:target="simpanLokasiPegawai"
+                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60">
+                                    <span wire:loading.remove wire:target="simpanLokasiPegawai">Simpan Pegawai Lokasi</span>
+                                    <span wire:loading wire:target="simpanLokasiPegawai">Menyimpan...</span>
                                 </button>
                             </div>
                         </div>
