@@ -117,12 +117,10 @@ class StatistikAbsensi extends Component
         $rows = $rekap['rows'];
 
         $rows = match ($this->sortBy) {
-            'terlambat' => $rows->sortByDesc('terlambat')->values(),
-            'tidak_hadir' => $rows->sortByDesc('tidak_hadir')->values(),
-            'izin' => $rows->sortByDesc('izin')->values(),
-            'sakit' => $rows->sortByDesc('sakit')->values(),
-            'cuti' => $rows->sortByDesc('cuti')->values(),
-            'dinas_luar' => $rows->sortByDesc('dinas_luar')->values(),
+            'terlambat', 'tidak_hadir', 'izin', 'sakit', 'cuti', 'dinas_luar' => $rows
+                ->filter(fn ($r): bool => (int) ($r[$this->sortBy] ?? 0) > 0)
+                ->sortByDesc($this->sortBy)
+                ->values(),
             'hadir' => $rows->sortByDesc('persen')->values(),
             default => $rows->values(),
         };

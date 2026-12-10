@@ -320,12 +320,10 @@ class CetakLaporanController extends Controller
         $rekap = \App\Services\AbsensiRekapService::rekapBulanan($pegawais, $tahun, $bulan);
         $sortBy = (string) $request->query('sort_by', '');
         $rows = match ($sortBy) {
-            'terlambat' => $rekap['rows']->sortByDesc('terlambat')->values(),
-            'tidak_hadir' => $rekap['rows']->sortByDesc('tidak_hadir')->values(),
-            'izin' => $rekap['rows']->sortByDesc('izin')->values(),
-            'sakit' => $rekap['rows']->sortByDesc('sakit')->values(),
-            'cuti' => $rekap['rows']->sortByDesc('cuti')->values(),
-            'dinas_luar' => $rekap['rows']->sortByDesc('dinas_luar')->values(),
+            'terlambat', 'tidak_hadir', 'izin', 'sakit', 'cuti', 'dinas_luar' => $rekap['rows']
+                ->filter(fn ($r): bool => (int) ($r[$sortBy] ?? 0) > 0)
+                ->sortByDesc($sortBy)
+                ->values(),
             'hadir' => $rekap['rows']->sortByDesc('persen')->values(),
             default => $rekap['rows'],
         };
