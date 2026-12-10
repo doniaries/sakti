@@ -155,55 +155,24 @@ class PengaturanAplikasiForm
                             ]),
                     ]),
 
-                Section::make('Pejabat yang Berwenang Memberikan Cuti (PyBMC)')
-                    ->description('Konfigurasi Pejabat yang Berwenang Memberikan Cuti (Bagian VIII Formulir BKN 24/2017 & 7/2022) serta delegasi tertulis.')
+                Section::make('Pejabat Pemberi Cuti (PyBMC)')
+                    ->description('Secara default menggunakan Kepala Dinas (role PA) sebagai pemberi keputusan final cuti (Bagian VIII).')
                     ->icon('heroicon-o-shield-check')
                     ->compact()
                     ->schema([
-                        Grid::make(['default' => 1, 'md' => 2])
-                            ->schema([
-                                Select::make('pybmc_user_id')
-                                    ->label('Pejabat PyBMC Utama')
-                                    ->options(fn (): array => User::query()
-                                        ->bukanSuperAdmin()
-                                        ->where('aktif', true)
-                                        ->orderBy('name')
-                                        ->pluck('name', 'id')
-                                        ->all())
-                                    ->searchable()
-                                    ->preload()
-                                    ->nullable()
-                                    ->helperText('Kosongkan untuk otomatis menggunakan Kepala Dinas (role PA).'),
-
-                                TextInput::make('pybmc_jabatan_label')
-                                    ->label('Label Jabatan PyBMC di Formulir')
-                                    ->placeholder('Contoh: Kepala Dinas')
-                                    ->maxLength(150)
-                                    ->helperText('Tampil pada tujuan surat & Bagian VIII formulir cuti.'),
-                            ]),
-
-                        Grid::make(['default' => 1, 'md' => 2])
-                            ->schema([
-                                TextInput::make('pybmc_nomor_delegasi')
-                                    ->label('Nomor SK / Surat Delegasi Bupati')
-                                    ->placeholder('Contoh: 800/123/BUP-2026')
-                                    ->maxLength(150)
-                                    ->helperText('Opsional, dicatat sebagai dasar pendelegasian wewenang pemberian cuti.'),
-
-                                Select::make('pybmc_kabid_delegasi_ids')
-                                    ->label('Kepala Bidang Penerima Delegasi Tertulis')
-                                    ->multiple()
-                                    ->options(fn (): array => User::query()
-                                        ->bukanSuperAdmin()
-                                        ->where('aktif', true)
-                                        ->whereHas('roles', fn ($q) => $q->whereIn('name', ['kabid', 'sekretaris']))
-                                        ->orderBy('name')
-                                        ->pluck('name', 'id')
-                                        ->all())
-                                    ->searchable()
-                                    ->preload()
-                                    ->helperText('Hanya Kabid yang dipilih di sini yang boleh memberikan keputusan final Bagian VIII.'),
-                            ]),
+                        Select::make('pybmc_user_id')
+                            ->label('Pejabat Pemberi Cuti (PyBMC)')
+                            ->options(fn (): array => User::query()
+                                ->bukanSuperAdmin()
+                                ->where('aktif', true)
+                                ->orderBy('name')
+                                ->pluck('name', 'id')
+                                ->all())
+                            ->searchable()
+                            ->preload()
+                            ->nullable()
+                            ->helperText('Kosongkan atau pilih Kepala Dinas. Ubah hanya jika ada pendelegasian ke pejabat lain.')
+                            ->columnSpanFull(),
                     ]),
             ]);
     }
