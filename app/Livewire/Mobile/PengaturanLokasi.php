@@ -303,11 +303,45 @@ class PengaturanLokasi extends Component
         ]);
     }
 
+    public function simpanKoordinatLokasi(int $id, float $lat, float $lng, int $radius): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'admin']), 403);
+
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180 || $radius < 10 || $radius > 5000) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'title' => 'Data Tidak Valid',
+                'message' => 'Koordinat atau radius di luar batas yang diizinkan.',
+            ]);
+
+            return;
+        }
+
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+
+        $loc->update([
+            'latitude' => round($lat, 7),
+            'longitude' => round($lng, 7),
+            'radius_meter' => $radius,
+        ]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Titik Lokasi Disimpan',
+            'message' => "Koordinat dan radius {$loc->nama} berhasil diperbarui.",
+        ]);
+    }
+
     public function render()
     {
         return view('livewire.mobile.pengaturan-lokasi', [
             'lokasiTambahan' => LokasiAbsen::query()->withCount('users')->orderBy('id')->get(),
-            'daftarPegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('id')->get(['id', 'name']),
+            'daftarPegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('id')->get(['id', 'name', 'bidang_id']),
         ]);
     }
 }

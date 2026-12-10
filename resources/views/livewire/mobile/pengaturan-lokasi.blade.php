@@ -454,7 +454,187 @@
         </div>
         </div>
         <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
-        <div x-data="{ showTambahan: false }" @set-lokasi-tab.window="showTambahan = ($event.detail === 'tambahan')" x-show="showTambahan" x-cloak class="space-y-2.5">
+        <div x-data="{
+                tmShow: false,
+                tmLokasis: @js($lokasiTambahan->map(fn ($l) => ['id' => $l->id, 'nama' => $l->nama, 'lat' => (float) $l->latitude, 'lng' => (float) $l->longitude, 'radius' => (int) $l->radius_meter, 'aktif' => (bool) $l->aktif])->values()),
+                tmMap: null,
+                tmMarker: null,
+                tmCircle: null,
+                tmDots: {},
+                tmId: null,
+                tmNama: '',
+                tmLat: 0,
+                tmLng: 0,
+                tmRadius: 50,
+                tmSaving: false,
+                tmGps: false,
+
+                tmOnTab(tab) {
+                    this.tmShow = tab === 'tambahan';
+                    if (this.tmShow) this.$nextTick(() => this.tmEnsure());
+                },
+
+                tmEnsure(attempt = 0) {
+                    if (!window.L) {
+                        if (attempt < 40) setTimeout(() => this.tmEnsure(attempt + 1), 100);
+                        return;
+                    }
+                    if (this.tmMap) {
+                        setTimeout(() => this.tmMap.invalidateSize(), 150);
+                        return;
+                    }
+                    const first = this.tmLokasis[0];
+                    this.tmMap = L.map(this.$refs.tmMapEl, {
+                        center: first ? [first.lat, first.lng] : [{{ $latitude_kantor }}, {{ $longitude_kantor }}],
+                        zoom: 15,
+                        zoomControl: false,
+                        scrollWheelZoom: false,
+                    });
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(this.tmMap);
+                    L.control.zoom({ position: 'bottomright' }).addTo(this.tmMap);
+
+                    this.tmLokasis.forEach((l) => {
+                        const dot = L.circleMarker([l.lat, l.lng], {
+                            radius: 7, color: '#ffffff', weight: 2,
+                            fillColor: l.aktif ? '#10b981' : '#f43f5e', fillOpacity: 1,
+                        }).addTo(this.tmMap);
+                        dot.bindTooltip(l.nama, { direction: 'top', offset: [0, -6] });
+                        dot.on('click', () => this.tmPilih(l));
+                        this.tmDots[l.id] = dot;
+                    });
+
+                    this.tmMap.on('click', (e) => {
+                        if (this.tmId) this.tmSetPos(e.latlng.lat, e.latlng.lng);
+                    });
+
+                    if (this.tmLokasis.length > 1) {
+                        this.tmMap.fitBounds(L.latLngBounds(this.tmLokasis.map((l) => [l.lat, l.lng])).pad(0.25));
+                    }
+                    setTimeout(() => this.tmMap.invalidateSize(), 200);
+                },
+
+                tmPilih(l) {
+                    this.tmId = l.id;
+                    this.tmNama = l.nama;
+                    this.tmLat = Number(l.lat);
+                    this.tmLng = Number(l.lng);
+                    this.tmRadius = Number(l.radius) || 50;
+                    this.tmEnsure();
+                    if (!this.tmMap) return;
+
+                    if (!this.tmMarker) {
+                        const icon = L.divIcon({
+                            className: 'custom-leaflet-pin',
+                            html: `<div style='position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;'><div style='position:absolute;width:32px;height:32px;background:#d97706;border:3px solid #fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;'><i class='fa-solid fa-location-dot'></i></div><div style='position:absolute;bottom:-6px;width:8px;height:8px;background:#d97706;transform:rotate(45deg);'></div></div>`,
+                            iconSize: [34, 40],
+                            iconAnchor: [17, 36],
+                        });
+                        this.tmMarker = L.marker([this.tmLat, this.tmLng], { draggable: true, icon, zIndexOffset: 1000 }).addTo(this.tmMap);
+                        this.tmMarker.on('dragend', (e) => {
+                            const p = e.target.getLatLng();
+                            this.tmSetPos(p.lat, p.lng);
+                        });
+                        this.tmCircle = L.circle([this.tmLat, this.tmLng], {
+                            color: '#d97706', fillColor: '#fbbf24', fillOpacity: 0.25, weight: 2, radius: this.tmRadius,
+                        }).addTo(this.tmMap);
+                    }
+
+                    this.tmMarker.setLatLng([this.tmLat, this.tmLng]);
+                    this.tmCircle.setLatLng([this.tmLat, this.tmLng]);
+                    this.tmCircle.setRadius(this.tmRadius);
+                    this.tmMap.flyTo([this.tmLat, this.tmLng], 17, { duration: 0.6 });
+                    this.$refs.tmMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                },
+
+                tmSetPos(lat, lng) {
+                    this.tmLat = parseFloat(Number(lat).toFixed(7));
+                    this.tmLng = parseFloat(Number(lng).toFixed(7));
+                    if (this.tmMarker) this.tmMarker.setLatLng([this.tmLat, this.tmLng]);
+                    if (this.tmCircle) this.tmCircle.setLatLng([this.tmLat, this.tmLng]);
+                },
+
+                tmSetRadius(val) {
+                    this.tmRadius = Math.min(5000, Math.max(10, parseInt(val) || 10));
+                    if (this.tmCircle) this.tmCircle.setRadius(this.tmRadius);
+                },
+
+                tmGpsSaya() {
+                    if (!navigator.geolocation || !this.tmId) return;
+                    this.tmGps = true;
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        this.tmSetPos(pos.coords.latitude, pos.coords.longitude);
+                        if (this.tmMap) this.tmMap.flyTo([this.tmLat, this.tmLng], 18, { duration: 0.6 });
+                        this.tmGps = false;
+                    }, () => { this.tmGps = false; }, { enableHighAccuracy: true, timeout: 15000 });
+                },
+
+                async tmSimpan() {
+                    if (!this.tmId || this.tmSaving) return;
+                    this.tmSaving = true;
+                    try {
+                        await this.$wire.simpanKoordinatLokasi(this.tmId, this.tmLat, this.tmLng, this.tmRadius);
+                        const item = this.tmLokasis.find((l) => l.id === this.tmId);
+                        if (item) Object.assign(item, { lat: this.tmLat, lng: this.tmLng, radius: this.tmRadius });
+                        if (this.tmDots[this.tmId]) this.tmDots[this.tmId].setLatLng([this.tmLat, this.tmLng]);
+                    } finally {
+                        this.tmSaving = false;
+                    }
+                },
+            }"
+            @set-lokasi-tab.window="tmOnTab($event.detail)" x-show="tmShow" x-cloak class="space-y-2.5">
+
+            <div class="bg-white dark:bg-zinc-900 rounded-3xl p-3 shadow-sm border border-slate-200/90 dark:border-zinc-800 space-y-3">
+                <div class="flex items-start justify-between gap-2 px-1">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Peta Lokasi Tambahan</div>
+                        <div class="text-sm font-black text-slate-900 dark:text-white truncate"
+                            x-text="tmId ? tmNama : 'Pilih lokasi untuk mengatur titiknya'"></div>
+                    </div>
+                    <button type="button" x-show="tmId" @click="tmGpsSaya()" :disabled="tmGps"
+                        class="shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer disabled:opacity-60">
+                        <i class="fa-solid mr-1" :class="tmGps ? 'fa-circle-notch fa-spin' : 'fa-location-crosshairs'"></i>
+                        <span x-text="tmGps ? 'Mencari...' : 'Posisi Saya'"></span>
+                    </button>
+                </div>
+
+                <div x-ref="tmMapEl" wire:ignore
+                    class="w-full h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100"></div>
+
+                <p x-show="!tmId" class="text-[11px] text-slate-500 px-1">
+                    Ketuk titik pada peta atau tombol <b>Atur Titik di Peta</b> pada kartu lokasi di bawah.
+                    Titik hijau = aktif, merah = nonaktif.
+                </p>
+
+                <div x-show="tmId" x-cloak class="space-y-2.5 px-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-mono text-slate-600 dark:text-zinc-300">
+                            <i class="fa-solid fa-location-dot text-amber-600 mr-1"></i>
+                            <span x-text="`${tmLat.toFixed(6)}, ${tmLng.toFixed(6)}`"></span>
+                        </span>
+                        <span class="font-extrabold text-amber-700" x-text="`Radius ${tmRadius} m`"></span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Geser pin atau ketuk peta untuk memindahkan titik.</p>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <template x-for="r in [25, 50, 100, 200, 500]" :key="r">
+                            <button type="button" @click="tmSetRadius(r)"
+                                :class="tmRadius === r ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 border-slate-200 dark:border-zinc-700'"
+                                class="py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer" x-text="`${r}m`"></button>
+                        </template>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="range" min="10" max="1000" step="5" :value="tmRadius"
+                            @input="tmSetRadius($event.target.value)" class="flex-1 accent-amber-600">
+                        <input type="number" min="10" max="5000" :value="tmRadius"
+                            @change="tmSetRadius($event.target.value)"
+                            class="w-20 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs text-center">
+                    </div>
+                    <button type="button" @click="tmSimpan()" :disabled="tmSaving"
+                        class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60">
+                        <i class="fa-solid mr-1" :class="tmSaving ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'"></i>
+                        <span x-text="tmSaving ? 'Menyimpan...' : `Simpan Titik & Radius ${tmNama}`"></span>
+                    </button>
+                </div>
+            </div>
             <div x-data="{ openTambah: false }" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -515,7 +695,8 @@
             </div>
 
             @foreach ($lokasiTambahan as $loc)
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2">
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2 transition"
+                    :class="tmId === {{ $loc->id }} ? 'ring-2 ring-amber-500 border-amber-300' : ''">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 space-y-1">
                             <div class="text-sm font-black text-slate-900 dark:text-white">{{ $loc->nama }}</div>
@@ -544,11 +725,13 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" @click="openTgl = !openTgl"
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
-                                <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal & Radius'"></span>
+                                <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal'"></span>
                             </button>
-                            <button type="button" @click="$wire.set('latitude_kantor', {{ $loc->latitude }}); $wire.set('longitude_kantor', {{ $loc->longitude }}); $wire.set('radius_meter', {{ (int) $loc->radius_meter }}); $dispatch('set-lokasi-tab', 'kantor'); window.scrollTo({ top: 0, behavior: 'smooth' });"
-                                class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold cursor-pointer">
-                                <i class="fa-solid fa-map-location-dot mr-1"></i>Lihat di Peta Utama
+                            <button type="button" @click="tmPilih(@js(['id' => $loc->id, 'nama' => $loc->nama, 'lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude, 'radius' => (int) $loc->radius_meter]))"
+                                :class="tmId === {{ $loc->id }} ? 'bg-amber-600 text-white border-amber-600' : 'bg-sky-50 text-sky-700 border-sky-200'"
+                                class="px-2.5 py-1 rounded-lg border text-[10px] font-bold cursor-pointer">
+                                <i class="fa-solid fa-map-location-dot mr-1"></i>
+                                <span x-text="tmId === {{ $loc->id }} ? 'Sedang Diatur di Peta' : 'Atur Titik di Peta'"></span>
                             </button>
                         </div>
 
@@ -567,7 +750,7 @@
                                     Selamanya (Kosongkan)
                                 </button>
                             </div>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
                                     <input type="date" x-model="mulai" @click="$el.showPicker?.()"
@@ -578,15 +761,10 @@
                                     <input type="date" x-model="selesai" @click="$el.showPicker?.()"
                                         class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Radius (m)</label>
-                                    <input type="number" x-model.number="radius" min="10" max="5000"
-                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
-                                </div>
                             </div>
-                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai, radius); openTgl = false"
+                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
                                 class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                                Simpan Tanggal &amp; Radius
+                                Simpan Tanggal
                             </button>
                         </div>
                     </div>
@@ -667,30 +845,6 @@
                     @endif
                 </div>
             @endforeach
-        </div>
-
-        <!-- Modal Preview Peta Lokasi Tambahan -->
-        <div x-data="{ open: false, nama: '', lat: 0, lng: 0, radius: 100 }"
-            @preview-peta-lokasi.window="nama = $event.detail.nama; lat = $event.detail.lat; lng = $event.detail.lng; radius = $event.detail.radius; open = true"
-            x-show="open" x-cloak
-            class="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
-            <div @click.outside="open = false"
-                class="w-full sm:max-w-lg bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-black text-slate-900 dark:text-white" x-text="nama"></h4>
-                        <p class="text-[11px] text-slate-500" x-text="`${lat}, ${lng} • Radius ${radius}m`"></p>
-                    </div>
-                    <button type="button" @click="open = false"
-                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
-                        &times;
-                    </button>
-                </div>
-                <div class="w-full h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100">
-                    <iframe x-if="open" :src="`https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed`"
-                        class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-            </div>
         </div>
         </div>
     </div>
