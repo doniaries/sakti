@@ -1,26 +1,29 @@
-    <!-- 5. RIWAYAT ABSEN 7 HARI -->
+    <!-- 5. RIWAYAT ABSEN -->
     @php
-        $isPimpinanAbsen = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kepala_dinas', 'kabid', 'sekretaris']) ?? false;
+        /** @var \App\Models\User|null $authUserRiwayat */
+        $authUserRiwayat = auth()->user();
+        $canCetakRekap = $authUserRiwayat !== null && (
+            $authUserRiwayat->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
+            || $authUserRiwayat->isKepalaBidang()
+        );
     @endphp
-    <section x-data="{ riwayatTab: '{{ $isPimpinanAbsen ? 'semua' : 'saya' }}' }"
+    <section x-data="{ riwayatTab: 'semua' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
         <div class="flex items-center justify-between gap-2 mb-2">
             <h2 class="text-xs font-extrabold text-zinc-900 dark:text-white">Riwayat Absen</h2>
             <div class="flex items-center gap-2">
-                @if ($isPimpinanAbsen)
-                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 text-[11px] font-bold">
-                        <button type="button" @click="riwayatTab = 'saya'"
-                            :class="riwayatTab === 'saya' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
-                            class="px-2 py-0.5 rounded-md transition cursor-pointer">
-                            Saya
-                        </button>
-                        <button type="button" @click="riwayatTab = 'semua'"
-                            :class="riwayatTab === 'semua' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
-                            class="px-2 py-0.5 rounded-md transition cursor-pointer">
-                            Semua Pegawai
-                        </button>
-                    </div>
-                @endif
+                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 text-[11px] font-bold">
+                    <button type="button" @click="riwayatTab = 'saya'"
+                        :class="riwayatTab === 'saya' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                        class="px-2 py-0.5 rounded-md transition cursor-pointer">
+                        Saya
+                    </button>
+                    <button type="button" @click="riwayatTab = 'semua'"
+                        :class="riwayatTab === 'semua' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                        class="px-2 py-0.5 rounded-md transition cursor-pointer">
+                        Semua Pegawai
+                    </button>
+                </div>
                 <a href="{{ route('mobile.riwayat') }}" wire:navigate
                     class="text-[13px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
                     Lihat Semua &rarr;
@@ -71,14 +74,13 @@
         </x-mobile.scroll-list>
         </div>
 
-        @if ($isPimpinanAbsen)
-            @php
-                $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
-                $allPegawaiToday = \App\Models\User::query()
-                    ->bukanSuperAdmin()
-                    ->where('aktif', true)
-                    ->orderBy('name')
-                    ->get(['id', 'name']);
+        @php
+            $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
+            $allPegawaiToday = \App\Models\User::query()
+                ->bukanSuperAdmin()
+                ->where('aktif', true)
+                ->orderBy('name')
+                ->get(['id', 'name']);
 
                 $absenTodayMap = \App\Models\AbsensiHarian::query()
                     ->whereDate('tanggal', $selectedTanggal)
@@ -161,14 +163,16 @@
                         </select>
                         <input x-show="cetakMode === 'bulanan'" type="number" x-model.number="cetakTahun" min="2024" max="2035"
                             class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700 text-center">
-                        <button type="button" @click="previewOpen = true"
-                            class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold hover:bg-sky-100 cursor-pointer">
-                            <i class="fa-solid fa-eye mr-1"></i>Preview
-                        </button>
-                        <a :href="cetakUrl(true)" target="_blank"
-                            class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">
-                            <i class="fa-solid fa-file-pdf mr-1"></i>Save PDF
-                        </a>
+                        @if ($canCetakRekap)
+                            <button type="button" @click="previewOpen = true"
+                                class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold hover:bg-sky-100 cursor-pointer">
+                                <i class="fa-solid fa-eye mr-1"></i>Preview
+                            </button>
+                            <a :href="cetakUrl(true)" target="_blank"
+                                class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">
+                                <i class="fa-solid fa-file-pdf mr-1"></i>Save PDF
+                            </a>
+                        @endif
                     </div>
                 </div>
                 <x-mobile.scroll-list maxHeight="max-h-[260px]">
@@ -223,34 +227,36 @@
                     </ul>
                 </x-mobile.scroll-list>
 
-                <div x-show="previewOpen" x-cloak style="z-index: 9999;"
-                    class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4">
-                    <div @click.outside="previewOpen = false" style="height: 85vh;"
-                        class="w-full max-w-4xl flex flex-col bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
-                        <div class="flex items-center justify-between gap-2 shrink-0">
-                            <h4 class="text-sm font-black text-slate-900 dark:text-white">Preview Rekap Absensi</h4>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" @click="$refs.rekapFrame?.contentWindow?.print()"
-                                    class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100 cursor-pointer">
-                                    <i class="fa-solid fa-print mr-1"></i>Print
-                                </button>
-                                <a :href="cetakUrl(true)" target="_blank"
-                                    class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
-                                    <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
-                                </a>
-                                <button type="button" @click="previewOpen = false"
-                                    class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
-                                    &times;
-                                </button>
+                @if ($canCetakRekap)
+                    <div x-show="previewOpen" x-cloak style="z-index: 9999;"
+                        class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4">
+                        <div @click.outside="previewOpen = false" style="height: 85vh;"
+                            class="w-full max-w-4xl flex flex-col bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                            <div class="flex items-center justify-between gap-2 shrink-0">
+                                <h4 class="text-sm font-black text-slate-900 dark:text-white">Preview Rekap Absensi</h4>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" @click="$refs.rekapFrame?.contentWindow?.print()"
+                                        class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100 cursor-pointer">
+                                        <i class="fa-solid fa-print mr-1"></i>Print
+                                    </button>
+                                    <a :href="cetakUrl(true)" target="_blank"
+                                        class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                                        <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
+                                    </a>
+                                    <button type="button" @click="previewOpen = false"
+                                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                                        &times;
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex-1 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-50" style="min-height: 0;">
+                                <template x-if="previewOpen">
+                                    <iframe x-ref="rekapFrame" :src="cetakUrl(false)" class="w-full h-full border-0" style="width: 100%; height: 100%;"></iframe>
+                                </template>
                             </div>
                         </div>
-                        <div class="flex-1 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-50" style="min-height: 0;">
-                            <template x-if="previewOpen">
-                                <iframe x-ref="rekapFrame" :src="cetakUrl(false)" class="w-full h-full border-0" style="width: 100%; height: 100%;"></iframe>
-                            </template>
-                        </div>
                     </div>
-                </div>
+                @endif
                 @if ($showAbsenCepatModal)
                     <div class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
                         @click.self="$wire.set('showAbsenCepatModal', false)">
@@ -311,6 +317,5 @@
                     </div>
                 @endif
             </div>
-        @endif
     </section>
 
