@@ -597,8 +597,8 @@
                     </button>
                 </div>
 
-                <div x-ref="tmMapEl" wire:ignore
-                    class="w-full h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100"></div>
+                <div x-ref="tmMapEl" wire:ignore style="isolation: isolate; z-index: 0;"
+                    class="relative w-full h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100"></div>
 
                 <p x-show="!tmId" class="text-[11px] text-slate-500 px-1">
                     Ketuk titik pada peta atau tombol <b>Atur Titik di Peta</b> pada kartu lokasi di bawah.
