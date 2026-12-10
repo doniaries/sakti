@@ -307,6 +307,103 @@ class Dashboard extends Component
 
     public string $kadisAbsenTanggal = '';
 
+    public string $riwayatSemuaTanggal = '';
+    public bool $showAbsenCepatModal = false;
+    public ?int $absenUserId = null;
+    public string $absenUserName = '';
+    public string $absenTanggal = '';
+    public string $absenJamMasuk = '07:25';
+    public string $absenJamPulang = '16:05';
+    public string $absenTipe = 'masuk';
+    public string $absenStatus = 'hadir';
+
+    public function mount(): void
+    {
+        $this->riwayatSemuaTanggal = now()->toDateString();
+    }
+
+    public function openAbsenCepat(int $userId, string $userName): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $isAjudan = $user ? $this->isAjudanUser($user) : false;
+
+        abort_unless($user && ($canAll || $isAjudan), 403);
+
+        $target = User::with(['roles:id,name', 'jabatan:id,nama'])->findOrFail($userId);
+
+        if (! $canAll) {
+            $isTargetKadis = $target->hasRole('pa')
+                || str_contains(strtolower((string) ($target->jabatan?->nama ?? '')), 'kepala dinas');
+            abort_unless($isTargetKadis, 403);
+        }
+
+        $tanggal = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->riwayatSemuaTanggal)
+            ? $this->riwayatSemuaTanggal
+            : now()->toDateString();
+
+        $existing = AbsensiHarian::query()
+            ->where('user_id', $target->id)
+            ->whereDate('tanggal', $tanggal)
+            ->first();
+
+        $this->absenUserId = $target->id;
+        $this->absenUserName = $userName;
+        $this->absenTanggal = $tanggal;
+        $this->absenTipe = ($existing?->jam_masuk && ! $existing?->jam_pulang) ? 'pulang' : 'masuk';
+        $this->absenJamMasuk = $existing?->jam_masuk ? substr((string) $existing->jam_masuk, 0, 5) : '07:25';
+        $this->absenJamPulang = $existing?->jam_pulang ? substr((string) $existing->jam_pulang, 0, 5) : '16:05';
+        $rawStatus = $existing?->status instanceof \BackedEnum ? (string) $existing->status->value : (string) ($existing?->status ?? 'hadir');
+        $this->absenStatus = in_array($rawStatus, ['hadir', 'terlambat', 'dinas_luar'], true) ? $rawStatus : 'hadir';
+        $this->showAbsenCepatModal = true;
+    }
+
+    public function saveAbsenCepat(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $isAjudan = $user ? $this->isAjudanUser($user) : false;
+
+        abort_unless($user && ($canAll || $isAjudan), 403);
+
+        if (! $this->absenUserId || $this->absenTanggal === '') {
+            return;
+        }
+
+        $target = User::with(['roles:id,name', 'jabatan:id,nama'])->findOrFail($this->absenUserId);
+
+        if (! $canAll) {
+            $isTargetKadis = $target->hasRole('pa')
+                || str_contains(strtolower((string) ($target->jabatan?->nama ?? '')), 'kepala dinas');
+            abort_unless($isTargetKadis, 403);
+        }
+
+        $payload = [
+            'status' => $this->absenStatus ?: 'hadir',
+            'keterangan' => 'Absen Cepat Pimpinan oleh ' . $user->name,
+        ];
+
+        if ($this->absenTipe === 'pulang') {
+            $payload['jam_pulang'] = $this->absenJamPulang ?: null;
+        } else {
+            $payload['jam_masuk'] = $this->absenJamMasuk ?: null;
+        }
+
+        AbsensiHarian::updateOrCreate(
+            ['user_id' => $target->id, 'tanggal' => $this->absenTanggal],
+            $payload
+        );
+
+        $this->showAbsenCepatModal = false;
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Absen Tersimpan',
+            'message' => "Absensi {$this->absenUserName} tanggal {$this->absenTanggal} berhasil diperbarui.",
+        ]);
+    }
+
     public function absenCepatPegawai(int $userId, string $tipe = 'masuk'): void
     {
         /** @var User|null $user */
@@ -526,7 +623,12 @@ class Dashboard extends Component
 
         $tema = request()->query('tema', $pengaturan->portal_theme ?? 'default');
 
+        $tanggalRiwayatSemua = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->riwayatSemuaTanggal)
+            ? $this->riwayatSemuaTanggal
+            : now()->toDateString();
+
         return view('livewire.mobile.dashboard-rhoe', [
+            'riwayatSemuaTanggal' => $tanggalRiwayatSemua,
             'kadisAbsenInfo' => $kadisAbsenInfo,
             'user' => $user,
             'modeSimulasi' => $modeSimulasi,

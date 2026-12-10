@@ -14,6 +14,10 @@
         .center { text-align: center; }
         .mono { font-family: monospace; }
         .badge { font-weight: bold; font-size: 10px; text-transform: uppercase; }
+        .status-hadir { color: #15803d; background-color: #dcfce7; }
+        .status-terlambat { color: #ea580c; background-color: #ffedd5; }
+        .status-belum { color: #dc2626; background-color: #fee2e2; }
+        .status-izin { color: #0369a1; background-color: #e0f2fe; }
     </style>
 </head>
 <body>
@@ -36,6 +40,16 @@
         </thead>
         <tbody>
             @forelse ($rows as $i => $row)
+                @php
+                    $stRaw = strtolower(trim((string) ($row['status'] ?? '')));
+                    $statusClass = match ($stRaw) {
+                        'hadir' => 'status-hadir',
+                        'terlambat' => 'status-terlambat',
+                        'belum_absen', 'belum absen', 'alpha', 'tidak_hadir' => 'status-belum',
+                        'izin', 'sakit', 'cuti', 'dinas_luar', 'dl' => 'status-izin',
+                        default => 'status-belum',
+                    };
+                @endphp
                 <tr>
                     <td class="center">{{ $i + 1 }}</td>
                     <td>{{ $row['name'] }}</td>
@@ -43,7 +57,7 @@
                     <td class="center mono">{{ $row['jam_masuk'] }}</td>
                     <td class="center mono">{{ $row['jam_pulang'] }}</td>
                     <td class="center">{{ $row['durasi'] }}</td>
-                    <td class="center badge">{{ str_replace('_', ' ', $row['status']) }}</td>
+                    <td class="center badge {{ $statusClass }}">{{ str_replace('_', ' ', $row['status']) }}</td>
                 </tr>
             @empty
                 <tr>

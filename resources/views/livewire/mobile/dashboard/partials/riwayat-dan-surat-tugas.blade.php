@@ -73,6 +73,7 @@
 
         @if ($isPimpinanAbsen)
             @php
+                $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
                 $allPegawaiToday = \App\Models\User::query()
                     ->bukanSuperAdmin()
                     ->where('aktif', true)
@@ -80,7 +81,7 @@
                     ->get(['id', 'name']);
 
                 $absenTodayMap = \App\Models\AbsensiHarian::query()
-                    ->whereDate('tanggal', today())
+                    ->whereDate('tanggal', $selectedTanggal)
                     ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
                     ->keyBy('user_id');
 
@@ -106,7 +107,7 @@
             <div x-show="riwayatTab === 'semua'" x-cloak x-data="{
                 statusFilter: 'all',
                 cetakMode: 'harian',
-                cetakTanggal: '{{ now()->toDateString() }}',
+                cetakTanggal: @entangle('riwayatSemuaTanggal').live,
                 cetakBulan: {{ (int) now()->month }},
                 cetakTahun: {{ (int) now()->year }},
                 previewOpen: false,
@@ -130,8 +131,8 @@
                             Hadir: {{ $sumHadir }}
                         </button>
                         <button type="button" @click="statusFilter = statusFilter === 'telat' ? 'all' : 'telat'"
-                            :class="statusFilter === 'telat' ? 'ring-2 ring-amber-500' : 'opacity-85 hover:opacity-100'"
-                            class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 cursor-pointer transition">
+                            :class="statusFilter === 'telat' ? 'ring-2 ring-orange-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 cursor-pointer transition">
                             Telat: {{ $sumTelat }}
                         </button>
                         <button type="button" @click="statusFilter = statusFilter === 'izin' ? 'all' : 'izin'"
@@ -140,8 +141,8 @@
                             Izin/Cuti: {{ $sumIzin }}
                         </button>
                         <button type="button" @click="statusFilter = statusFilter === 'belum' ? 'all' : 'belum'"
-                            :class="statusFilter === 'belum' ? 'ring-2 ring-slate-500' : 'opacity-85 hover:opacity-100'"
-                            class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 cursor-pointer transition">
+                            :class="statusFilter === 'belum' ? 'ring-2 ring-rose-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 cursor-pointer transition">
                             Belum: {{ $sumBelum }}
                         </button>
                     </div>
@@ -182,10 +183,9 @@
                                     : ($st !== '' ? ucfirst(str_replace('_', ' ', $st)) : 'Belum ada');
                                 $badgeClass = match ($st) {
                                     'hadir' => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-                                    'terlambat' => 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                                    'terlambat' => 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
                                     'izin', 'sakit', 'cuti', 'dinas_luar', 'dl' => 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
-                                    'alpha', 'tidak_hadir' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
-                                    default => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500',
+                                    default => 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
                                 };
                                 $jamMasuk = $ab?->jam_masuk ? \Illuminate\Support\Str::substr((string) $ab->jam_masuk, 0, 5) : '--:--';
                                 $jamPulang = $ab?->jam_pulang ? \Illuminate\Support\Str::substr((string) $ab->jam_pulang, 0, 5) : '--:--';
@@ -208,11 +208,13 @@
                                         $canAbsenSemua = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
                                         $isAjudan = $authUser && ($authUser->hasRole('ajudan') || str_contains(strtolower((string) ($authUser->jabatan?->nama ?? '')), 'ajudan'));
                                         $isTargetKadis = $pgw->hasRole('pa') || str_contains(strtolower((string) ($pgw->jabatan?->nama ?? '')), 'kepala dinas');
+                                        $isIzinLike = in_array($st, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true);
+                                        $canIsiPulang = $ab && ! empty($ab->jam_masuk) && empty($ab->jam_pulang) && ! $isIzinLike;
                                     @endphp
-                                    @if ($st === '' && ($canAbsenSemua || ($isAjudan && $isTargetKadis)))
-                                        <button type="button" wire:click="absenCepatPegawai({{ $pgw->id }}, 'masuk')"
-                                            class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer transition">
-                                            + Absen
+                                    @if (($st === '' || $canIsiPulang) && ($canAbsenSemua || ($isAjudan && $isTargetKadis)))
+                                        <button type="button" wire:click="openAbsenCepat({{ $pgw->id }}, @js($pgw->name))"
+                                            class="px-2 py-0.5 rounded-lg {{ $canIsiPulang ? 'bg-amber-500 hover:bg-amber-600' : 'bg-sky-600 hover:bg-sky-700' }} text-white text-[10px] font-bold cursor-pointer transition">
+                                            {{ $canIsiPulang ? '+ Pulang' : '+ Absen' }}
                                         </button>
                                     @endif
                                 </div>
@@ -249,6 +251,65 @@
                         </div>
                     </div>
                 </div>
+                @if ($showAbsenCepatModal)
+                    <div class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+                        @click.self="$wire.set('showAbsenCepatModal', false)">
+                        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold text-slate-800 dark:text-white truncate pr-2">Absen Cepat: {{ $absenUserName }}</h3>
+                                <button type="button" wire:click="$set('showAbsenCepatModal', false)"
+                                    class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer shrink-0">
+                                    &times;
+                                </button>
+                            </div>
+                            <div class="space-y-2.5 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Tanggal</label>
+                                    <input type="date" wire:model="absenTanggal"
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                                    <button type="button" wire:click="$set('absenTipe', 'masuk')"
+                                        class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $absenTipe === 'masuk' ? 'bg-white dark:bg-zinc-900 text-emerald-600 shadow-xs' : 'text-slate-500 dark:text-zinc-400' }}">
+                                        Absen Masuk
+                                    </button>
+                                    <button type="button" wire:click="$set('absenTipe', 'pulang')"
+                                        class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $absenTipe === 'pulang' ? 'bg-white dark:bg-zinc-900 text-sky-600 shadow-xs' : 'text-slate-500 dark:text-zinc-400' }}">
+                                        Absen Pulang
+                                    </button>
+                                </div>
+                                @if ($absenTipe === 'masuk')
+                                    <div>
+                                        <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Masuk</label>
+                                        <input type="time" wire:model="absenJamMasuk"
+                                            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                                    </div>
+                                @else
+                                    <div>
+                                        <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Pulang</label>
+                                        <input type="time" wire:model="absenJamPulang"
+                                            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                                    </div>
+                                @endif
+                                <div>
+                                    <label class="block font-bold text-slate-600 dark:text-zinc-300 mb-1">Status</label>
+                                    <select wire:model="absenStatus"
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white">
+                                        <option value="hadir">Hadir</option>
+                                        <option value="terlambat">Terlambat</option>
+                                        <option value="dinas_luar">Dinas Luar</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-2">
+                                <button type="button" wire:click="$set('showAbsenCepatModal', false)"
+                                    class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold cursor-pointer">Batal</button>
+                                <button type="button" wire:click="saveAbsenCepat"
+                                    class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">Simpan Absen</button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         @endif
     </section>
