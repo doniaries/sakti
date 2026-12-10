@@ -189,18 +189,18 @@ class Index extends Component
 
         // Query berdasarkan Tab Aktif
         if ($this->activeTab === 'verifikasi' && $isPimpinan) {
-            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver', 'atasanLangsung', 'pybmc'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->latest('created_at');
 
             if (! $isPybmc) {
                 $query->whereIn('user_id', $bawahanIds);
             }
         } elseif ($this->activeTab === 'semua_pegawai') {
-            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver', 'atasanLangsung', 'pybmc'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('status', 'disetujui')
                 ->latest('tanggal_mulai');
         } else {
-            $query = PengajuanIzin::with(['jenisIzin', 'user', 'approver', 'atasanLangsung', 'pybmc'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('user_id', $user->id)
                 ->latest('tanggal_mulai');
         }

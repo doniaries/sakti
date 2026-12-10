@@ -147,19 +147,31 @@
                                     {{ $item->user->name ?? 'Pegawai' }}</h3>
                                 <p class="text-xs text-slate-400 font-semibold truncate">
                                     {{ $item->jenisIzin->nama ?? 'Izin' }} •
-                                    {{ $item->user->jabatan->nama ?? 'Staf' }}</p>
+                                    {{ $item->user->jabatan->nama ?? 'Staf' }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</p>
                             @else
                                 <h3 class="text-xs font-bold text-slate-800">{{ $item->jenisIzin->nama ?? 'Izin' }}
                                 </h3>
                                 <span class="text-xs text-slate-400 font-medium">Diajukan:
-                                    {{ $item->created_at->format('d/m/Y H:i') }}</span>
+                                    {{ $item->created_at->format('d/m/Y H:i') }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</span>
                             @endif
                         </div>
                     </div>
+                    @php
+                        $atasanTarget = $item->atasanLangsung ?? ($item->user ? \App\Services\CutiWorkflowService::resolveAtasanLangsung($item->user) : null);
+                        $bidangAsal = $item->user?->bidang?->nama ?? $atasanTarget?->bidang?->nama;
+                        $statusBadgeText = match ($item->status) {
+                            'menunggu', 'menunggu_pertimbangan_atasan', 'diajukan' => 'Menunggu Pertimbangan: '
+                                . ($atasanTarget?->name ?? 'Atasan Langsung')
+                                . ($bidangAsal ? " ({$bidangAsal})" : ''),
+                            'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Keputusan PyBMC: '
+                                . (($item->pybmc ?? (\App\Services\CutiWorkflowService::resolvePybmc()['user'] ?? null))?->name ?? 'Kepala Dinas'),
+                            default => \App\Services\CutiWorkflowService::STATUS_LABELS[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)),
+                        };
+                    @endphp
                     <span
-                        class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border {{ $statusColor }} flex items-center space-x-1 shrink-0">
-                        <i class="fa-solid {{ $statusIcon }}"></i>
-                        <span>{{ ucfirst($item->status) }}</span>
+                        class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1 shrink-0 max-w-[260px] text-right leading-tight">
+                        <i class="fa-solid {{ $statusIcon }} shrink-0"></i>
+                        <span class="truncate">{{ $statusBadgeText }}</span>
                     </span>
                 </div>
 
