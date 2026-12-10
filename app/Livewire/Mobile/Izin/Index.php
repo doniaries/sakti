@@ -225,7 +225,6 @@ class Index extends Component
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
-            'saldoCuti' => CutiWorkflowService::hitungSaldoCuti($user),
         ]);
     }
 }
