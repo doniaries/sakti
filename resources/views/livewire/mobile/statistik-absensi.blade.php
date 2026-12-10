@@ -85,7 +85,6 @@
                             <option value="izin">Sering Izin</option>
                             <option value="sakit">Sering Sakit</option>
                             <option value="hadir">Kehadiran Tertinggi</option>
-                            <option value="jam_kerja">Jam Kerja Tertinggi</option>
                         </select>
                     </div>
                 </div>
@@ -233,18 +232,6 @@
                         'pill' => 'bg-purple-100 text-purple-800',
                         'sub' => '> 3x / bulan',
                         'sortKey' => 'sakit',
-                        'isJam' => false,
-                    ],
-                    'jam_kerja' => [
-                        'label' => 'Jam kerja Tertinggi',
-                        'icon' => 'fa-business-time',
-                        'accent' => 'border-l-emerald-500',
-                        'iconBg' => 'bg-emerald-100 text-emerald-700',
-                        'title' => 'text-emerald-700 dark:text-emerald-300',
-                        'pill' => 'bg-emerald-100 text-emerald-800',
-                        'sub' => 'Top Durasi',
-                        'sortKey' => 'total_menit',
-                        'isJam' => true,
                     ],
                     'tidak_hadir' => [
                         'label' => 'Sering Tidak Hadir',
@@ -255,16 +242,15 @@
                         'pill' => 'bg-rose-100 text-rose-800',
                         'sub' => '> 3x / bulan',
                         'sortKey' => 'tidak_hadir',
-                        'isJam' => false,
                     ],
                 ];
             @endphp
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 @foreach ($highlightCategories as $catKey => $catMeta)
                     @php
                         $sKey = $catMeta['sortKey'];
                         $topPegawai = $rows
-                            ->filter(fn($r) => $catMeta['isJam'] ? ((int) ($r['hari_lebih_jam'] ?? 0) > 0) : ((int) ($r[$sKey] ?? 0) > 3))
+                            ->filter(fn($r) => (int) ($r[$sKey] ?? 0) > 3)
                             ->sortByDesc($sKey)
                             ->take(3);
                     @endphp
@@ -285,10 +271,7 @@
                                     <div class="flex items-center justify-between gap-2 text-xs">
                                         <span
                                             class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
-                                        <span
-                                            class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">
-                                            {{ $catMeta['isJam'] ? $tp['durasi_format'] ?? '-' : $tp[$sKey] . 'x' }}
-                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">{{ $tp[$sKey] }}x</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -363,7 +346,6 @@
                         <option value="izin">Sering Izin</option>
                         <option value="sakit">Sering Sakit</option>
                         <option value="hadir">Kehadiran Tertinggi</option>
-                        <option value="jam_kerja">Jam kerja Tertinggi</option>
                     </select>
                     @if ($isAllAccess && !$selectedUserId)
                         <select wire:model.live="bidangId"
