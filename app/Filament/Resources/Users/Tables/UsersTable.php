@@ -163,13 +163,44 @@ class UsersTable
                     ->label('Bidang')
                     ->badge()
                     ->color(fn(?string $state): string => \App\Models\Bidang::badgeColor($state))
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah bidang pegawai')
                     ->searchable()
                     ->sortable()
-                    ->stickyable(),
+                    ->stickyable()
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_bidang_cepat',
+                            title: 'Ubah Bidang',
+                            field: 'bidang_id',
+                            component: fn () => Select::make('bidang_id')
+                                ->label('Bidang')
+                                ->options(\App\Models\Bidang::query()->orderBy('nama')->pluck('nama', 'id')->all())
+                                ->placeholder('Tidak ada / Kosongkan')
+                                ->searchable()
+                                ->preload(),
+                            successMessage: 'Bidang pegawai berhasil diperbarui.',
+                        )
+                    ),
                 \Filament\Tables\Columns\TextColumn::make('status_kepegawaian')
                     ->label('Status')
                     ->badge()
-                    ->sortable(),
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah status kepegawaian')
+                    ->sortable()
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_status_kepegawaian_cepat',
+                            title: 'Ubah Status Kepegawaian',
+                            field: 'status_kepegawaian',
+                            component: fn () => Select::make('status_kepegawaian')
+                                ->label('Status Kepegawaian')
+                                ->options(\App\Enums\StatusKepegawaian::class)
+                                ->required()
+                                ->searchable(),
+                            successMessage: 'Status kepegawaian berhasil diperbarui.',
+                        )
+                    ),
                 \Filament\Tables\Columns\TextColumn::make('nip')
                     ->searchable()
                     ->copyable()
@@ -199,13 +230,41 @@ class UsersTable
 
                 \Filament\Tables\Columns\TextColumn::make('atasan.name')
                     ->label('Atasan Langsung')
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah atasan langsung')
                     ->searchable()
                     ->sortable()
-                    ->placeholder('Tidak ada'),
+                    ->placeholder('Tidak ada')
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_atasan_cepat',
+                            title: 'Ubah Atasan Langsung',
+                            field: 'atasan_id',
+                            component: fn (\App\Models\User $record) => Select::make('atasan_id')
+                                ->label('Atasan Langsung')
+                                ->options(
+                                    \App\Models\User::query()
+                                        ->bukanSuperAdmin()
+                                        ->where('aktif', true)
+                                        ->where('id', '!=', $record->id)
+                                        ->whereNotNull('eselon')
+                                        ->orderBy('eselon')
+                                        ->orderBy('name')
+                                        ->pluck('name', 'id')
+                                        ->all()
+                                )
+                                ->placeholder('Tidak ada atasan')
+                                ->searchable()
+                                ->preload(),
+                            successMessage: 'Atasan langsung berhasil diperbarui.',
+                        )
+                    ),
 
                 \Filament\Tables\Columns\TextColumn::make('jabatan.nama')
                     ->label('Jabatan')
                     ->badge()
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah jabatan pegawai')
                     ->color(fn($state) => match (true) {
                         str_contains($state ?? '', 'Kepala Dinas') => 'danger',
                         str_contains($state ?? '', 'Sekretaris') => 'warning',
@@ -223,13 +282,42 @@ class UsersTable
                         default => 'gray',
                     })
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_jabatan_cepat',
+                            title: 'Ubah Jabatan',
+                            field: 'jabatan_id',
+                            component: fn () => Select::make('jabatan_id')
+                                ->label('Jabatan')
+                                ->options(\App\Models\Jabatan::query()->orderBy('nama')->pluck('nama', 'id')->all())
+                                ->placeholder('Tidak ada / Kosongkan')
+                                ->searchable()
+                                ->preload(),
+                            successMessage: 'Jabatan pegawai berhasil diperbarui.',
+                        )
+                    ),
 
                 \Filament\Tables\Columns\TextColumn::make('anggaran_role')
                     ->label('Peran Anggaran')
                     ->badge()
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah peran anggaran')
                     ->placeholder('-')
-                    ->sortable(),
+                    ->sortable()
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_anggaran_role_cepat',
+                            title: 'Ubah Peran Anggaran',
+                            field: 'anggaran_role',
+                            component: fn () => Select::make('anggaran_role')
+                                ->label('Peran Anggaran (PA/PPK/PPTK)')
+                                ->options(\App\Enums\AnggaranRole::class)
+                                ->placeholder('Bukan Pejabat Anggaran')
+                                ->searchable(),
+                            successMessage: 'Peran anggaran pegawai berhasil diperbarui.',
+                        )
+                    ),
 
                 \Filament\Tables\Columns\TextColumn::make('jabatan_tim_kreatif')
                     ->label('Tim Kreatif')
@@ -293,6 +381,7 @@ class UsersTable
                 \Filament\Tables\Columns\TextColumn::make('status_kerja')
                     ->label('Tipe Kerja')
                     ->badge()
+                    ->tooltip('Klik untuk mengubah tipe kerja (WFO/WFH)')
                     ->color(fn($state) => match (strtolower($state ?? 'wfo')) {
                         'wfh' => 'warning',
                         default => 'success',
@@ -301,10 +390,27 @@ class UsersTable
                         'wfh' => 'heroicon-m-home',
                         default => 'heroicon-m-building-office-2',
                     })
-                    ->formatStateUsing(fn($state) => strtoupper($state ?? 'WFO')),
+                    ->formatStateUsing(fn($state) => strtoupper($state ?? 'WFO'))
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_status_kerja_cepat',
+                            title: 'Ubah Tipe Kerja',
+                            field: 'status_kerja',
+                            component: fn () => Select::make('status_kerja')
+                                ->label('Tipe Kerja')
+                                ->options([
+                                    'wfo' => 'WFO (Work From Office)',
+                                    'wfh' => 'WFH (Work From Home)',
+                                ])
+                                ->required(),
+                            successMessage: 'Tipe kerja pegawai berhasil diperbarui.',
+                        )
+                    ),
                 \Filament\Tables\Columns\TextColumn::make('wfh_group')
                     ->label('Grup WFH Jumat')
                     ->badge()
+                    ->icon('heroicon-m-pencil-square')
+                    ->tooltip('Klik untuk mengubah grup WFH Jumat')
                     ->color(fn($state) => match (strtoupper((string) $state)) {
                         'A' => 'info',
                         'B' => 'warning',
@@ -315,7 +421,22 @@ class UsersTable
                         'B' => 'Grup B (Minggu 3)',
                         default => '-',
                     })
-                    ->toggleable(),
+                    ->toggleable()
+                    ->action(
+                        self::quickFieldAction(
+                            name: 'ubah_wfh_group_cepat',
+                            title: 'Ubah Grup WFH Jumat',
+                            field: 'wfh_group',
+                            component: fn () => Select::make('wfh_group')
+                                ->label('Grup WFH Jumat')
+                                ->options([
+                                    'A' => 'Grup A (Jumat Minggu ke-2)',
+                                    'B' => 'Grup B (Jumat Minggu ke-3)',
+                                ])
+                                ->placeholder('Tidak ikut grup WFH'),
+                            successMessage: 'Grup WFH Jumat pegawai berhasil diperbarui.',
+                        )
+                    ),
                 \Filament\Tables\Columns\TextColumn::make('roles.name')
                     ->label('Hak Akses (Role)')
                     ->badge()
@@ -347,7 +468,41 @@ class UsersTable
                         default => ucwords(str_replace('_', ' ', $state)),
                     })
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->tooltip('Klik untuk mengubah hak akses (role)')
+                    ->action(
+                        Action::make('ubah_role_cepat')
+                            ->label('Ubah Hak Akses')
+                            ->modalHeading(fn (\App\Models\User $record): string => "Ubah Hak Akses: {$record->name}")
+                            ->modalWidth('md')
+                            ->modalSubmitActionLabel('Simpan Perubahan')
+                            ->visible(fn (): bool => self::canEditKepegawaian())
+                            ->fillForm(fn (\App\Models\User $record): array => [
+                                'roles' => $record->roles->pluck('id')->all(),
+                            ])
+                            ->form([
+                                CheckboxList::make('roles')
+                                    ->label('Hak Akses (Role)')
+                                    ->options(
+                                        \Spatie\Permission\Models\Role::query()
+                                            ->where('name', '!=', 'super_admin')
+                                            ->orderBy('name')
+                                            ->pluck('name', 'id')
+                                            ->all()
+                                    )
+                                    ->columns(2)
+                                    ->required(),
+                            ])
+                            ->action(function (\App\Models\User $record, array $data): void {
+                                $record->syncRoles($data['roles'] ?? []);
+
+                                Notification::make()
+                                    ->title('Hak Akses Diperbarui')
+                                    ->body("Hak akses {$record->name} berhasil diperbarui.")
+                                    ->success()
+                                    ->send();
+                            })
+                    ),
                 self::roleToggleColumn('akses_kepegawaian', 'Kelola Absensi & Kepegawaian', 'admin_kepegawaian'),
                 self::roleToggleColumn('akses_keuangan', 'Kelola Keuangan', 'admin_keuangan'),
                 \Filament\Tables\Columns\SelectColumn::make('jabatan_tim_kreatif')
@@ -776,6 +931,45 @@ class UsersTable
                         ->deselectRecordsAfterCompletion(),
 
 
+                    BulkAction::make('ubah_password_massal')
+                        ->label('Ubah Password Massal')
+                        ->icon('heroicon-o-key')
+                        ->color('warning')
+                        ->visible(function (): bool {
+                            /** @var \App\Models\User|null $user */
+                            $user = Auth::user();
+
+                            return $user?->hasAnyRole(['super_admin', 'admin']) ?? false;
+                        })
+                        ->schema([
+                            \Filament\Forms\Components\TextInput::make('password')
+                                ->label('Password Baru Massal')
+                                ->password()
+                                ->revealable()
+                                ->required()
+                                ->rule(\Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers())
+                                ->confirmed(),
+                            \Filament\Forms\Components\TextInput::make('password_confirmation')
+                                ->label('Konfirmasi Password Baru')
+                                ->password()
+                                ->revealable()
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            foreach ($records as $record) {
+                                $record->update([
+                                    'password' => $data['password'],
+                                    'must_change_password' => true,
+                                ]);
+                            }
+
+                            Notification::make()
+                                ->title("Password {$records->count()} user berhasil diubah.")
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
                     BulkAction::make('ubah_role_massal')
                         ->label('Ubah Role Massal')
                         ->icon('heroicon-o-shield-check')
@@ -1169,6 +1363,45 @@ class UsersTable
                         ->deselectRecordsAfterCompletion(),
 
 
+                    BulkAction::make('ubah_password_massal')
+                        ->label('Ubah Password Massal')
+                        ->icon('heroicon-o-key')
+                        ->color('warning')
+                        ->visible(function (): bool {
+                            /** @var \App\Models\User|null $user */
+                            $user = Auth::user();
+
+                            return $user?->hasAnyRole(['super_admin', 'admin']) ?? false;
+                        })
+                        ->schema([
+                            \Filament\Forms\Components\TextInput::make('password')
+                                ->label('Password Baru Massal')
+                                ->password()
+                                ->revealable()
+                                ->required()
+                                ->rule(\Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers())
+                                ->confirmed(),
+                            \Filament\Forms\Components\TextInput::make('password_confirmation')
+                                ->label('Konfirmasi Password Baru')
+                                ->password()
+                                ->revealable()
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            foreach ($records as $record) {
+                                $record->update([
+                                    'password' => $data['password'],
+                                    'must_change_password' => true,
+                                ]);
+                            }
+
+                            Notification::make()
+                                ->title("Password {$records->count()} user berhasil diubah.")
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
                     BulkAction::make('ubah_role_massal')
                         ->label('Ubah Hak Akses / Role (Massal)')
                         ->icon('heroicon-o-shield-check')
@@ -1434,5 +1667,47 @@ class UsersTable
                     ? \App\Http\Controllers\CetakLaporanController::getBezetingPegawaiData()
                     : \App\Http\Controllers\CetakLaporanController::getPegawaiBelumLengkapData(),
             ]));
+    }
+
+    private static function canEditKepegawaian(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        return $user?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
+    }
+
+    private static function quickFieldAction(
+        string $name,
+        string $title,
+        string $field,
+        \Closure $component,
+        string $successMessage,
+    ): Action {
+        return Action::make($name)
+            ->label($title)
+            ->modalHeading(fn (\App\Models\User $record): string => "{$title}: {$record->name}")
+            ->modalWidth('md')
+            ->modalSubmitActionLabel('Simpan Perubahan')
+            ->visible(fn (): bool => self::canEditKepegawaian())
+            ->fillForm(fn (\App\Models\User $record): array => [
+                $field => $record->{$field} instanceof \BackedEnum
+                    ? $record->{$field}->value
+                    : $record->{$field},
+            ])
+            ->form(fn (\App\Models\User $record): array => [
+                $component($record),
+            ])
+            ->action(function (\App\Models\User $record, array $data) use ($field, $title, $successMessage): void {
+                $record->update([
+                    $field => $data[$field] ?? null,
+                ]);
+
+                Notification::make()
+                    ->title($title)
+                    ->body($successMessage)
+                    ->success()
+                    ->send();
+            });
     }
 }
