@@ -325,6 +325,7 @@ class CetakLaporanController extends Controller
                 ->sortByDesc($sortBy)
                 ->values(),
             'hadir' => $rekap['rows']->sortByDesc('persen')->values(),
+            'jam_kerja' => $rekap['rows']->sortByDesc('total_menit')->values(),
             default => $rekap['rows'],
         };
 

@@ -84,6 +84,7 @@
                             <option value="izin">Sering Izin</option>
                             <option value="sakit">Sering Sakit</option>
                             <option value="hadir">Kehadiran Tertinggi</option>
+                            <option value="jam_kerja">Jam Kerja Tinggi</option>
                         </select>
                     </div>
                 </div>
@@ -283,6 +284,7 @@
                         <option value="izin">Sering Izin</option>
                         <option value="sakit">Sering Sakit</option>
                         <option value="hadir">Kehadiran Tertinggi</option>
+                            <option value="jam_kerja">Jam Kerja Tinggi</option>
                     </select>
                     @if ($isAllAccess && ! $selectedUserId)
                         <select wire:model.live="bidangId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
