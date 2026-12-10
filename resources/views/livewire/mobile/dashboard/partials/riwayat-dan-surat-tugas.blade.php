@@ -109,6 +109,7 @@
                 cetakTanggal: '{{ now()->toDateString() }}',
                 cetakBulan: {{ (int) now()->month }},
                 cetakTahun: {{ (int) now()->year }},
+                previewOpen: false,
                 cetakUrl(isDownload) {
                     const base = '/admin/rekap-absensi/cetak';
                     const params = new URLSearchParams({
@@ -159,10 +160,10 @@
                         </select>
                         <input x-show="cetakMode === 'bulanan'" type="number" x-model.number="cetakTahun" min="2024" max="2035"
                             class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700 text-center">
-                        <a :href="cetakUrl(false)" target="_blank"
-                            class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold hover:bg-sky-100">
+                        <button type="button" @click="previewOpen = true"
+                            class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold hover:bg-sky-100 cursor-pointer">
                             <i class="fa-solid fa-eye mr-1"></i>Preview
-                        </a>
+                        </button>
                         <a :href="cetakUrl(true)" target="_blank"
                             class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">
                             <i class="fa-solid fa-file-pdf mr-1"></i>Save PDF
@@ -219,6 +220,31 @@
                         @endforeach
                     </ul>
                 </x-mobile.scroll-list>
+
+                <div x-show="previewOpen" x-cloak
+                    class="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+                    <div @click.outside="previewOpen = false"
+                        class="w-full sm:max-w-4xl h-[88dvh] flex flex-col bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <h4 class="text-sm font-black text-slate-900 dark:text-white">Preview Rekap Absensi</h4>
+                            <div class="flex items-center gap-2">
+                                <a :href="cetakUrl(true)" target="_blank"
+                                    class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                                    <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
+                                </a>
+                                <button type="button" @click="previewOpen = false"
+                                    class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex-1 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-50">
+                            <template x-if="previewOpen">
+                                <iframe :src="cetakUrl(false)" class="w-full h-full border-0"></iframe>
+                            </template>
+                        </div>
+                    </div>
+                </div>
             </div>
         @endif
     </section>
