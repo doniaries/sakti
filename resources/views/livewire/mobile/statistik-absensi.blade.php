@@ -84,7 +84,7 @@
                             <option value="izin">Sering Izin</option>
                             <option value="sakit">Sering Sakit</option>
                             <option value="hadir">Kehadiran Tertinggi</option>
-                            <option value="jam_kerja">Jam Kerja Tinggi</option>
+                            <option value="jam_kerja">Jam Kerja Tertinggi</option>
                         </select>
                     </div>
                 </div>
@@ -189,7 +189,7 @@
                 'terlambat' => ['label' => 'Sering Telat', 'icon' => 'fa-clock', 'accent' => 'border-l-amber-500', 'iconBg' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-700 dark:text-amber-300', 'pill' => 'bg-amber-100 text-amber-800', 'sub' => '> 3x / bulan', 'sortKey' => 'terlambat', 'isJam' => false],
                 'izin' => ['label' => 'Sering Izin', 'icon' => 'fa-envelope-open-text', 'accent' => 'border-l-sky-500', 'iconBg' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-700 dark:text-sky-300', 'pill' => 'bg-sky-100 text-sky-800', 'sub' => '> 3x / bulan', 'sortKey' => 'izin', 'isJam' => false],
                 'sakit' => ['label' => 'Sering Sakit', 'icon' => 'fa-notes-medical', 'accent' => 'border-l-purple-500', 'iconBg' => 'bg-purple-100 text-purple-700', 'title' => 'text-purple-700 dark:text-purple-300', 'pill' => 'bg-purple-100 text-purple-800', 'sub' => '> 3x / bulan', 'sortKey' => 'sakit', 'isJam' => false],
-                'jam_kerja' => ['label' => 'Jam Kerja Tinggi', 'icon' => 'fa-business-time', 'accent' => 'border-l-emerald-500', 'iconBg' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-700 dark:text-emerald-300', 'pill' => 'bg-emerald-100 text-emerald-800', 'sub' => 'Top Durasi', 'sortKey' => 'total_menit', 'isJam' => true],
+                'jam_kerja' => ['label' => 'Jam Kerja Tertinggi', 'icon' => 'fa-business-time', 'accent' => 'border-l-emerald-500', 'iconBg' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-700 dark:text-emerald-300', 'pill' => 'bg-emerald-100 text-emerald-800', 'sub' => '> 7j 30m / hari', 'sortKey' => 'total_menit', 'isJam' => true],
                 'tidak_hadir' => ['label' => 'Sering Alpa', 'icon' => 'fa-triangle-exclamation', 'accent' => 'border-l-rose-500', 'iconBg' => 'bg-rose-100 text-rose-700', 'title' => 'text-rose-700 dark:text-rose-300', 'pill' => 'bg-rose-100 text-rose-800', 'sub' => '> 3x / bulan', 'sortKey' => 'tidak_hadir', 'isJam' => false],
             ];
         @endphp
@@ -197,7 +197,7 @@
             @foreach ($highlightCategories as $catKey => $catMeta)
                 @php
                     $sKey = $catMeta['sortKey'];
-                    $topPegawai = $rows->filter(fn ($r) => (int) ($r[$sKey] ?? 0) > ($catMeta['isJam'] ? 0 : 3))
+                    $topPegawai = $rows->filter(fn ($r) => $catMeta['isJam'] ? ((int) ($r['hari_lebih_jam'] ?? 0) > 0) : ((int) ($r[$sKey] ?? 0) > 3))
                         ->sortByDesc($sKey)
                         ->take(5);
                 @endphp
@@ -287,7 +287,7 @@
                         <option value="izin">Sering Izin</option>
                         <option value="sakit">Sering Sakit</option>
                         <option value="hadir">Kehadiran Tertinggi</option>
-                            <option value="jam_kerja">Jam Kerja Tinggi</option>
+                            <option value="jam_kerja">Jam Kerja Tertinggi</option>
                     </select>
                     @if ($isAllAccess && ! $selectedUserId)
                         <select wire:model.live="bidangId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">

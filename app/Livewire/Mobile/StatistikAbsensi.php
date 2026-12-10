@@ -122,7 +122,10 @@ class StatistikAbsensi extends Component
                 ->sortByDesc($this->sortBy)
                 ->values(),
             'hadir' => $rows->sortByDesc('persen')->values(),
-            'jam_kerja' => $rows->sortByDesc('total_menit')->values(),
+            'jam_kerja' => $rows
+                ->filter(fn ($r): bool => (int) ($r['hari_lebih_jam'] ?? 0) > 0)
+                ->sortByDesc('total_menit')
+                ->values(),
             default => $rows->values(),
         };
 
