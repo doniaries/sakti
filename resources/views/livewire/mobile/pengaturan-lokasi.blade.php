@@ -786,9 +786,16 @@
                     @if ($editingLokasiId === $loc->id && ! $loc->untuk_semua_pegawai)
                         <div x-data="{
                             bidangFilter: '',
+                            searchPegawai: '',
+                            matchPegawai(el) {
+                                const b = this.bidangFilter === '' || el.dataset.bidang === this.bidangFilter;
+                                const q = this.searchPegawai.trim().toLowerCase();
+                                const n = q === '' || (el.dataset.nama || '').includes(q);
+                                return b && n;
+                            },
                             toggleAllVisible(checked) {
                                 const visibleIds = Array.from($el.querySelectorAll('label[data-bidang]'))
-                                    .filter(el => this.bidangFilter === '' || el.dataset.bidang === this.bidangFilter)
+                                    .filter(el => this.matchPegawai(el))
                                     .map(el => el.querySelector('input').value);
                                 let current = ($wire.editingUserIds || []).map(String);
                                 if (checked) {
@@ -809,6 +816,8 @@
                                         &times;
                                     </button>
                                 </div>
+                                <input type="text" x-model="searchPegawai" placeholder="Cari nama pegawai..."
+                                    class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 <div class="flex items-center gap-2">
                                     <select x-model="bidangFilter"
                                         class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs">
@@ -829,7 +838,8 @@
                                 <div class="max-h-72 overflow-y-auto space-y-1.5 pr-1">
                                     @foreach ($daftarPegawai as $pg)
                                         <label data-bidang="{{ $pg->bidang_id ?? '' }}"
-                                            x-show="bidangFilter === '' || bidangFilter === '{{ $pg->bidang_id ?? '' }}'"
+                                            data-nama="{{ mb_strtolower($pg->name) }}"
+                                            x-show="(bidangFilter === '' || bidangFilter === '{{ $pg->bidang_id ?? '' }}') && (searchPegawai.trim() === '' || '{{ addslashes(mb_strtolower($pg->name)) }}'.includes(searchPegawai.trim().toLowerCase()))"
                                             class="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-200 py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
                                             <input type="checkbox" wire:model="editingUserIds" value="{{ $pg->id }}"
                                                 class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
