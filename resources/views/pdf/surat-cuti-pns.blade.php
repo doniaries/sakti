@@ -6,7 +6,8 @@
     <style>
         @page { margin: 14mm 15mm; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; color: #000; line-height: 1.3; }
-        .top-right { width: 46%; margin-left: auto; margin-bottom: 6px; font-size: 9px; }
+        .header-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+        .header-table td { border: none; padding: 0; vertical-align: top; font-size: 9px; }
         .title { text-align: center; font-weight: bold; font-size: 10.5px; margin: 6px 0 8px 0; text-transform: uppercase; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
         th, td { border: 1px solid #000; padding: 3px 5px; vertical-align: top; }
@@ -18,17 +19,26 @@
     </style>
 </head>
 <body>
-    <div class="top-right">
-        <div>ANAK LAMPIRAN 1.b</div>
-        <div>PERATURAN BADAN KEPEGAWAIAN NEGARA</div>
-        <div>NOMOR 24 TAHUN 2017</div>
-        <div>TENTANG TATA CARA PEMBERIAN CUTI PEGAWAI NEGERI SIPIL</div>
-        <div style="margin-top: 6px;">Sijunjung, {{ ($izin->created_at ?? now())->translatedFormat('d F Y') }}</div>
-        <div>Kepada</div>
-        <div>Yth. {{ $pybmcInfo['jabatan'] ?? 'Pejabat yang Berwenang Memberikan Cuti' }}</div>
-        <div>di -</div>
-        <div style="padding-left: 16px;">Muaro Sijunjung</div>
-    </div>
+    <table class="header-table">
+        <tr>
+            <td style="width: 54%; vertical-align: top;">
+                @if (! empty($qrBase64))
+                    <img src="{{ $qrBase64 }}" alt="QR" style="width: 62px; height: 62px;">
+                @endif
+            </td>
+            <td style="width: 46%;">
+                <div>ANAK LAMPIRAN 1.b</div>
+                <div>PERATURAN BADAN KEPEGAWAIAN NEGARA</div>
+                <div>NOMOR 24 TAHUN 2017</div>
+                <div>TENTANG TATA CARA PEMBERIAN CUTI PEGAWAI NEGERI SIPIL</div>
+                <div style="margin-top: 6px;">Sijunjung, {{ ($izin->created_at ?? now())->translatedFormat('d F Y') }}</div>
+                <div>Kepada</div>
+                <div>Yth. {{ $pybmcInfo['jabatan'] ?? 'Pejabat yang Berwenang Memberikan Cuti' }}</div>
+                <div>di -</div>
+                <div style="padding-left: 16px;">Muaro Sijunjung</div>
+            </td>
+        </tr>
+    </table>
 
     <div class="title">FORMULIR PERMINTAAN DAN PEMBERIAN CUTI</div>
 
@@ -192,9 +202,6 @@
         <tr>
             <td colspan="2" style="width: 50%;">
                 {{ $izin->alasan_keputusan_pybmc ?? '' }}
-                @if (! empty($qrBase64))
-                    <div style="margin-top: 6px;"><img src="{{ $qrBase64 }}" alt="QR" style="width: 48px; height: 48px;"></div>
-                @endif
             </td>
             <td colspan="2" style="width: 50%; text-align: center;">
                 <div>{{ $pybmcInfo['jabatan'] ?? 'Pejabat yang Berwenang Memberikan Cuti' }}</div>
