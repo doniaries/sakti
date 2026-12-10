@@ -575,7 +575,20 @@
                     </div>
 
                     @if ($editingLokasiId === $loc->id && ! $loc->untuk_semua_pegawai)
-                        <div class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+                        <div x-data="{
+                            bidangFilter: '',
+                            toggleAllVisible(checked) {
+                                const visibleIds = Array.from($el.querySelectorAll('label[data-bidang]'))
+                                    .filter(el => this.bidangFilter === '' || el.dataset.bidang === this.bidangFilter)
+                                    .map(el => el.querySelector('input').value);
+                                let current = ($wire.editingUserIds || []).map(String);
+                                if (checked) {
+                                    $wire.editingUserIds = Array.from(new Set([...current, ...visibleIds]));
+                                } else {
+                                    $wire.editingUserIds = current.filter(id => !visibleIds.includes(id));
+                                }
+                            }
+                        }" class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
                             <div class="w-full sm:max-w-md bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <div>
@@ -587,9 +600,28 @@
                                         &times;
                                     </button>
                                 </div>
+                                <div class="flex items-center gap-2">
+                                    <select x-model="bidangFilter"
+                                        class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs">
+                                        <option value="">Semua Bidang</option>
+                                        @foreach (\App\Models\Bidang::query()->orderBy('nama')->get(['id', 'nama']) as $bd)
+                                            <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button" @click="toggleAllVisible(true)"
+                                        class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 text-[11px] font-bold cursor-pointer shrink-0">
+                                        Pilih Semua
+                                    </button>
+                                    <button type="button" @click="toggleAllVisible(false)"
+                                        class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer shrink-0">
+                                        Reset
+                                    </button>
+                                </div>
                                 <div class="max-h-72 overflow-y-auto space-y-1.5 pr-1">
                                     @foreach ($daftarPegawai as $pg)
-                                        <label class="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-200 py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
+                                        <label data-bidang="{{ $pg->bidang_id ?? '' }}"
+                                            x-show="bidangFilter === '' || bidangFilter === '{{ $pg->bidang_id ?? '' }}'"
+                                            class="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-200 py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
                                             <input type="checkbox" wire:model="editingUserIds" value="{{ $pg->id }}"
                                                 class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
                                             <span>{{ $pg->name }}</span>
