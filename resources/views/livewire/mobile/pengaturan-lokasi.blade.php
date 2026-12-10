@@ -452,6 +452,7 @@
         </div>
 
         </div>
+        </div>
         <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
         <div x-data="{ showTambahan: false }" @set-lokasi-tab.window="showTambahan = ($event.detail === 'tambahan')" x-show="showTambahan" x-cloak class="space-y-2.5">
             <div x-data="{ openTambah: false }" class="space-y-2">
