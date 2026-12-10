@@ -2,7 +2,7 @@
     @php
         $isPimpinanAbsen = auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kepala_dinas', 'kabid', 'sekretaris']) ?? false;
     @endphp
-    <section x-data="{ riwayatTab: 'saya' }"
+    <section x-data="{ riwayatTab: '{{ $isPimpinanAbsen ? 'semua' : 'saya' }}' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
         <div class="flex items-center justify-between gap-2 mb-2">
             <h2 class="text-xs font-extrabold text-zinc-900 dark:text-white">Riwayat Absen</h2>
