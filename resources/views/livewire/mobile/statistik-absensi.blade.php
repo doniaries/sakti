@@ -256,16 +256,16 @@
                 </div>
             </div>
             <div class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <select wire:model.live="tahun" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
+                        <option value="{{ $y }}">{{ $y }}</option>
+                    @endfor
+                </select>
                 <select wire:model.live="bulan" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                     <option value="0">Semua Bulan</option>
                     @foreach ([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $mNum => $mName)
                         <option value="{{ $mNum }}">{{ $mName }}</option>
                     @endforeach
-                </select>
-                <select wire:model.live="tahun" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
-                    @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
-                        <option value="{{ $y }}">{{ $y }}</option>
-                    @endfor
                 </select>
                 @if ($isPimpinan)
                     <select wire:model.live="sortBy" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
