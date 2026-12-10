@@ -62,12 +62,22 @@ class AppServiceProvider extends ServiceProvider
             );
 
             if (! $binding['allowed']) {
+                $reason = $binding['message'] ?? 'Perangkat tidak diizinkan (batas perangkat tercapai).';
+                \App\Services\ActivityLogger::log(
+                    event: 'login_failed',
+                    module: 'Autentikasi',
+                    description: "Login ditolak ({$event->user->email}): {$reason}",
+                    subject: $event->user,
+                    properties: ['identifier' => $event->user->email, 'reason' => $reason],
+                    user: $event->user
+                );
+
                 \Illuminate\Support\Facades\Auth::logout();
                 request()->session()->invalidate();
                 request()->session()->regenerateToken();
 
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    'data.email' => $binding['message'] ?? 'Perangkat tidak diizinkan.',
+                    'data.email' => $reason,
                 ]);
             }
         });
@@ -154,12 +164,21 @@ class AppServiceProvider extends ServiceProvider
 
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, function (\Illuminate\Auth\Events\Failed $event): void {
             $identifier = $event->credentials['email'] ?? ($event->credentials['nip'] ?? 'Tidak diketahui');
+            $user = $event->user instanceof \App\Models\User ? $event->user : null;
+
+            $reason = match (true) {
+                $user === null => 'Email / NIP tidak terdaftar di sistem',
+                ! $user->aktif => 'Akun pegawai dalam status nonaktif',
+                default => 'Kata sandi salah',
+            };
+
             \App\Services\ActivityLogger::log(
                 event: 'login_failed',
                 module: 'Autentikasi',
-                description: "Percobaan login gagal untuk akun/identitas: {$identifier}",
-                properties: ['identifier' => $identifier],
-                user: $event->user instanceof \App\Models\User ? $event->user : null
+                description: "Percobaan login gagal ({$identifier}): {$reason}",
+                subject: $user,
+                properties: ['identifier' => $identifier, 'reason' => $reason],
+                user: $user
             );
         });
     }
