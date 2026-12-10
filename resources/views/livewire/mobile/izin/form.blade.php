@@ -137,44 +137,6 @@
     <div x-show="activeTab === 'pengajuan'">
         <!-- Informasi Kuota Cuti Pegawai (Jika Kategori Cuti) -->
         @if ($kategoriFilter === 'cuti')
-            <div x-data="{ showInfoCuti: false }" class="mb-4 rounded-2xl bg-white border border-slate-200/80 p-3 shadow-sm space-y-2">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                    <span class="px-2.5 py-1 rounded-full {{ $isPppk ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-sky-50 text-sky-700 border border-sky-200' }}">
-                        {{ $saldoBkn['status_kepegawaian'] ?? 'PNS' }} • {{ $saldoBkn['masa_kerja_label'] ?? '-' }}
-                    </span>
-                    @if ($isPppk && ($saldoBkn['masa_kerja_tahun'] ?? 0) < 1)
-                        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                            Kuota P3K (&lt;1 thn): {{ $saldoBkn['pengecualian_maks'] ?? 6 }} hr (khusus)
-                        </span>
-                    @else
-                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                            Kuota: {{ $saldoBkn['total_hak'] ?? 12 }} hr
-                        </span>
-                    @endif
-                    <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                        Terpakai: {{ $saldoBkn['terpakai'] ?? 0 }} hr
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full {{ ($saldoBkn['sisa'] ?? 0) > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
-                        Sisa Cuti: {{ $saldoBkn['sisa'] ?? 0 }} hr
-                    </span>
-                    @if (($saldoBkn['n_1'] ?? 0) > 0)
-                        <span class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
-                            Sisa N-1: {{ $saldoBkn['n_1'] }} hr
-                        </span>
-                    @endif
-                    <button type="button" @click="showInfoCuti = !showInfoCuti"
-                        class="ml-auto px-2.5 py-1 rounded-full bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer inline-flex items-center gap-1">
-                        <i class="fa-solid fa-circle-info text-[10px]"></i>
-                        <span x-text="showInfoCuti ? 'Tutup Info' : 'Info Aturan'"></span>
-                    </button>
-                </div>
-                <div x-show="showInfoCuti" x-cloak class="pt-2 border-t border-slate-100 text-[11px] text-slate-600 space-y-1 leading-relaxed">
-                    <div><strong class="text-slate-800">Kuota &amp; Sisa Cuti:</strong> Hak cuti tahunan 12 hari kerja/tahun. Sisa cuti hanya berkurang setelah disetujui final oleh PyBMC (Kepala Dinas).</div>
-                    <div><strong class="text-slate-800">PNS (BKN 24/2017):</strong> Sisa N-1 terbawa maks. 6 hari (total maks. 18 hari), atau utuh (maks. 24 hari) bila ditangguhkan resmi oleh PyBMC.</div>
-                    <div><strong class="text-indigo-700">PPPK / P3K (BKN 7/2022):</strong> Hanya tersedia Cuti Tahunan, Sakit, Melahirkan (maks. 3 bln, anak ke-1 s.d. 3), &amp; Cuti Bersama. Cuti tahunan penuh setelah kerja &ge; 1 tahun (&lt; 1 tahun maks. 6 hari khusus sakit keras/meninggal keluarga/nikah pertama). Akumulasi sisa maks. 18 hari (kontrak &gt; 2 thn) atau 24 hari (&gt; 3 thn).</div>
-                </div>
-            </div>
-
             <div
                 class="mb-5 bg-gradient-to-br from-amber-500 via-amber-600 to-orange-600 rounded-3xl p-4 text-white shadow-lg shadow-amber-600/20 relative overflow-hidden">
                 <div class="absolute -right-4 -bottom-4 text-white/10 text-7xl pointer-events-none">
