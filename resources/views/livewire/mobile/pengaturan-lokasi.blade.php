@@ -253,12 +253,12 @@
 
     <div x-data="{ lokasiTab: 'kantor' }">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800 mb-4">
-            <button type="button" @click="lokasiTab = 'kantor'"
+            <button type="button" @click="lokasiTab = 'kantor'; $dispatch('set-lokasi-tab', 'kantor')"
                 :class="lokasiTab === 'kantor' ? 'bg-white dark:bg-zinc-900 text-sky-700 shadow-xs' : 'text-slate-500'"
                 class="py-2 rounded-xl text-xs font-extrabold cursor-pointer transition">
                 Kantor Utama
             </button>
-            <button type="button" @click="lokasiTab = 'tambahan'"
+            <button type="button" @click="lokasiTab = 'tambahan'; $dispatch('set-lokasi-tab', 'tambahan')"
                 :class="lokasiTab === 'tambahan' ? 'bg-white dark:bg-zinc-900 text-sky-700 shadow-xs' : 'text-slate-500'"
                 class="py-2 rounded-xl text-xs font-extrabold cursor-pointer transition">
                 Lokasi Tambahan / Acara
@@ -453,7 +453,7 @@
 
         </div>
         <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
-        <div x-show="lokasiTab === 'tambahan'" x-cloak class="space-y-2.5">
+        <div x-data="{ showTambahan: false }" @set-lokasi-tab.window="showTambahan = ($event.detail === 'tambahan')" x-show="showTambahan" x-cloak class="space-y-2.5">
             <div x-data="{ openTambah: false }" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <div>
