@@ -512,6 +512,9 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
     protected static function booted(): void
     {
         static::saving(function (User $user) {
+            if ($user->isDirty('password') && \Illuminate\Support\Facades\Auth::id() === $user->id) {
+                $user->must_change_password = false;
+            }
             // Otomatis sinkronkan gelar_belakang dari nama jika belum diisi
             if (empty($user->gelar_belakang) && !empty($user->name) && str_contains($user->name, ',')) {
                 $parts = explode(',', $user->name);

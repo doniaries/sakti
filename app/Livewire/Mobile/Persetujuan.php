@@ -291,7 +291,7 @@ class Persetujuan extends Component
         $pekerjaan->lhk?->user?->sendWebPush(
             'LHK Dikembalikan',
             "Kegiatan LHK Anda dikembalikan: {$pesan}",
-            route('mobile.lhk')
+            route('mobile.lhk.index')
         );
 
         $this->dispatch('persetujuan-toast', [
