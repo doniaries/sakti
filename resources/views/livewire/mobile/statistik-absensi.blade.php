@@ -186,18 +186,19 @@
 
         @php
             $highlightCategories = [
-                'terlambat' => ['label' => 'Sering Telat', 'icon' => 'fa-clock', 'accent' => 'border-l-amber-500', 'iconBg' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-700 dark:text-amber-300', 'pill' => 'bg-amber-100 text-amber-800'],
-                'izin' => ['label' => 'Sering Izin', 'icon' => 'fa-envelope-open-text', 'accent' => 'border-l-sky-500', 'iconBg' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-700 dark:text-sky-300', 'pill' => 'bg-sky-100 text-sky-800'],
-                'sakit' => ['label' => 'Sering Sakit', 'icon' => 'fa-notes-medical', 'accent' => 'border-l-purple-500', 'iconBg' => 'bg-purple-100 text-purple-700', 'title' => 'text-purple-700 dark:text-purple-300', 'pill' => 'bg-purple-100 text-purple-800'],
-                'dinas_luar' => ['label' => 'Sering DL', 'icon' => 'fa-briefcase', 'accent' => 'border-l-indigo-500', 'iconBg' => 'bg-indigo-100 text-indigo-700', 'title' => 'text-indigo-700 dark:text-indigo-300', 'pill' => 'bg-indigo-100 text-indigo-800'],
-                'tidak_hadir' => ['label' => 'Sering Alpa', 'icon' => 'fa-triangle-exclamation', 'accent' => 'border-l-rose-500', 'iconBg' => 'bg-rose-100 text-rose-700', 'title' => 'text-rose-700 dark:text-rose-300', 'pill' => 'bg-rose-100 text-rose-800'],
+                'terlambat' => ['label' => 'Sering Telat', 'icon' => 'fa-clock', 'accent' => 'border-l-amber-500', 'iconBg' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-700 dark:text-amber-300', 'pill' => 'bg-amber-100 text-amber-800', 'sub' => '> 3x / bulan', 'sortKey' => 'terlambat', 'isJam' => false],
+                'izin' => ['label' => 'Sering Izin', 'icon' => 'fa-envelope-open-text', 'accent' => 'border-l-sky-500', 'iconBg' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-700 dark:text-sky-300', 'pill' => 'bg-sky-100 text-sky-800', 'sub' => '> 3x / bulan', 'sortKey' => 'izin', 'isJam' => false],
+                'sakit' => ['label' => 'Sering Sakit', 'icon' => 'fa-notes-medical', 'accent' => 'border-l-purple-500', 'iconBg' => 'bg-purple-100 text-purple-700', 'title' => 'text-purple-700 dark:text-purple-300', 'pill' => 'bg-purple-100 text-purple-800', 'sub' => '> 3x / bulan', 'sortKey' => 'sakit', 'isJam' => false],
+                'jam_kerja' => ['label' => 'Jam Kerja Tinggi', 'icon' => 'fa-business-time', 'accent' => 'border-l-emerald-500', 'iconBg' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-700 dark:text-emerald-300', 'pill' => 'bg-emerald-100 text-emerald-800', 'sub' => 'Top Durasi', 'sortKey' => 'total_menit', 'isJam' => true],
+                'tidak_hadir' => ['label' => 'Sering Alpa', 'icon' => 'fa-triangle-exclamation', 'accent' => 'border-l-rose-500', 'iconBg' => 'bg-rose-100 text-rose-700', 'title' => 'text-rose-700 dark:text-rose-300', 'pill' => 'bg-rose-100 text-rose-800', 'sub' => '> 3x / bulan', 'sortKey' => 'tidak_hadir', 'isJam' => false],
             ];
         @endphp
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             @foreach ($highlightCategories as $catKey => $catMeta)
                 @php
-                    $topPegawai = $rows->filter(fn ($r) => (int) ($r[$catKey] ?? 0) > 3)
-                        ->sortByDesc($catKey)
+                    $sKey = $catMeta['sortKey'];
+                    $topPegawai = $rows->filter(fn ($r) => (int) ($r[$sKey] ?? 0) > ($catMeta['isJam'] ? 0 : 3))
+                        ->sortByDesc($sKey)
                         ->take(5);
                 @endphp
                 <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
@@ -207,19 +208,21 @@
                             <i class="fa-solid {{ $catMeta['icon'] }}"></i>
                         </span>
                         <span class="text-[11px] font-black uppercase tracking-wide {{ $catMeta['title'] }}">{{ $catMeta['label'] }}</span>
-                        <span class="text-[10px] text-slate-400 font-medium ml-auto">&gt; 3x / bulan</span>
+                        <span class="text-[10px] text-slate-400 font-medium ml-auto">{{ $catMeta['sub'] }}</span>
                     </div>
                     @if ($topPegawai->isNotEmpty())
                         <div class="space-y-1.5 w-full">
                             @foreach ($topPegawai as $tp)
                                 <div class="flex items-center justify-between gap-2 text-xs">
                                     <span class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">{{ $tp[$catKey] }}x</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">
+                                        {{ $catMeta['isJam'] ? ($tp['durasi_format'] ?? '-') : ($tp[$sKey] . 'x') }}
+                                    </span>
                                 </div>
                             @endforeach
                         </div>
                     @else
-                        <div class="text-[11px] text-slate-400 italic">Tidak ada pegawai (&gt; 3x)</div>
+                        <div class="text-[11px] text-slate-400 italic">Tidak ada pegawai ({{ $catMeta['sub'] }})</div>
                     @endif
                 </button>
             @endforeach
