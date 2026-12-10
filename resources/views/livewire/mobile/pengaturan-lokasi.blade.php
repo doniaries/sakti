@@ -515,39 +515,43 @@
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" wire:click="bukaEditTanggal({{ $loc->id }})"
-                            class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
-                            Atur Tanggal
-                        </button>
-                    </div>
+                    <div x-data="{
+                        openTgl: false,
+                        mulai: '{{ $loc->tanggal_mulai?->format('Y-m-d') ?? '' }}',
+                        selesai: '{{ $loc->tanggal_selesai?->format('Y-m-d') ?? '' }}'
+                    }" class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" @click="openTgl = !openTgl"
+                                class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
+                                <span x-text="openTgl ? 'Tutup Tanggal' : 'Atur Tanggal'"></span>
+                            </button>
+                        </div>
 
-                    @if ($editingTanggalLokasiId === $loc->id)
-                        <form wire:submit="simpanTanggalLokasi" class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                        <div x-show="openTgl" x-cloak class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
-                                    <input type="date" wire:model="editTanggalMulai"
+                                    <input type="date" x-model="mulai"
                                         class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Selesai</label>
-                                    <input type="date" wire:model="editTanggalSelesai"
+                                    <input type="date" x-model="selesai"
                                         class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button type="submit"
+                                <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
                                     class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">
                                     Simpan Tanggal
                                 </button>
-                                <button type="button" wire:click="$set('editTanggalMulai', null); $set('editTanggalSelesai', null)"
+                                <button type="button" @click="mulai = ''; selesai = ''"
                                     class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer">
                                     Kosongkan
                                 </button>
                             </div>
-                        </form>
-                    @endif
+                        </div>
+                    </div>
 
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button type="button" wire:click="toggleLokasiSemua({{ $loc->id }})"

@@ -156,6 +156,29 @@ class PengaturanLokasi extends Component
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
     }
 
+    public function simpanTanggalLokasiById(int $id, ?string $mulai = null, ?string $selesai = null): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'admin']), 403);
+
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+
+        $loc->update([
+            'tanggal_mulai' => $mulai ?: null,
+            'tanggal_selesai' => $selesai ?: null,
+        ]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Tanggal Lokasi Diperbarui',
+            'message' => "Jadwal berlaku {$loc->nama} berhasil disimpan.",
+        ]);
+    }
+
     public function bukaEditTanggal(int $id): void
     {
         if ($this->editingTanggalLokasiId === $id) {
