@@ -27,6 +27,10 @@ class PengaturanLokasi extends Component
     /** @var array<int, int|string> */
     public array $editingUserIds = [];
 
+    public ?int $editingTanggalLokasiId = null;
+    public ?string $editTanggalMulai = null;
+    public ?string $editTanggalSelesai = null;
+
     public string $newLokasiNama = '';
     public ?float $newLokasiLat = null;
     public ?float $newLokasiLng = null;
@@ -150,6 +154,52 @@ class PengaturanLokasi extends Component
             return;
         }
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
+    }
+
+    public function bukaEditTanggal(int $id): void
+    {
+        if ($this->editingTanggalLokasiId === $id) {
+            $this->editingTanggalLokasiId = null;
+            return;
+        }
+
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+
+        $this->editingTanggalLokasiId = $id;
+        $this->editTanggalMulai = $loc->tanggal_mulai?->format('Y-m-d');
+        $this->editTanggalSelesai = $loc->tanggal_selesai?->format('Y-m-d');
+    }
+
+    public function simpanTanggalLokasi(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'admin']), 403);
+
+        $this->validate([
+            'editTanggalMulai' => 'nullable|date',
+            'editTanggalSelesai' => 'nullable|date|after_or_equal:editTanggalMulai',
+        ]);
+
+        $loc = LokasiAbsen::find($this->editingTanggalLokasiId);
+        if (! $loc) {
+            return;
+        }
+
+        $loc->update([
+            'tanggal_mulai' => $this->editTanggalMulai ?: null,
+            'tanggal_selesai' => $this->editTanggalSelesai ?: null,
+        ]);
+
+        $this->editingTanggalLokasiId = null;
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Tanggal Lokasi Diperbarui',
+            'message' => "Jadwal berlaku {$loc->nama} berhasil disimpan.",
+        ]);
     }
 
     public function tambahLokasiAbsen(): void

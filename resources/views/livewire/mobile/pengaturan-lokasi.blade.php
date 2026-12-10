@@ -515,6 +515,40 @@
                         </button>
                     </div>
 
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" wire:click="bukaEditTanggal({{ $loc->id }})"
+                            class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
+                            Atur Tanggal
+                        </button>
+                    </div>
+
+                    @if ($editingTanggalLokasiId === $loc->id)
+                        <form wire:submit="simpanTanggalLokasi" class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
+                                    <input type="date" wire:model="editTanggalMulai"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Selesai</label>
+                                    <input type="date" wire:model="editTanggalSelesai"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="submit"
+                                    class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">
+                                    Simpan Tanggal
+                                </button>
+                                <button type="button" wire:click="$set('editTanggalMulai', null); $set('editTanggalSelesai', null)"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer">
+                                    Kosongkan
+                                </button>
+                            </div>
+                        </form>
+                    @endif
+
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button type="button" wire:click="toggleLokasiSemua({{ $loc->id }})"
                             class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer {{ $loc->untuk_semua_pegawai ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-slate-50 border-slate-200 text-slate-600' }}">
