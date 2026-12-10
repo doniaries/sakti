@@ -251,6 +251,21 @@
             mengkalibrasi titik pusat presensi kantor.</p>
     </div>
 
+    <div x-data="{ lokasiTab: 'kantor' }">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800 mb-4">
+            <button type="button" @click="lokasiTab = 'kantor'"
+                :class="lokasiTab === 'kantor' ? 'bg-white dark:bg-zinc-900 text-sky-700 shadow-xs' : 'text-slate-500'"
+                class="py-2 rounded-xl text-xs font-extrabold cursor-pointer transition">
+                Kantor Utama
+            </button>
+            <button type="button" @click="lokasiTab = 'tambahan'"
+                :class="lokasiTab === 'tambahan' ? 'bg-white dark:bg-zinc-900 text-sky-700 shadow-xs' : 'text-slate-500'"
+                class="py-2 rounded-xl text-xs font-extrabold cursor-pointer transition">
+                Lokasi Tambahan / Acara
+            </button>
+        </div>
+
+        <div x-show="lokasiTab === 'kantor'" x-cloak>
     <!-- MAP CONTAINER CARD -->
     <div class="bg-white rounded-3xl p-3 shadow-sm border border-slate-200/90 mb-4 relative overflow-hidden">
         <!-- Floating GPS & Titik Asli Action Button -->
@@ -436,8 +451,9 @@
             </button>
         </div>
 
+        </div>
         <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
-        <div class="pt-4 mt-2 border-t border-slate-200 dark:border-zinc-800 space-y-2.5">
+        <div x-show="lokasiTab === 'tambahan'" x-cloak class="space-y-2.5">
             <div x-data="{ openTambah: false }" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -637,6 +653,7 @@
                     @endif
                 </div>
             @endforeach
+        </div>
         </div>
     </div>
 </div>
