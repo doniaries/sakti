@@ -72,9 +72,15 @@ class Riwayat extends Component
         $userId = Auth::id();
 
         // Ambil semua absensi di bulan bersangkutan untuk rekap card
+        $startOfMonth = Carbon::create($this->tahun, $this->bulan, 1)->startOfDay();
+        $endOfMonth = $startOfMonth->copy()->endOfMonth()->endOfDay();
+        $startDate = $startOfMonth->toDateString();
+        $endDate = $endOfMonth->toDateString();
+
         $allBulanIni = AbsensiHarian::where('user_id', $userId)
-            ->whereMonth('tanggal', $this->bulan)
-            ->whereYear('tanggal', $this->tahun)
+            ->whereBetween('tanggal', [$startDate, $endDate])
+            ->with(['logMasuk', 'logPulang'])
+            ->orderBy('tanggal', 'desc')
             ->get();
 
         $rekap = [
@@ -89,8 +95,6 @@ class Riwayat extends Component
 
         // Sinkronkan pengajuan izin/sakit/cuti yang disetujui jika belum tercatat di AbsensiHarian
         $existingDates = $allBulanIni->map(fn ($a) => $a->tanggal?->format('Y-m-d'))->filter()->flip();
-        $startOfMonth = Carbon::create($this->tahun, $this->bulan, 1)->startOfDay();
-        $endOfMonth = $startOfMonth->copy()->endOfMonth()->endOfDay();
 
         $approvedIzins = \App\Models\PengajuanIzin::with('jenisIzin:id,kategori')
             ->where('user_id', $userId)
@@ -121,33 +125,30 @@ class Riwayat extends Component
         }
 
         // Query berdasarkan filter aktif
-        $query = AbsensiHarian::where('user_id', $userId)
-            ->whereMonth('tanggal', $this->bulan)
-            ->whereYear('tanggal', $this->tahun)
-            ->with(['logMasuk', 'logPulang']);
-
-        if ($this->filterStatus && $this->filterStatus !== 'semua') {
-            if ($this->filterStatus === 'hadir') {
-                $query->whereIn('status', ['hadir', 'terlambat']);
-            } elseif ($this->filterStatus === 'izin_sakit') {
-                $query->whereIn('status', ['izin', 'sakit']);
-            } elseif ($this->filterStatus === 'tidak_hadir') {
-                $query->whereIn('status', ['tidak_hadir', 'alpa']);
-            } else {
-                $query->where('status', $this->filterStatus);
+        $riwayat = $allBulanIni->filter(function (AbsensiHarian $a): bool {
+            if ($this->filterStatus && $this->filterStatus !== 'semua') {
+                $statusVal = $a->status?->value ?? (string) $a->status;
+                $matchStatus = match ($this->filterStatus) {
+                    'hadir' => in_array($statusVal, ['hadir', 'terlambat'], true),
+                    'izin_sakit' => in_array($statusVal, ['izin', 'sakit'], true),
+                    'tidak_hadir' => in_array($statusVal, ['tidak_hadir', 'alpa'], true),
+                    default => $statusVal === $this->filterStatus,
+                };
+                if (! $matchStatus) {
+                    return false;
+                }
             }
-        }
 
-        if ($this->filterTanggal) {
-            $query->whereDate('tanggal', $this->filterTanggal);
-        }
+            if ($this->filterTanggal && $a->tanggal?->format('Y-m-d') !== $this->filterTanggal) {
+                return false;
+            }
 
-        $riwayat = $query->orderBy('tanggal', 'desc')->get();
+            return true;
+        })->values();
 
         $lhkByTanggal = Lhk::withCount('pekerjaans')
             ->where('user_id', $userId)
-            ->whereMonth('tanggal', $this->bulan)
-            ->whereYear('tanggal', $this->tahun)
+            ->whereBetween('tanggal', [$startDate, $endDate])
             ->get()
             ->keyBy(fn (Lhk $lhk) => Carbon::parse($lhk->tanggal)->format('Y-m-d'));
 
