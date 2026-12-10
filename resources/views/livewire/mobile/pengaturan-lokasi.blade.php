@@ -517,17 +517,20 @@
             @foreach ($lokasiTambahan as $loc)
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3 space-y-2">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-900 dark:text-white">{{ $loc->nama }}</div>
-                            <div class="text-[11px] text-slate-500">
-                                Radius {{ $loc->radius_meter }}m &bull; {{ $loc->untuk_semua_pegawai ? 'Semua Pegawai' : $loc->users_count . ' Pegawai Khusus' }}
+                        <div class="min-w-0 space-y-1">
+                            <div class="text-sm font-black text-slate-900 dark:text-white">{{ $loc->nama }}</div>
+                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                                <span>Radius {{ $loc->radius_meter }}m &bull; {{ $loc->untuk_semua_pegawai ? 'Semua Pegawai' : $loc->users_count . ' Pegawai Khusus' }}</span>
                                 @if ($loc->tanggal_mulai || $loc->tanggal_selesai)
-                                    &bull; {{ $loc->tanggal_mulai?->format('d/m/Y') ?? '...' }} s/d {{ $loc->tanggal_selesai?->format('d/m/Y') ?? '...' }}
+                                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">
+                                        Berlaku: {{ $loc->tanggal_mulai?->format('d/m/Y') ?? '...' }} s/d {{ $loc->tanggal_selesai?->format('d/m/Y') ?? '...' }}
+                                    </span>
                                 @endif
                             </div>
                         </div>
                         <button type="button" wire:click="toggleLokasiAktif({{ $loc->id }})"
-                            class="px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer {{ $loc->aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition shrink-0 {{ $loc->aktif ? 'bg-emerald-500 text-white shadow-xs' : 'bg-rose-500 text-white shadow-xs' }}">
+                            <span class="w-2 h-2 rounded-full bg-white"></span>
                             {{ $loc->aktif ? 'Aktif' : 'Nonaktif' }}
                         </button>
                     </div>
