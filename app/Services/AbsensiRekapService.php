@@ -60,8 +60,8 @@ class AbsensiRekapService
                     SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END) as cuti,
                     SUM(CASE WHEN status = 'dinas_luar' THEN 1 ELSE 0 END) as dinas_luar,
                     SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir,
-                    SUM(CASE WHEN jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND jam_pulang > jam_masuk THEN TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) ELSE 0 END) as total_menit,
-                    SUM(CASE WHEN jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) > 450 THEN 1 ELSE 0 END) as hari_lebih_jam,
+                    SUM(CASE WHEN tanggal >= '2026-12-01' AND jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND jam_pulang > jam_masuk THEN TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) ELSE 0 END) as total_menit,
+                    SUM(CASE WHEN tanggal >= '2026-12-01' AND jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) > 450 THEN 1 ELSE 0 END) as hari_lebih_jam,
                     COUNT(*) as total
                 ")
                 ->whereIn('user_id', $userIds)
@@ -103,7 +103,7 @@ class AbsensiRekapService
                 'persen' => $persen,
                 'total_menit' => (int) ($s->total_menit ?? 0),
                 'hari_lebih_jam' => (int) ($s->hari_lebih_jam ?? 0),
-                'durasi_format' => AbsensiHarian::formatDurasiJamMenit((int) ($s->total_menit ?? 0)),
+                'durasi_format' => (int) ($s->total_menit ?? 0) > 0 ? AbsensiHarian::formatDurasiJamMenit((int) ($s->total_menit ?? 0)) : '-',
             ];
         });
 

@@ -35,6 +35,7 @@
                 <th style="background-color: #f0fdfa; color: #0f766e;">Cuti</th>
                 <th style="background-color: #eef2ff; color: #4338ca;">DL</th>
                 <th style="background-color: #fff1f2; color: #be123c;">Alpa</th>
+                <th style="background-color: #ecfdf5; color: #065f46;">Jam Kerja</th>
                 <th>% Hadir</th>
             </tr>
         </thead>
@@ -61,11 +62,12 @@
                     <td style="font-weight: {{ $activeCol === 'cuti' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['cuti'] > 0 ? '#0f766e' : '#94a3b8' }};">{{ $row['cuti'] }}</td>
                     <td style="font-weight: {{ $activeCol === 'dinas_luar' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['dinas_luar'] > 0 ? '#4338ca' : '#94a3b8' }};">{{ $row['dinas_luar'] }}</td>
                     <td style="font-weight: {{ $activeCol === 'tidak_hadir' ? '900; font-size: 13px' : 'bold' }}; color: {{ $row['tidak_hadir'] > 0 ? '#be123c' : '#94a3b8' }};">{{ $row['tidak_hadir'] }}</td>
+                    <td style="font-weight: {{ $activeCol === 'jam_kerja' ? '900; font-size: 12px' : 'bold' }}; color: {{ ($row['total_menit'] ?? 0) > 0 ? '#065f46' : '#94a3b8' }}; white-space: nowrap;">{{ $row['durasi_format'] ?? '-' }}</td>
                     <td class="badge" style="color: {{ $row['persen'] >= 90 ? '#047857' : ($row['persen'] >= 75 ? '#b45309' : '#be123c') }};">{{ $row['persen'] }}%</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="11">Tidak ada data.</td>
+                    <td colspan="13">Tidak ada data.</td>
                 </tr>
             @endforelse
         </tbody>
