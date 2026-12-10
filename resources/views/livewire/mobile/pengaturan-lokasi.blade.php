@@ -546,6 +546,10 @@
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
                                 <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal & Radius'"></span>
                             </button>
+                            <button type="button" @click="$dispatch('preview-peta-lokasi', { nama: '{{ addslashes($loc->nama) }}', lat: {{ $loc->latitude }}, lng: {{ $loc->longitude }}, radius: {{ (int) $loc->radius_meter }} })"
+                                class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold cursor-pointer">
+                                <i class="fa-solid fa-map-location-dot mr-1"></i>Lihat Peta
+                            </button>
                         </div>
 
                         <div x-show="openTgl" x-cloak class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
@@ -663,6 +667,30 @@
                     @endif
                 </div>
             @endforeach
+        </div>
+
+        <!-- Modal Preview Peta Lokasi Tambahan -->
+        <div x-data="{ open: false, nama: '', lat: 0, lng: 0, radius: 100 }"
+            @preview-peta-lokasi.window="nama = $event.detail.nama; lat = $event.detail.lat; lng = $event.detail.lng; radius = $event.detail.radius; open = true"
+            x-show="open" x-cloak
+            class="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+            <div @click.outside="open = false"
+                class="w-full sm:max-w-lg bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-black text-slate-900 dark:text-white" x-text="nama"></h4>
+                        <p class="text-[11px] text-slate-500" x-text="`${lat}, ${lng} • Radius ${radius}m`"></p>
+                    </div>
+                    <button type="button" @click="open = false"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                        &times;
+                    </button>
+                </div>
+                <div class="w-full h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100">
+                    <iframe x-if="open" :src="`https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed`"
+                        class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
         </div>
         </div>
     </div>
