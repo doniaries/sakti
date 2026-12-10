@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PengaturanAplikasis\Schemas;
 
+use App\Models\User;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -151,6 +152,57 @@ class PengaturanAplikasiForm
                                 Toggle::make('modul_aktif.agenda')
                                     ->label('Modul Agenda Kegiatan')
                                     ->default(true),
+                            ]),
+                    ]),
+
+                Section::make('Pejabat yang Berwenang Memberikan Cuti (PyBMC)')
+                    ->description('Konfigurasi Pejabat yang Berwenang Memberikan Cuti (Bagian VIII Formulir BKN 24/2017 & 7/2022) serta delegasi tertulis.')
+                    ->icon('heroicon-o-shield-check')
+                    ->compact()
+                    ->schema([
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
+                                Select::make('pybmc_user_id')
+                                    ->label('Pejabat PyBMC Utama')
+                                    ->options(fn (): array => User::query()
+                                        ->bukanSuperAdmin()
+                                        ->where('aktif', true)
+                                        ->orderBy('name')
+                                        ->pluck('name', 'id')
+                                        ->all())
+                                    ->searchable()
+                                    ->preload()
+                                    ->nullable()
+                                    ->helperText('Kosongkan untuk otomatis menggunakan Kepala Dinas (role PA).'),
+
+                                TextInput::make('pybmc_jabatan_label')
+                                    ->label('Label Jabatan PyBMC di Formulir')
+                                    ->placeholder('Contoh: Kepala Dinas')
+                                    ->maxLength(150)
+                                    ->helperText('Tampil pada tujuan surat & Bagian VIII formulir cuti.'),
+                            ]),
+
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
+                                TextInput::make('pybmc_nomor_delegasi')
+                                    ->label('Nomor SK / Surat Delegasi Bupati')
+                                    ->placeholder('Contoh: 800/123/BUP-2026')
+                                    ->maxLength(150)
+                                    ->helperText('Opsional, dicatat sebagai dasar pendelegasian wewenang pemberian cuti.'),
+
+                                Select::make('pybmc_kabid_delegasi_ids')
+                                    ->label('Kepala Bidang Penerima Delegasi Tertulis')
+                                    ->multiple()
+                                    ->options(fn (): array => User::query()
+                                        ->bukanSuperAdmin()
+                                        ->where('aktif', true)
+                                        ->whereHas('roles', fn ($q) => $q->whereIn('name', ['kabid', 'sekretaris']))
+                                        ->orderBy('name')
+                                        ->pluck('name', 'id')
+                                        ->all())
+                                    ->searchable()
+                                    ->preload()
+                                    ->helperText('Hanya Kabid yang dipilih di sini yang boleh memberikan keputusan final Bagian VIII.'),
                             ]),
                     ]),
             ]);
