@@ -83,8 +83,6 @@
                             <option value="tidak_hadir">Sering Tidak Hadir</option>
                             <option value="izin">Sering Izin</option>
                             <option value="sakit">Sering Sakit</option>
-                            <option value="cuti">Sering Cuti</option>
-                            <option value="dinas_luar">Sering Dinas Luar</option>
                             <option value="hadir">Kehadiran Tertinggi</option>
                         </select>
                     </div>
@@ -284,8 +282,6 @@
                         <option value="tidak_hadir">Sering Tidak Hadir</option>
                         <option value="izin">Sering Izin</option>
                         <option value="sakit">Sering Sakit</option>
-                        <option value="cuti">Sering Cuti</option>
-                        <option value="dinas_luar">Sering Dinas Luar</option>
                         <option value="hadir">Kehadiran Tertinggi</option>
                     </select>
                     @if ($isAllAccess && ! $selectedUserId)
