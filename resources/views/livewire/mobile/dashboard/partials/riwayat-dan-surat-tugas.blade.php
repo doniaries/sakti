@@ -103,28 +103,71 @@
                     }
                 }
             @endphp
-            <div x-show="riwayatTab === 'semua'" x-cloak x-data="{ statusFilter: 'all' }">
-                <div class="flex flex-wrap items-center gap-1.5 mb-2 text-[11px] font-bold">
-                    <button type="button" @click="statusFilter = statusFilter === 'hadir' ? 'all' : 'hadir'"
-                        :class="statusFilter === 'hadir' ? 'ring-2 ring-emerald-500' : 'opacity-85 hover:opacity-100'"
-                        class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 cursor-pointer transition">
-                        Hadir: {{ $sumHadir }}
-                    </button>
-                    <button type="button" @click="statusFilter = statusFilter === 'telat' ? 'all' : 'telat'"
-                        :class="statusFilter === 'telat' ? 'ring-2 ring-amber-500' : 'opacity-85 hover:opacity-100'"
-                        class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 cursor-pointer transition">
-                        Telat: {{ $sumTelat }}
-                    </button>
-                    <button type="button" @click="statusFilter = statusFilter === 'izin' ? 'all' : 'izin'"
-                        :class="statusFilter === 'izin' ? 'ring-2 ring-sky-500' : 'opacity-85 hover:opacity-100'"
-                        class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 cursor-pointer transition">
-                        Izin/Cuti: {{ $sumIzin }}
-                    </button>
-                    <button type="button" @click="statusFilter = statusFilter === 'belum' ? 'all' : 'belum'"
-                        :class="statusFilter === 'belum' ? 'ring-2 ring-slate-500' : 'opacity-85 hover:opacity-100'"
-                        class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 cursor-pointer transition">
-                        Belum: {{ $sumBelum }}
-                    </button>
+            <div x-show="riwayatTab === 'semua'" x-cloak x-data="{
+                statusFilter: 'all',
+                cetakMode: 'harian',
+                cetakTanggal: '{{ now()->toDateString() }}',
+                cetakBulan: {{ (int) now()->month }},
+                cetakTahun: {{ (int) now()->year }},
+                cetakUrl(isDownload) {
+                    const base = '/admin/rekap-absensi/cetak';
+                    const params = new URLSearchParams({
+                        mode: this.cetakMode,
+                        tanggal: this.cetakTanggal,
+                        bulan: this.cetakBulan,
+                        tahun: this.cetakTahun,
+                    });
+                    params.set(isDownload ? 'download' : 'preview', '1');
+                    return `${base}?${params.toString()}`;
+                }
+            }">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                        <button type="button" @click="statusFilter = statusFilter === 'hadir' ? 'all' : 'hadir'"
+                            :class="statusFilter === 'hadir' ? 'ring-2 ring-emerald-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 cursor-pointer transition">
+                            Hadir: {{ $sumHadir }}
+                        </button>
+                        <button type="button" @click="statusFilter = statusFilter === 'telat' ? 'all' : 'telat'"
+                            :class="statusFilter === 'telat' ? 'ring-2 ring-amber-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 cursor-pointer transition">
+                            Telat: {{ $sumTelat }}
+                        </button>
+                        <button type="button" @click="statusFilter = statusFilter === 'izin' ? 'all' : 'izin'"
+                            :class="statusFilter === 'izin' ? 'ring-2 ring-sky-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 cursor-pointer transition">
+                            Izin/Cuti: {{ $sumIzin }}
+                        </button>
+                        <button type="button" @click="statusFilter = statusFilter === 'belum' ? 'all' : 'belum'"
+                            :class="statusFilter === 'belum' ? 'ring-2 ring-slate-500' : 'opacity-85 hover:opacity-100'"
+                            class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 cursor-pointer transition">
+                            Belum: {{ $sumBelum }}
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <select x-model="cetakMode" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-bold text-slate-700">
+                            <option value="harian">Per Hari</option>
+                            <option value="bulanan">Per Bulan</option>
+                        </select>
+                        <input x-show="cetakMode === 'harian'" type="date" x-model="cetakTanggal" @click="$el.showPicker?.()"
+                            class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700 cursor-pointer">
+                        <select x-show="cetakMode === 'bulanan'" x-model.number="cetakBulan"
+                            class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700">
+                            @foreach ([1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des'] as $bNum => $bLbl)
+                                <option value="{{ $bNum }}">{{ $bLbl }}</option>
+                            @endforeach
+                        </select>
+                        <input x-show="cetakMode === 'bulanan'" type="number" x-model.number="cetakTahun" min="2024" max="2035"
+                            class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700 text-center">
+                        <a :href="cetakUrl(false)" target="_blank"
+                            class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold hover:bg-sky-100">
+                            <i class="fa-solid fa-eye mr-1"></i>Preview
+                        </a>
+                        <a :href="cetakUrl(true)" target="_blank"
+                            class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">
+                            <i class="fa-solid fa-file-pdf mr-1"></i>Save PDF
+                        </a>
+                    </div>
                 </div>
                 <x-mobile.scroll-list maxHeight="max-h-[260px]">
                     <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
