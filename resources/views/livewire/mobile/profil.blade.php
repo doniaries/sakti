@@ -207,9 +207,10 @@
                             </div>
                         @endif
 
-                        @include('livewire.mobile.profil.modals.menu-pengaturan')
+    <div class="col-span-full w-full space-y-3">
+        @include('livewire.mobile.profil.modals.menu-pengaturan')
 
-    <a href="{{ route('panduan') }}" target="_blank"
+        <a href="{{ route('panduan') }}" target="_blank"
         class="col-span-full w-full flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-100/70 transition">
         <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
@@ -236,6 +237,7 @@
         </div>
         <i class="fa-solid fa-chevron-right text-xs text-amber-500"></i>
     </button>
+    </div>
 
     @if ($showPasswordModal)
         <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
