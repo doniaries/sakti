@@ -203,7 +203,7 @@
             @php
                 $highlightCategories = [
                     'terlambat' => [
-                        'label' => 'Sering Telat',
+                        'label' => 'Sering Terlambat',
                         'icon' => 'fa-clock',
                         'accent' => 'border-l-amber-500',
                         'iconBg' => 'bg-amber-100 text-amber-700',
@@ -247,7 +247,7 @@
                         'isJam' => true,
                     ],
                     'tidak_hadir' => [
-                        'label' => 'Sering Alpa',
+                        'label' => 'Sering Tidak Hadir',
                         'icon' => 'fa-triangle-exclamation',
                         'accent' => 'border-l-rose-500',
                         'iconBg' => 'bg-rose-100 text-rose-700',
@@ -264,9 +264,9 @@
                     @php
                         $sKey = $catMeta['sortKey'];
                         $topPegawai = $rows
-                            ->filter(fn($r) => (int) ($r[$sKey] ?? 0) > ($catMeta['isJam'] ? 0 : 3))
+                            ->filter(fn($r) => $catMeta['isJam'] ? ((int) ($r['hari_lebih_jam'] ?? 0) > 0) : ((int) ($r[$sKey] ?? 0) > 3))
                             ->sortByDesc($sKey)
-                            ->take(5);
+                            ->take(3);
                     @endphp
                     <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
                         class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 border-l-4 {{ $catMeta['accent'] }} p-3.5 text-left space-y-2.5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-start">
