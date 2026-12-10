@@ -221,13 +221,17 @@
                     </ul>
                 </x-mobile.scroll-list>
 
-                <div x-show="previewOpen" x-cloak
-                    class="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
-                    <div @click.outside="previewOpen = false"
-                        class="w-full sm:max-w-4xl h-[88dvh] flex flex-col bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div x-show="previewOpen" x-cloak style="z-index: 9999;"
+                    class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4">
+                    <div @click.outside="previewOpen = false" style="height: 85vh;"
+                        class="w-full max-w-4xl flex flex-col bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
                         <div class="flex items-center justify-between gap-2 shrink-0">
                             <h4 class="text-sm font-black text-slate-900 dark:text-white">Preview Rekap Absensi</h4>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="$refs.rekapFrame?.contentWindow?.print()"
+                                    class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100 cursor-pointer">
+                                    <i class="fa-solid fa-print mr-1"></i>Print
+                                </button>
                                 <a :href="cetakUrl(true)" target="_blank"
                                     class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
                                     <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
@@ -238,9 +242,9 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="flex-1 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-50">
+                        <div class="flex-1 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-50" style="min-height: 0;">
                             <template x-if="previewOpen">
-                                <iframe :src="cetakUrl(false)" class="w-full h-full border-0"></iframe>
+                                <iframe x-ref="rekapFrame" :src="cetakUrl(false)" class="w-full h-full border-0" style="width: 100%; height: 100%;"></iframe>
                             </template>
                         </div>
                     </div>
