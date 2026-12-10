@@ -551,16 +551,19 @@
                         }).addTo(this.tmMap);
                     }
 
+                    this.tmMap.invalidateSize();
                     this.tmMarker.setLatLng([this.tmLat, this.tmLng]);
                     this.tmCircle.setLatLng([this.tmLat, this.tmLng]);
                     this.tmCircle.setRadius(this.tmRadius);
-                    this.tmMap.flyTo([this.tmLat, this.tmLng], 17, { duration: 0.6 });
+                    this.tmMap.setView([this.tmLat, this.tmLng], 17);
+                    setTimeout(() => this.tmMap && this.tmMap.invalidateSize(), 250);
                     this.$refs.tmMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 },
 
                 tmSetPos(lat, lng) {
                     this.tmLat = parseFloat(Number(lat).toFixed(7));
                     this.tmLng = parseFloat(Number(lng).toFixed(7));
+                    if (this.tmMap) this.tmMap.invalidateSize();
                     if (this.tmMarker) this.tmMarker.setLatLng([this.tmLat, this.tmLng]);
                     if (this.tmCircle) this.tmCircle.setLatLng([this.tmLat, this.tmLng]);
                 },
