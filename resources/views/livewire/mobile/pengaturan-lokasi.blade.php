@@ -438,9 +438,63 @@
 
         <!-- Titik Lokasi Tambahan (Multi-Lokasi & Upacara) -->
         <div class="pt-4 mt-2 border-t border-slate-200 dark:border-zinc-800 space-y-2.5">
-            <div>
-                <h3 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Titik Lokasi Tambahan</h3>
-                <p class="text-[11px] text-slate-500">Atur lokasi khusus pegawai atau lokasi upacara (semua pegawai).</p>
+            <div x-data="{ openTambah: false }" class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Titik Lokasi Tambahan</h3>
+                        <p class="text-[11px] text-slate-500">Atur lokasi khusus pegawai atau lokasi acara/luar kantor.</p>
+                    </div>
+                    <button type="button" @click="openTambah = !openTambah"
+                        class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer shrink-0">
+                        <span x-text="openTambah ? 'Tutup' : '+ Tambah Lokasi'"></span>
+                    </button>
+                </div>
+
+                <form x-show="openTambah" x-cloak wire:submit="tambahLokasiAbsen"
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3.5 space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Nama Lokasi</label>
+                        <input type="text" wire:model="newLokasiNama" placeholder="Contoh: Masjid Agung (Wirid KORPRI)"
+                            class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Latitude</label>
+                            <input type="number" step="any" wire:model="newLokasiLat" placeholder="-0.664807"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Longitude</label>
+                            <input type="number" step="any" wire:model="newLokasiLng" placeholder="100.945719"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Radius (m)</label>
+                            <input type="number" wire:model="newLokasiRadius" min="10" max="5000"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Tgl Mulai</label>
+                            <input type="date" wire:model="newLokasiMulai"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Tgl Selesai</label>
+                            <input type="date" wire:model="newLokasiSelesai"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs">
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
+                        <input type="checkbox" wire:model="newLokasiSemua" class="rounded border-slate-300 text-sky-600">
+                        Berlaku untuk semua pegawai
+                    </label>
+                    <button type="submit"
+                        class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                        Simpan Lokasi Baru
+                    </button>
+                </form>
             </div>
 
             @foreach ($lokasiTambahan as $loc)
@@ -448,7 +502,12 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-xs font-bold text-slate-900 dark:text-white">{{ $loc->nama }}</div>
-                            <div class="text-[11px] text-slate-500">Radius {{ $loc->radius_meter }}m &bull; {{ $loc->untuk_semua_pegawai ? 'Semua Pegawai' : $loc->users_count . ' Pegawai Khusus' }}</div>
+                            <div class="text-[11px] text-slate-500">
+                                Radius {{ $loc->radius_meter }}m &bull; {{ $loc->untuk_semua_pegawai ? 'Semua Pegawai' : $loc->users_count . ' Pegawai Khusus' }}
+                                @if ($loc->tanggal_mulai || $loc->tanggal_selesai)
+                                    &bull; {{ $loc->tanggal_mulai?->format('d/m/Y') ?? '...' }} s/d {{ $loc->tanggal_selesai?->format('d/m/Y') ?? '...' }}
+                                @endif
+                            </div>
                         </div>
                         <button type="button" wire:click="toggleLokasiAktif({{ $loc->id }})"
                             class="px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer {{ $loc->aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">

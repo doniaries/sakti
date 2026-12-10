@@ -27,6 +27,14 @@ class PengaturanLokasi extends Component
     /** @var array<int, int|string> */
     public array $editingUserIds = [];
 
+    public string $newLokasiNama = '';
+    public ?float $newLokasiLat = null;
+    public ?float $newLokasiLng = null;
+    public int $newLokasiRadius = 100;
+    public bool $newLokasiSemua = true;
+    public ?string $newLokasiMulai = null;
+    public ?string $newLokasiSelesai = null;
+
     public function mount()
     {
         /** @var User|null $user */
@@ -142,6 +150,43 @@ class PengaturanLokasi extends Component
             return;
         }
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
+    }
+
+    public function tambahLokasiAbsen(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->hasAnyRole(['super_admin', 'admin']), 403);
+
+        $this->validate([
+            'newLokasiNama' => 'required|string|max:120',
+            'newLokasiLat' => 'required|numeric|between:-90,90',
+            'newLokasiLng' => 'required|numeric|between:-180,180',
+            'newLokasiRadius' => 'required|integer|min:10|max:5000',
+            'newLokasiMulai' => 'nullable|date',
+            'newLokasiSelesai' => 'nullable|date|after_or_equal:newLokasiMulai',
+        ]);
+
+        LokasiAbsen::create([
+            'nama' => trim($this->newLokasiNama),
+            'latitude' => $this->newLokasiLat,
+            'longitude' => $this->newLokasiLng,
+            'radius_meter' => $this->newLokasiRadius,
+            'untuk_semua_pegawai' => $this->newLokasiSemua,
+            'aktif' => true,
+            'tanggal_mulai' => $this->newLokasiMulai ?: null,
+            'tanggal_selesai' => $this->newLokasiSelesai ?: null,
+        ]);
+
+        $this->reset(['newLokasiNama', 'newLokasiLat', 'newLokasiLng', 'newLokasiMulai', 'newLokasiSelesai']);
+        $this->newLokasiRadius = 100;
+        $this->newLokasiSemua = true;
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Lokasi Ditambahkan',
+            'message' => 'Lokasi absen baru berhasil disimpan.',
+        ]);
     }
 
     public function editLokasiPegawai(int $id): void
