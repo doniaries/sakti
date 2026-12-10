@@ -40,7 +40,7 @@
                     <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-map-location-dot text-rose-600 mr-2"></i>Pengaturan Lokasi &amp; Peta</span>
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                 </a>
-                <a href="/admin/pengaturan-absen" target="_blank"
+                <a href="{{ route('mobile.pengaturan-lokasi') }}" wire:navigate
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left">
                     <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-clock text-sky-600 mr-2"></i>Pengaturan Jam Absensi</span>
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
