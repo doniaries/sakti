@@ -435,7 +435,7 @@
                                     <div class="text-[13px] text-slate-600 dark:text-zinc-300">
                                         {{ $appCfg->sub_nama ?? 'Sistem Administrasi Kinerja Terintegrasi' }}</div>
                                     <div class="text-[13px] text-sky-700 dark:text-sky-400 font-bold pt-1">
-                                        Versi: {{ $appCfg->app_version ?? ($appCfg->versi_aplikasi ?? '1.0.0') }}
+                                        Versi: {{ $appCfg->versi_aplikasi ?? ($appCfg->app_version ?? '1.0.0') }}
                                     </div>
                                     @if (!empty($appCfg->update_notes ?? $appCfg->catatan_rilis))
                                         <div class="text-[13px] text-slate-500 dark:text-zinc-400 pt-0.5">
@@ -567,7 +567,7 @@
                         </span>
                         <span
                             class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold">
-                            {{ $appInfo->app_version ?? ($appInfo->versi_aplikasi ?? 'v1.0.0') }}
+                            {{ $appInfo->versi_aplikasi ?? ($appInfo->app_version ?? 'v1.0.0') }}
                         </span>
                     </div>
                     <p class="text-[13px] text-slate-400 dark:text-zinc-500">Ketuk untuk melihat catatan pembaruan
@@ -590,7 +590,7 @@
                                         <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">
                                             {{ $appInfo->nama_aplikasi ?? 'SAKTI' }}</h3>
                                         <span class="text-xs font-bold text-sky-600 dark:text-sky-400">
-                                            Versi {{ $appInfo->app_version ?? ($appInfo->versi_aplikasi ?? 'v1.0.0') }}
+                                            Versi {{ $appInfo->versi_aplikasi ?? ($appInfo->app_version ?? 'v1.0.0') }}
                                         </span>
                                     </div>
                                 </div>
