@@ -243,6 +243,16 @@ class PengaturanLokasi extends Component
             'newLokasiRadius' => 'required|integer|min:10|max:5000',
             'newLokasiMulai' => 'nullable|date',
             'newLokasiSelesai' => 'nullable|date|after_or_equal:newLokasiMulai',
+        ], [
+            'newLokasiNama.required' => 'Nama lokasi wajib diisi.',
+            'newLokasiLat.required' => 'Latitude wajib diisi.',
+            'newLokasiLat.between' => 'Latitude harus antara -90 sampai 90.',
+            'newLokasiLng.required' => 'Longitude wajib diisi.',
+            'newLokasiLng.between' => 'Longitude harus antara -180 sampai 180.',
+            'newLokasiRadius.required' => 'Radius wajib diisi.',
+            'newLokasiRadius.min' => 'Radius minimal 10 meter.',
+            'newLokasiRadius.max' => 'Radius maksimal 5000 meter.',
+            'newLokasiSelesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
 
         LokasiAbsen::create([

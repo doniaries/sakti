@@ -674,37 +674,43 @@
                 <form x-show="openTambah" x-cloak wire:submit="tambahLokasiAbsen"
                     class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-3.5 space-y-2.5">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Nama Lokasi</label>
-                        <input type="text" wire:model="newLokasiNama" placeholder="Contoh: Masjid Agung (Wirid KORPRI)"
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Nama Lokasi <span class="text-rose-500">*</span></label>
+                        <input type="text" wire:model="newLokasiNama" required maxlength="120" placeholder="Contoh: Masjid Agung (Wirid KORPRI)"
                             class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                        @error('newLokasiNama') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Latitude</label>
-                            <input type="number" step="any" wire:model="newLokasiLat" placeholder="-0.664807"
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Latitude <span class="text-rose-500">*</span></label>
+                            <input type="number" step="any" min="-90" max="90" required wire:model="newLokasiLat" placeholder="-0.664807"
                                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                            @error('newLokasiLat') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Longitude</label>
-                            <input type="number" step="any" wire:model="newLokasiLng" placeholder="100.945719"
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Longitude <span class="text-rose-500">*</span></label>
+                            <input type="number" step="any" min="-180" max="180" required wire:model="newLokasiLng" placeholder="100.945719"
                                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                            @error('newLokasiLng') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Radius (m)</label>
-                            <input type="number" wire:model="newLokasiRadius" min="10" max="5000"
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Radius (m) <span class="text-rose-500">*</span></label>
+                            <input type="number" wire:model="newLokasiRadius" required min="10" max="5000"
                                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs">
+                            @error('newLokasiRadius') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Tgl Mulai</label>
-                            <input type="date" wire:model="newLokasiMulai"
-                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs">
+                            <input type="date" wire:model="newLokasiMulai" @click="$el.showPicker?.()"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs cursor-pointer">
+                            @error('newLokasiMulai') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Tgl Selesai</label>
-                            <input type="date" wire:model="newLokasiSelesai"
-                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs">
+                            <input type="date" wire:model="newLokasiSelesai" @click="$el.showPicker?.()"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-2 text-xs cursor-pointer">
+                            @error('newLokasiSelesai') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
