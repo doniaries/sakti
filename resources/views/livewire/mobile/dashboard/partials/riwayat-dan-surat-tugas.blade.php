@@ -103,12 +103,28 @@
                     }
                 }
             @endphp
-            <div x-show="riwayatTab === 'semua'" x-cloak>
+            <div x-show="riwayatTab === 'semua'" x-cloak x-data="{ statusFilter: 'all' }">
                 <div class="flex flex-wrap items-center gap-1.5 mb-2 text-[11px] font-bold">
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Hadir: {{ $sumHadir }}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Telat: {{ $sumTelat }}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">Izin/Cuti: {{ $sumIzin }}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Belum: {{ $sumBelum }}</span>
+                    <button type="button" @click="statusFilter = statusFilter === 'hadir' ? 'all' : 'hadir'"
+                        :class="statusFilter === 'hadir' ? 'ring-2 ring-emerald-500' : 'opacity-85 hover:opacity-100'"
+                        class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 cursor-pointer transition">
+                        Hadir: {{ $sumHadir }}
+                    </button>
+                    <button type="button" @click="statusFilter = statusFilter === 'telat' ? 'all' : 'telat'"
+                        :class="statusFilter === 'telat' ? 'ring-2 ring-amber-500' : 'opacity-85 hover:opacity-100'"
+                        class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 cursor-pointer transition">
+                        Telat: {{ $sumTelat }}
+                    </button>
+                    <button type="button" @click="statusFilter = statusFilter === 'izin' ? 'all' : 'izin'"
+                        :class="statusFilter === 'izin' ? 'ring-2 ring-sky-500' : 'opacity-85 hover:opacity-100'"
+                        class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 cursor-pointer transition">
+                        Izin/Cuti: {{ $sumIzin }}
+                    </button>
+                    <button type="button" @click="statusFilter = statusFilter === 'belum' ? 'all' : 'belum'"
+                        :class="statusFilter === 'belum' ? 'ring-2 ring-slate-500' : 'opacity-85 hover:opacity-100'"
+                        class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 cursor-pointer transition">
+                        Belum: {{ $sumBelum }}
+                    </button>
                 </div>
                 <x-mobile.scroll-list maxHeight="max-h-[260px]">
                     <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -129,8 +145,15 @@
                                 };
                                 $jamMasuk = $ab?->jam_masuk ? \Illuminate\Support\Str::substr((string) $ab->jam_masuk, 0, 5) : '--:--';
                                 $jamPulang = $ab?->jam_pulang ? \Illuminate\Support\Str::substr((string) $ab->jam_pulang, 0, 5) : '--:--';
+                                $filterGroup = match (true) {
+                                    $st === 'hadir' => 'hadir',
+                                    $st === 'terlambat' => 'telat',
+                                    in_array($st, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true) => 'izin',
+                                    default => 'belum',
+                                };
                             @endphp
-                            <li class="py-2 flex items-center justify-between gap-2 text-xs">
+                            <li x-show="statusFilter === 'all' || statusFilter === '{{ $filterGroup }}'"
+                                class="py-2 flex items-center justify-between gap-2 text-xs">
                                 <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate">{{ $pgw->name }}</span>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-mono text-[11px] text-zinc-500">{{ $jamMasuk }} - {{ $jamPulang }}</span>
