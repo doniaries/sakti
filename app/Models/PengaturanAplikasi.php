@@ -36,6 +36,10 @@ class PengaturanAplikasi extends Model
         'deskripsi',
         'modul_aktif',
         'portal_theme',
+        'pybmc_user_id',
+        'pybmc_jabatan_label',
+        'pybmc_nomor_delegasi',
+        'pybmc_kabid_delegasi_ids',
     ];
 
     /**
@@ -168,6 +172,7 @@ class PengaturanAplikasi extends Model
         'tahun_anggaran_aktif' => 'integer',
         'max_devices_per_user' => 'integer',
         'modul_aktif' => 'array',
+        'pybmc_kabid_delegasi_ids' => 'array',
     ];
 
     /**

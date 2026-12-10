@@ -56,101 +56,101 @@ class PengajuanIzinsTable
                     ->badge()
                     ->color(fn (?string $state): string => match ($state) {
                         'disetujui' => 'success',
-                        'ditolak' => 'danger',
+                        'tidak_disetujui', 'ditolak', 'dibatalkan' => 'danger',
+                        'perubahan', 'ditangguhkan' => 'info',
                         default => 'warning',
                     })
-                    ->formatStateUsing(fn ($state) => match ($state) {
-                        'menunggu_kadis' => 'Menunggu Kadis',
-                        default => ucfirst($state ?? 'Menunggu'),
-                    })
+                    ->formatStateUsing(fn ($state) => \App\Services\CutiWorkflowService::STATUS_LABELS[$state] ?? ucfirst((string) $state))
                     ->sortable(),
 
                 TextColumn::make('approver.name')
-                    ->label('Verifikator')
+                    ->label('PyBMC / Verifikator')
                     ->placeholder('-'),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options([
-                        'menunggu' => 'Menunggu',
-                        'menunggu_kadis' => 'Menunggu Kadis',
-                        'disetujui' => 'Disetujui',
-                        'ditolak' => 'Ditolak',
-                    ]),
+                    ->options(\App\Services\CutiWorkflowService::STATUS_LABELS),
 
                 SelectFilter::make('jenis_izin_id')
                     ->label('Tipe Izin')
                     ->relationship('jenisIzin', 'nama'),
             ])
             ->recordActions([
-                Action::make('setujui')
-                    ->label('Setujui')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn ($record) => $record->status === 'menunggu' && $record->jenisIzin?->kategori !== 'cuti')
-                    ->requiresConfirmation()
+                Action::make('berikan_pertimbangan')
+                    ->label('Berikan Pertimbangan')
+                    ->icon('heroicon-o-clipboard-document-check')
+                    ->color('warning')
+                    ->visible(function ($record): bool {
+                        /** @var \App\Models\User|null $user */
+                        $user = Auth::user();
+
+                        return $user !== null && \App\Services\CutiWorkflowService::canProvidePertimbangan($user, $record);
+                    })
                     ->form([
-                        \Filament\Forms\Components\Textarea::make('catatan_atasan')
-                            ->label('Catatan Pimpinan (Opsional)')
-                            ->placeholder('Tuliskan catatan verifikasi...'),
+                        \Filament\Forms\Components\Select::make('pilihan')
+                            ->label('Pertimbangan Atasan Langsung (Bagian VII)')
+                            ->options(\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN)
+                            ->default('disetujui')
+                            ->required()
+                            ->live(),
+                        \Filament\Forms\Components\Textarea::make('alasan')
+                            ->label('Alasan / Catatan')
+                            ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => $get('pilihan') !== 'disetujui')
+                            ->placeholder('Wajib diisi jika Perubahan, Ditangguhkan, atau Tidak Disetujui...'),
                     ])
-                    ->action(function ($record, array $data) {
-                        $record->update([
-                            'status' => 'disetujui',
-                            'disetujui_oleh' => Auth::id(),
-                            'catatan_atasan' => $data['catatan_atasan'] ?? null,
-                        ]);
-
-                        $record->sinkronkanKeAbsensiHarian();
-
-                        // Notifikasi ke pegawai
-                        if ($record->user) {
-                            Notification::make()
-                                ->title('Pengajuan Izin Disetujui')
-                                ->body("Pengajuan {$record->jenisIzin?->nama} Anda telah disetujui.")
-                                ->icon('heroicon-o-check-circle')
-                                ->success()
-                                ->sendToDatabase($record->user);
-                        }
+                    ->action(function ($record, array $data): void {
+                        /** @var \App\Models\User $user */
+                        $user = Auth::user();
+                        \App\Services\CutiWorkflowService::berikanPertimbanganAtasan(
+                            $record,
+                            $user,
+                            (string) $data['pilihan'],
+                            $data['alasan'] ?? null
+                        );
 
                         Notification::make()
-                            ->title('Pengajuan Berhasil Disetujui!')
-                            ->body('Data absensi harian pegawai otomatis dibuat/diperbarui.')
+                            ->title('Pertimbangan Atasan Disimpan')
+                            ->body('Pengajuan diteruskan ke PyBMC untuk keputusan final.')
                             ->success()
                             ->send();
                     }),
 
-                Action::make('tolak')
-                    ->label('Tolak')
-                    ->icon('heroicon-o-x-circle')
-                    ->color('danger')
-                    ->visible(fn ($record) => $record->status === 'menunggu' && $record->jenisIzin?->kategori !== 'cuti')
-                    ->requiresConfirmation()
-                    ->form([
-                        \Filament\Forms\Components\Textarea::make('catatan_atasan')
-                            ->label('Alasan Penolakan')
-                            ->required(),
-                    ])
-                    ->action(function ($record, array $data) {
-                        $record->update([
-                            'status' => 'ditolak',
-                            'disetujui_oleh' => Auth::id(),
-                            'catatan_atasan' => $data['catatan_atasan'] ?? null,
-                        ]);
+                Action::make('keputusan_pybmc')
+                    ->label('Keputusan PyBMC')
+                    ->icon('heroicon-o-check-badge')
+                    ->color('success')
+                    ->visible(function ($record): bool {
+                        /** @var \App\Models\User|null $user */
+                        $user = Auth::user();
 
-                        // Notifikasi ke pegawai
-                        if ($record->user) {
-                            Notification::make()
-                                ->title('Pengajuan Izin Ditolak')
-                                ->body("Pengajuan {$record->jenisIzin?->nama} Anda ditolak. Catatan: {$data['catatan_atasan']}")
-                                ->icon('heroicon-o-x-circle')
-                                ->danger()
-                                ->sendToDatabase($record->user);
-                        }
+                        return $user !== null && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc($user, $record);
+                    })
+                    ->form([
+                        \Filament\Forms\Components\Select::make('pilihan')
+                            ->label('Keputusan Final PyBMC (Bagian VIII)')
+                            ->options(\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN)
+                            ->default('disetujui')
+                            ->required()
+                            ->live(),
+                        \Filament\Forms\Components\Textarea::make('alasan')
+                            ->label('Alasan / Catatan PyBMC')
+                            ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => $get('pilihan') !== 'disetujui')
+                            ->placeholder('Wajib diisi jika Perubahan, Ditangguhkan, atau Tidak Disetujui...'),
+                    ])
+                    ->action(function ($record, array $data): void {
+                        /** @var \App\Models\User $user */
+                        $user = Auth::user();
+                        \App\Services\CutiWorkflowService::berikanKeputusanPybmc(
+                            $record,
+                            $user,
+                            (string) $data['pilihan'],
+                            $data['alasan'] ?? null
+                        );
 
                         Notification::make()
-                            ->title('Pengajuan Ditolak')
-                            ->danger()
+                            ->title('Keputusan PyBMC Ditetapkan')
+                            ->body('Status pengajuan dan saldo cuti telah diperbarui sesuai keputusan PyBMC.')
+                            ->success()
                             ->send();
                     }),
 

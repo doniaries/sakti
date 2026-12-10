@@ -29,13 +29,30 @@ class PengajuanIzin extends Model
         'disetujui_at',
         'hash_dokumen',
         'catatan_atasan',
+        'alamat_cuti',
+        'telepon_cuti',
+        'alasan_pengecualian_pppk',
+        'kelahiran_anak_ke',
+        'atasan_langsung_id',
+        'pertimbangan_atasan',
+        'alasan_pertimbangan_atasan',
+        'tanggal_pertimbangan_atasan',
+        'pybmc_id',
+        'keputusan_pybmc',
+        'alasan_keputusan_pybmc',
+        'tanggal_keputusan_pybmc',
+        'saldo_dikurangi',
     ];
 
     protected $casts = [
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
         'jumlah_hari' => 'integer',
+        'kelahiran_anak_ke' => 'integer',
         'disetujui_at' => 'datetime',
+        'tanggal_pertimbangan_atasan' => 'datetime',
+        'tanggal_keputusan_pybmc' => 'datetime',
+        'saldo_dikurangi' => 'boolean',
     ];
 
     protected static function booted()
@@ -130,6 +147,16 @@ class PengajuanIzin extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+
+    public function atasanLangsung(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'atasan_langsung_id');
+    }
+
+    public function pybmc(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pybmc_id');
     }
 
     public function absensiHarians(): HasMany

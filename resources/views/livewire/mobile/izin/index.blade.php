@@ -221,8 +221,12 @@
                     </div>
                 </div>
 
-                <!-- Tombol Aksi Verifikasi Pimpinan -->
-                @if ($activeTab === 'verifikasi' && $item->status === 'menunggu')
+                <!-- Tombol Aksi Verifikasi Pimpinan (Bagian VII / VIII) -->
+                @php
+                    $canPertimbanganCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvidePertimbangan(auth()->user(), $item);
+                    $canPybmcCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc(auth()->user(), $item);
+                @endphp
+                @if ($canPertimbanganCard || $canPybmcCard)
                     <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
                         @if ($item->jenisIzin?->kategori === 'cuti')
                             <button type="button"
@@ -231,19 +235,22 @@
                                 <i class="fa-solid fa-file-pdf"></i> Preview Surat
                             </button>
                         @endif
-                        <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
-                            <i class="fa-solid fa-xmark"></i> Tolak
-                        </button>
-                        <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'setujui')"
-                            class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
-                            <i class="fa-solid fa-check"></i> Setujui
-                        </button>
+                        @if ($canPertimbanganCard)
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pertimbangan')"
+                                class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-clipboard-check"></i> Berikan Pertimbangan
+                            </button>
+                        @elseif ($canPybmcCard)
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pybmc')"
+                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-gavel"></i> Keputusan PyBMC
+                            </button>
+                        @endif
                     </div>
                 @endif
 
-                <!-- Tombol Batalkan Pengajuan Saya (Hanya jika masih menunggu) -->
-                @if ($activeTab === 'saya' && $item->status === 'menunggu')
+                <!-- Tombol Batalkan Pengajuan Saya (Hanya sebelum diputuskan PyBMC) -->
+                @if ($activeTab === 'saya' && in_array($item->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end gap-4">
                         <a href="{{ route('mobile.izin.create', ['edit' => $item->id]) }}"
                             @click.stop
@@ -373,35 +380,59 @@
                             class="text-xs font-bold {{ $selectedPengajuan->status === 'disetujui' ? 'text-emerald-700' : 'text-rose-700' }} uppercase tracking-wider block mb-1">
                             Status: {{ ucfirst($selectedPengajuan->status) }}
                         </span>
-                        <p class="text-slate-700 font-medium">
-                            Diverifikasi oleh: <strong>{{ $selectedPengajuan->approver->name ?? 'Pimpinan' }}</strong>
-                        </p>
-                        @if ($selectedPengajuan->catatan_atasan)
-                            <p class="text-slate-600 mt-1 italic">"{{ $selectedPengajuan->catatan_atasan }}"</p>
-                        @endif
+                        <div class="space-y-1.5 text-xs">
+                            <p class="text-slate-700">
+                                1. Pemohon: <strong>{{ $selectedPengajuan->user->name ?? '-' }}</strong>
+                                ({{ $selectedPengajuan->created_at?->format('d/m/Y H:i') }})
+                            </p>
+                            <p class="text-slate-700">
+                                2. Pertimbangan Atasan (Bag. VII):
+                                <strong>{{ $selectedPengajuan->atasanLangsung->name ?? ($selectedPengajuan->user->atasan->name ?? '-') }}</strong>
+                                @if ($selectedPengajuan->pertimbangan_atasan)
+                                    — <span class="font-bold uppercase">{{ \App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$selectedPengajuan->pertimbangan_atasan] ?? $selectedPengajuan->pertimbangan_atasan }}</span>
+                                    ({{ $selectedPengajuan->tanggal_pertimbangan_atasan?->format('d/m/Y H:i') }})
+                                    @if ($selectedPengajuan->alasan_pertimbangan_atasan)
+                                        <br><span class="italic text-slate-500">"{{ $selectedPengajuan->alasan_pertimbangan_atasan }}"</span>
+                                    @endif
+                                @else
+                                    — <span class="text-amber-600">Menunggu</span>
+                                @endif
+                            </p>
+                            <p class="text-slate-700">
+                                3. Keputusan PyBMC (Bag. VIII):
+                                <strong>{{ $selectedPengajuan->pybmc->name ?? \App\Services\CutiWorkflowService::resolvePybmc()['jabatan'] }}</strong>
+                                @if ($selectedPengajuan->keputusan_pybmc)
+                                    — <span class="font-bold uppercase">{{ \App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$selectedPengajuan->keputusan_pybmc] ?? $selectedPengajuan->keputusan_pybmc }}</span>
+                                    ({{ $selectedPengajuan->tanggal_keputusan_pybmc?->format('d/m/Y H:i') }})
+                                    @if ($selectedPengajuan->alasan_keputusan_pybmc)
+                                        <br><span class="italic text-slate-500">"{{ $selectedPengajuan->alasan_keputusan_pybmc }}"</span>
+                                    @endif
+                                @else
+                                    — <span class="text-slate-400">Belum diputuskan</span>
+                                @endif
+                            </p>
+                        </div>
                     </div>
                 @endif
 
                 @php
-                    $canApproveSelected = $selectedPengajuan->status === 'menunggu'
-                        && ($selectedPengajuan->user?->atasan_id === auth()->id()
-                            || (auth()->user()?->hasAnyRole(['super_admin', 'admin', 'pa', 'ppk', 'pptk']) ?? false));
+                    $canPertimbanganSelected = auth()->user() && \App\Services\CutiWorkflowService::canProvidePertimbangan(auth()->user(), $selectedPengajuan);
+                    $canPybmcSelected = auth()->user() && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc(auth()->user(), $selectedPengajuan);
                 @endphp
 
                 <div class="pt-2 space-y-2">
-                    @if ($canApproveSelected)
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'tolak')"
-                                class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-xmark"></i>
-                                <span>Tolak</span>
-                            </button>
-                            <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'setujui')"
-                                class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-check"></i>
-                                <span>Setujui</span>
-                            </button>
-                        </div>
+                    @if ($canPertimbanganSelected)
+                        <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'pertimbangan')"
+                            class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>Berikan Pertimbangan (Bagian VII)</span>
+                        </button>
+                    @elseif ($canPybmcSelected)
+                        <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'pybmc')"
+                            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-gavel"></i>
+                            <span>Tetapkan Keputusan PyBMC (Bagian VIII)</span>
+                        </button>
                     @endif
 
                     <button type="button" wire:click="tutupDetail"
@@ -413,30 +444,42 @@
         </div>
     @endif
 
-    <!-- MODAL KONFIRMASI PERSETUJUAN / PENOLAKAN -->
+    <!-- MODAL PERTIMBANGAN ATASAN / KEPUTUSAN PyBMC -->
     @if ($showKonfirmasiModal)
         <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" x-data
             @keydown.escape.window="$wire.tutupModalAksi()">
             <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200/90 space-y-4">
                 <div class="flex items-center space-x-3">
                     <div
-                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'setujui' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600' }} flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid {{ $tipeAksi === 'setujui' ? 'fa-check' : 'fa-xmark' }}"></i>
+                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600' }} flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid {{ $tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check' }}"></i>
                     </div>
                     <div>
                         <h3 class="font-extrabold text-slate-800 text-sm">
-                            {{ $tipeAksi === 'setujui' ? 'Setujui Pengajuan Izin?' : 'Tolak Pengajuan Izin?' }}
+                            {{ $tipeAksi === 'pybmc' ? 'Keputusan PyBMC (Bagian VIII)' : 'Pertimbangan Atasan (Bagian VII)' }}
                         </h3>
-                        <p class="text-[13px] text-slate-400">
-                            {{ $tipeAksi === 'setujui' ? 'Data presensi pegawai otomatis dicatat sesuai jadwal.' : 'Berikan alasan penolakan jika diperlukan.' }}
+                        <p class="text-[12px] text-slate-500">
+                            {{ $tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke PyBMC untuk keputusan final.' }}
                         </p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Catatan Pimpinan (Opsional)</label>
-                    <textarea wire:model="catatanAksi" rows="2" placeholder="Tuliskan catatan atau arahan dinas..."
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
+                    <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                        @foreach (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN as $kVal => $kLbl)
+                            <option value="{{ $kVal }}">{{ $kLbl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                        Alasan / Catatan {{ $pilihanBkn !== 'disetujui' ? '(Wajib diisi)' : '(Opsional)' }}
+                    </label>
+                    <textarea wire:model="catatanAksi" rows="2" placeholder="Tuliskan alasan atau pertimbangan dinas..."
                         class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-sky-500/30"></textarea>
+                    @error('catatanAksi') <span class="text-xs font-semibold text-rose-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-2">
@@ -445,8 +488,8 @@
                         Batal
                     </button>
                     <button type="button" wire:click="eksekusiAksi"
-                        class="py-2.5 rounded-xl {{ $tipeAksi === 'setujui' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700' }} text-white font-extrabold text-xs shadow-md transition">
-                        {{ $tipeAksi === 'setujui' ? 'Ya, Setujui' : 'Ya, Tolak' }}
+                        class="py-2.5 rounded-xl {{ $tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700' }} text-white font-extrabold text-xs shadow-md transition">
+                        Simpan
                     </button>
                 </div>
             </div>

@@ -138,7 +138,7 @@ class CetakLaporanController extends Controller
 
     public function cetakIzinCuti(Request $request, \App\Models\PengajuanIzin $pengajuanIzin)
     {
-        $pengajuanIzin->load(['user.jabatan', 'user.bidang', 'user.atasan', 'jenisIzin', 'approver']);
+        $pengajuanIzin->load(['user.jabatan', 'user.bidang', 'user.atasan', 'jenisIzin', 'approver', 'atasanLangsung', 'pybmc']);
         $instansi = \App\Models\Instansi::first();
         $pengaturan = PengaturanAplikasi::getPengaturan();
 
@@ -162,17 +162,28 @@ class CetakLaporanController extends Controller
             $trackingUrl = $pengajuanIzin->getTrackingUrl();
         }
 
+        $saldo = $pengajuanIzin->user
+            ? \App\Services\CutiWorkflowService::hitungSaldoCuti($pengajuanIzin->user)
+            : [];
+        $pybmcInfo = \App\Services\CutiWorkflowService::resolvePybmc();
+
         $viewData = [
             'izin' => $pengajuanIzin,
             'instansi' => $instansi,
             'pengaturan' => $pengaturan,
             'logoPath' => $logoPath,
-            'sisaCutiTahunan' => $sisaCutiTahunan,
+            'sisaCutiTahunan' => $saldo['sisa'] ?? $sisaCutiTahunan,
+            'saldo' => $saldo,
+            'pybmcInfo' => $pybmcInfo,
             'qrBase64' => $qrBase64,
             'trackingUrl' => $trackingUrl,
         ];
 
-        $viewName = ($pengajuanIzin->jenisIzin?->kategori === 'cuti') ? 'pdf.surat-cuti' : 'pdf.surat-izin';
+        $isCuti = $pengajuanIzin->jenisIzin?->kategori === 'cuti';
+        $isPppk = \App\Services\CutiWorkflowService::isPppk($pengajuanIzin->user);
+        $viewName = $isCuti
+            ? ($isPppk ? 'pdf.surat-cuti-pppk' : 'pdf.surat-cuti-pns')
+            : 'pdf.surat-izin';
 
         if ($request->boolean('preview')) {
             return view($viewName, $viewData);

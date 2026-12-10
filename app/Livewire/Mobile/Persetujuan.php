@@ -91,92 +91,63 @@ class Persetujuan extends Component
 
     public function approveIzin(int $id): void
     {
-        $izin = PengajuanIzin::with('user')->find($id);
-        if (! $izin || ! in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
-            return;
-        }
-
+        $izin = PengajuanIzin::with(['user', 'jenisIzin'])->find($id);
         /** @var \App\Models\User|null $approver */
         $approver = Auth::user();
-        $isKadis = $approver?->hasAnyRole(['super_admin', 'superadmin', 'pa', 'kadis', 'kepala_dinas']) ?? false;
-
-        if ($izin->status === 'menunggu' && ! $isKadis) {
-            $izin->update([
-                'status' => 'menunggu_kadis',
-                'disetujui_oleh' => Auth::id(),
-            ]);
-
-            $kadisUsers = \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis', 'kepala_dinas']))->get();
-            if ($kadisUsers->isNotEmpty()) {
-                \App\Services\PushNotificationService::sendFcmToUsers(
-                    $kadisUsers,
-                    'Persetujuan Izin/Cuti Menunggu Kepala Dinas',
-                    ($izin->user?->name ?? 'Pegawai') . ' telah disetujui atasan dan menunggu persetujuan Kepala Dinas.',
-                    ['url' => route('mobile.persetujuan')]
-                );
-                foreach ($kadisUsers as $kadis) {
-                    $kadis->sendWebPush(
-                        'Persetujuan Izin/Cuti Menunggu Kepala Dinas',
-                        ($izin->user?->name ?? 'Pegawai') . ' telah disetujui atasan dan menunggu persetujuan Kepala Dinas.',
-                        route('mobile.persetujuan')
-                    );
-                }
-            }
-
-            $this->dispatch('persetujuan-toast', [
-                'type' => 'success',
-                'title' => 'Diteruskan ke Kepala Dinas',
-                'message' => 'Persetujuan atasan berhasil, diteruskan ke Kepala Dinas untuk persetujuan akhir.',
-            ]);
-
+        if (! $izin || ! $approver) {
             return;
         }
 
-        $izin->update([
-            'status' => 'disetujui',
-            'disetujui_oleh' => Auth::id(),
-        ]);
-
-        if ($izin->user) {
-            $izin->user->sendWebPush('Izin / Cuti Disetujui', 'Pengajuan izin/cuti Anda telah disetujui dan tersinkron ke absensi.', route('mobile.izin.index'));
-            \App\Services\PushNotificationService::sendFcmToUsers(
-                [$izin->user],
-                'Izin / Cuti Disetujui',
-                'Pengajuan izin/cuti Anda telah disetujui dan tersinkron ke absensi.',
-                ['url' => route('mobile.izin.index')]
-            );
+        if (\App\Services\CutiWorkflowService::canProvidePertimbangan($approver, $izin)) {
+            \App\Services\CutiWorkflowService::berikanPertimbanganAtasan($izin, $approver, 'disetujui');
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'success',
+                'title' => 'Pertimbangan Disimpan',
+                'message' => 'Pertimbangan atasan disimpan dan diteruskan ke PyBMC untuk keputusan final.',
+            ]);
+            return;
         }
 
-        $this->dispatch('persetujuan-toast', [
-            'type' => 'success',
-            'title' => 'Izin Disetujui',
-            'message' => 'Pengajuan izin disetujui dan otomatis tersinkron ke absensi.',
-        ]);
+        if (\App\Services\CutiWorkflowService::canProvideKeputusanPybmc($approver, $izin)) {
+            \App\Services\CutiWorkflowService::berikanKeputusanPybmc($izin, $approver, 'disetujui');
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'success',
+                'title' => 'Keputusan PyBMC Disetujui',
+                'message' => 'Cuti/Izin disetujui final oleh PyBMC.',
+            ]);
+        }
     }
 
     public function rejectIzin(int $id, string $catatan = ''): void
     {
-        $izin = PengajuanIzin::find($id);
-        if (! $izin || ! in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
+        $izin = PengajuanIzin::with(['user', 'jenisIzin'])->find($id);
+        /** @var \App\Models\User|null $approver */
+        $approver = Auth::user();
+        if (! $izin || ! $approver) {
             return;
         }
 
         $catatanTrim = trim($catatan);
-        $catatanFinal = $catatanTrim !== '' ? $catatanTrim : 'Ditolak melalui persetujuan cepat mobile.';
+        $catatanFinal = $catatanTrim !== '' ? $catatanTrim : 'Tidak disetujui melalui persetujuan mobile.';
 
-        $izin->update([
-            'status' => 'ditolak',
-            'disetujui_oleh' => Auth::id(),
-            'catatan_atasan' => $catatanFinal,
-        ]);
+        if (\App\Services\CutiWorkflowService::canProvidePertimbangan($approver, $izin)) {
+            \App\Services\CutiWorkflowService::berikanPertimbanganAtasan($izin, $approver, 'tidak_disetujui', $catatanFinal);
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'warning',
+                'title' => 'Pertimbangan Disimpan',
+                'message' => 'Pertimbangan Tidak Disetujui diteruskan ke PyBMC.',
+            ]);
+            return;
+        }
 
-        $izin->user?->sendWebPush('Izin Ditolak', "Pengajuan izin Anda ditolak: {$catatanFinal}", route('mobile.dashboard'));
-
-        $this->dispatch('persetujuan-toast', [
-            'type' => 'warning',
-            'title' => 'Izin Ditolak',
-            'message' => 'Status pengajuan izin diperbarui menjadi ditolak.',
-        ]);
+        if (\App\Services\CutiWorkflowService::canProvideKeputusanPybmc($approver, $izin)) {
+            \App\Services\CutiWorkflowService::berikanKeputusanPybmc($izin, $approver, 'tidak_disetujui', $catatanFinal);
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'warning',
+                'title' => 'Keputusan PyBMC: Tidak Disetujui',
+                'message' => 'Status pengajuan diperbarui menjadi Tidak Disetujui.',
+            ]);
+        }
     }
 
     public function resetIzinStatus(int $id, string $catatan = ''): void

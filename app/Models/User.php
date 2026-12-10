@@ -210,6 +210,9 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'tanggal_lahir',
         'pangkat_golongan',
         'tmt_pangkat',
+        'tmt_cpns_pppk',
+        'tanggal_mulai_perjanjian',
+        'tanggal_berakhir_perjanjian',
         'pendidikan',
         'jenis_kelamin',
         'eselon',
@@ -217,6 +220,11 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'jadwal_kerja_id',
         'status_kerja',
         'kuota_cuti',
+        'cuti_n_1_terpakai',
+        'cuti_n_2_terpakai',
+        'sisa_cuti_n_1',
+        'sisa_cuti_n_2',
+        'cuti_n_1_ditangguhkan',
         'avatar_url',
         'file_ttd',
         'nik',
@@ -269,6 +277,10 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'password' => 'hashed',
             'tanggal_lahir' => 'date',
             'tanggal_npwp' => 'date',
+            'tmt_cpns_pppk' => 'date',
+            'tanggal_mulai_perjanjian' => 'date',
+            'tanggal_berakhir_perjanjian' => 'date',
+            'cuti_n_1_ditangguhkan' => 'boolean',
             'pangkat_golongan' => \App\Enums\GolonganRuang::class,
             'status_kepegawaian' => \App\Enums\StatusKepegawaian::class,
             'jenis_kelamin' => \App\Enums\JenisKelamin::class,
@@ -383,19 +395,15 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      */
     public function getCutiTerpakaiAttribute(): int
     {
-        return (int) $this->pengajuanIzins()
-            ->whereHas('jenisIzin', fn($q) => $q->where('kategori', 'cuti'))
-            ->whereIn('status', ['disetujui', 'menunggu'])
-            ->whereYear('tanggal_mulai', date('Y'))
-            ->sum('jumlah_hari');
+        return (int) \App\Services\CutiWorkflowService::hitungSaldoCuti($this)['terpakai'];
     }
 
     /**
-     * Sisa kuota cuti tahunan pegawai
+     * Sisa kuota cuti tahunan pegawai (hanya berkurang setelah disetujui PyBMC)
      */
     public function getSisaCutiAttribute(): int
     {
-        return max(0, $this->total_kuota_cuti - $this->cuti_terpakai);
+        return (int) \App\Services\CutiWorkflowService::hitungSaldoCuti($this)['sisa'];
     }
 
     private function anggaranRoleValue(): string

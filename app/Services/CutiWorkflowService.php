@@ -1,0 +1,474 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Enums\JenisKelamin;
+use App\Enums\StatusKepegawaian;
+use App\Models\JenisIzin;
+use App\Models\PengajuanIzin;
+use App\Models\PengaturanAplikasi;
+use App\Models\User;
+use Carbon\Carbon;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+
+class CutiWorkflowService
+{
+    public const PILIHAN_PERTIMBANGAN = [
+        'disetujui' => 'Disetujui',
+        'perubahan' => 'Perubahan',
+        'ditangguhkan' => 'Ditangguhkan',
+        'tidak_disetujui' => 'Tidak Disetujui',
+    ];
+
+    public const STATUS_LABELS = [
+        'draft' => 'Draft',
+        'diajukan' => 'Diajukan',
+        'menunggu' => 'Menunggu Pertimbangan Atasan',
+        'menunggu_pertimbangan_atasan' => 'Menunggu Pertimbangan Atasan',
+        'menunggu_kadis' => 'Menunggu Keputusan PyBMC',
+        'menunggu_keputusan_pybmc' => 'Menunggu Keputusan PyBMC',
+        'disetujui' => 'Disetujui',
+        'perubahan' => 'Perubahan',
+        'ditangguhkan' => 'Ditangguhkan',
+        'tidak_disetujui' => 'Tidak Disetujui',
+        'ditolak' => 'Tidak Disetujui',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
+    public const PENGECUALIAN_PPPK_OPTIONS = [
+        'keluarga_sakit_keras' => 'Ibu/Bapak/Istri/Suami/Anak/Mertua sakit keras (wajib surat rawat inap)',
+        'keluarga_meninggal' => 'Ibu/Bapak/Istri/Suami/Anak/Mertua meninggal dunia / mengurus hak keluarga meninggal',
+        'perkawinan_pertama' => 'Melangsungkan perkawinan pertama',
+    ];
+
+    public static function isPppk(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        $status = $user->status_kepegawaian instanceof StatusKepegawaian
+            ? $user->status_kepegawaian->value
+            : strtolower((string) ($user->status_kepegawaian ?? ''));
+
+        if (in_array($status, [StatusKepegawaian::PPPK->value, StatusKepegawaian::PPPK_PARUH_WAKTU->value], true)) {
+            return true;
+        }
+
+        return StatusKepegawaian::detectFromNip($user->nip) === StatusKepegawaian::PPPK;
+    }
+
+    /**
+     * Daftar jenis izin/cuti yang diizinkan sesuai status kepegawaian (PNS vs PPPK) dan jenis kelamin.
+     */
+    public static function allowedJenisIzinsForUser(?User $user): Collection
+    {
+        $isPerempuan = $user?->jenis_kelamin === JenisKelamin::PEREMPUAN;
+        $isPppk = self::isPppk($user);
+
+        return JenisIzin::query()
+            ->where('aktif', true)
+            ->when(! $isPerempuan, fn ($q) => $q->where('kode', '!=', 'cuti_melahirkan'))
+            ->when($isPppk, fn ($q) => $q->whereNotIn('kode', ['cuti_besar', 'cuti_alasan_penting', 'cuti_cltn']))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Tentukan atasan langsung secara struktural (bukan dipilih bebas oleh pemohon).
+     */
+    public static function resolveAtasanLangsung(User $pemohon): ?User
+    {
+        if ($pemohon->atasan_id && $pemohon->atasan_id !== $pemohon->id) {
+            $atasan = User::query()->where('aktif', true)->find($pemohon->atasan_id);
+            if ($atasan) {
+                return $atasan;
+            }
+        }
+
+        if ($pemohon->bidang_id) {
+            $kepalaBidang = $pemohon->bidang?->kepala;
+            if ($kepalaBidang && $kepalaBidang->id !== $pemohon->id && $kepalaBidang->aktif) {
+                return $kepalaBidang;
+            }
+        }
+
+        return User::query()
+            ->where('aktif', true)
+            ->where('id', '!=', $pemohon->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'pa'))
+            ->first();
+    }
+
+    /**
+     * Tentukan Pejabat yang Berwenang Memberikan Cuti (PyBMC) dari konfigurasi instansi.
+     *
+     * @return array{user: ?User, jabatan: string, nomor_delegasi: ?string}
+     */
+    public static function resolvePybmc(): array
+    {
+        $pengaturan = PengaturanAplikasi::getPengaturan();
+        $pybmcUser = $pengaturan->pybmc_user_id
+            ? User::query()->where('aktif', true)->find($pengaturan->pybmc_user_id)
+            : null;
+
+        if (! $pybmcUser) {
+            $pybmcUser = User::query()
+                ->where('aktif', true)
+                ->whereHas('roles', fn ($q) => $q->where('name', 'pa'))
+                ->first();
+        }
+
+        $jabatan = filled($pengaturan->pybmc_jabatan_label)
+            ? (string) $pengaturan->pybmc_jabatan_label
+            : ($pybmcUser?->jabatan?->nama ?: 'Kepala Dinas Pariwisata, Pemuda dan Olahraga');
+
+        return [
+            'user' => $pybmcUser,
+            'jabatan' => $jabatan,
+            'nomor_delegasi' => $pengaturan->pybmc_nomor_delegasi ?: null,
+        ];
+    }
+
+    public static function isKabidMemilikiDelegasiPybmc(User $actor): bool
+    {
+        $pengaturan = PengaturanAplikasi::getPengaturan();
+        $ids = is_array($pengaturan->pybmc_kabid_delegasi_ids) ? $pengaturan->pybmc_kabid_delegasi_ids : [];
+
+        return in_array((int) $actor->id, array_map('intval', $ids), true);
+    }
+
+    public static function canProvidePertimbangan(User $actor, PengajuanIzin $izin): bool
+    {
+        if ((int) $izin->user_id === (int) $actor->id) {
+            return false;
+        }
+
+        if (! in_array($izin->status, ['diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true)) {
+            return false;
+        }
+
+        if ($actor->hasRole('super_admin')) {
+            return true;
+        }
+
+        $atasanId = $izin->atasan_langsung_id ?: self::resolveAtasanLangsung($izin->user)?->id;
+
+        return $atasanId && (int) $atasanId === (int) $actor->id;
+    }
+
+    public static function canProvideKeputusanPybmc(User $actor, PengajuanIzin $izin): bool
+    {
+        if ((int) $izin->user_id === (int) $actor->id) {
+            return false;
+        }
+
+        if (! in_array($izin->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true)) {
+            return false;
+        }
+
+        if ($actor->hasRole('super_admin')) {
+            return true;
+        }
+
+        $pybmc = self::resolvePybmc();
+        if ($pybmc['user'] && (int) $pybmc['user']->id === (int) $actor->id) {
+            return true;
+        }
+
+        if ($actor->hasRole('pa')) {
+            return true;
+        }
+
+        return self::isKabidMemilikiDelegasiPybmc($actor);
+    }
+
+    /**
+     * Hitung masa kerja (tahun penuh) dan saldo cuti tahunan sesuai aturan PNS (BKN 24/2017) & PPPK (BKN 7/2022).
+     *
+     * @return array<string, mixed>
+     */
+    public static function hitungSaldoCuti(User $user, ?int $tahun = null): array
+    {
+        $tahun = $tahun ?? (int) now()->year;
+        $isPppk = self::isPppk($user);
+
+        $tmtMulai = $isPppk
+            ? ($user->tanggal_mulai_perjanjian ?? $user->tmt_cpns_pppk)
+            : ($user->tmt_cpns_pppk ?? $user->tmt_pangkat);
+
+        $masaKerjaTahun = $tmtMulai ? (int) Carbon::parse($tmtMulai)->diffInYears(now()) : 1;
+        $masaKerjaBulan = $tmtMulai ? (int) Carbon::parse($tmtMulai)->diffInMonths(now()) : 12;
+
+        $hakTahunBerjalan = (int) ($user->kuota_cuti ?? 12);
+        $terpakaiTahunIni = (int) PengajuanIzin::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->where('saldo_dikurangi', true)
+            ->whereYear('tanggal_mulai', $tahun)
+            ->whereHas('jenisIzin', fn ($q) => $q->where('kode', 'cuti_tahunan'))
+            ->sum('jumlah_hari');
+
+        $n1Sisa = (int) ($user->sisa_cuti_n_1 ?? max(0, 12 - (int) ($user->cuti_n_1_terpakai ?? 0)));
+        $n2Sisa = (int) ($user->sisa_cuti_n_2 ?? max(0, 12 - (int) ($user->cuti_n_2_terpakai ?? 0)));
+
+        if ($isPppk) {
+            $durasiPerjanjianTahun = ($user->tanggal_mulai_perjanjian && $user->tanggal_berakhir_perjanjian)
+                ? (int) Carbon::parse($user->tanggal_mulai_perjanjian)->diffInYears($user->tanggal_berakhir_perjanjian)
+                : 1;
+
+            if ($masaKerjaBulan < 12) {
+                return [
+                    'status_kepegawaian' => 'PPPK',
+                    'masa_kerja_tahun' => 0,
+                    'masa_kerja_label' => "{$masaKerjaBulan} bulan",
+                    'n' => 0,
+                    'n_1' => 0,
+                    'n_2' => 0,
+                    'total_hak' => 0,
+                    'maks_akumulasi' => 6,
+                    'terpakai' => $terpakaiTahunIni,
+                    'sisa' => 0,
+                    'pengecualian_maks' => max(0, 6 - $terpakaiTahunIni),
+                ];
+            }
+
+            $carryN1 = min(6, $n1Sisa);
+            $maksAkumulasi = 12;
+            if ($durasiPerjanjianTahun > 3 && $n1Sisa >= 12 && $n2Sisa >= 12) {
+                $maksAkumulasi = 24;
+            } elseif ($durasiPerjanjianTahun > 2 && $n1Sisa > 0) {
+                $maksAkumulasi = 18;
+            }
+
+            $totalHak = min($maksAkumulasi, $hakTahunBerjalan + $carryN1);
+
+            return [
+                'status_kepegawaian' => 'PPPK',
+                'masa_kerja_tahun' => $masaKerjaTahun,
+                'masa_kerja_label' => "{$masaKerjaTahun} tahun",
+                'n' => $hakTahunBerjalan,
+                'n_1' => $n1Sisa,
+                'n_2' => $n2Sisa,
+                'total_hak' => $totalHak,
+                'maks_akumulasi' => $maksAkumulasi,
+                'terpakai' => $terpakaiTahunIni,
+                'sisa' => max(0, $totalHak - $terpakaiTahunIni),
+                'pengecualian_maks' => 0,
+            ];
+        }
+
+        // PNS (Perka BKN 24/2017):
+        // Tanpa penangguhan resmi: maks 18 hari kerja (N=12 + maks 6 dari N-1).
+        // Dengan penangguhan resmi PyBMC: sisa N-1 terbawa utuh (maks 1 tahun) -> maks 24 hari.
+        $carryN1 = $user->cuti_n_1_ditangguhkan ? $n1Sisa : min(6, $n1Sisa);
+        $carryN2 = $n2Sisa > 0 ? min(6, $n2Sisa) : 0;
+        $maksAkumulasi = $user->cuti_n_1_ditangguhkan ? 24 : 18;
+        $totalHak = min($maksAkumulasi, $hakTahunBerjalan + $carryN1 + $carryN2);
+
+        return [
+            'status_kepegawaian' => 'PNS',
+            'masa_kerja_tahun' => $masaKerjaTahun,
+            'masa_kerja_label' => "{$masaKerjaTahun} tahun",
+            'n' => $hakTahunBerjalan,
+            'n_1' => $n1Sisa,
+            'n_2' => $n2Sisa,
+            'total_hak' => $totalHak,
+            'maks_akumulasi' => $maksAkumulasi,
+            'terpakai' => $terpakaiTahunIni,
+            'sisa' => max(0, $totalHak - $terpakaiTahunIni),
+            'pengecualian_maks' => 0,
+        ];
+    }
+
+    /**
+     * Validasi aturan pengajuan cuti PNS & PPPK sebelum disimpan.
+     */
+    public static function validasiPengajuan(User $user, JenisIzin $jenis, array $data): void
+    {
+        $isPppk = self::isPppk($user);
+        $jumlahHari = (int) ($data['jumlah_hari'] ?? 1);
+        $hasLampiran = ! empty($data['lampiran']) || ! empty($data['existingLampiran']);
+
+        if ($isPppk && in_array($jenis->kode, ['cuti_besar', 'cuti_alasan_penting', 'cuti_cltn'], true)) {
+            throw ValidationException::withMessages([
+                'jenis_izin_id' => 'Berdasarkan Peraturan BKN Nomor 7 Tahun 2022, PPPK hanya berhak atas Cuti Tahunan, Cuti Sakit, Cuti Melahirkan, dan Cuti Bersama.',
+            ]);
+        }
+
+        if ($jenis->kode === 'cuti_melahirkan' && $user->jenis_kelamin !== JenisKelamin::PEREMPUAN) {
+            throw ValidationException::withMessages([
+                'jenis_izin_id' => 'Cuti Melahirkan hanya diperuntukkan bagi pegawai perempuan.',
+            ]);
+        }
+
+        if ($isPppk && $jenis->kode === 'cuti_melahirkan') {
+            $anakKe = (int) ($data['kelahiran_anak_ke'] ?? 1);
+            if ($anakKe < 1 || $anakKe > 3) {
+                throw ValidationException::withMessages([
+                    'kelahiran_anak_ke' => 'Cuti Melahirkan PPPK hanya diberikan untuk kelahiran anak ke-1 sampai ke-3.',
+                ]);
+            }
+            if ($jumlahHari > 90) {
+                throw ValidationException::withMessages([
+                    'tanggal_selesai' => 'Cuti Melahirkan PPPK paling lama 3 bulan (90 hari kalender).',
+                ]);
+            }
+        }
+
+        if ($isPppk && $jenis->kategori === 'sakit') {
+            if (! $hasLampiran) {
+                throw ValidationException::withMessages([
+                    'lampiran' => $jumlahHari > 14
+                        ? 'Sakit lebih dari 14 hari wajib melampirkan surat keterangan dokter pemerintah.'
+                        : 'Cuti sakit PPPK wajib melampirkan surat keterangan dokter.',
+                ]);
+            }
+            if ($jumlahHari > 30) {
+                throw ValidationException::withMessages([
+                    'tanggal_selesai' => 'Cuti sakit PPPK diberikan paling lama 1 bulan (30 hari), kecuali ketentuan khusus kecelakaan kerja.',
+                ]);
+            }
+        }
+
+        if ($jenis->kode === 'cuti_tahunan') {
+            $saldo = self::hitungSaldoCuti($user);
+            if ($isPppk && $saldo['masa_kerja_tahun'] < 1) {
+                if (empty($data['alasan_pengecualian_pppk'])) {
+                    throw ValidationException::withMessages([
+                        'alasan_pengecualian_pppk' => 'PPPK dengan masa kerja di bawah 1 tahun hanya dapat mengajukan cuti tahunan dengan alasan pengecualian resmi (BKN 7/2022).',
+                    ]);
+                }
+                if ($jumlahHari > $saldo['pengecualian_maks']) {
+                    throw ValidationException::withMessages([
+                        'tanggal_selesai' => "Sisa kuota cuti tahunan pengecualian PPPK (< 1 tahun) Anda tersisa {$saldo['pengecualian_maks']} hari kerja.",
+                    ]);
+                }
+                if ($data['alasan_pengecualian_pppk'] === 'keluarga_sakit_keras' && ! $hasLampiran) {
+                    throw ValidationException::withMessages([
+                        'lampiran' => 'Alasan keluarga sakit keras wajib melampirkan surat keterangan rawat inap dari unit pelayanan kesehatan.',
+                    ]);
+                }
+            } elseif ($jumlahHari > $saldo['sisa']) {
+                throw ValidationException::withMessages([
+                    'tanggal_selesai' => "Jumlah hari ({$jumlahHari} hari kerja) melebihi sisa hak cuti tahunan Anda ({$saldo['sisa']} hari kerja).",
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Tahap 1: Pertimbangan Atasan Langsung (Bagian VII formulir).
+     * Tidak mengubah saldo cuti dan tidak membuat keputusan final.
+     */
+    public static function berikanPertimbanganAtasan(
+        PengajuanIzin $izin,
+        User $actor,
+        string $pilihan,
+        ?string $alasan = null
+    ): void {
+        if (! self::canProvidePertimbangan($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'pilihan' => 'Anda tidak berwenang memberikan pertimbangan atasan langsung pada pengajuan ini.',
+            ]);
+        }
+
+        if (! array_key_exists($pilihan, self::PILIHAN_PERTIMBANGAN)) {
+            throw ValidationException::withMessages(['pilihan' => 'Pilihan pertimbangan tidak valid.']);
+        }
+
+        $alasanTrim = trim((string) $alasan);
+        if (in_array($pilihan, ['perubahan', 'ditangguhkan', 'tidak_disetujui'], true) && $alasanTrim === '') {
+            throw ValidationException::withMessages([
+                'alasan' => 'Alasan wajib diisi untuk pilihan Perubahan, Ditangguhkan, atau Tidak Disetujui.',
+            ]);
+        }
+
+        $pybmc = self::resolvePybmc();
+
+        $izin->update([
+            'atasan_langsung_id' => $izin->atasan_langsung_id ?: $actor->id,
+            'pertimbangan_atasan' => $pilihan,
+            'alasan_pertimbangan_atasan' => $alasanTrim !== '' ? $alasanTrim : null,
+            'tanggal_pertimbangan_atasan' => now(),
+            'pybmc_id' => $pybmc['user']?->id,
+            'status' => 'menunggu_keputusan_pybmc',
+            'catatan_atasan' => $alasanTrim !== '' ? $alasanTrim : $izin->catatan_atasan,
+        ]);
+
+        if ($pybmc['user']) {
+            try {
+                Notification::make()
+                    ->title('Menunggu Keputusan PyBMC')
+                    ->body("{$izin->user?->name} ({$izin->jenisIzin?->nama}) telah diberi pertimbangan '{$pilihan}' oleh {$actor->name}.")
+                    ->warning()
+                    ->sendToDatabase($pybmc['user']);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    /**
+     * Tahap 2: Keputusan Final PyBMC (Bagian VIII formulir).
+     * Hanya tahap ini yang mengubah status akhir & mengurangi saldo cuti.
+     */
+    public static function berikanKeputusanPybmc(
+        PengajuanIzin $izin,
+        User $actor,
+        string $pilihan,
+        ?string $alasan = null
+    ): void {
+        if (! self::canProvideKeputusanPybmc($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'pilihan' => 'Anda tidak berwenang menetapkan keputusan final PyBMC.',
+            ]);
+        }
+
+        if (! array_key_exists($pilihan, self::PILIHAN_PERTIMBANGAN)) {
+            throw ValidationException::withMessages(['pilihan' => 'Pilihan keputusan PyBMC tidak valid.']);
+        }
+
+        $alasanTrim = trim((string) $alasan);
+        if (in_array($pilihan, ['perubahan', 'ditangguhkan', 'tidak_disetujui'], true) && $alasanTrim === '') {
+            throw ValidationException::withMessages([
+                'alasan' => 'Alasan wajib diisi untuk pilihan Perubahan, Ditangguhkan, atau Tidak Disetujui.',
+            ]);
+        }
+
+        $saldoDikurangi = $pilihan === 'disetujui';
+
+        $izin->update([
+            'pybmc_id' => $actor->id,
+            'keputusan_pybmc' => $pilihan,
+            'alasan_keputusan_pybmc' => $alasanTrim !== '' ? $alasanTrim : null,
+            'tanggal_keputusan_pybmc' => now(),
+            'status' => $pilihan,
+            'disetujui_oleh' => $actor->id,
+            'disetujui_at' => $pilihan === 'disetujui' ? now() : null,
+            'saldo_dikurangi' => $saldoDikurangi,
+        ]);
+
+        // Jika PNS dan ditangguhkan resmi oleh PyBMC pada cuti tahunan, tandai agar sisa terbawa utuh ke tahun depan
+        if ($pilihan === 'ditangguhkan' && $izin->user && ! self::isPppk($izin->user) && $izin->jenisIzin?->kode === 'cuti_tahunan') {
+            $izin->user->update(['cuti_n_1_ditangguhkan' => true]);
+        }
+
+        if ($izin->user) {
+            try {
+                $label = self::PILIHAN_PERTIMBANGAN[$pilihan] ?? $pilihan;
+                Notification::make()
+                    ->title("Keputusan Cuti PyBMC: {$label}")
+                    ->body("Pengajuan {$izin->jenisIzin?->nama} Anda diputuskan '{$label}' oleh {$actor->name}.")
+                    ->color($pilihan === 'disetujui' ? 'success' : 'warning')
+                    ->sendToDatabase($izin->user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+}

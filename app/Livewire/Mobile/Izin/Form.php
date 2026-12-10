@@ -6,6 +6,7 @@ use App\Enums\JenisKelamin;
 use App\Models\HariLibur;
 use App\Models\JenisIzin;
 use App\Models\PengajuanIzin;
+use App\Services\CutiWorkflowService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,10 @@ class Form extends Component
     public ?string $pickerDate = null;
     public $jumlah_hari = 1;
     public $alasan = '';
+    public string $alamat_cuti = '';
+    public string $telepon_cuti = '';
+    public ?string $alasan_pengecualian_pppk = null;
+    public ?int $kelahiran_anak_ke = 1;
     public mixed $lampiran = null;
     public ?int $editingId = null;
     public ?string $existingLampiran = null;
@@ -38,7 +43,7 @@ class Form extends Component
         if ($editId) {
             $pengajuan = PengajuanIzin::with('jenisIzin')
                 ->where('user_id', Auth::id())
-                ->where('status', 'menunggu')
+                ->whereIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'])
                 ->find($editId);
 
             if ($pengajuan) {
@@ -49,10 +54,17 @@ class Form extends Component
                 $this->tanggal_selesai = $pengajuan->tanggal_selesai?->format('Y-m-d');
                 $this->jumlah_hari = $pengajuan->jumlah_hari;
                 $this->alasan = $pengajuan->alasan;
+                $this->alamat_cuti = (string) ($pengajuan->alamat_cuti ?? Auth::user()?->alamat ?? '');
+                $this->telepon_cuti = (string) ($pengajuan->telepon_cuti ?? Auth::user()?->no_hp ?? '');
+                $this->alasan_pengecualian_pppk = $pengajuan->alasan_pengecualian_pppk;
+                $this->kelahiran_anak_ke = $pengajuan->kelahiran_anak_ke ?? 1;
                 $this->existingLampiran = $pengajuan->lampiran;
                 return;
             }
         }
+
+        $this->alamat_cuti = (string) (Auth::user()?->alamat ?? '');
+        $this->telepon_cuti = (string) (Auth::user()?->no_hp ?? '');
 
         $kategoriParam = request()->query('kategori');
         if ($kategoriParam && in_array($kategoriParam, ['izin', 'sakit', 'cuti'])) {
@@ -75,18 +87,13 @@ class Form extends Component
     protected function autoSelectJenisIzin()
     {
         $user = Auth::user();
-        $isPerempuan = $user?->jenis_kelamin === JenisKelamin::PEREMPUAN;
-        $query = JenisIzin::query()
-            ->where('aktif', true)
-            ->when(! $isPerempuan, fn ($q) => $q->where('kode', '!=', 'cuti_melahirkan'));
-
+        $allowed = CutiWorkflowService::allowedJenisIzinsForUser($user);
         if ($this->kategoriFilter !== 'semua') {
-            $query->where('kategori', $this->kategoriFilter);
+            $allowed = $allowed->where('kategori', $this->kategoriFilter)->values();
         }
 
-        $first = (clone $query)
-            ->where(fn ($q) => $q->where('kode', 'cuti_tahunan')->orWhere('nama', 'like', '%Cuti Tahunan%'))
-            ->first() ?? $query->first();
+        $first = $allowed->first(fn ($j) => $j->kode === 'cuti_tahunan' || str_contains(strtolower((string) $j->nama), 'cuti tahunan'))
+            ?? $allowed->first();
         $this->jenis_izin_id = $first ? (string) $first->id : '';
     }
 
@@ -194,6 +201,8 @@ class Form extends Component
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'alasan' => 'required|string|min:5|max:500',
+            'alamat_cuti' => $selectedJenis?->kategori === 'cuti' ? 'required|string|max:255' : 'nullable|string|max:255',
+            'telepon_cuti' => $selectedJenis?->kategori === 'cuti' ? 'required|string|max:30' : 'nullable|string|max:30',
         ];
 
         // Lampiran hanya diwajibkan untuk Sakit dengan Surat Dokter (kecuali sudah ada lampiran saat edit)
@@ -213,9 +222,19 @@ class Form extends Component
             'lampiran.max' => 'Ukuran berkas lampiran maksimal 2MB.',
         ]);
 
+        if ($selectedJenis) {
+            CutiWorkflowService::validasiPengajuan($user, $selectedJenis, [
+                'jumlah_hari' => $this->jumlah_hari,
+                'lampiran' => $this->lampiran,
+                'existingLampiran' => $this->existingLampiran,
+                'alasan_pengecualian_pppk' => $this->alasan_pengecualian_pppk,
+                'kelahiran_anak_ke' => $this->kelahiran_anak_ke,
+            ]);
+        }
+
         $sudahAda = PengajuanIzin::query()
             ->where('user_id', $user->id)
-            ->where('status', 'menunggu')
+            ->whereIn('status', ['menunggu', 'menunggu_pertimbangan_atasan', 'menunggu_keputusan_pybmc', 'menunggu_kadis'])
             ->when($this->editingId, fn ($q) => $q->where('id', '!=', $this->editingId))
             ->whereDate('tanggal_mulai', '<=', $this->tanggal_selesai)
             ->whereDate('tanggal_selesai', '>=', $this->tanggal_mulai)
@@ -233,10 +252,13 @@ class Form extends Component
             $pathLampiran = $this->lampiran->store('lampiran-izin', 'public');
         }
 
+        $atasanLangsung = CutiWorkflowService::resolveAtasanLangsung($user);
+        $pybmcInfo = CutiWorkflowService::resolvePybmc();
+
         $isUpdate = false;
         if ($this->editingId) {
             $pengajuan = PengajuanIzin::where('user_id', $user->id)
-                ->where('status', 'menunggu')
+                ->whereIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'])
                 ->findOrFail($this->editingId);
 
             $pengajuan->update([
@@ -245,7 +267,13 @@ class Form extends Component
                 'tanggal_selesai' => $this->tanggal_selesai,
                 'jumlah_hari' => $this->jumlah_hari,
                 'alasan' => $this->alasan,
+                'alamat_cuti' => $this->alamat_cuti ?: null,
+                'telepon_cuti' => $this->telepon_cuti ?: null,
+                'alasan_pengecualian_pppk' => $this->alasan_pengecualian_pppk ?: null,
+                'kelahiran_anak_ke' => $this->kelahiran_anak_ke ?: null,
                 'lampiran' => $pathLampiran,
+                'atasan_langsung_id' => $atasanLangsung?->id,
+                'pybmc_id' => $pybmcInfo['user']?->id,
             ]);
             $isUpdate = true;
         } else {
@@ -259,8 +287,15 @@ class Form extends Component
                         'tanggal_selesai' => $tgl,
                         'jumlah_hari' => 1,
                         'alasan' => $this->alasan,
+                        'alamat_cuti' => $this->alamat_cuti ?: null,
+                        'telepon_cuti' => $this->telepon_cuti ?: null,
+                        'alasan_pengecualian_pppk' => $this->alasan_pengecualian_pppk ?: null,
+                        'kelahiran_anak_ke' => $this->kelahiran_anak_ke ?: null,
                         'lampiran' => $pathLampiran,
-                        'status' => 'menunggu',
+                        'status' => 'menunggu_pertimbangan_atasan',
+                        'atasan_langsung_id' => $atasanLangsung?->id,
+                        'pybmc_id' => $pybmcInfo['user']?->id,
+                        'saldo_dikurangi' => false,
                     ]);
                 }
             } else {
@@ -271,8 +306,15 @@ class Form extends Component
                     'tanggal_selesai' => $this->tanggal_selesai,
                     'jumlah_hari' => $this->jumlah_hari,
                     'alasan' => $this->alasan,
+                    'alamat_cuti' => $this->alamat_cuti ?: null,
+                    'telepon_cuti' => $this->telepon_cuti ?: null,
+                    'alasan_pengecualian_pppk' => $this->alasan_pengecualian_pppk ?: null,
+                    'kelahiran_anak_ke' => $this->kelahiran_anak_ke ?: null,
                     'lampiran' => $pathLampiran,
-                    'status' => 'menunggu',
+                    'status' => 'menunggu_pertimbangan_atasan',
+                    'atasan_langsung_id' => $atasanLangsung?->id,
+                    'pybmc_id' => $pybmcInfo['user']?->id,
+                    'saldo_dikurangi' => false,
                 ]);
             }
         }
@@ -361,18 +403,15 @@ class Form extends Component
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $isPerempuan = $user?->jenis_kelamin === JenisKelamin::PEREMPUAN;
-        $queryJenis = JenisIzin::query()
-            ->where('aktif', true)
-            ->when(! $isPerempuan, fn ($q) => $q->where('kode', '!=', 'cuti_melahirkan'));
-
+        $jenisIzins = CutiWorkflowService::allowedJenisIzinsForUser($user);
         if ($this->kategoriFilter !== 'semua') {
-            $queryJenis->where('kategori', $this->kategoriFilter);
+            $jenisIzins = $jenisIzins->where('kategori', $this->kategoriFilter)->values();
         }
-
-        $jenisIzins = $queryJenis->get();
         $selectedJenis = JenisIzin::find($this->jenis_izin_id);
         $kuotaInfo = $this->hitungKuotaJenis($user, $selectedJenis);
+        $saldoBkn = CutiWorkflowService::hitungSaldoCuti($user);
+        $atasanLangsung = CutiWorkflowService::resolveAtasanLangsung($user);
+        $pybmcInfo = CutiWorkflowService::resolvePybmc();
 
         $riwayatPengajuan = PengajuanIzin::query()
             ->with('jenisIzin')
@@ -392,6 +431,10 @@ class Form extends Component
             'cutiTerpakai' => $kuotaInfo['terpakai'],
             'sisaCuti' => $kuotaInfo['sisa'],
             'riwayatPengajuan' => $riwayatPengajuan,
+            'isPppk' => CutiWorkflowService::isPppk($user),
+            'saldoBkn' => $saldoBkn,
+            'atasanLangsung' => $atasanLangsung,
+            'pybmcInfo' => $pybmcInfo,
         ]);
     }
 }

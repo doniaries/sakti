@@ -362,6 +362,54 @@
                 </div>
             @endif
 
+            @if ($selectedJenis?->kategori === 'cuti')
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Selama Menjalankan Cuti <span class="text-rose-500">*</span></label>
+                        <input type="text" wire:model="alamat_cuti" placeholder="Alamat lengkap selama cuti..."
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                        @error('alamat_cuti') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. Telepon / HP <span class="text-rose-500">*</span></label>
+                        <input type="text" wire:model="telepon_cuti" placeholder="08xxxxxxxxxx"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                        @error('telepon_cuti') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                @if (($isPppk ?? false) && ($saldoBkn['masa_kerja_tahun'] ?? 1) < 1 && $selectedJenis?->kode === 'cuti_tahunan')
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Pengecualian PPPK (&lt; 1 Tahun) <span class="text-rose-500">*</span></label>
+                        <select wire:model="alasan_pengecualian_pppk" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                            <option value="">-- Pilih Alasan Pengecualian (BKN 7/2022) --</option>
+                            @foreach (\App\Services\CutiWorkflowService::PENGECUALIAN_PPPK_OPTIONS as $k => $lbl)
+                                <option value="{{ $k }}">{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                        @error('alasan_pengecualian_pppk') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                @endif
+
+                @if (($isPppk ?? false) && $selectedJenis?->kode === 'cuti_melahirkan')
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kelahiran Anak Ke- (PPPK Maks. Anak Ke-3) <span class="text-rose-500">*</span></label>
+                        <select wire:model="kelahiran_anak_ke" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                            <option value="1">Anak ke-1</option>
+                            <option value="2">Anak ke-2</option>
+                            <option value="3">Anak ke-3</option>
+                        </select>
+                        @error('kelahiran_anak_ke') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                @endif
+
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-xs space-y-1">
+                    <div class="font-bold text-slate-700">Alur Persetujuan Resmi ({{ ($isPppk ?? false) ? 'PPPK - BKN 7/2022' : 'PNS - BKN 24/2017' }}):</div>
+                    <div class="text-slate-600">1. Pertimbangan Atasan Langsung (Bag. VII): <strong>{{ $atasanLangsung?->name ?? 'Belum ditentukan' }}</strong></div>
+                    <div class="text-slate-600">2. Keputusan Final PyBMC (Bag. VIII): <strong>{{ $pybmcInfo['user']?->name ?? $pybmcInfo['jabatan'] }}</strong></div>
+                </div>
+            @endif
+
             <!-- Submit Button -->
             <div class="pt-2">
                 @php

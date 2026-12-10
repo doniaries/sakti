@@ -43,14 +43,10 @@ class PengajuanIzinObserver
         }
 
         $jenis = $izin->jenisIzin?->nama ?? ucfirst((string) ($izin->jenis ?? 'Izin/Sakit'));
-        $statusLabel = match ($izin->status) {
-            'disetujui' => 'Disetujui',
-            'ditolak' => 'Ditolak',
-            default => ucfirst((string) $izin->status),
-        };
+        $statusLabel = \App\Services\CutiWorkflowService::STATUS_LABELS[$izin->status] ?? ucfirst((string) $izin->status);
         $color = match ($izin->status) {
             'disetujui' => 'success',
-            'ditolak' => 'danger',
+            'tidak_disetujui', 'ditolak', 'dibatalkan' => 'danger',
             default => 'info',
         };
         $url = url('/mobile/izin');

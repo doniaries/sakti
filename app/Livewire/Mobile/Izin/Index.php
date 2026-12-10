@@ -4,8 +4,10 @@ namespace App\Livewire\Mobile\Izin;
 
 use App\Models\PengajuanIzin;
 use App\Models\User;
+use App\Services\CutiWorkflowService;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -22,7 +24,8 @@ class Index extends Component
 
     public string $catatanAksi = '';
     public ?int $targetAksiId = null;
-    public string $tipeAksi = ''; // 'setujui' atau 'tolak'
+    public string $tipeAksi = ''; // 'pertimbangan' | 'pybmc' | 'setujui' | 'tolak'
+    public string $pilihanBkn = 'disetujui'; // 'disetujui' | 'perubahan' | 'ditangguhkan' | 'tidak_disetujui'
     public bool $showKonfirmasiModal = false;
 
     public function setTab(string $tab): void
@@ -38,7 +41,7 @@ class Index extends Component
 
     public function bukaDetail(int $id): void
     {
-        $this->selectedPengajuan = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver'])->find($id);
+        $this->selectedPengajuan = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver', 'atasanLangsung', 'pybmc'])->find($id);
         $this->showDetailModal = true;
     }
 
@@ -52,6 +55,7 @@ class Index extends Component
     {
         $this->targetAksiId = $id;
         $this->tipeAksi = $tipe;
+        $this->pilihanBkn = $tipe === 'tolak' ? 'tidak_disetujui' : 'disetujui';
         $this->catatanAksi = '';
         $this->showKonfirmasiModal = true;
     }
@@ -61,12 +65,14 @@ class Index extends Component
         $this->showKonfirmasiModal = false;
         $this->targetAksiId = null;
         $this->tipeAksi = '';
+        $this->pilihanBkn = 'disetujui';
         $this->catatanAksi = '';
+        $this->resetErrorBag();
     }
 
     public function eksekusiAksi(): void
     {
-        if (! $this->targetAksiId || ! in_array($this->tipeAksi, ['setujui', 'tolak'])) {
+        if (! $this->targetAksiId || ! in_array($this->tipeAksi, ['pertimbangan', 'pybmc', 'setujui', 'tolak'], true)) {
             return;
         }
 
@@ -76,59 +82,40 @@ class Index extends Component
         $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->find($this->targetAksiId);
         if (! $pengajuan) {
             $this->tutupModalAksi();
-        $this->tutupDetail();
+            $this->tutupDetail();
             return;
         }
 
-        // Validasi otoritas: hanya atasan langsung atau superadmin/admin/pimpinan/admin_kepegawaian
-        $isApprover = $pengajuan->user?->atasan_id === $currentUser->id
-            || $currentUser->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa', 'ppk', 'pptk']);
-
-        if (! $isApprover) {
-            $this->dispatch('notify', [
-                'type' => 'error',
-                'title' => 'Akses Ditolak',
-                'message' => 'Anda tidak memiliki hak untuk memverifikasi pengajuan ini.',
-            ]);
-            $this->tutupModalAksi();
-        $this->tutupDetail();
-            return;
-        }
-
-        $statusBaru = ($this->tipeAksi === 'setujui') ? 'disetujui' : 'ditolak';
-
-        $pengajuan->update([
-            'status' => $statusBaru,
-            'disetujui_oleh' => $currentUser->id,
-            'catatan_atasan' => ! empty($this->catatanAksi) ? $this->catatanAksi : null,
-        ]);
-
-        // Sinkronisasi otomatis ke AbsensiHarian
-        if ($statusBaru === 'disetujui') {
-            $pengajuan->sinkronkanKeAbsensiHarian();
-        }
-
-        // Kirim Notifikasi ke Pemohon
         try {
-            if ($pengajuan->user) {
-                Notification::make()
-                    ->title("Pengajuan Izin {$statusBaru}!")
-                    ->body("Pengajuan {$pengajuan->jenisIzin?->nama} Anda telah {$statusBaru} oleh {$currentUser->name}.")
-                    ->color($statusBaru === 'disetujui' ? 'success' : 'danger')
-                    ->sendToDatabase($pengajuan->user);
+            $pilihan = match ($this->tipeAksi) {
+                'setujui' => 'disetujui',
+                'tolak' => 'tidak_disetujui',
+                default => $this->pilihanBkn,
+            };
+
+            $isPybmcStage = $this->tipeAksi === 'pybmc'
+                || in_array($pengajuan->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true);
+
+            if ($isPybmcStage) {
+                CutiWorkflowService::berikanKeputusanPybmc($pengajuan, $currentUser, $pilihan, $this->catatanAksi);
+                $judul = 'Keputusan PyBMC Disimpan';
+            } else {
+                CutiWorkflowService::berikanPertimbanganAtasan($pengajuan, $currentUser, $pilihan, $this->catatanAksi);
+                $judul = 'Pertimbangan Atasan Disimpan';
             }
-        } catch (\Throwable $e) {
-            // Abaikan error notifikasi
+
+            $this->tutupModalAksi();
+            $this->tutupDetail();
+
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'title' => $judul,
+                'message' => "Pengajuan {$pengajuan->user?->name} berhasil diproses.",
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Validasi gagal.';
+            $this->addError('catatanAksi', $msg);
         }
-
-        $this->tutupModalAksi();
-        $this->tutupDetail();
-
-        $this->dispatch('notify', [
-            'type' => $statusBaru === 'disetujui' ? 'success' : 'info',
-            'title' => 'Verifikasi Berhasil',
-            'message' => "Pengajuan pegawai {$pengajuan->user?->name} telah berhasil {$statusBaru}.",
-        ]);
     }
 
     public function batalkanPengajuan(int $id): void
@@ -139,7 +126,7 @@ class Index extends Component
         }
 
         // Aturan Keras: Data yang sudah diproses atau disetujui TIDAK BISA DIHAPUS
-        if ($pengajuan->status !== 'menunggu') {
+        if (! in_array($pengajuan->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true)) {
             $this->dispatch('notify', [
                 'type' => 'error',
                 'title' => 'Tidak Dapat Dihapus',
@@ -179,33 +166,41 @@ class Index extends Component
         /** @var User $user */
         $user = Auth::user();
 
-        // Tentukan apakah user merupakan pimpinan / atasan
-        $isPimpinan = $user->bawahan()->exists()
-            || $user->hasAnyRole(['super_admin', 'admin', 'pa', 'ppk', 'pptk']);
+        // Tentukan apakah user merupakan pimpinan / atasan / PyBMC
+        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa'])
+            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id
+            || CutiWorkflowService::isKabidMemilikiDelegasiPybmc($user);
+        $isPimpinan = $user->bawahan()->exists() || $isPybmc;
 
         // Hitung pengajuan bawahan yang menunggu
         $bawahanIds = $user->bawahan()->pluck('id')->toArray();
-        $queryMenungguBawahan = PengajuanIzin::where('status', 'menunggu');
+        $queryMenungguBawahan = PengajuanIzin::whereIn('status', [
+            'menunggu',
+            'menunggu_pertimbangan_atasan',
+            'menunggu_keputusan_pybmc',
+            'menunggu_kadis',
+        ]);
 
-        if (! $user->hasAnyRole(['super_admin', 'admin', 'pa'])) {
-            $queryMenungguBawahan->whereIn('user_id', $bawahanIds);
+        if (! $isPybmc) {
+            $queryMenungguBawahan->whereIn('user_id', $bawahanIds)
+                ->whereIn('status', ['menunggu', 'menunggu_pertimbangan_atasan']);
         }
         $countMenungguBawahan = $queryMenungguBawahan->count();
 
         // Query berdasarkan Tab Aktif
         if ($this->activeTab === 'verifikasi' && $isPimpinan) {
-            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver', 'atasanLangsung', 'pybmc'])
                 ->latest('created_at');
 
-            if (! $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa'])) {
+            if (! $isPybmc) {
                 $query->whereIn('user_id', $bawahanIds);
             }
         } elseif ($this->activeTab === 'semua_pegawai') {
-            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'approver', 'atasanLangsung', 'pybmc'])
                 ->where('status', 'disetujui')
                 ->latest('tanggal_mulai');
         } else {
-            $query = PengajuanIzin::with(['jenisIzin', 'user', 'approver'])
+            $query = PengajuanIzin::with(['jenisIzin', 'user', 'approver', 'atasanLangsung', 'pybmc'])
                 ->where('user_id', $user->id)
                 ->latest('tanggal_mulai');
         }
