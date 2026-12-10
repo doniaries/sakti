@@ -528,28 +528,36 @@
                         </div>
 
                         <div x-show="openTgl" x-cloak class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" @click="mulai = '{{ now()->toDateString() }}'; selesai = '{{ now()->toDateString() }}'"
+                                    class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold cursor-pointer hover:bg-sky-100">
+                                    Hari Ini
+                                </button>
+                                <button type="button" @click="mulai = '{{ now()->addDay()->toDateString() }}'; selesai = '{{ now()->addDay()->toDateString() }}'"
+                                    class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold cursor-pointer hover:bg-sky-100">
+                                    Besok
+                                </button>
+                                <button type="button" @click="mulai = ''; selesai = ''"
+                                    class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer hover:bg-slate-200">
+                                    Selamanya (Kosongkan)
+                                </button>
+                            </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
                                     <input type="date" x-model="mulai"
-                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Selesai</label>
                                     <input type="date" x-model="selesai"
-                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1.5 text-xs">
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
-                                    class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">
-                                    Simpan Tanggal
-                                </button>
-                                <button type="button" @click="mulai = ''; selesai = ''"
-                                    class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer">
-                                    Kosongkan
-                                </button>
-                            </div>
+                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
+                                class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
+                                Simpan Tanggal
+                            </button>
                         </div>
                     </div>
 
