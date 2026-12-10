@@ -205,7 +205,17 @@ class Index extends Component
                 ->latest('tanggal_mulai');
         }
 
-        if ($this->statusFilter !== 'semua') {
+        if ($this->statusFilter === 'menunggu') {
+            $query->whereIn('status', [
+                'diajukan',
+                'menunggu',
+                'menunggu_pertimbangan_atasan',
+                'menunggu_keputusan_pybmc',
+                'menunggu_kadis',
+            ]);
+        } elseif ($this->statusFilter === 'ditolak') {
+            $query->whereIn('status', ['ditolak', 'tidak_disetujui']);
+        } elseif ($this->statusFilter !== 'semua') {
             $query->where('status', $this->statusFilter);
         }
 

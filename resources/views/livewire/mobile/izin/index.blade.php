@@ -96,6 +96,10 @@
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'disetujui' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
             <i class="fa-solid fa-circle-check mr-1 text-xs"></i> Disetujui
         </button>
+        <button wire:click="setFilter('ditangguhkan')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'ditangguhkan' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+            <i class="fa-solid fa-pause-circle mr-1 text-xs"></i> Ditangguhkan
+        </button>
         <button wire:click="setFilter('ditolak')"
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'ditolak' ? 'bg-rose-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
             <i class="fa-solid fa-circle-xmark mr-1 text-xs"></i> Ditolak
