@@ -251,7 +251,7 @@
             mengkalibrasi titik pusat presensi kantor.</p>
     </div>
 
-    <div x-data="{ lokasiTab: 'kantor' }">
+    <div x-data="{ lokasiTab: 'kantor' }" @set-lokasi-tab.window="lokasiTab = $event.detail">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800 mb-4">
             <button type="button" @click="lokasiTab = 'kantor'; $dispatch('set-lokasi-tab', 'kantor')"
                 :class="lokasiTab === 'kantor' ? 'bg-white dark:bg-zinc-900 text-sky-700 shadow-xs' : 'text-slate-500'"
@@ -546,9 +546,9 @@
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
                                 <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal & Radius'"></span>
                             </button>
-                            <button type="button" @click="$dispatch('preview-peta-lokasi', { nama: '{{ addslashes($loc->nama) }}', lat: {{ $loc->latitude }}, lng: {{ $loc->longitude }}, radius: {{ (int) $loc->radius_meter }} })"
+                            <button type="button" @click="$wire.set('latitude_kantor', {{ $loc->latitude }}); $wire.set('longitude_kantor', {{ $loc->longitude }}); $wire.set('radius_meter', {{ (int) $loc->radius_meter }}); $dispatch('set-lokasi-tab', 'kantor'); window.scrollTo({ top: 0, behavior: 'smooth' });"
                                 class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold cursor-pointer">
-                                <i class="fa-solid fa-map-location-dot mr-1"></i>Lihat Peta
+                                <i class="fa-solid fa-map-location-dot mr-1"></i>Lihat di Peta Utama
                             </button>
                         </div>
 
