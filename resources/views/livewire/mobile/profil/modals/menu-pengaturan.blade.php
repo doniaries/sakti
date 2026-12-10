@@ -26,6 +26,11 @@
                         <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-sliders text-emerald-600 mr-2"></i>Pengaturan Modul</span>
                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                     </button>
+                    <button type="button" @click="$dispatch('open-log-aktivitas-modal')"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-clipboard-list text-rose-600 mr-2"></i>Log Aktivitas &amp; Login Gagal</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </button>
                 @endif
             </div>
         </div>
@@ -53,4 +58,73 @@
             </button>
         </div>
     </div>
+
+    @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
+        @php
+            $recentLogs = \App\Models\ActivityLog::query()
+                ->latest('created_at')
+                ->limit(50)
+                ->get(['id', 'user_name', 'user_role', 'event', 'module', 'description', 'ip_address', 'device', 'created_at']);
+        @endphp
+        <div x-data="{ openLog: false, logFilter: 'all', q: '' }"
+            @open-log-aktivitas-modal.window="openLog = true"
+            x-show="openLog" x-cloak
+            class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+            <div @click.outside="openLog = false"
+                class="w-full sm:max-w-lg max-h-[85dvh] flex flex-col bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <h4 class="text-sm font-black text-slate-900 dark:text-white">Log Aktivitas &amp; Login Gagal</h4>
+                        <p class="text-[11px] text-slate-500">50 aktivitas terbaru pengguna</p>
+                    </div>
+                    <button type="button" @click="openLog = false"
+                        class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                        &times;
+                    </button>
+                </div>
+
+                <div class="space-y-2 shrink-0">
+                    <input type="text" x-model="q" placeholder="Cari nama user, keterangan, atau IP..."
+                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                        <button type="button" @click="logFilter = 'all'"
+                            :class="logFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'"
+                            class="px-2.5 py-1 rounded-lg cursor-pointer">Semua</button>
+                        <button type="button" @click="logFilter = 'login_failed'"
+                            :class="logFilter === 'login_failed' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'"
+                            class="px-2.5 py-1 rounded-lg cursor-pointer">Login Gagal</button>
+                        <button type="button" @click="logFilter = 'login'"
+                            :class="logFilter === 'login' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'"
+                            class="px-2.5 py-1 rounded-lg cursor-pointer">Login Berhasil</button>
+                    </div>
+                </div>
+
+                <div class="overflow-y-auto space-y-2 pr-1">
+                    @forelse ($recentLogs as $log)
+                        <div x-show="(logFilter === 'all' || logFilter === '{{ $log->event }}') && (q.trim() === '' || '{{ addslashes(mb_strtolower($log->user_name . ' ' . $log->description . ' ' . ($log->ip_address ?? ''))) }}'.includes(q.trim().toLowerCase()))"
+                            class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/70 dark:border-zinc-700 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">{{ $log->user_name }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $log->event === 'login_failed' ? 'bg-rose-100 text-rose-700' : ($log->event === 'login' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700') }}">
+                                    {{ $log->event === 'login_failed' ? 'Login Gagal' : ($log->event === 'login' ? 'Login' : ucfirst($log->event)) }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-700 dark:text-zinc-300">{{ $log->description }}</p>
+                            <div class="text-[10px] text-slate-400 flex flex-wrap gap-2">
+                                <span>{{ $log->created_at?->format('d/m/Y H:i') }}</span>
+                                @if ($log->ip_address)
+                                    <span>&bull; IP: {{ $log->ip_address }}</span>
+                                @endif
+                                @if ($log->device)
+                                    <span>&bull; {{ $log->device }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-xs text-slate-400">Belum ada log aktivitas.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
