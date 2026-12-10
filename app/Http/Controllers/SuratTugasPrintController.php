@@ -61,14 +61,18 @@ class SuratTugasPrintController extends Controller
         $instansi = Instansi::first();
 
         $logoPath = null;
-        if (! empty($instansi?->logo) && file_exists(public_path('storage/' . $instansi->logo))) {
-            $logoPath = $request->boolean('preview')
-                ? asset('storage/' . $instansi->logo)
-                : public_path('storage/' . $instansi->logo);
-        } elseif (file_exists(public_path('images/logo-kabupaten.png'))) {
+        if (file_exists(public_path('images/logo-kabupaten.png'))) {
             $logoPath = $request->boolean('preview')
                 ? asset('images/logo-kabupaten.png')
                 : public_path('images/logo-kabupaten.png');
+        } elseif (file_exists(public_path('images/logo-sijunjung.png'))) {
+            $logoPath = $request->boolean('preview')
+                ? asset('images/logo-sijunjung.png')
+                : public_path('images/logo-sijunjung.png');
+        } elseif (! empty($instansi?->logo) && file_exists(public_path('storage/' . $instansi->logo))) {
+            $logoPath = $request->boolean('preview')
+                ? asset('storage/' . $instansi->logo)
+                : public_path('storage/' . $instansi->logo);
         }
 
         $viewData = [
@@ -110,10 +114,12 @@ class SuratTugasPrintController extends Controller
         $instansi = Instansi::first();
 
         $logoPath = null;
-        if (! empty($instansi?->logo) && file_exists(public_path('storage/' . $instansi->logo))) {
-            $logoPath = asset('storage/' . $instansi->logo);
-        } elseif (file_exists(public_path('images/logo-kabupaten.png'))) {
+        if (file_exists(public_path('images/logo-kabupaten.png'))) {
             $logoPath = asset('images/logo-kabupaten.png');
+        } elseif (file_exists(public_path('images/logo-sijunjung.png'))) {
+            $logoPath = asset('images/logo-sijunjung.png');
+        } elseif (! empty($instansi?->logo) && file_exists(public_path('storage/' . $instansi->logo))) {
+            $logoPath = asset('storage/' . $instansi->logo);
         }
 
         $html = view('pdf.surat-tugas', [
