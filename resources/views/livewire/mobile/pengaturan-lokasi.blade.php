@@ -545,13 +545,13 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Mulai</label>
-                                    <input type="date" x-model="mulai"
-                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                    <input type="date" x-model="mulai" @click="$el.showPicker?.()"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-1">Tgl Selesai</label>
-                                    <input type="date" x-model="selesai"
-                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                    <input type="date" x-model="selesai" @click="$el.showPicker?.()"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
                             </div>
                             <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
