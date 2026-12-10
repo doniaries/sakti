@@ -85,6 +85,7 @@ Route::prefix('mobile')->group(function () {
                 'hariKerja' => $data['hariKerja'],
                 'instansi' => \App\Models\Instansi::first(),
                 'periodeLabel' => $periodeLabel,
+                'sortBy' => $sortBy,
             ];
 
             if ($request->boolean('preview')) {
