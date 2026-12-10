@@ -9,6 +9,12 @@
                 <h1 class="text-xl font-extrabold tracking-tight">Profil Pegawai</h1>
             </div>
             <div class="flex items-center space-x-2">
+                <button type="button" wire:click="$set('showPasswordModal', true)"
+                    class="h-8 px-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 transition inline-flex items-center gap-1.5 border border-amber-300/35 shadow-xs active:scale-95 cursor-pointer text-[11px] font-bold"
+                    title="Ganti Password">
+                    <i class="fa-solid fa-key text-[11px]"></i>
+                    <span>Ganti Password</span>
+                </button>
                 <button type="button" @click="confirmLogout = true"
                     class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 transition flex items-center justify-center border border-rose-300/30 shadow-xs active:scale-95 cursor-pointer"
                     title="Keluar dari Akun">

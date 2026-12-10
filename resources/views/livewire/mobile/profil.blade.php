@@ -207,20 +207,6 @@
         </div>
         <i class="fa-solid fa-chevron-right text-xs text-sky-500"></i>
     </a>
-
-    <button type="button" wire:click="$set('showPasswordModal', true)"
-        class="col-span-full w-full flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 transition cursor-pointer text-left">
-        <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-key text-sm"></i>
-            </span>
-            <div>
-                <div class="text-xs font-extrabold">Ganti Password</div>
-                <div class="text-[11px] text-amber-700 dark:text-amber-400">Perbarui kata sandi akun Anda</div>
-            </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-amber-500"></i>
-    </button>
     </div>
 
     @if ($showPasswordModal)
