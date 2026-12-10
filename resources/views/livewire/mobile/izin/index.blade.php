@@ -187,13 +187,12 @@
 
                 <!-- Lampiran & Detail Status -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px]">
-                    <a href="{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}"
-                        target="_blank"
-                        @click.stop
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors">
+                    <button type="button"
+                        @click.stop="window.dispatchEvent(new CustomEvent('buka-preview-cuti', { detail: { id: {{ $item->id }}, url: '{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}' } }))"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors cursor-pointer">
                         <i class="fa-solid fa-file-pdf"></i>
                         <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
-                    </a>
+                    </button>
                     <div>
                         @if ($item->lampiran)
                             <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank"
@@ -461,14 +460,24 @@
          x-cloak
          class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl w-full max-w-lg h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
                 <h3 class="text-sm font-extrabold text-slate-800">Preview Surat Cuti</h3>
-                <button type="button" @click="open = false" class="text-slate-400 hover:text-slate-700 text-lg">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" @click="$refs.cutiFrame?.contentWindow?.print()"
+                        class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100 cursor-pointer">
+                        <i class="fa-solid fa-print mr-1"></i>Print
+                    </button>
+                    <a :href="previewUrl.replace('preview=1', 'download=1')" target="_blank"
+                        class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+                        <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
+                    </a>
+                    <button type="button" @click="open = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 flex items-center justify-center text-sm cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
             <div class="flex-1 bg-slate-100">
-                <iframe :src="previewUrl" class="w-full h-full border-0 bg-white"></iframe>
+                <iframe x-ref="cutiFrame" :src="previewUrl" class="w-full h-full border-0 bg-white"></iframe>
             </div>
             <div class="px-4 py-3 border-t border-slate-200 flex items-center justify-end gap-2 bg-white">
                 <button type="button" @click="open = false; $wire.bukaModalAksi(previewId, 'tolak')"
