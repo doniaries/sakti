@@ -1,5 +1,6 @@
 <div class="pb-24" x-data="{ previewOpen: false, previewUrl: null, pdfLoading: false }">
-    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran harian, bulanan &amp; tahunan" :backUrl="route('mobile.dashboard')" />
+    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran harian, bulanan &amp; tahunan"
+        :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
         {{-- Filter Card --}}
@@ -101,7 +102,12 @@
                     ],
                     fn($v) => $v !== null && $v !== '',
                 );
-                $isFiltered = $selectedUserId || $bidangId || $sortBy !== 'semua' || $bulan !== (int) now()->format('n') || $tahun !== (int) now()->format('Y');
+                $isFiltered =
+                    $selectedUserId ||
+                    $bidangId ||
+                    $sortBy !== 'semua' ||
+                    $bulan !== (int) now()->format('n') ||
+                    $tahun !== (int) now()->format('Y');
             @endphp
             <div class="flex items-center gap-2 pt-1">
                 <button type="button"
@@ -122,25 +128,31 @@
 
         @if ($mode === 'harian' && $dailySummary)
             <div class="grid grid-cols-5 gap-1.5">
-                <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 p-2 text-center">
+                <div
+                    class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 p-2 text-center">
                     <div class="text-[10px] font-bold text-emerald-600 uppercase">Hadir</div>
-                    <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">{{ $dailySummary['hadir'] }}</div>
+                    <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+                        {{ $dailySummary['hadir'] }}</div>
                 </div>
                 <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 p-2 text-center">
                     <div class="text-[10px] font-bold text-amber-600 uppercase">Telat</div>
-                    <div class="text-sm font-extrabold text-amber-700 dark:text-amber-300">{{ $dailySummary['terlambat'] }}</div>
+                    <div class="text-sm font-extrabold text-amber-700 dark:text-amber-300">
+                        {{ $dailySummary['terlambat'] }}</div>
                 </div>
                 <div class="rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 p-2 text-center">
                     <div class="text-[10px] font-bold text-sky-600 uppercase">Izin</div>
-                    <div class="text-sm font-extrabold text-sky-700 dark:text-sky-300">{{ $dailySummary['izin_cuti_sakit'] }}</div>
+                    <div class="text-sm font-extrabold text-sky-700 dark:text-sky-300">
+                        {{ $dailySummary['izin_cuti_sakit'] }}</div>
                 </div>
                 <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 p-2 text-center">
                     <div class="text-[10px] font-bold text-indigo-600 uppercase">DL</div>
-                    <div class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">{{ $dailySummary['dinas_luar'] }}</div>
+                    <div class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">
+                        {{ $dailySummary['dinas_luar'] }}</div>
                 </div>
                 <div class="rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/70 p-2 text-center">
                     <div class="text-[10px] font-bold text-rose-600 uppercase">Belum</div>
-                    <div class="text-sm font-extrabold text-rose-700 dark:text-rose-300">{{ $dailySummary['belum_alpa'] }}</div>
+                    <div class="text-sm font-extrabold text-rose-700 dark:text-rose-300">
+                        {{ $dailySummary['belum_alpa'] }}</div>
                 </div>
             </div>
 
@@ -156,83 +168,22 @@
                             default => 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
                         };
                     @endphp
-                    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 flex items-center justify-between gap-3">
+                    <div
+                        class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-zinc-900 dark:text-white truncate">{{ $d['name'] }}</div>
+                            <div class="text-xs font-bold text-zinc-900 dark:text-white truncate">{{ $d['name'] }}
+                            </div>
                             <div class="text-[11px] text-zinc-500 truncate">{{ $d['bidang'] }}</div>
                             <div class="mt-1 flex items-center gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
                                 <span>Masuk: <strong>{{ $d['jam_masuk'] }}</strong></span>
                                 <span>Pulang: <strong>{{ $d['jam_pulang'] }}</strong></span>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shrink-0 {{ $badgeColor }}">
+                        <span
+                            class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shrink-0 {{ $badgeColor }}">
                             {{ str_replace('_', ' ', $d['status']) }}
                         </span>
                     </div>
-                @empty
-                    <div class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
-                        Tidak ada data pegawai ditemukan.
-                    </div>
-                @endforelse
-            </div>
-        @else
-        @if ($selectedUserId && count($rows) > 0)
-            <div class="space-y-2.5">
-                @foreach ($rows as $row)
-                    @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
-                @endforeach
-            </div>
-        @endif
-
-        @php
-            $highlightCategories = [
-                'terlambat' => ['label' => 'Sering Telat', 'icon' => 'fa-clock', 'accent' => 'border-l-amber-500', 'iconBg' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-700 dark:text-amber-300', 'pill' => 'bg-amber-100 text-amber-800', 'sub' => '> 3x / bulan', 'sortKey' => 'terlambat', 'isJam' => false],
-                'izin' => ['label' => 'Sering Izin', 'icon' => 'fa-envelope-open-text', 'accent' => 'border-l-sky-500', 'iconBg' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-700 dark:text-sky-300', 'pill' => 'bg-sky-100 text-sky-800', 'sub' => '> 3x / bulan', 'sortKey' => 'izin', 'isJam' => false],
-                'sakit' => ['label' => 'Sering Sakit', 'icon' => 'fa-notes-medical', 'accent' => 'border-l-purple-500', 'iconBg' => 'bg-purple-100 text-purple-700', 'title' => 'text-purple-700 dark:text-purple-300', 'pill' => 'bg-purple-100 text-purple-800', 'sub' => '> 3x / bulan', 'sortKey' => 'sakit', 'isJam' => false],
-                'jam_kerja' => ['label' => 'Jam Kerja Tertinggi', 'icon' => 'fa-business-time', 'accent' => 'border-l-emerald-500', 'iconBg' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-700 dark:text-emerald-300', 'pill' => 'bg-emerald-100 text-emerald-800', 'sub' => '> 7j 30m / hari', 'sortKey' => 'total_menit', 'isJam' => true],
-                'tidak_hadir' => ['label' => 'Sering Alpa', 'icon' => 'fa-triangle-exclamation', 'accent' => 'border-l-rose-500', 'iconBg' => 'bg-rose-100 text-rose-700', 'title' => 'text-rose-700 dark:text-rose-300', 'pill' => 'bg-rose-100 text-rose-800', 'sub' => '> 3x / bulan', 'sortKey' => 'tidak_hadir', 'isJam' => false],
-            ];
-        @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            @foreach ($highlightCategories as $catKey => $catMeta)
-                @php
-                    $sKey = $catMeta['sortKey'];
-                    $topPegawai = $rows->filter(fn ($r) => $catMeta['isJam'] ? ((int) ($r['hari_lebih_jam'] ?? 0) > 0) : ((int) ($r[$sKey] ?? 0) > 3))
-                        ->sortByDesc($sKey)
-                        ->take(5);
-                @endphp
-                <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
-                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 border-l-4 {{ $catMeta['accent'] }} p-3.5 text-left space-y-2.5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-start">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] shrink-0 {{ $catMeta['iconBg'] }}">
-                            <i class="fa-solid {{ $catMeta['icon'] }}"></i>
-                        </span>
-                        <span class="text-[11px] font-black uppercase tracking-wide {{ $catMeta['title'] }}">{{ $catMeta['label'] }}</span>
-                        <span class="text-[10px] text-slate-400 font-medium ml-auto">{{ $catMeta['sub'] }}</span>
-                    </div>
-                    @if ($topPegawai->isNotEmpty())
-                        <div class="space-y-1.5 w-full">
-                            @foreach ($topPegawai as $tp)
-                                <div class="flex items-center justify-between gap-2 text-xs">
-                                    <span class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">
-                                        {{ $catMeta['isJam'] ? ($tp['durasi_format'] ?? '-') : ($tp[$sKey] . 'x') }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="text-[11px] text-slate-400 italic">Tidak ada pegawai ({{ $catMeta['sub'] }})</div>
-                    @endif
-                </button>
-            @endforeach
-        </div>
-
-        {{-- Daftar Statistik Per Pegawai --}}
-        @unless ($selectedUserId)
-            <div class="space-y-2.5">
-                @forelse ($rows as $row)
-                    @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
                 @empty
                     <div
                         class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
@@ -240,7 +191,128 @@
                     </div>
                 @endforelse
             </div>
-        @endunless
+        @else
+            @if ($selectedUserId && count($rows) > 0)
+                <div class="space-y-2.5">
+                    @foreach ($rows as $row)
+                        @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
+                    @endforeach
+                </div>
+            @endif
+
+            @php
+                $highlightCategories = [
+                    'terlambat' => [
+                        'label' => 'Sering Telat',
+                        'icon' => 'fa-clock',
+                        'accent' => 'border-l-amber-500',
+                        'iconBg' => 'bg-amber-100 text-amber-700',
+                        'title' => 'text-amber-700 dark:text-amber-300',
+                        'pill' => 'bg-amber-100 text-amber-800',
+                        'sub' => '> 3x / bulan',
+                        'sortKey' => 'terlambat',
+                        'isJam' => false,
+                    ],
+                    'izin' => [
+                        'label' => 'Sering Izin',
+                        'icon' => 'fa-envelope-open-text',
+                        'accent' => 'border-l-sky-500',
+                        'iconBg' => 'bg-sky-100 text-sky-700',
+                        'title' => 'text-sky-700 dark:text-sky-300',
+                        'pill' => 'bg-sky-100 text-sky-800',
+                        'sub' => '> 3x / bulan',
+                        'sortKey' => 'izin',
+                        'isJam' => false,
+                    ],
+                    'sakit' => [
+                        'label' => 'Sering Sakit',
+                        'icon' => 'fa-notes-medical',
+                        'accent' => 'border-l-purple-500',
+                        'iconBg' => 'bg-purple-100 text-purple-700',
+                        'title' => 'text-purple-700 dark:text-purple-300',
+                        'pill' => 'bg-purple-100 text-purple-800',
+                        'sub' => '> 3x / bulan',
+                        'sortKey' => 'sakit',
+                        'isJam' => false,
+                    ],
+                    'jam_kerja' => [
+                        'label' => 'Jam kerja Tertinggi',
+                        'icon' => 'fa-business-time',
+                        'accent' => 'border-l-emerald-500',
+                        'iconBg' => 'bg-emerald-100 text-emerald-700',
+                        'title' => 'text-emerald-700 dark:text-emerald-300',
+                        'pill' => 'bg-emerald-100 text-emerald-800',
+                        'sub' => 'Top Durasi',
+                        'sortKey' => 'total_menit',
+                        'isJam' => true,
+                    ],
+                    'tidak_hadir' => [
+                        'label' => 'Sering Alpa',
+                        'icon' => 'fa-triangle-exclamation',
+                        'accent' => 'border-l-rose-500',
+                        'iconBg' => 'bg-rose-100 text-rose-700',
+                        'title' => 'text-rose-700 dark:text-rose-300',
+                        'pill' => 'bg-rose-100 text-rose-800',
+                        'sub' => '> 3x / bulan',
+                        'sortKey' => 'tidak_hadir',
+                        'isJam' => false,
+                    ],
+                ];
+            @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                @foreach ($highlightCategories as $catKey => $catMeta)
+                    @php
+                        $sKey = $catMeta['sortKey'];
+                        $topPegawai = $rows
+                            ->filter(fn($r) => (int) ($r[$sKey] ?? 0) > ($catMeta['isJam'] ? 0 : 3))
+                            ->sortByDesc($sKey)
+                            ->take(5);
+                    @endphp
+                    <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
+                        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 border-l-4 {{ $catMeta['accent'] }} p-3.5 text-left space-y-2.5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-start">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] shrink-0 {{ $catMeta['iconBg'] }}">
+                                <i class="fa-solid {{ $catMeta['icon'] }}"></i>
+                            </span>
+                            <span
+                                class="text-[11px] font-black uppercase tracking-wide {{ $catMeta['title'] }}">{{ $catMeta['label'] }}</span>
+                            <span class="text-[10px] text-slate-400 font-medium ml-auto">{{ $catMeta['sub'] }}</span>
+                        </div>
+                        @if ($topPegawai->isNotEmpty())
+                            <div class="space-y-1.5 w-full">
+                                @foreach ($topPegawai as $tp)
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <span
+                                            class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
+                                        <span
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $catMeta['pill'] }}">
+                                            {{ $catMeta['isJam'] ? $tp['durasi_format'] ?? '-' : $tp[$sKey] . 'x' }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="text-[11px] text-slate-400 italic">Tidak ada pegawai ({{ $catMeta['sub'] }})
+                            </div>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+
+            {{-- Daftar Statistik Per Pegawai --}}
+            @unless ($selectedUserId)
+                <div class="space-y-2.5">
+                    @forelse ($rows as $row)
+                        @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
+                    @empty
+                        <div
+                            class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+                            Tidak ada data pegawai ditemukan.
+                        </div>
+                    @endforelse
+                </div>
+            @endunless
         @endif
     </div>
 
@@ -267,37 +339,43 @@
                     </button>
                 </div>
             </div>
-            <div class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-                <select wire:key="preview-tahun" wire:model.live="tahun" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+            <div
+                class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <select wire:key="preview-tahun" wire:model.live="tahun"
+                    class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                     @for ($y = (int) now()->format('Y'); $y >= 2024; $y--)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endfor
                 </select>
-                <select wire:key="preview-bulan" wire:model.live="bulan" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                <select wire:key="preview-bulan" wire:model.live="bulan"
+                    class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                     <option value="0">Semua Bulan</option>
-                    @foreach ([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $mNum => $mName)
+                    @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $mNum => $mName)
                         <option value="{{ $mNum }}">{{ $mName }}</option>
                     @endforeach
                 </select>
                 @if ($isPimpinan)
-                    <select wire:model.live="sortBy" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    <select wire:model.live="sortBy"
+                        class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                         <option value="semua">Semua Status</option>
                         <option value="terlambat">Sering Terlambat</option>
                         <option value="tidak_hadir">Sering Tidak Hadir</option>
                         <option value="izin">Sering Izin</option>
                         <option value="sakit">Sering Sakit</option>
                         <option value="hadir">Kehadiran Tertinggi</option>
-                            <option value="jam_kerja">Jam Kerja Tertinggi</option>
+                        <option value="jam_kerja">Jam kerja Tertinggi</option>
                     </select>
-                    @if ($isAllAccess && ! $selectedUserId)
-                        <select wire:model.live="bidangId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    @if ($isAllAccess && !$selectedUserId)
+                        <select wire:model.live="bidangId"
+                            class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                             <option value="">Semua Bidang</option>
                             @foreach ($bidangs as $b)
                                 <option value="{{ $b->id }}">{{ $b->nama }}</option>
                             @endforeach
                         </select>
                     @endif
-                    <select wire:model.live="selectedUserId" class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                    <select wire:model.live="selectedUserId"
+                        class="h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
                         <option value="">Semua Pegawai</option>
                         @foreach ($pegawaiOptions as $opt)
                             <option value="{{ $opt->id }}">{{ $opt->name }}</option>
