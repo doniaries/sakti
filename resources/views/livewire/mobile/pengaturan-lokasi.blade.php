@@ -739,6 +739,26 @@
                                     </span>
                                 @endif
                             </div>
+                            @if (! $loc->untuk_semua_pegawai && $loc->users->isNotEmpty())
+                                <div x-data="{ showAllUsers: false }" class="flex flex-wrap items-center gap-1 pt-0.5">
+                                    @foreach ($loc->users->take(2) as $u)
+                                        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">{{ $u->name }}</span>
+                                    @endforeach
+                                    @if ($loc->users->count() > 2)
+                                        <template x-if="showAllUsers">
+                                            <span class="contents">
+                                                @foreach ($loc->users->skip(2) as $u)
+                                                    <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">{{ $u->name }}</span>
+                                                @endforeach
+                                            </span>
+                                        </template>
+                                        <button type="button" @click="showAllUsers = !showAllUsers"
+                                            class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer hover:bg-slate-200">
+                                            <span x-text="showAllUsers ? 'Sembunyikan' : '+{{ $loc->users->count() - 2 }} lainnya'"></span>
+                                        </button>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                         <button type="button" wire:click="toggleLokasiAktif({{ $loc->id }})"
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition shrink-0 {{ $loc->aktif ? 'bg-emerald-500 text-white shadow-xs' : 'bg-rose-500 text-white shadow-xs' }}">

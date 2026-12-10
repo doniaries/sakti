@@ -350,7 +350,7 @@ class PengaturanLokasi extends Component
     public function render()
     {
         return view('livewire.mobile.pengaturan-lokasi', [
-            'lokasiTambahan' => LokasiAbsen::query()->withCount('users')->orderBy('id')->get(),
+            'lokasiTambahan' => LokasiAbsen::query()->with(['users:id,name'])->withCount('users')->orderBy('id')->get(),
             'daftarPegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('id')->get(['id', 'name', 'bidang_id']),
         ]);
     }
