@@ -46,3 +46,18 @@
         {{ $defaultHeading }}
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const syncAutofill = () => {
+            document.querySelectorAll('.fi-simple-main input[type="email"], .fi-simple-main input[type="password"]').forEach((el) => {
+                if (el.value) {
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        };
+        setTimeout(syncAutofill, 300);
+        setTimeout(syncAutofill, 900);
+        document.addEventListener('submit', syncAutofill, true);
+    });
+</script>
