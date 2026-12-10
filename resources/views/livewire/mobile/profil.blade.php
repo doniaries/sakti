@@ -210,7 +210,7 @@
                         @include('livewire.mobile.profil.modals.menu-pengaturan')
 
     <a href="{{ route('panduan') }}" target="_blank"
-        class="mx-4 mt-3 mb-2 flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-100/70 transition">
+        class="col-span-full w-full flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:bg-sky-100/70 transition">
         <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-book-open text-sm"></i>
@@ -224,7 +224,7 @@
     </a>
 
     <button type="button" wire:click="$set('showPasswordModal', true)"
-        class="mx-4 mb-2 w-[calc(100%-2rem)] flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 transition cursor-pointer text-left">
+        class="col-span-full w-full flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 transition cursor-pointer text-left">
         <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-key text-sm"></i>
