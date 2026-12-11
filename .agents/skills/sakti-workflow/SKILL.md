@@ -26,3 +26,35 @@ Setiap kali mengerjakan perubahan kode di proyek SAKTI, wajib ikuti urutan berik
    - **File yang Diubah**
    - **Command** (`php -l`, `php artisan optimize:clear`, dll.)
    - **Git Commit & Push** dalam blok kode `bash` yang siap di-copy.
+
+---
+
+## Acuan Role, Tugas Tambahan & Privacy (*Least-Privilege*)
+
+1. **Pemisahan Peran (Single Source of Truth)**:
+   - **Role Spatie (Hak Akses Sistem & `/admin`)**: `super_admin`, `admin`, `admin_kepegawaian`, `pengelola_absensi`, `pengelola_aset`, `ajudan`, `pembantu_bendahara`, `operator_keuangan_bidang`, `pa`, `ppk`, `pptk`, `bendahara`, `kabid`, `pegawai`.
+   - **Tugas Tambahan (`TugasTambahanPage`)**: tempat terpusat mengatur `pengelola_absensi`, `pengelola_aset`, `ajudan`, `admin_kepegawaian`, `pembantu_bendahara`, `operator_keuangan_bidang`, serta `anggaran_role` (`PA`, `PPK`, `PPTK`, `BENDAHARA`).
+   - **`JabatanTimKreatif` (`jabatan_tim_kreatif`)**: khusus untuk posisi SK & Surat Tugas Tim Kreatif, bukan untuk mengatur hak akses sistem.
+2. **Aturan Privacy / *Least-Privilege***:
+   - **`pengelola_absensi`**: hanya akses modul absensi, jadwal kerja, hari libur, izin/cuti, dan lihat user.
+   - **`pengelola_aset`**: hanya akses modul BMD/Aset (`MasterBarang`, `StokBarang`, `BukuInventaris`, `BeritaAcaraBmd`, `MasterToko`).
+   - **`ajudan`**: hanya akses `AgendaKegiatan` dan lihat `AbsensiHarian` (plus Absen Cepat Kepala Dinas).
+   - **`admin_kepegawaian`**: hanya modul kepegawaian, pegawai, bidang/jabatan, surat tugas, izin/cuti, dan absensi.
+   - **`pembantu_bendahara` & `operator_keuangan_bidang`**: hanya modul SPJ & master anggaran.
+   - Setiap perubahan role/permission wajib memanggil `app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions()`.
+3. **Akses Login**:
+   - Pegawai umum (`role: pegawai`) masuk melalui `/mobile/login`, sedangkan `/admin/login` hanya untuk role yang diizinkan di `User::canAccessPanel()`.
+
+---
+
+## Acuan Teknis Penting Lainnya
+
+1. **Absensi & Lokasi**:
+   - Toleransi keterlambatan wajib membaca `JadwalKerja::toleransi_terlambat_menit` (default `2` menit) baik di `AttendancePunchService` maupun tampilan mobile.
+   - Validasi radius GPS frontend (`absensi.blade.php`) dan backend (`AttendancePunchService`) harus menghitung **Kantor Utama + seluruh `LokasiAbsen::allowedForUser()`**.
+2. **Alur Cuti Resmi (BKN 24/2017 & 7/2022)**:
+   - Terpusat di `CutiWorkflowService`: bedakan aturan PNS vs PPPK, wajib 2 tahap (**Pertimbangan Atasan Langsung** → **Keputusan Final PyBMC/Kadis**), dan saldo hanya berkurang setelah disetujui final oleh PyBMC.
+3. **Asset Vite, Keamanan & Deploy**:
+   - Cek keberadaan fisik file `.css`/`.js` di `public/build/manifest.json` sebelum `@vite(...)` di `mobile.blade.php` agar UI tetap rapi jika build belum tersalin.
+   - Auto-deploy berjalan tunggal via `.github/workflows/main.yml` (`scp public/build` + SSH `git fetch && git reset --hard origin/main && php artisan migrate --force && php artisan optimize:clear`). Jangan mengaktifkan dua workflow `push: [main]` sekaligus.
+   - Jangan pernah mengeksekusi `.php` dari folder upload/build (`public/.htaccess`) dan pastikan `*.sql` + `.env*` selalu di `.gitignore`.
