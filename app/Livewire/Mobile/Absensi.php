@@ -47,8 +47,8 @@ class Absensi extends Component
         $user = Auth::user();
         $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
         $pengaturan = PengaturanAplikasi::getPengaturan();
-        $this->modeSimulasi = $isSuperAdmin && (bool) ($pengaturan->mode_simulasi || session('mode_simulasi_absensi', false));
-        $this->simulasiJamAktif = $isSuperAdmin ? ($pengaturan->simulasi_jam_aktif ?: null) : null;
+        $this->modeSimulasi = (bool) ($pengaturan->mode_simulasi || ($isSuperAdmin && session('mode_simulasi_absensi', false)));
+        $this->simulasiJamAktif = $this->modeSimulasi ? ($pengaturan->simulasi_jam_aktif ?: null) : null;
     }
 
     /**
@@ -286,11 +286,11 @@ class Absensi extends Component
     public function render()
     {
         $pengaturan = \App\Models\PengaturanAplikasi::getPengaturan();
-        $this->modeSimulasi = (bool) ($pengaturan->mode_simulasi || session('mode_simulasi_absensi', false));
-        $this->simulasiJamAktif = $pengaturan->simulasi_jam_aktif ?: null;
-
         /** @var User $user */
         $user = User::with(['jabatan', 'bidang', 'jadwalKerja'])->find(Auth::id()) ?? Auth::user();
+        $isSuperAdmin = $user->hasAnyRole(['super_admin', 'superadmin']);
+        $this->modeSimulasi = (bool) ($pengaturan->mode_simulasi || ($isSuperAdmin && session('mode_simulasi_absensi', false)));
+        $this->simulasiJamAktif = $pengaturan->simulasi_jam_aktif ?: null;
         $isAdmin = $user->hasAnyRole(['super_admin', 'admin']);
         $today = Carbon::today()->format('Y-m-d');
         $nowTime = ($this->modeSimulasi && ! empty($pengaturan->simulasi_jam_aktif))

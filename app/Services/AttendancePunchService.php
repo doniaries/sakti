@@ -67,7 +67,7 @@ class AttendancePunchService
         $maxRadius = (int) ($pengaturan->radius_meter ?? 150);
 
         $isSuperAdmin = $user->hasAnyRole(['super_admin', 'superadmin']);
-        $isSimulasi = $isSuperAdmin && (bool) ($pengaturan->mode_simulasi || session('mode_simulasi_absensi', false));
+        $isSimulasi = (bool) ($pengaturan->mode_simulasi || ($isSuperAdmin && session('mode_simulasi_absensi', false)));
         $isPegawai = $user->isPegawaiWajibAbsen();
         $bypassRadius = $isSimulasi || ($isSuperAdmin && $force);
         $bypassTime = $isSimulasi || ($isSuperAdmin && $force);
