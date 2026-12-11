@@ -75,39 +75,64 @@
         </div>
 
         @php
+            /** @var \App\Models\User|null $authUser */
+            $authUser = auth()->user();
+            $canFilterPejabat = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'pengelola_absensi', 'admin_kepegawaian']) ?? false;
+            $canAbsenSemua = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
+            $isAjudan = $authUser?->isAjudan() ?? false;
+
             $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
             $allPegawaiToday = \App\Models\User::query()
                 ->bukanSuperAdmin()
                 ->where('aktif', true)
+                ->with(['jabatan:id,nama', 'roles:id,name'])
                 ->orderBy('name')
-                ->get(['id', 'name']);
+                ->get(['id', 'name', 'jabatan_id']);
 
-                $absenTodayMap = \App\Models\AbsensiHarian::query()
-                    ->whereDate('tanggal', $selectedTanggal)
-                    ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
-                    ->keyBy('user_id');
+            $kepalaBidangUserIds = \App\Models\Bidang::whereNotNull('kepala_id')->pluck('kepala_id')->flip();
+            $pejabatMap = [];
+            $sumPejabat = 0;
 
-                $sumHadir = 0;
-                $sumTelat = 0;
-                $sumIzin = 0;
-                $sumBelum = 0;
+            $absenTodayMap = \App\Models\AbsensiHarian::query()
+                ->whereDate('tanggal', $selectedTanggal)
+                ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
+                ->keyBy('user_id');
 
-                foreach ($allPegawaiToday as $pgw) {
-                    $ab = $absenTodayMap->get($pgw->id);
-                    $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
-                    if ($stVal === 'hadir') {
-                        $sumHadir++;
-                    } elseif ($stVal === 'terlambat') {
-                        $sumTelat++;
-                    } elseif (in_array($stVal, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true)) {
-                        $sumIzin++;
-                    } else {
-                        $sumBelum++;
-                    }
+            $sumHadir = 0;
+            $sumTelat = 0;
+            $sumIzin = 0;
+            $sumBelum = 0;
+
+            foreach ($allPegawaiToday as $pgw) {
+                $jabLower = strtolower((string) ($pgw->jabatan?->nama ?? ''));
+                $isPj = $pgw->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang', 'kepala_dinas'])
+                    || $kepalaBidangUserIds->has($pgw->id)
+                    || str_contains($jabLower, 'kepala dinas')
+                    || str_contains($jabLower, 'sekretaris')
+                    || str_contains($jabLower, 'kepala bidang')
+                    || str_contains($jabLower, 'kepala sub')
+                    || str_contains($jabLower, 'kasubag');
+                $pejabatMap[$pgw->id] = $isPj;
+                if ($isPj) {
+                    $sumPejabat++;
                 }
-            @endphp
+
+                $ab = $absenTodayMap->get($pgw->id);
+                $stVal = $ab?->status instanceof \BackedEnum ? (string) $ab->status->value : (string) ($ab?->status ?? '');
+                if ($stVal === 'hadir') {
+                    $sumHadir++;
+                } elseif ($stVal === 'terlambat') {
+                    $sumTelat++;
+                } elseif (in_array($stVal, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true)) {
+                    $sumIzin++;
+                } else {
+                    $sumBelum++;
+                }
+            }
+        @endphp
             <div x-show="riwayatTab === 'semua'" x-cloak x-data="{
                 statusFilter: 'all',
+                pejabatOnly: false,
                 cetakMode: 'harian',
                 cetakStatus: '',
                 cetakTanggal: @entangle('riwayatSemuaTanggal').live,
@@ -151,6 +176,14 @@
                             class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 cursor-pointer transition">
                             Belum: {{ $sumBelum }}
                         </button>
+                        @if ($canFilterPejabat)
+                            <button type="button" @click="pejabatOnly = !pejabatOnly"
+                                :class="pejabatOnly ? 'bg-indigo-600 text-white ring-2 ring-indigo-400' : 'bg-indigo-50 text-indigo-700 opacity-85 hover:opacity-100'"
+                                class="px-2 py-0.5 rounded-md cursor-pointer transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-user-tie text-[10px]"></i>
+                                <span>Pejabat: {{ $sumPejabat }}</span>
+                            </button>
+                        @endif
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <select x-model="cetakMode" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-bold text-slate-700">
@@ -204,17 +237,21 @@
                                     default => 'belum',
                                 };
                             @endphp
-                            <li x-show="statusFilter === 'all' || statusFilter === '{{ $filterGroup }}'"
+                            @php
+                                $isPejabatRow = $pejabatMap[$pgw->id] ?? false;
+                            @endphp
+                            <li x-show="(statusFilter === 'all' || statusFilter === '{{ $filterGroup }}') && (!pejabatOnly || {{ $isPejabatRow ? 'true' : 'false' }})"
                                 class="py-2 flex items-center justify-between gap-2 text-xs">
-                                <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate">{{ $pgw->name }}</span>
+                                <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate">
+                                    {{ $pgw->name }}
+                                    @if ($canFilterPejabat && $isPejabatRow)
+                                        <span class="ml-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">({{ $pgw->jabatan?->nama ?? 'Pejabat' }})</span>
+                                    @endif
+                                </span>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-mono text-[11px] text-zinc-500">{{ $jamMasuk }} - {{ $jamPulang }}</span>
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $badgeClass }}">{{ $stLabel }}</span>
                                     @php
-                                        /** @var \App\Models\User|null $authUser */
-                                        $authUser = auth()->user();
-                                        $canAbsenSemua = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
-                                        $isAjudan = $authUser?->isAjudan() ?? false;
                                         $isTargetKadis = $pgw->hasRole('pa') || str_contains(strtolower((string) ($pgw->jabatan?->nama ?? '')), 'kepala dinas');
                                         $isIzinLike = in_array($st, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true);
                                         $canIsiPulang = $ab && ! empty($ab->jam_masuk) && empty($ab->jam_pulang) && ! $isIzinLike;

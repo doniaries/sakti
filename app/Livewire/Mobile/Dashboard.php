@@ -326,7 +326,7 @@ class Dashboard extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
         $isAjudan = $user ? $this->isAjudanUser($user) : false;
 
         abort_unless($user && ($canAll || $isAjudan), 403);
@@ -363,7 +363,7 @@ class Dashboard extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
         $isAjudan = $user ? $this->isAjudanUser($user) : false;
 
         abort_unless($user && ($canAll || $isAjudan), 403);
@@ -408,7 +408,7 @@ class Dashboard extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
+        $canAll = $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
         $isAjudan = $user ? $this->isAjudanUser($user) : false;
 
         abort_unless($user && ($canAll || $isAjudan), 403);
