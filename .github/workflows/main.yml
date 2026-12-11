@@ -1,4 +1,5 @@
-name: 🚀 Deploy Website
+name: 🚀 Deploy SAKTI (SSH)
+
 on:
   push:
     branches: [main]
@@ -19,8 +20,8 @@ on:
 
   workflow_dispatch:
     inputs:
-      full_sync:
-        description: "Upload semua file dari awal (centang hanya jika perlu)"
+      build_assets:
+        description: "Build ulang asset Vite (CSS/JS)"
         type: boolean
         default: false
 
@@ -29,39 +30,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  web-deploy:
-    name: 🎉 Deploy
+  deploy:
+    name: 🚀 Deploy via SSH
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: 📂 Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: 🔍 Deteksi file berubah
+      - name: 🔍 Cek kebutuhan build asset Vite
         id: changes
         run: |
           BEFORE="${{ github.event.before }}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full_sync }}" = "true" ]; then
-            echo "mode=full" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.build_assets }}" = "true" ]; then
             echo "build_assets=true" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            git diff --name-only --diff-filter=ACMRT "$BEFORE" "${{ github.sha }}" > changed_files.txt
-            echo "mode=delta" >> "$GITHUB_OUTPUT"
-            if grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)' changed_files.txt; then
+            if git diff --name-only "$BEFORE" "${{ github.sha }}" | grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)'; then
               echo "build_assets=true" >> "$GITHUB_OUTPUT"
             else
               echo "build_assets=false" >> "$GITHUB_OUTPUT"
             fi
           else
-            git diff --name-only --diff-filter=ACMRT HEAD~10 HEAD > changed_files.txt
-            echo "mode=delta" >> "$GITHUB_OUTPUT"
-            if grep -qE '^(resources/|package(-lock)?\.json|vite\.config\.js)' changed_files.txt; then
-              echo "build_assets=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "build_assets=false" >> "$GITHUB_OUTPUT"
-            fi
+            echo "build_assets=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: 🐘 Setup PHP
@@ -93,108 +85,13 @@ jobs:
           node-version: 20
           cache: "npm"
 
-      - name: 📦 Install NPM & Build assets
+      - name: 📦 Build Vite Assets
         if: steps.changes.outputs.build_assets == 'true'
         run: |
           npm ci
           npm run build
-          if [ -f changed_files.txt ] && [ -d public/build ]; then
-            find public/build -type f >> changed_files.txt
-          fi
 
-      - name: 🧹 Sanitize FTP Host
-        id: ftp_prep
-        run: |
-          RAW_SERVER="${{ secrets.FTP_SERVER }}"
-          if [ -z "$RAW_SERVER" ]; then
-            echo "::error::Secret FTP_SERVER belum diset di GitHub Repository Secrets!"
-            exit 1
-          fi
-          CLEAN_SERVER=$(echo "$RAW_SERVER" | sed -E 's|^[a-zA-Z]+://||' | sed -E 's|/.*$||' | tr -d '[:space:]')
-          echo "target_server=$CLEAN_SERVER" >> "$GITHUB_OUTPUT"
-
-      - name: 🚀 Upload hanya file berubah via FTP
-        if: steps.changes.outputs.mode == 'delta'
-        env:
-          FTP_HOST: ${{ steps.ftp_prep.outputs.target_server }}
-          FTP_PORT: ${{ secrets.FTP_PORT || '21' }}
-          FTP_USER: ${{ secrets.FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
-          FTP_DIR: ${{ secrets.FTP_SERVER_DIR || '' }}
-        run: |
-          BASE_DIR=$(echo "$FTP_DIR" | sed -E 's|^\./||; s|^/||; s|/$||')
-          PREFIX=""
-          if [ -n "$BASE_DIR" ]; then
-            PREFIX="${BASE_DIR}/"
-          fi
-
-          sort -u changed_files.txt | while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            [ ! -f "$file" ] && continue
-            case "$file" in
-              .git*|.github/*|.vscode/*|.idea/*|.agents/*|.claude/*|.antigravity/*|.env*|tests/*|*.md|*.py|phpunit.xml|package*.json|vite.config.js|skills-lock.json)
-                continue
-                ;;
-            esac
-            echo "Uploading $file ..."
-            curl --silent --show-error --fail --ftp-create-dirs \
-              -T "$file" \
-              --user "${FTP_USER}:${FTP_PASS}" \
-              "ftp://${FTP_HOST}:${FTP_PORT}/${PREFIX}${file}"
-          done
-
-      - name: 🚀 Full Sync via FTP (khusus workflow_dispatch)
-        if: steps.changes.outputs.mode == 'full'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ steps.ftp_prep.outputs.target_server }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || 21 }}
-          protocol: ftp
-          security: loose
-          timeout: 300000
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
-          state-name: sync-state.json
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/.vscode/**
-            **/.idea/**
-            **/.agents/**
-            **/.claude/**
-            **/.antigravity/**
-            **/.env*
-            **/*.sql
-            **/*.sqlite*
-            **/*.md
-            README.md
-            **/node_modules/**
-            vendor/**
-            **/tests/**
-            **/lhksource/**
-            storage/logs/**
-            storage/framework/cache/**
-            storage/framework/sessions/**
-            storage/framework/views/**
-            storage/app/public/**
-            *.py
-            match.php
-            modify_users.php
-            update_seeder.php
-            load-test.js
-            phpunit.xml
-            .phpunit.result.cache
-            .editorconfig
-            .gitattributes
-            .gitignore
-            skills-lock.json
-            package.json
-            package-lock.json
-            vite.config.js
-
-      - name: 🧹 Migrate & Clear Cache via SSH
+      - name: 🚀 Sync Git, Assets, Migrate & Clear Cache via SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USERNAME }}
@@ -202,16 +99,23 @@ jobs:
           SSH_KEY: ${{ secrets.SSH_KEY || secrets.SSH_PRIVATE_KEY }}
           SSH_PORT: ${{ secrets.SSH_PORT || '45022' }}
           SSH_DIR: ${{ secrets.SSH_PROJECT_DIR || '/home/success5/sakti.sijunjung.go.id' }}
-        if: env.SSH_HOST != ''
         run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ]; then
+            echo "::error::Secret SSH_HOST atau SSH_USERNAME belum diset!"
+            exit 1
+          fi
+
+          REMOTE_CMD="cd ${SSH_DIR} && git fetch origin main && git reset --hard origin/main && php artisan migrate --force && php artisan optimize:clear"
+
           if [ -n "$SSH_KEY" ]; then
             if ! printf '%s' "$SSH_KEY" | grep -q "BEGIN .*PRIVATE KEY"; then
-              echo "::error::Secret SSH_KEY bukan Private Key! Pastikan yang di-paste adalah Private Key (diawali -----BEGIN ... PRIVATE KEY-----), bukan Public Key (ssh-rsa/ssh-ed25519)."
+              echo "::error::Secret SSH_KEY bukan Private Key yang valid."
               exit 1
             fi
             mkdir -p ~/.ssh
             printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
             chmod 600 ~/.ssh/id_deploy
+
             if [ -d public/build ]; then
               scp -i ~/.ssh/id_deploy -P "$SSH_PORT" \
                 -o BatchMode=yes \
@@ -219,8 +123,9 @@ jobs:
                 -o IdentitiesOnly=yes \
                 -o PubkeyAcceptedAlgorithms=+ssh-rsa \
                 -o StrictHostKeyChecking=no \
-                -r public/build "${SSH_USER}@${SSH_HOST}:${SSH_DIR}/public/" || true
+                -r public/build "${SSH_USER}@${SSH_HOST}:${SSH_DIR}/public/"
             fi
+
             ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" \
               -o BatchMode=yes \
               -o ConnectTimeout=20 \
@@ -228,12 +133,18 @@ jobs:
               -o PubkeyAcceptedAlgorithms=+ssh-rsa \
               -o StrictHostKeyChecking=no \
               "${SSH_USER}@${SSH_HOST}" \
-              "cd ${SSH_DIR} && git fetch origin main && git reset --hard origin/main && php artisan migrate --force && php artisan optimize:clear"
+              "$REMOTE_CMD"
           elif [ -n "$SSH_PASS" ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
-            sshpass -p "$SSH_PASS" ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no -o PreferredAuthentications=keyboard-interactive,password "${SSH_USER}@${SSH_HOST}" \
-              "cd ${SSH_DIR} && git fetch origin main && git reset --hard origin/main && php artisan migrate --force && php artisan optimize:clear"
+            if [ -d public/build ]; then
+              sshpass -p "$SSH_PASS" scp -P "$SSH_PORT" -o StrictHostKeyChecking=no \
+                -r public/build "${SSH_USER}@${SSH_HOST}:${SSH_DIR}/public/"
+            fi
+            sshpass -p "$SSH_PASS" ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no \
+              -o PreferredAuthentications=keyboard-interactive,password \
+              "${SSH_USER}@${SSH_HOST}" \
+              "$REMOTE_CMD"
           else
-            echo "::error::Set secret SSH_PASSWORD atau SSH_KEY di GitHub Secrets!"
+            echo "::error::Set secret SSH_KEY atau SSH_PASSWORD di GitHub Secrets!"
             exit 1
           fi
