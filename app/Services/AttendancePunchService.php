@@ -8,6 +8,7 @@ use App\Models\LogAbsensi;
 use App\Models\PengaturanAplikasi;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class AttendancePunchService
@@ -35,9 +36,9 @@ class AttendancePunchService
      * @param bool $force Bypass jam / radius (untuk admin / simulasi)
      * @return array
      */
-    public static function punch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null): array
+    public static function punch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null, array $meta = []): array
     {
-        $result = self::executePunch($user, $action, $lat, $lng, $force, $extraKet);
+        $result = self::executePunch($user, $action, $lat, $lng, $force, $extraKet, $meta);
 
         if (! ($result['success'] ?? false)) {
             ActivityLogger::log(
@@ -59,7 +60,7 @@ class AttendancePunchService
         return $result;
     }
 
-    private static function executePunch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null): array
+    private static function executePunch(User $user, string $action = 'auto', ?float $lat = null, ?float $lng = null, bool $force = false, ?string $extraKet = null, array $meta = []): array
     {
         $pengaturan = PengaturanAplikasi::getPengaturan();
         $officeLat = (float) ($pengaturan->latitude_kantor ?? -0.69752300);
@@ -82,6 +83,31 @@ class AttendancePunchService
         }
 
         $today = Carbon::today()->format('Y-m-d');
+        $isMocked = ! empty($meta['is_mocked']);
+        $accuracy = isset($meta['accuracy']) && is_numeric($meta['accuracy']) ? (float) $meta['accuracy'] : null;
+        $deviceId = trim((string) ($meta['device_id'] ?? request()->cookie('sakti_device_id', '')));
+
+        if (! $isSimulasi && $isMocked) {
+            return [
+                'success' => false,
+                'type' => 'error',
+                'title' => 'Lokasi Palsu Terdeteksi!',
+                'message' => 'Terdeteksi penggunaan Lokasi Palsu (Mock Location / Fake GPS). Matikan Fake GPS untuk melanjutkan presensi.',
+            ];
+        }
+
+        if ($deviceId !== '' && ! $isSimulasi && ! $isSuperAdmin) {
+            $deviceLockKey = "absen_device_lock_{$today}_{$deviceId}";
+            $lockedUserId = Cache::get($deviceLockKey);
+            if ($lockedUserId !== null && (int) $lockedUserId !== (int) $user->id) {
+                return [
+                    'success' => false,
+                    'type' => 'error',
+                    'title' => 'Anti Titip Absen!',
+                    'message' => 'Perangkat ini sudah digunakan untuk presensi pegawai lain hari ini. Dilarang titip absen.',
+                ];
+            }
+        }
 
         if (! $bypassTime) {
             $infoLibur = \App\Models\HariLibur::getInfoHariLibur($today);
@@ -110,6 +136,17 @@ class AttendancePunchService
         // Tambahkan toleransi drift GPS indoor sebesar 25m agar pegawai di dalam gedung tidak tertolak.
         $gpsDriftTolerance = 35;
         $isWfh = $user->isWfhHariIni();
+
+        if (! $isWfh && ! $bypassRadius && $accuracy !== null && $accuracy > 250) {
+            $accMeters = round($accuracy);
+            return [
+                'success' => false,
+                'type' => 'warning',
+                'title' => 'Akurasi GPS Terlalu Rendah',
+                'message' => "Akurasi GPS perangkat terlalu rendah (±{$accMeters}m). Aktifkan Lokasi Tepat (GPS High Accuracy) di area terbuka.",
+            ];
+        }
+
         $nearestName = 'Kantor';
         $nearestDist = self::calculateDistance($officeLat, $officeLng, $lat, $lng);
         $inRadius = ($nearestDist <= ($maxRadius + $gpsDriftTolerance));
@@ -234,7 +271,7 @@ class AttendancePunchService
                     ],
                 ]);
             } else {
-                DB::transaction(function () use ($user, $nomorAbsensi, $lat, $lng, $statusLokasi, $isSimulasi, $today, $status, $isWfh, $now, $jadwal): void {
+                DB::transaction(function () use ($user, $nomorAbsensi, $lat, $lng, $statusLokasi, $isSimulasi, $today, $status, $isWfh, $now, $jadwal, $accuracy, $isMocked, $deviceId): void {
                     $log = LogAbsensi::create([
                         'user_id' => $user->id,
                         'nomor_absensi' => $nomorAbsensi,
@@ -247,6 +284,9 @@ class AttendancePunchService
                             'longitude' => $lng,
                             'status_lokasi' => $statusLokasi,
                             'is_simulasi' => $isSimulasi,
+                            'accuracy' => $accuracy,
+                            'is_mocked' => $isMocked,
+                            'device_id' => $deviceId !== '' ? $deviceId : null,
                         ],
                     ]);
 
@@ -268,6 +308,10 @@ class AttendancePunchService
                         ]
                     );
                 });
+
+                if ($deviceId !== '' && ! $isSimulasi && ! $isSuperAdmin) {
+                    Cache::put("absen_device_lock_{$today}_{$deviceId}", $user->id, now()->endOfDay());
+                }
             }
 
             $menitTerlambat = ($status === 'terlambat')
@@ -334,7 +378,7 @@ class AttendancePunchService
                 $virtualData['jam_pulang'] = $now;
                 session([$sessionKey => $virtualData]);
             } else {
-                DB::transaction(function () use ($user, $nomorAbsensi, $lat, $lng, $statusLokasi, $isSimulasi, $isPulangCepat, $isWfh, $extraKet, $now, $absenHarian): void {
+                DB::transaction(function () use ($user, $nomorAbsensi, $lat, $lng, $statusLokasi, $isSimulasi, $isPulangCepat, $isWfh, $extraKet, $now, $absenHarian, $accuracy, $isMocked, $deviceId): void {
                     $log = LogAbsensi::create([
                         'user_id' => $user->id,
                         'nomor_absensi' => $nomorAbsensi,
@@ -348,6 +392,9 @@ class AttendancePunchService
                             'status_lokasi' => $statusLokasi,
                             'is_simulasi' => $isSimulasi,
                             'is_pulang_cepat' => $isPulangCepat,
+                            'accuracy' => $accuracy,
+                            'is_mocked' => $isMocked,
+                            'device_id' => $deviceId !== '' ? $deviceId : null,
                         ],
                     ]);
 

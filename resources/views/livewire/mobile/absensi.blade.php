@@ -704,6 +704,17 @@
                         );
                     },
 
+                    getDeviceId() {
+                        const cookieMatch = document.cookie.match(/(?:^|; )sakti_device_id=([^;]+)/);
+                        let id = localStorage.getItem('sakti_device_id') || (cookieMatch ? decodeURIComponent(cookieMatch[1]) : '');
+                        if (!id) {
+                            id = (crypto?.randomUUID ? crypto.randomUUID() : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+                        }
+                        try { localStorage.setItem('sakti_device_id', id); } catch (e) {}
+                        document.cookie = `sakti_device_id=${encodeURIComponent(id)}; max-age=31536000; path=/; SameSite=Lax`;
+                        return id;
+                    },
+
                     doPunch(jenis) {
                         if (jenis === 'masuk') this.loadingMasuk = true;
                         if (jenis === 'pulang') this.loadingPulang = true;
@@ -734,7 +745,10 @@
                                 resetBtn();
                                 return;
                             }
-                            const call = (jenis === 'masuk') ? $wire.punchMasuk(lat, lng) : $wire.punchPulang(lat, lng);
+                            const devId = this.getDeviceId();
+                            const call = (jenis === 'masuk')
+                                ? $wire.punchMasuk(lat, lng, this.gpsAccuracy, devId)
+                                : $wire.punchPulang(lat, lng, this.gpsAccuracy, devId);
                             call.then(() => {
                                 resetBtn();
                             }).catch((err) => {

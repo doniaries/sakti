@@ -54,7 +54,7 @@ class Absensi extends Component
     /**
      * Presensi Masuk Spesifik (dari Tombol Absen Masuk)
      */
-    public function punchMasuk($lat = null, $lng = null)
+    public function punchMasuk($lat = null, $lng = null, $accuracy = null, ?string $deviceId = null)
     {
         /** @var User $user */
         $user = Auth::user();
@@ -66,7 +66,12 @@ class Absensi extends Component
             'masuk',
             $lat !== null ? (float) $lat : null,
             $lng !== null ? (float) $lng : null,
-            $bypass
+            $bypass,
+            null,
+            [
+                'accuracy' => $accuracy !== null ? (float) $accuracy : null,
+                'device_id' => $deviceId ?: request()->cookie('sakti_device_id'),
+            ]
         );
 
         $this->dispatch('notify', [
@@ -79,7 +84,7 @@ class Absensi extends Component
     /**
      * Presensi Keluar/Pulang Spesifik (dari Tombol Absen Keluar)
      */
-    public function punchPulang($lat = null, $lng = null)
+    public function punchPulang($lat = null, $lng = null, $accuracy = null, ?string $deviceId = null)
     {
         /** @var User $user */
         $user = Auth::user();
@@ -91,7 +96,12 @@ class Absensi extends Component
             'pulang',
             $lat !== null ? (float) $lat : null,
             $lng !== null ? (float) $lng : null,
-            $bypass
+            $bypass,
+            null,
+            [
+                'accuracy' => $accuracy !== null ? (float) $accuracy : null,
+                'device_id' => $deviceId ?: request()->cookie('sakti_device_id'),
+            ]
         );
 
         $this->dispatch('notify', [
@@ -105,7 +115,7 @@ class Absensi extends Component
      * Presensi Otomatis (Masuk jika belum, Pulang jika sudah masuk) - Trigger Navbar Center Button
      */
     #[On('trigger-punch')]
-    public function punch($lat = null, $lng = null, bool $force = false)
+    public function punch($lat = null, $lng = null, bool $force = false, $accuracy = null, ?string $deviceId = null)
     {
         /** @var User $user */
         $user = Auth::user();
@@ -117,7 +127,12 @@ class Absensi extends Component
             'auto',
             $lat !== null ? (float) $lat : null,
             $lng !== null ? (float) $lng : null,
-            $bypass
+            $bypass,
+            null,
+            [
+                'accuracy' => $accuracy !== null ? (float) $accuracy : null,
+                'device_id' => $deviceId ?: request()->cookie('sakti_device_id'),
+            ]
         );
 
         $isSuccess = (bool) ($result['success'] ?? false);

@@ -334,32 +334,15 @@ class AbsensiController extends Controller
         $request->validate([
             'latitude'  => 'required|numeric',
             'longitude' => 'required|numeric',
+            'accuracy'  => 'nullable|numeric',
+            'is_mocked' => 'nullable|boolean',
+            'device_id' => 'nullable|string|max:120',
         ]);
 
         /** @var \App\Models\User $user */
         $user = $request->user();
 
-        // ── 1. Validasi jarak dari kantor (Bebas radius jika status_kerja = 'wfh') ─────
-        $pengaturan = PengaturanAplikasi::getPengaturan();
-        $officeLat = (float) ($pengaturan->latitude_kantor ?? config('absensi.kantor_lat', -0.69752300));
-        $officeLng = (float) ($pengaturan->longitude_kantor ?? config('absensi.kantor_lng', 100.98547200));
-        $maxRadius = (int) ($pengaturan->radius_meter ?? config('absensi.radius_meter', 150));
-
-        $isWfh = ($user->status_kerja === 'wfh');
-        $jarakMeter = $this->hitungJarak(
-            $request->latitude, $request->longitude,
-            $officeLat,
-            $officeLng,
-        );
-
-        if (!$isWfh && $jarakMeter > $maxRadius) {
-            return response()->json([
-                'success' => false,
-                'message' => "Anda berada di luar area kantor. Jarak Anda: {$jarakMeter}m dari kantor. (Presensi WFO wajib berada di dalam radius {$maxRadius}m)",
-            ], 422);
-        }
-
-        // ── 2. Delegasikan ke AttendancePunchService (sama persis dengan PWA) ──
+        // Delegasikan seluruh validasi lokasi (kantor + lokasi tambahan), jam kerja, anti-fake GPS, dan anti-titip absen ke AttendancePunchService
         $absensiHarian = AbsensiHarian::where('user_id', $user->id)
             ->whereDate('tanggal', today())
             ->first();
@@ -380,7 +363,13 @@ class AbsensiController extends Controller
             $jenis,
             (float) $request->latitude,
             (float) $request->longitude,
-            false
+            false,
+            null,
+            [
+                'accuracy' => $request->input('accuracy'),
+                'is_mocked' => $request->boolean('is_mocked'),
+                'device_id' => $request->input('device_id'),
+            ]
         );
 
         if (! ($result['success'] ?? false)) {
