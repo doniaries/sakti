@@ -645,7 +645,7 @@
                                     bestPos = pos;
                                     applyPos(bestPos, false);
                                 }
-                                const fastManualOk = manual && (this.isWithinRadius === true || (pos.coords.accuracy && pos.coords.accuracy <= 50));
+                                const fastManualOk = manual && (this.modeSimulasi || (pos.coords.accuracy && pos.coords.accuracy <= 50));
                                 if (fastManualOk || (pos.coords.accuracy && pos.coords.accuracy <= 15)) {
                                     clearTimeout(timer);
                                     finishWatch();
