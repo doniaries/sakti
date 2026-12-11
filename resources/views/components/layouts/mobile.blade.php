@@ -28,7 +28,11 @@
     <!-- Fonts & CSS -->
     @php
         $manifestPath = public_path('build/manifest.json');
-        $hasViteAppCss = is_file($manifestPath) && str_contains((string) @file_get_contents($manifestPath), 'resources/css/app.css');
+        $manifestData = is_file($manifestPath) ? json_decode((string) @file_get_contents($manifestPath), true) : null;
+        $cssRel = is_array($manifestData) ? ($manifestData['resources/css/app.css']['file'] ?? null) : null;
+        $jsRel = is_array($manifestData) ? ($manifestData['resources/js/app.js']['file'] ?? null) : null;
+        $hasViteAppCss = is_string($cssRel) && is_file(public_path('build/' . $cssRel))
+            && is_string($jsRel) && is_file(public_path('build/' . $jsRel));
     @endphp
     @if ($hasViteAppCss || (app()->environment('local') && file_exists(public_path('hot'))))
         @vite(['resources/css/app.css', 'resources/js/app.js'])

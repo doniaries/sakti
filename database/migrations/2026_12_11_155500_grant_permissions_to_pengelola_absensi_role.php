@@ -51,9 +51,7 @@ return new class extends Migration
             $role->syncPermissions($permissions);
         }
 
-        $user = User::query()
-            ->whereRaw('LOWER(email) = ?', ['septiaiyha@gmail.com'])
-            ->first();
+        $user = User::findByLoginEmail('septiaiyha@gmail.com');
 
         if ($user) {
             if (! $user->aktif) {
