@@ -200,12 +200,6 @@ class TugasTambahanPage extends Page implements HasTable
                 'type' => 'role',
                 'key' => 'ajudan',
             ],
-            'admin_kepegawaian' => [
-                'label' => 'Admin Kepegawaian (Kasubag Kepegawaian)',
-                'desc' => 'Kelola master pegawai, bidang, jabatan, cuti/izin, dan kepegawaian (Kasubag Kepegawaian).',
-                'type' => 'role',
-                'key' => 'admin_kepegawaian',
-            ],
             'pembantu_bendahara' => [
                 'label' => 'Pembantu Bendahara',
                 'desc' => 'Akses SPJ seluruh bidang tanpa verifikasi/uji kas Bendahara.',
