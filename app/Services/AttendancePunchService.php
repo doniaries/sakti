@@ -108,7 +108,7 @@ class AttendancePunchService
 
         // 1. Validasi Radius Geofencing (Kantor Utama + LokasiAbsen yang diizinkan untuk pegawai)
         // Tambahkan toleransi drift GPS indoor sebesar 25m agar pegawai di dalam gedung tidak tertolak.
-        $gpsDriftTolerance = 25;
+        $gpsDriftTolerance = 35;
         $isWfh = $user->isWfhHariIni();
         $nearestName = 'Kantor';
         $nearestDist = self::calculateDistance($officeLat, $officeLng, $lat, $lng);

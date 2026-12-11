@@ -47,8 +47,8 @@
                 class="mb-2 px-2.5 py-2 rounded-xl bg-rose-500/10 border border-rose-400/35 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-between gap-2">
                 <span class="flex items-center gap-1.5">
                     <i class="fa-solid fa-location-crosshairs text-rose-500 shrink-0"></i>
-                    <span>Di luar radius kantor (<span x-text="currentDistanceText"></span>) &bull; Mendekatlah ke
-                        kantor</span>
+                    <span>Di luar radius <span x-text="activeLocationName"></span> (<span x-text="currentDistanceText"></span>) &bull; Mendekatlah ke
+                        lokasi absen</span>
                 </span>
                 <span class="font-mono opacity-80 shrink-0" x-text="gpsAccuracy ? '±' + gpsAccuracy + 'm' : ''"></span>
             </div>
@@ -59,7 +59,7 @@
                 <span class="flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-check text-emerald-500"></i>
                     <span
-                        x-text="isWfh ? 'Mode WFH Aktif &bull; Siap Presensi' : 'Dalam Radius Kantor &bull; Siap Presensi'"></span>
+                        x-text="isWfh ? 'Mode WFH Aktif • Siap Presensi' : ('Dalam Radius ' + activeLocationName + ' • Siap Presensi')"></span>
                 </span>
                 <span class="font-mono opacity-85"
                     x-text="gpsAccuracy ? 'Akurasi ±' + gpsAccuracy + ' m' : 'Siap'"></span>
@@ -73,7 +73,7 @@
         <div class="flex items-center justify-between mt-2 text-xs">
             <span class="text-slate-500 flex items-center gap-1">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                Batas Radius Kantor: <strong class="text-slate-700">{{ $maxRadius }} m</strong>
+                Batas Radius (<span x-text="activeLocationName"></span>): <strong class="text-slate-700" x-text="activeRadius + ' m'">{{ $maxRadius }} m</strong>
             </span>
             <span class="text-slate-400 font-medium">Pin Biru = Posisi Anda</span>
         </div>

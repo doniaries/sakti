@@ -109,7 +109,7 @@
                             )">
                         <i class="fa-solid fa-location-dot text-xs"></i>
                         <span
-                            x-text="modeSimulasi ? ('Bebas Lokasi • ' + currentDistanceText) : (isWfh ? 'Bebas WFH' : (currentDistanceText + ' / {{ $maxRadius }}m'))">Cek
+                            x-text="modeSimulasi ? ('Bebas Lokasi • ' + currentDistanceText) : (isWfh ? 'Bebas WFH' : (currentDistanceText + ' / ' + activeRadius + 'm'))">Cek
                             GPS...</span>
                     </button>
                 </div>
@@ -192,8 +192,21 @@
 
     @php
         $lokasiAktifUser = auth()->user()
-            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai'])
+            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'latitude', 'longitude', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai'])
             : collect();
+        $allowedLocationsPayload = collect([
+            [
+                'nama' => 'Kantor Utama',
+                'lat' => (float) $officeLat,
+                'lng' => (float) $officeLng,
+                'radius' => (int) $maxRadius,
+            ],
+        ])->merge($lokasiAktifUser->map(fn ($l): array => [
+            'nama' => (string) $l->nama,
+            'lat' => (float) $l->latitude,
+            'lng' => (float) $l->longitude,
+            'radius' => (int) $l->radius_meter,
+        ]))->values();
     @endphp
     @if ($lokasiAktifUser->isNotEmpty())
         <div class="rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 px-3.5 py-2.5 space-y-1.5">
@@ -388,6 +401,10 @@
                     officeLat: {{ $officeLat }},
                     officeLng: {{ $officeLng }},
                     maxRadius: {{ $maxRadius }},
+                    activeRadius: {{ $maxRadius }},
+                    activeLocationName: 'Kantor Utama',
+                    allowedLocations: @json($allowedLocationsPayload),
+                    locationCircles: [],
                     isWfh: {{ $isWfh ? 'true' : 'false' }},
                     modeSimulasi: {{ $modeSimulasi ? 'true' : 'false' }},
                     currentDistance: null,
@@ -438,16 +455,26 @@
                             maxZoom: 19
                         }).addTo(this.map);
 
-                        L.marker([this.officeLat, this.officeLng]).addTo(this.map)
-                            .bindPopup('Titik Lokasi Kantor');
+                        this.locationCircles = [];
+                        this.allowedLocations.forEach((loc, idx) => {
+                            const isExtra = idx > 0;
+                            const color = isExtra ? '#0284c7' : '#10b981';
+                            L.marker([loc.lat, loc.lng]).addTo(this.map)
+                                .bindPopup(loc.nama + ' (' + loc.radius + 'm)');
 
-                        this.officeCircle = L.circle([this.officeLat, this.officeLng], {
-                            color: '#10b981',
-                            fillColor: '#10b981',
-                            fillOpacity: 0.18,
-                            weight: 2,
-                            radius: this.maxRadius
-                        }).addTo(this.map);
+                            const circle = L.circle([loc.lat, loc.lng], {
+                                color: color,
+                                fillColor: color,
+                                fillOpacity: 0.18,
+                                weight: 2,
+                                radius: loc.radius
+                            }).addTo(this.map);
+
+                            this.locationCircles.push({ loc, circle });
+                            if (idx === 0) {
+                                this.officeCircle = circle;
+                            }
+                        });
                     },
 
                     updateUserMarker(lat, lng) {
@@ -525,11 +552,37 @@
                             this.lastLng = uLng;
                             this.lastCoordsAt = Date.now();
                             this.userCoordsText = `${uLat.toFixed(5)}, ${uLng.toFixed(5)}`;
-                            const d = this.calcDistance(this.officeLat, this.officeLng, uLat, uLng);
-                            this.currentDistance = Math.round(d);
-                            this.currentDistanceText = `${this.currentDistance} meter`;
                             const gpsTolerance = Math.min(this.gpsAccuracy || 0, 50);
-                            this.isWithinRadius = this.modeSimulasi || this.isWfh || (this.currentDistance <= (this.maxRadius + gpsTolerance));
+
+                            let bestLoc = this.allowedLocations[0] || {
+                                nama: 'Kantor Utama',
+                                lat: this.officeLat,
+                                lng: this.officeLng,
+                                radius: this.maxRadius
+                            };
+                            let bestDist = this.calcDistance(bestLoc.lat, bestLoc.lng, uLat, uLng);
+                            let bestWithin = bestDist <= (bestLoc.radius + gpsTolerance);
+                            let bestCircle = this.locationCircles[0]?.circle || this.officeCircle;
+
+                            this.allowedLocations.forEach((loc, idx) => {
+                                const d = this.calcDistance(loc.lat, loc.lng, uLat, uLng);
+                                const within = d <= (loc.radius + gpsTolerance);
+                                if ((within && !bestWithin) || (within === bestWithin && d < bestDist)) {
+                                    bestLoc = loc;
+                                    bestDist = d;
+                                    bestWithin = within;
+                                    bestCircle = this.locationCircles[idx]?.circle || bestCircle;
+                                }
+                            });
+
+                            this.currentDistance = Math.round(bestDist);
+                            this.currentDistanceText = `${this.currentDistance} meter`;
+                            this.activeLocationName = bestLoc.nama;
+                            this.activeRadius = bestLoc.radius;
+                            if (bestCircle) {
+                                this.officeCircle = bestCircle;
+                            }
+                            this.isWithinRadius = this.modeSimulasi || this.isWfh || bestWithin;
                             this.updateUserMarker(uLat, uLng);
 
                             if (isFinal && manual) {
@@ -538,13 +591,13 @@
                                     detail: outOfRadius ?
                                         {
                                             type: 'warning',
-                                            title: 'Di Luar Radius Kantor',
-                                            message: `Jarak Anda ${this.currentDistanceText} (maksimal radius ${this.maxRadius} meter, akurasi ±${this.gpsAccuracy ?? '-'}m).${(this.gpsAccuracy && this.gpsAccuracy > 50) ? ' Pastikan GPS & Lokasi Tepat (Precise Location) aktif.' : ' Silakan mendekat ke area kantor sesuai aturan.'}`
+                                            title: `Di Luar Radius ${this.activeLocationName}`,
+                                            message: `Jarak Anda ${this.currentDistanceText} dari ${this.activeLocationName} (maksimal radius ${this.activeRadius} meter, akurasi ±${this.gpsAccuracy ?? '-'}m).${(this.gpsAccuracy && this.gpsAccuracy > 50) ? ' Pastikan GPS & Lokasi Tepat (Precise Location) aktif.' : ' Silakan mendekat ke lokasi absen.'}`
                                         } :
                                         {
                                             type: 'success',
                                             title: 'GPS OK',
-                                            message: `Akurasi GPS ±${this.gpsAccuracy ?? '-'}m, jarak ${this.currentDistanceText}.`
+                                            message: `Akurasi GPS ±${this.gpsAccuracy ?? '-'}m, jarak ${this.currentDistanceText} (${this.activeLocationName}).`
                                         }
                                 }));
                             }
