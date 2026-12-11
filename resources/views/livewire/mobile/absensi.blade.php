@@ -192,7 +192,7 @@
 
     @php
         $lokasiAktifUser = auth()->user()
-            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'latitude', 'longitude', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai'])
+            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'latitude', 'longitude', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai', 'jam_mulai', 'jam_selesai'])
             : collect();
         $allowedLocationsPayload = collect([
             [
@@ -220,6 +220,9 @@
                         {{ $lok->nama }} ({{ $lok->radius_meter }}m)
                         @if ($lok->tanggal_mulai || $lok->tanggal_selesai)
                             <span class="text-sky-600">&bull; {{ $lok->tanggal_mulai?->format('d/m/Y') ?? '...' }}</span>
+                        @endif
+                        @if ($lok->jam_mulai || $lok->jam_selesai)
+                            <span class="text-amber-600">&bull; {{ $lok->jam_mulai ? substr($lok->jam_mulai, 0, 5) : '00:00' }}-{{ $lok->jam_selesai ? substr($lok->jam_selesai, 0, 5) : '23:59' }}</span>
                         @endif
                     </span>
                 @endforeach

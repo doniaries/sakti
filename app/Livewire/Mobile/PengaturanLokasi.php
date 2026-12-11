@@ -38,6 +38,8 @@ class PengaturanLokasi extends Component
     public bool $newLokasiSemua = true;
     public ?string $newLokasiMulai = null;
     public ?string $newLokasiSelesai = null;
+    public ?string $newLokasiJamMulai = null;
+    public ?string $newLokasiJamSelesai = null;
 
     public function mount()
     {
@@ -156,8 +158,14 @@ class PengaturanLokasi extends Component
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
     }
 
-    public function simpanTanggalLokasiById(int $id, ?string $mulai = null, ?string $selesai = null, ?int $radius = null): void
-    {
+    public function simpanTanggalLokasiById(
+        int $id,
+        ?string $mulai = null,
+        ?string $selesai = null,
+        ?int $radius = null,
+        ?string $jamMulai = null,
+        ?string $jamSelesai = null
+    ): void {
         /** @var User|null $user */
         $user = Auth::user();
         abort_unless($user && $user->hasAnyRole(['super_admin', 'admin']), 403);
@@ -175,12 +183,30 @@ class PengaturanLokasi extends Component
             $payload['radius_meter'] = $radius;
         }
 
+        if (func_num_args() >= 5) {
+            $normJamMulai = $jamMulai ? substr(trim($jamMulai), 0, 5) : null;
+            $normJamSelesai = $jamSelesai ? substr(trim($jamSelesai), 0, 5) : null;
+
+            if ($normJamMulai !== null && $normJamSelesai !== null && $normJamSelesai < $normJamMulai) {
+                $this->dispatch('notify', [
+                    'type' => 'error',
+                    'title' => 'Jam Tidak Valid',
+                    'message' => 'Jam selesai tidak boleh sebelum jam mulai.',
+                ]);
+
+                return;
+            }
+
+            $payload['jam_mulai'] = $normJamMulai;
+            $payload['jam_selesai'] = $normJamSelesai;
+        }
+
         $loc->update($payload);
 
         $this->dispatch('notify', [
             'type' => 'success',
             'title' => 'Lokasi Diperbarui',
-            'message' => "Tanggal & radius {$loc->nama} berhasil disimpan.",
+            'message' => "Jadwal berlaku {$loc->nama} berhasil disimpan.",
         ]);
     }
 
@@ -243,6 +269,8 @@ class PengaturanLokasi extends Component
             'newLokasiRadius' => 'required|integer|min:10|max:5000',
             'newLokasiMulai' => 'nullable|date',
             'newLokasiSelesai' => 'nullable|date|after_or_equal:newLokasiMulai',
+            'newLokasiJamMulai' => 'nullable|date_format:H:i',
+            'newLokasiJamSelesai' => 'nullable|date_format:H:i|after_or_equal:newLokasiJamMulai',
         ], [
             'newLokasiNama.required' => 'Nama lokasi wajib diisi.',
             'newLokasiLat.required' => 'Latitude wajib diisi.',
@@ -253,6 +281,7 @@ class PengaturanLokasi extends Component
             'newLokasiRadius.min' => 'Radius minimal 10 meter.',
             'newLokasiRadius.max' => 'Radius maksimal 5000 meter.',
             'newLokasiSelesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            'newLokasiJamSelesai.after_or_equal' => 'Jam selesai tidak boleh sebelum jam mulai.',
         ]);
 
         LokasiAbsen::create([
@@ -264,9 +293,11 @@ class PengaturanLokasi extends Component
             'aktif' => true,
             'tanggal_mulai' => $this->newLokasiMulai ?: null,
             'tanggal_selesai' => $this->newLokasiSelesai ?: null,
+            'jam_mulai' => $this->newLokasiJamMulai ?: null,
+            'jam_selesai' => $this->newLokasiJamSelesai ?: null,
         ]);
 
-        $this->reset(['newLokasiNama', 'newLokasiLat', 'newLokasiLng', 'newLokasiMulai', 'newLokasiSelesai']);
+        $this->reset(['newLokasiNama', 'newLokasiLat', 'newLokasiLng', 'newLokasiMulai', 'newLokasiSelesai', 'newLokasiJamMulai', 'newLokasiJamSelesai']);
         $this->newLokasiRadius = 100;
         $this->newLokasiSemua = true;
 

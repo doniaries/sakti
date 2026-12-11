@@ -716,6 +716,20 @@
                             @error('newLokasiSelesai') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Mulai (Opsional)</label>
+                            <input type="time" wire:model="newLokasiJamMulai" @click="$el.showPicker?.()"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-2 text-xs cursor-pointer">
+                            @error('newLokasiJamMulai') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">Jam Selesai (Opsional)</label>
+                            <input type="time" wire:model="newLokasiJamSelesai" @click="$el.showPicker?.()"
+                                class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-2 text-xs cursor-pointer">
+                            @error('newLokasiJamSelesai') <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
                     <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
                         <input type="checkbox" wire:model="newLokasiSemua" class="rounded border-slate-300 text-sky-600">
                         Berlaku untuk semua pegawai
@@ -739,6 +753,11 @@
                                 @if ($loc->tanggal_mulai || $loc->tanggal_selesai)
                                     <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">
                                         Berlaku: {{ $loc->tanggal_mulai?->format('d/m/Y') ?? '...' }} s/d {{ $loc->tanggal_selesai?->format('d/m/Y') ?? '...' }}
+                                    </span>
+                                @endif
+                                @if ($loc->jam_mulai || $loc->jam_selesai)
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[10px]">
+                                        Jam: {{ $loc->jam_mulai ? substr($loc->jam_mulai, 0, 5) : '00:00' }} - {{ $loc->jam_selesai ? substr($loc->jam_selesai, 0, 5) : '23:59' }}
                                     </span>
                                 @endif
                             </div>
@@ -774,12 +793,14 @@
                         openTgl: false,
                         mulai: '{{ $loc->tanggal_mulai?->format('Y-m-d') ?? '' }}',
                         selesai: '{{ $loc->tanggal_selesai?->format('Y-m-d') ?? '' }}',
+                        jamMulai: '{{ $loc->jam_mulai ? substr($loc->jam_mulai, 0, 5) : '' }}',
+                        jamSelesai: '{{ $loc->jam_selesai ? substr($loc->jam_selesai, 0, 5) : '' }}',
                         radius: {{ (int) $loc->radius_meter }}
                     }" class="space-y-2">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" @click="openTgl = !openTgl"
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
-                                <span x-text="openTgl ? 'Tutup' : 'Atur Tanggal'"></span>
+                                <span x-text="openTgl ? 'Tutup' : 'Atur Jadwal'"></span>
                             </button>
                             <button type="button" @click="tmPilih(@js(['id' => $loc->id, 'nama' => $loc->nama, 'lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude, 'radius' => (int) $loc->radius_meter]))"
                                 :class="tmId === {{ $loc->id }} ? 'bg-amber-600 text-white border-amber-600' : 'bg-sky-50 text-sky-700 border-sky-200'"
@@ -799,7 +820,7 @@
                                     class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-bold cursor-pointer hover:bg-sky-100">
                                     Besok
                                 </button>
-                                <button type="button" @click="mulai = ''; selesai = ''"
+                                <button type="button" @click="mulai = ''; selesai = ''; jamMulai = ''; jamSelesai = ''"
                                     class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer hover:bg-slate-200">
                                     Selamanya (Kosongkan)
                                 </button>
@@ -816,9 +837,21 @@
                                         class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
                                 </div>
                             </div>
-                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai); openTgl = false"
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Jam Mulai (Opsional)</label>
+                                    <input type="time" x-model="jamMulai" @click="$el.showPicker?.()"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Jam Selesai (Opsional)</label>
+                                    <input type="time" x-model="jamSelesai" @click="$el.showPicker?.()"
+                                        class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs cursor-pointer focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                </div>
+                            </div>
+                            <button type="button" @click="$wire.simpanTanggalLokasiById({{ $loc->id }}, mulai, selesai, null, jamMulai, jamSelesai); openTgl = false"
                                 class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                                Simpan Tanggal
+                                Simpan Jadwal
                             </button>
                         </div>
                     </div>

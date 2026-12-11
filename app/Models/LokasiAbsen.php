@@ -17,6 +17,8 @@ class LokasiAbsen extends Model
         'aktif',
         'tanggal_mulai',
         'tanggal_selesai',
+        'jam_mulai',
+        'jam_selesai',
     ];
 
     protected function casts(): array
@@ -40,6 +42,7 @@ class LokasiAbsen extends Model
     public function scopeAllowedForUser(Builder $query, User $user): Builder
     {
         $today = now()->toDateString();
+        $nowTime = now()->format('H:i:s');
 
         return $query
             ->where('aktif', true)
@@ -48,6 +51,12 @@ class LokasiAbsen extends Model
             })
             ->where(function (Builder $q) use ($today): void {
                 $q->whereNull('tanggal_selesai')->orWhere('tanggal_selesai', '>=', $today);
+            })
+            ->where(function (Builder $q) use ($nowTime): void {
+                $q->whereNull('jam_mulai')->orWhere('jam_mulai', '<=', $nowTime);
+            })
+            ->where(function (Builder $q) use ($nowTime): void {
+                $q->whereNull('jam_selesai')->orWhere('jam_selesai', '>=', $nowTime);
             })
             ->where(function (Builder $q) use ($user): void {
                 $q->where('untuk_semua_pegawai', true)

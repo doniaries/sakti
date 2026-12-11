@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\LokasiAbsens\Schemas;
 
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -41,6 +43,25 @@ class LokasiAbsenForm
                     Toggle::make('aktif')
                         ->label('Lokasi Aktif')
                         ->default(true),
+                    DatePicker::make('tanggal_mulai')
+                        ->label('Tanggal Mulai Berlaku')
+                        ->displayFormat('d/m/Y')
+                        ->nullable(),
+                    DatePicker::make('tanggal_selesai')
+                        ->label('Tanggal Selesai Berlaku')
+                        ->displayFormat('d/m/Y')
+                        ->afterOrEqual('tanggal_mulai')
+                        ->nullable(),
+                    TimePicker::make('jam_mulai')
+                        ->label('Jam Mulai Berlaku')
+                        ->seconds(false)
+                        ->nullable()
+                        ->helperText('Opsional, misal 07:00 untuk acara wirid/upacara.'),
+                    TimePicker::make('jam_selesai')
+                        ->label('Jam Selesai Berlaku')
+                        ->seconds(false)
+                        ->nullable()
+                        ->helperText('Kosongkan jika berlaku sepanjang hari.'),
                     SchemaView::make('filament.components.lokasi-map-picker')
                         ->columnSpanFull(),
                     Toggle::make('untuk_semua_pegawai')
