@@ -54,7 +54,14 @@ Artisan::command('inspire', function () {
     }
 
     $cacheKey = "presensi_pengingat_{$jenis}_{$today}";
-    if (! \Illuminate\Support\Facades\Cache::add($cacheKey, true, $now->copy()->endOfDay())) {
+    $notifTitle = $jenis === 'pulang' ? 'Pengingat Absen Pulang' : 'Pengingat Absen Masuk';
+
+    $alreadySentInDb = \Illuminate\Notifications\DatabaseNotification::query()
+        ->where('created_at', '>=', $now->copy()->startOfDay()->utc())
+        ->where('data', 'like', "%{$notifTitle}%")
+        ->exists();
+
+    if ($alreadySentInDb || ! \Illuminate\Support\Facades\Cache::add($cacheKey, true, $now->copy()->endOfDay())) {
         $this->info("Pengingat {$jenis} hari ini sudah dikirim sebelumnya.");
         return;
     }
@@ -94,8 +101,8 @@ Artisan::command('inspire', function () {
     $this->info("Pengingat {$jenis} dikirim ke {$targets->count()} pegawai.");
 })->purpose('Kirim pengingat presensi masuk/pulang ke pegawai yang belum absen');
 
-\Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:15')->timezone('Asia/Jakarta');
-\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta');
+\Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:15')->timezone('Asia/Jakarta')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushNotificationService::deleteOldPresensiReminders())->dailyAt('00:15')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('wfh:pengingat', function () {
