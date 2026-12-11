@@ -560,6 +560,26 @@
                     this.$refs.tmMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 },
 
+                tmCopied: '',
+
+                tmCopy(text, key) {
+                    const done = () => {
+                        this.tmCopied = key;
+                        setTimeout(() => { if (this.tmCopied === key) this.tmCopied = ''; }, 1600);
+                    };
+                    if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(text).then(done).catch(() => {});
+                        return;
+                    }
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    done();
+                },
+
                 tmSetPos(lat, lng) {
                     this.tmLat = parseFloat(Number(lat).toFixed(7));
                     this.tmLng = parseFloat(Number(lng).toFixed(7));
@@ -621,21 +641,42 @@
                 </p>
 
                 <div x-show="tmId" x-cloak class="space-y-2.5 px-1">
-                    <div class="flex items-center justify-between text-[11px]">
-                        <span class="font-mono text-slate-600 dark:text-zinc-300">
-                            <i class="fa-solid fa-location-dot text-amber-600 mr-1"></i>
-                            <span x-text="`${Number(tmLat).toFixed(6)}, ${Number(tmLng).toFixed(6)}`"></span>
-                        </span>
-                        <span class="font-extrabold text-amber-700" x-text="`Radius ${tmRadius} m`"></span>
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-mono text-slate-600 dark:text-zinc-300 select-all truncate">
+                                <i class="fa-solid fa-location-dot text-amber-600 mr-1"></i>
+                                <span x-text="`${Number(tmLat).toFixed(6)}, ${Number(tmLng).toFixed(6)}`"></span>
+                            </span>
+                            <button type="button" @click="tmCopy(`${Number(tmLat).toFixed(6)}, ${Number(tmLng).toFixed(6)}`, 'all')"
+                                class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-[10px] font-bold cursor-pointer">
+                                <i class="fa-regular" :class="tmCopied === 'all' ? 'fa-circle-check text-emerald-600' : 'fa-copy'"></i>
+                                <span x-text="tmCopied === 'all' ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+                        <span class="shrink-0 font-extrabold text-amber-700" x-text="`Radius ${tmRadius} m`"></span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1">Latitude</label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[10px] font-bold text-slate-500">Latitude</label>
+                                <button type="button" @click="tmCopy(String(tmLat ?? ''), 'lat')"
+                                    class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-600 hover:text-sky-700 cursor-pointer">
+                                    <i class="fa-regular" :class="tmCopied === 'lat' ? 'fa-circle-check text-emerald-600' : 'fa-copy'"></i>
+                                    <span x-text="tmCopied === 'lat' ? 'Tersalin' : 'Salin'"></span>
+                                </button>
+                            </div>
                             <input type="number" step="any" x-model.number="tmLat" @change="tmSetPos(tmLat, tmLng); if (tmMap) tmMap.flyTo([tmLat, tmLng], 17, { duration: 0.6 })"
                                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1">Longitude</label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[10px] font-bold text-slate-500">Longitude</label>
+                                <button type="button" @click="tmCopy(String(tmLng ?? ''), 'lng')"
+                                    class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-600 hover:text-sky-700 cursor-pointer">
+                                    <i class="fa-regular" :class="tmCopied === 'lng' ? 'fa-circle-check text-emerald-600' : 'fa-copy'"></i>
+                                    <span x-text="tmCopied === 'lng' ? 'Tersalin' : 'Salin'"></span>
+                                </button>
+                            </div>
                             <input type="number" step="any" x-model.number="tmLng" @change="tmSetPos(tmLat, tmLng); if (tmMap) tmMap.flyTo([tmLat, tmLng], 17, { duration: 0.6 })"
                                 class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none">
                         </div>
