@@ -87,7 +87,7 @@
                 ->where('aktif', true)
                 ->with(['jabatan:id,nama', 'roles:id,name'])
                 ->orderBy('name')
-                ->get(['id', 'name', 'jabatan_id']);
+                ->get(['id', 'name', 'jabatan_id', 'eselon']);
 
             $kepalaBidangUserIds = \App\Models\Bidang::whereNotNull('kepala_id')->pluck('kepala_id')->flip();
             $pejabatMap = [];
@@ -105,15 +105,16 @@
 
             foreach ($allPegawaiToday as $pgw) {
                 $jabLower = strtolower((string) ($pgw->jabatan?->nama ?? ''));
-                $isPj = $pgw->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang', 'kepala_dinas', 'jf'])
+                $eselonVal = $pgw->eselon instanceof \App\Enums\Eselon ? $pgw->eselon->value : (string) ($pgw->eselon ?? '');
+                $hasEselon = $eselonVal !== '' && $eselonVal !== \App\Enums\Eselon::NON_ESELON->value;
+                $isPj = $hasEselon
+                    || $pgw->hasAnyRole(['pa', 'kadis', 'sekretaris', 'kabid', 'kepala_bidang', 'kepala_dinas'])
                     || $kepalaBidangUserIds->has($pgw->id)
-                    || $pgw->isJf()
                     || str_contains($jabLower, 'kepala dinas')
                     || str_contains($jabLower, 'sekretaris')
                     || str_contains($jabLower, 'kepala bidang')
                     || str_contains($jabLower, 'kepala sub')
-                    || str_contains($jabLower, 'kasubag')
-                    || str_contains($jabLower, 'ahli ');
+                    || str_contains($jabLower, 'kasubag');
                 $pejabatMap[$pgw->id] = $isPj;
                 if ($isPj) {
                     $sumPejabat++;
@@ -183,7 +184,7 @@
                                 :class="pejabatOnly ? 'bg-indigo-600 text-white ring-2 ring-indigo-400' : 'bg-indigo-50 text-indigo-700 opacity-85 hover:opacity-100'"
                                 class="px-2 py-0.5 rounded-md cursor-pointer transition inline-flex items-center gap-1">
                                 <i class="fa-solid fa-user-tie text-[10px]"></i>
-                                <span>Pejabat & JF: {{ $sumPejabat }}</span>
+                                <span>Pejabat & JF Eselon: {{ $sumPejabat }}</span>
                             </button>
                         @endif
                     </div>
