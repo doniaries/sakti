@@ -214,6 +214,7 @@ jobs:
             chmod 600 ~/.ssh/id_deploy
             ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" \
               -o BatchMode=yes \
+              -o ConnectTimeout=20 \
               -o IdentitiesOnly=yes \
               -o PubkeyAcceptedAlgorithms=+ssh-rsa \
               -o StrictHostKeyChecking=no \
