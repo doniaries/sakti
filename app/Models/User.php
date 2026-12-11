@@ -1182,7 +1182,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      */
     public function canManageAgenda(): bool
     {
-        if ((bool) ($this->is_ajudan ?? false)) {
+        if ($this->isAjudan() || (bool) ($this->is_ajudan ?? false)) {
             return true;
         }
 
@@ -1190,7 +1190,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return true;
         }
 
-        $jabatan = strtolower((string) ($this->jabatan ?? ''));
+        $jabatan = strtolower((string) ($this->jabatan?->nama ?? ''));
 
         return str_contains($jabatan, 'kepala dinas')
             || str_contains($jabatan, 'sekretaris')

@@ -75,7 +75,7 @@ class PengajuanIzinResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return \App\Models\PengaturanAplikasi::isModuleEnabled('izin') && \Illuminate\Support\Facades\Auth::check();
+        return \App\Models\PengaturanAplikasi::isModuleEnabled('izin') && parent::canViewAny();
     }
 
     public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
