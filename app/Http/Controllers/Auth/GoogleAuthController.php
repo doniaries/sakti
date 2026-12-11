@@ -236,6 +236,7 @@ class GoogleAuthController extends Controller
         // Login ke session aplikasi
         Auth::login($user, remember: true);
         $request->session()->regenerate();
+        $request->session()->put('password_hash_web', $user->getAuthPassword());
 
         Notification::make()
             ->title('Berhasil Masuk')

@@ -62,6 +62,7 @@ class MobileLoginController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->put('password_hash_web', $user->getAuthPassword());
 
         return redirect()->route('mobile.dashboard');
     }
@@ -91,6 +92,7 @@ class MobileLoginController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->put('password_hash_web', $user->getAuthPassword());
         $request->session()->forget('url.intended');
 
         return redirect()->route('mobile.dashboard');
