@@ -105,6 +105,7 @@ class UsersTable
                                         column: 'email_resmi',
                                         ignorable: fn(\App\Models\User $record): \App\Models\User => $record,
                                     )
+                                    ->dehydrateStateUsing(fn(?string $state): ?string => filled($state) ? strtolower(trim($state)) : null)
                                     ->maxLength(255),
                                 \Filament\Forms\Components\TextInput::make('password')
                                     ->label('Password Baru (Opsional)')

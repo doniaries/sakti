@@ -179,8 +179,8 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
 
         return static::query()
             ->where(function ($query) use ($normalized): void {
-                $query->whereRaw('LOWER(email) = ?', [$normalized])
-                    ->orWhereRaw('LOWER(email_resmi) = ?', [$normalized]);
+                $query->whereRaw('TRIM(LOWER(email)) = ?', [$normalized])
+                    ->orWhereRaw('TRIM(LOWER(email_resmi)) = ?', [$normalized]);
             })
             ->first();
     }
