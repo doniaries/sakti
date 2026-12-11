@@ -233,7 +233,7 @@
     @include('livewire.mobile.absensi.partials.peta-gps')
     <!-- TOMBOL ABSEN MELAYANG (SAMAR & NONAKTIF DI LUAR RADIUS, JELAS & AKTIF DI DALAM RADIUS) -->
     @if ($isBukanJadwalKerja && !$modeSimulasi)
-        <div class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+        <div wire:key="punch-libur" class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
             <button type="button" disabled
                 class="pointer-events-auto max-w-[360px] w-full py-3 px-5 rounded-full bg-rose-600/85 text-white font-extrabold text-xs md:text-sm shadow-lg border border-white/25 flex items-center justify-center gap-2 opacity-85 cursor-not-allowed">
                 <i class="fa-solid fa-calendar-xmark text-sm"></i>
@@ -241,7 +241,7 @@
             </button>
         </div>
     @elseif ((!$isBukanJadwalKerja || $modeSimulasi) && !$sudahMasuk && !$lewatBatasMasuk && !$belumBukaMasuk)
-        <div class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+        <div wire:key="punch-masuk-aktif" class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
             <div class="pointer-events-auto max-w-[440px] w-full flex items-center gap-3">
                 <button type="button" @click="detectPosition(true)"
                     :class="(!isWfh && !modeSimulasi && isWithinRadius === false) ? 'bg-amber-500 hover:bg-amber-600 ring-4 ring-amber-300/80 animate-pulse shadow-amber-500/40' : 'bg-sky-600 hover:bg-sky-700 shadow-sky-600/30'"
@@ -263,8 +263,8 @@
                 </button>
             </div>
         </div>
-    @elseif (!$isBukanJadwalKerja && !$modeSimulasi && !$sudahMasuk && ($lewatBatasMasuk || $belumBukaMasuk))
-        <div class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+    @elseif ((!$isBukanJadwalKerja || $modeSimulasi) && !$sudahMasuk && ($lewatBatasMasuk || $belumBukaMasuk))
+        <div wire:key="punch-masuk-disabled" class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
             <button type="button" disabled
                 class="pointer-events-auto max-w-[360px] w-full py-3 px-5 rounded-full bg-slate-500 text-white font-extrabold text-xs md:text-sm shadow-lg border border-white/25 flex items-center justify-center gap-2 opacity-50 grayscale cursor-not-allowed">
                 <i class="fa-solid fa-clock text-sm"></i>
@@ -272,7 +272,7 @@
             </button>
         </div>
     @elseif ($sudahMasuk && !$sudahPulang && !$belumJamPulang && !$lewatBatasPulang)
-        <div class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+        <div wire:key="punch-pulang-aktif" class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
             <div class="pointer-events-auto max-w-[440px] w-full flex items-center gap-3">
                 <button type="button" @click="detectPosition(true)"
                     :class="(!isWfh && !modeSimulasi && isWithinRadius === false) ? 'bg-amber-500 hover:bg-amber-600 ring-4 ring-amber-300/80 animate-pulse shadow-amber-500/40' : 'bg-sky-600 hover:bg-sky-700 shadow-sky-600/30'"
@@ -295,7 +295,7 @@
             </div>
         </div>
     @elseif ($sudahMasuk && !$sudahPulang && ($belumJamPulang || $lewatBatasPulang))
-        <div class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+        <div wire:key="punch-pulang-disabled" class="fixed bottom-[116px] inset-x-0 z-30 flex justify-center pointer-events-none px-4">
             <button type="button" disabled
                 class="pointer-events-auto max-w-[360px] w-full py-3 px-5 rounded-full bg-slate-500 text-white font-extrabold text-xs md:text-sm shadow-lg border border-white/25 flex items-center justify-center gap-2 opacity-60 grayscale cursor-not-allowed">
                 <i class="fa-solid fa-clock text-sm"></i>

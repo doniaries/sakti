@@ -337,10 +337,11 @@ class Absensi extends Component
         $toleransi = $jadwal ? (int) ($jadwal->toleransi_terlambat_menit ?? 2) : 2;
         $batasToleransi = Carbon::parse("$today $jamMasukResmi:00")->addMinutes($toleransi)->format('H:i');
 
-        $lewatBatasMasuk = (! $this->modeSimulasi && ! $sudahMasuk && $nowTime > $tutupMasuk);
-        $belumBukaMasuk = (! $this->modeSimulasi && $nowTime < $bukaMasuk);
-        $belumJamPulang = (! $this->modeSimulasi && $nowTime < $jamPulangResmi);
-        $lewatBatasPulang = (! $this->modeSimulasi && $nowTime > $tutupPulang);
+        $hasSimulasiJam = $this->modeSimulasi && ! empty($pengaturan->simulasi_jam_aktif);
+        $lewatBatasMasuk = ((! $this->modeSimulasi || $hasSimulasiJam) && ! $sudahMasuk && $nowTime > $tutupMasuk);
+        $belumBukaMasuk = ((! $this->modeSimulasi || $hasSimulasiJam) && $nowTime < $bukaMasuk);
+        $belumJamPulang = ((! $this->modeSimulasi || $hasSimulasiJam) && $nowTime < $jamPulangResmi);
+        $lewatBatasPulang = ((! $this->modeSimulasi || $hasSimulasiJam) && $nowTime > $tutupPulang);
 
         $menitKerjaHariIni = $absenHarian ? $absenHarian->hitungMenitKerjaEfektif() : 0;
 
