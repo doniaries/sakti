@@ -319,7 +319,7 @@ class Absensi extends Component
         $jamMasukResmi = $jadwal ? $jadwal->getJamMasukHari($today) : '07:30';
         $jamPulangResmi = $jadwal ? $jadwal->getJamPulangHari($today) : '16:00';
         $tutupPulang = $jadwal ? substr($jadwal->tutup_absen_pulang, 0, 5) : '23:59';
-        $toleransi = $jadwal ? (int) $jadwal->toleransi_terlambat_menit : 15;
+        $toleransi = $jadwal ? (int) ($jadwal->toleransi_terlambat_menit ?? 2) : 2;
         $batasToleransi = Carbon::parse("$today $jamMasukResmi:00")->addMinutes($toleransi)->format('H:i');
 
         $lewatBatasMasuk = (! $this->modeSimulasi && ! $sudahMasuk && $nowTime > $tutupMasuk);
