@@ -192,16 +192,21 @@
 
     @php
         $lokasiAktifUser = auth()->user()
-            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'latitude', 'longitude', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai', 'jam_mulai', 'jam_selesai'])
+            ? \App\Models\LokasiAbsen::allowedForUser(auth()->user())->get(['nama', 'latitude', 'longitude', 'radius_meter', 'tanggal_mulai', 'tanggal_selesai', 'jam_mulai', 'jam_selesai', 'wajib_di_lokasi'])
             : collect();
-        $allowedLocationsPayload = collect([
-            [
+        $wajibDiLokasiTambahan = $lokasiAktifUser->contains('wajib_di_lokasi', true);
+        $lokasiWajibList = $wajibDiLokasiTambahan
+            ? $lokasiAktifUser->where('wajib_di_lokasi', true)->values()
+            : $lokasiAktifUser;
+        $baseLocations = $wajibDiLokasiTambahan
+            ? collect()
+            : collect([[
                 'nama' => 'Kantor Utama',
                 'lat' => (float) $officeLat,
                 'lng' => (float) $officeLng,
                 'radius' => (int) $maxRadius,
-            ],
-        ])->merge($lokasiAktifUser->map(fn ($l): array => [
+            ]]);
+        $allowedLocationsPayload = $baseLocations->merge($lokasiWajibList->map(fn ($l): array => [
             'nama' => (string) $l->nama,
             'lat' => (float) $l->latitude,
             'lng' => (float) $l->longitude,
@@ -209,13 +214,15 @@
         ]))->values();
     @endphp
     @if ($lokasiAktifUser->isNotEmpty())
-        <div class="rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/60 px-3.5 py-2.5 space-y-1.5">
-            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-800 dark:text-sky-200">
-                <i class="fa-solid fa-location-dot text-sky-600"></i>
-                <span>Lokasi Absen Aktif Hari Ini</span>
+        <div class="rounded-2xl {{ $wajibDiLokasiTambahan ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200/80 dark:border-amber-800/60' : 'bg-sky-50 dark:bg-sky-900/20 border-sky-200/80 dark:border-sky-800/60' }} border px-3.5 py-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold {{ $wajibDiLokasiTambahan ? 'text-amber-900 dark:text-amber-200' : 'text-sky-800 dark:text-sky-200' }}">
+                <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-location-dot {{ $wajibDiLokasiTambahan ? 'text-amber-600' : 'text-sky-600' }}"></i>
+                    <span>{{ $wajibDiLokasiTambahan ? 'Lokasi Absen Wajib Saat Ini (Kantor Dinonaktifkan)' : 'Lokasi Absen Aktif Hari Ini' }}</span>
+                </span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-                @foreach ($lokasiAktifUser as $lok)
+                @foreach ($lokasiWajibList as $lok)
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200/70 dark:border-sky-800 text-[10px] font-bold text-slate-700 dark:text-zinc-200">
                         {{ $lok->nama }} ({{ $lok->radius_meter }}m)
                         @if ($lok->tanggal_mulai || $lok->tanggal_selesai)
@@ -452,7 +459,7 @@
                                 zoomControl: true,
                                 attributionControl: false
                             })
-                            .setView([this.officeLat, this.officeLng], 17);
+                            .setView([this.allowedLocations[0]?.lat ?? this.officeLat, this.allowedLocations[0]?.lng ?? this.officeLng], 17);
 
                         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                             maxZoom: 19

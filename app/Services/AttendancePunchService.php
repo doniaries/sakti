@@ -147,34 +147,50 @@ class AttendancePunchService
             ];
         }
 
+        $extraLocations = \App\Models\LokasiAbsen::allowedForUser($user)
+            ->get(['nama', 'latitude', 'longitude', 'radius_meter', 'wajib_di_lokasi']);
+        $wajibDiLokasiTambahan = $extraLocations->contains('wajib_di_lokasi', true);
+
         $nearestName = 'Kantor';
+        $nearestRadius = $maxRadius;
         $nearestDist = self::calculateDistance($officeLat, $officeLng, $lat, $lng);
-        $inRadius = ($nearestDist <= ($maxRadius + $gpsDriftTolerance));
+        $inRadius = ! $wajibDiLokasiTambahan && ($nearestDist <= ($maxRadius + $gpsDriftTolerance));
+
+        if ($wajibDiLokasiTambahan) {
+            $nearestDist = INF;
+        }
 
         if (! $inRadius && ! $isWfh && ! $bypassRadius) {
-            $extraLocations = \App\Models\LokasiAbsen::allowedForUser($user)->get(['nama', 'latitude', 'longitude', 'radius_meter']);
-            foreach ($extraLocations as $loc) {
+            $candidates = $wajibDiLokasiTambahan
+                ? $extraLocations->where('wajib_di_lokasi', true)
+                : $extraLocations;
+
+            foreach ($candidates as $loc) {
                 $d = self::calculateDistance((float) $loc->latitude, (float) $loc->longitude, $lat, $lng);
-                if ($d <= ((int) $loc->radius_meter + $gpsDriftTolerance)) {
+                $locRadius = (int) $loc->radius_meter;
+                if ($d <= ($locRadius + $gpsDriftTolerance)) {
                     $inRadius = true;
                     $nearestName = $loc->nama;
                     $nearestDist = $d;
+                    $nearestRadius = $locRadius;
                     break;
                 }
                 if ($d < $nearestDist) {
                     $nearestDist = $d;
                     $nearestName = $loc->nama;
+                    $nearestRadius = $locRadius;
                 }
             }
         }
 
         if (! $isWfh && ! $bypassRadius && ! $inRadius) {
-            $distMeters = round($nearestDist);
+            $distMeters = is_finite($nearestDist) ? round($nearestDist) : 0;
+            $wajibNote = $wajibDiLokasiTambahan ? " Saat ini presensi wajib dilakukan di {$nearestName} (bukan di Kantor Utama)." : '';
             return [
                 'success' => false,
                 'type' => 'error',
                 'title' => 'Di Luar Radius Lokasi!',
-                'message' => "Jarak Anda {$distMeters}m dari {$nearestName} (Radius toleransi resmi: {$maxRadius}m). Presensi WFO wajib dilakukan di area lokasi yang diizinkan.",
+                'message' => "Jarak Anda {$distMeters}m dari {$nearestName} (Radius toleransi resmi: {$nearestRadius}m).{$wajibNote} Presensi WFO wajib dilakukan di area lokasi yang diizinkan.",
             ];
         }
 

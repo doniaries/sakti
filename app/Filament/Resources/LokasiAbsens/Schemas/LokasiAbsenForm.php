@@ -68,6 +68,11 @@ class LokasiAbsenForm
                         ->label('Berlaku untuk Semua Pegawai (mis. Upacara / Lapangan M. Yamin)')
                         ->live()
                         ->columnSpanFull(),
+                    Toggle::make('wajib_di_lokasi')
+                        ->label('Wajib di Lokasi Ini (Kantor Utama Dinonaktifkan Sementara)')
+                        ->helperText('Jika aktif, selama tanggal & jam berlaku, pegawai hanya boleh absen di lokasi ini dan tidak bisa absen di Kantor Utama.')
+                        ->default(false)
+                        ->columnSpanFull(),
                     Select::make('users')
                         ->label('Pegawai yang Diizinkan di Lokasi Ini')
                         ->relationship(

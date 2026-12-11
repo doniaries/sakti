@@ -775,6 +775,10 @@
                         <input type="checkbox" wire:model="newLokasiSemua" class="rounded border-slate-300 text-sky-600">
                         Berlaku untuk semua pegawai
                     </label>
+                    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
+                        <input type="checkbox" wire:model="newLokasiWajib" class="rounded border-slate-300 text-amber-600">
+                        Wajib absen di lokasi ini (nonaktifkan kantor sementara)
+                    </label>
                     <button type="submit"
                         class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
                         Simpan Lokasi Baru
@@ -901,6 +905,10 @@
                         <button type="button" wire:click="toggleLokasiSemua({{ $loc->id }})"
                             class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer {{ $loc->untuk_semua_pegawai ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-slate-50 border-slate-200 text-slate-600' }}">
                             {{ $loc->untuk_semua_pegawai ? 'Mode: Semua Pegawai' : 'Mode: Pegawai Tertentu' }}
+                        </button>
+                        <button type="button" wire:click="toggleLokasiWajib({{ $loc->id }})"
+                            class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer {{ $loc->wajib_di_lokasi ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600' }}">
+                            {{ $loc->wajib_di_lokasi ? 'Wajib Lokasi Ini (Kantor Nonaktif)' : 'Alternatif (+ Kantor Utama)' }}
                         </button>
                         @unless ($loc->untuk_semua_pegawai)
                             <button type="button" wire:click="editLokasiPegawai({{ $loc->id }})"

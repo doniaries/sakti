@@ -36,6 +36,7 @@ class PengaturanLokasi extends Component
     public ?float $newLokasiLng = null;
     public int $newLokasiRadius = 100;
     public bool $newLokasiSemua = true;
+    public bool $newLokasiWajib = false;
     public ?string $newLokasiMulai = null;
     public ?string $newLokasiSelesai = null;
     public ?string $newLokasiJamMulai = null;
@@ -156,6 +157,15 @@ class PengaturanLokasi extends Component
             return;
         }
         $loc->update(['untuk_semua_pegawai' => ! $loc->untuk_semua_pegawai]);
+    }
+
+    public function toggleLokasiWajib(int $id): void
+    {
+        $loc = LokasiAbsen::find($id);
+        if (! $loc) {
+            return;
+        }
+        $loc->update(['wajib_di_lokasi' => ! $loc->wajib_di_lokasi]);
     }
 
     public function simpanTanggalLokasiById(
@@ -290,6 +300,7 @@ class PengaturanLokasi extends Component
             'longitude' => $this->newLokasiLng,
             'radius_meter' => $this->newLokasiRadius,
             'untuk_semua_pegawai' => $this->newLokasiSemua,
+            'wajib_di_lokasi' => $this->newLokasiWajib,
             'aktif' => true,
             'tanggal_mulai' => $this->newLokasiMulai ?: null,
             'tanggal_selesai' => $this->newLokasiSelesai ?: null,
@@ -300,6 +311,7 @@ class PengaturanLokasi extends Component
         $this->reset(['newLokasiNama', 'newLokasiLat', 'newLokasiLng', 'newLokasiMulai', 'newLokasiSelesai', 'newLokasiJamMulai', 'newLokasiJamSelesai']);
         $this->newLokasiRadius = 100;
         $this->newLokasiSemua = true;
+        $this->newLokasiWajib = false;
 
         $this->dispatch('notify', [
             'type' => 'success',

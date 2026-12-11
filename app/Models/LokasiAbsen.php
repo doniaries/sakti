@@ -19,6 +19,7 @@ class LokasiAbsen extends Model
         'tanggal_selesai',
         'jam_mulai',
         'jam_selesai',
+        'wajib_di_lokasi',
     ];
 
     protected function casts(): array
@@ -29,6 +30,7 @@ class LokasiAbsen extends Model
             'radius_meter' => 'integer',
             'untuk_semua_pegawai' => 'boolean',
             'aktif' => 'boolean',
+            'wajib_di_lokasi' => 'boolean',
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
         ];
