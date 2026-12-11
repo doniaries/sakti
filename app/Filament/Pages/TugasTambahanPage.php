@@ -194,6 +194,18 @@ class TugasTambahanPage extends Page implements HasTable
                 'type' => 'aset',
                 'key' => 'pengelola_aset',
             ],
+            'ajudan' => [
+                'label' => 'Ajudan Kepala Dinas',
+                'desc' => 'Absen cepat Kepala Dinas dan kelola agenda kegiatan Kepala Dinas.',
+                'type' => 'role',
+                'key' => 'ajudan',
+            ],
+            'admin_kepegawaian' => [
+                'label' => 'Operator / Admin Kepegawaian',
+                'desc' => 'Kelola data pegawai, bidang, jabatan, cuti/izin, dan absensi.',
+                'type' => 'role',
+                'key' => 'admin_kepegawaian',
+            ],
             'pembantu_bendahara' => [
                 'label' => 'Pembantu Bendahara',
                 'desc' => 'Akses SPJ seluruh bidang tanpa verifikasi/uji kas Bendahara.',

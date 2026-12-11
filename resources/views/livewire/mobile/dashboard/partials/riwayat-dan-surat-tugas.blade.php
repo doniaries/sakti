@@ -210,7 +210,7 @@
                                         /** @var \App\Models\User|null $authUser */
                                         $authUser = auth()->user();
                                         $canAbsenSemua = $authUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']) ?? false;
-                                        $isAjudan = $authUser && ($authUser->hasRole('ajudan') || str_contains(strtolower((string) ($authUser->jabatan?->nama ?? '')), 'ajudan'));
+                                        $isAjudan = $authUser?->isAjudan() ?? false;
                                         $isTargetKadis = $pgw->hasRole('pa') || str_contains(strtolower((string) ($pgw->jabatan?->nama ?? '')), 'kepala dinas');
                                         $isIzinLike = in_array($st, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true);
                                         $canIsiPulang = $ab && ! empty($ab->jam_masuk) && empty($ab->jam_pulang) && ! $isIzinLike;

@@ -164,16 +164,7 @@ class Pegawai extends Component
 
     private function isAjudan(?User $user): bool
     {
-        if (! $user) {
-            return false;
-        }
-
-        $tim = $user->jabatan_tim_kreatif instanceof \BackedEnum
-            ? $user->jabatan_tim_kreatif->value
-            : (string) ($user->jabatan_tim_kreatif ?? '');
-
-        return str_contains(strtolower((string) ($user->jabatan?->nama ?? '')), 'ajudan')
-            || str_contains(strtolower($tim), 'ajudan');
+        return $user?->isAjudan() ?? false;
     }
 
     private function isKepalaDinas(User $target): bool

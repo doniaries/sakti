@@ -684,6 +684,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'admin_kepegawaian',
             'pengelola_absensi',
             'pengelola_aset',
+            'ajudan',
             'admin_keuangan',
             'operator_keuangan_bidang',
             'pembantu_bendahara',
@@ -858,13 +859,24 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             || $this->isKepalaBidang();
     }
 
+    public function isAjudan(): bool
+    {
+        $tim = $this->jabatan_tim_kreatif instanceof \BackedEnum
+            ? $this->jabatan_tim_kreatif->value
+            : (string) ($this->jabatan_tim_kreatif ?? '');
+
+        return $this->hasRole('ajudan')
+            || str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'ajudan')
+            || str_contains(strtolower($tim), 'ajudan');
+    }
+
     /**
      * Apakah user berhak membuat, mengubah, dan menghapus data Aset & Berita Acara BMD:
      * hanya Super Admin dan Pengelola Aset.
      */
     public function canManageAset(): bool
     {
-        return $this->hasRole('super_admin') || (bool) $this->is_pengelola_aset;
+        return $this->hasAnyRole(['super_admin', 'pengelola_aset']) || (bool) $this->is_pengelola_aset;
     }
 
     /**

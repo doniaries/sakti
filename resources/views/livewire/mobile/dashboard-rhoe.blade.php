@@ -569,14 +569,9 @@
             && (! ($hariIni['lewat_batas_pulang'] ?? false) || ($modeSimulasi ?? false));
     @endphp
     @php
+        /** @var \App\Models\User|null $authUserDash */
         $authUserDash = auth()->user();
-        $timDash = $authUserDash?->jabatan_tim_kreatif instanceof \BackedEnum
-            ? $authUserDash->jabatan_tim_kreatif->value
-            : (string) ($authUserDash?->jabatan_tim_kreatif ?? '');
-        $isAjudanDash = $authUserDash && (
-            str_contains(strtolower((string) ($authUserDash->jabatan?->nama ?? '')), 'ajudan')
-            || str_contains(strtolower($timDash), 'ajudan')
-        );
+        $isAjudanDash = $authUserDash?->isAjudan() ?? false;
     @endphp
     @if ($isAjudanDash)
         <section class="rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-3.5 shadow-md flex flex-wrap items-center justify-between gap-3">
