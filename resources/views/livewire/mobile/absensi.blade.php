@@ -626,7 +626,7 @@
                             }
                         };
 
-                        const timer = setTimeout(finishWatch, 10000);
+                        const timer = setTimeout(finishWatch, manual ? 2500 : 8000);
 
                         const onVisChange = () => {
                             if (document.hidden && watchId !== null) {
@@ -645,7 +645,8 @@
                                     bestPos = pos;
                                     applyPos(bestPos, false);
                                 }
-                                if (pos.coords.accuracy && pos.coords.accuracy <= 15) {
+                                const fastManualOk = manual && (this.isWithinRadius === true || (pos.coords.accuracy && pos.coords.accuracy <= 50));
+                                if (fastManualOk || (pos.coords.accuracy && pos.coords.accuracy <= 15)) {
                                     clearTimeout(timer);
                                     finishWatch();
                                 }
