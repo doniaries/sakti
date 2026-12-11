@@ -302,6 +302,7 @@ class CetakLaporanController extends Controller
         $bulan = (int) $request->query('bulan', now()->format('n'));
         $bidangId = $request->filled('bidang_id') ? (int) $request->query('bidang_id') : null;
         $search = trim((string) $request->query('search', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
 
         $pegawais = User::query()
             ->bukanSuperAdmin()
@@ -316,6 +317,16 @@ class CetakLaporanController extends Controller
 
         if ($mode === 'harian') {
             $rows = \App\Services\AbsensiRekapService::rekapHarian($pegawais, $tanggal);
+            if ($statusFilter !== '') {
+                $rows = $rows->filter(function (array $r) use ($statusFilter): bool {
+                    $st = (string) ($r['status'] ?? '');
+                    return match ($statusFilter) {
+                        'tidak_hadir', 'belum_absen' => in_array($st, ['tidak_hadir', 'belum_absen'], true),
+                        'dinas_luar' => in_array($st, ['dinas_luar', 'dl'], true),
+                        default => $st === $statusFilter,
+                    };
+                })->values();
+            }
             $viewData = [
                 'rows' => $rows,
                 'instansi' => $instansi,
@@ -334,12 +345,17 @@ class CetakLaporanController extends Controller
 
         $rekap = \App\Services\AbsensiRekapService::rekapBulanan($pegawais, $tahun, $bulan);
         $sortBy = (string) $request->query('sort_by', '');
+        if ($sortBy === '' && $statusFilter !== '') {
+            $sortBy = $statusFilter;
+        }
         $rows = match ($sortBy) {
             'terlambat', 'tidak_hadir', 'izin', 'sakit', 'cuti', 'dinas_luar' => $rekap['rows']
                 ->filter(fn ($r): bool => (int) ($r[$sortBy] ?? 0) > 0)
                 ->sortByDesc($sortBy)
                 ->values(),
-            'hadir' => $rekap['rows']->sortByDesc('persen')->values(),
+            'hadir' => $statusFilter === 'hadir'
+                ? $rekap['rows']->filter(fn ($r): bool => (int) ($r['hadir'] ?? 0) > 0)->sortByDesc('persen')->values()
+                : $rekap['rows']->sortByDesc('persen')->values(),
             default => $rekap['rows'],
         };
 

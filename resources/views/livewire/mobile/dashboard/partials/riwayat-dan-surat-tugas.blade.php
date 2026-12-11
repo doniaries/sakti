@@ -109,6 +109,7 @@
             <div x-show="riwayatTab === 'semua'" x-cloak x-data="{
                 statusFilter: 'all',
                 cetakMode: 'harian',
+                cetakStatus: '',
                 cetakTanggal: @entangle('riwayatSemuaTanggal').live,
                 cetakBulan: {{ (int) now()->month }},
                 cetakTahun: {{ (int) now()->year }},
@@ -121,6 +122,9 @@
                         bulan: this.cetakBulan,
                         tahun: this.cetakTahun,
                     });
+                    if (this.cetakStatus) {
+                        params.set('status', this.cetakStatus);
+                    }
                     params.set(isDownload ? 'download' : 'preview', '1');
                     return `${base}?${params.toString()}`;
                 }
@@ -232,9 +236,25 @@
                         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4">
                         <div @click.outside="previewOpen = false" style="height: 85vh;"
                             class="w-full max-w-4xl flex flex-col bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-3">
-                            <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
                                 <h4 class="text-sm font-black text-slate-900 dark:text-white">Preview Rekap Absensi</h4>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <select x-model="cetakMode"
+                                        class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                                        <option value="harian">Per Hari</option>
+                                        <option value="bulanan">Per Bulan</option>
+                                    </select>
+                                    <select x-model="cetakStatus"
+                                        class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                                        <option value="">Semua Status</option>
+                                        <option value="hadir">Hadir</option>
+                                        <option value="terlambat">Terlambat</option>
+                                        <option value="izin">Izin</option>
+                                        <option value="sakit">Sakit</option>
+                                        <option value="cuti">Cuti</option>
+                                        <option value="dinas_luar">Dinas Luar</option>
+                                        <option value="tidak_hadir">Alpa / Belum Absen</option>
+                                    </select>
                                     <button type="button" @click="$refs.rekapFrame?.contentWindow?.print()"
                                         class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100 cursor-pointer">
                                         <i class="fa-solid fa-print mr-1"></i>Print
