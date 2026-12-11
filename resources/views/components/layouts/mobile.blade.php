@@ -333,7 +333,7 @@
                         </button>
                         <a href="{{ route('mobile.absensi') }}" wire:navigate.hover x-show="!isLibur || simAktif"
                             @if ($disablePresensiNav) x-cloak @endif
-                            class="center-absen-btn center-absen-glass group ring-4 ring-slate-900 transition-all duration-300 active:scale-95 cursor-pointer {{ request()->routeIs('mobile.absensi') ? 'ring-slate-950 shadow-sky-500/40' : '' }}"
+                            class="center-absen-btn center-absen-glass group ring-4 ring-white dark:ring-zinc-800 transition-all duration-300 active:scale-95 cursor-pointer {{ request()->routeIs('mobile.absensi') ? '!ring-sky-500 dark:!ring-sky-400 shadow-sky-500/40' : '' }}"
                             title="Halaman Presensi Kehadiran">
                             <img src="{{ asset('images/geopark-silokek.png') }}" alt="Geopark Silokek" class="w-full h-full object-cover rounded-full">
                         </a>
