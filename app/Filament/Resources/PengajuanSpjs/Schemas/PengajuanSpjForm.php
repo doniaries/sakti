@@ -532,7 +532,7 @@ class PengajuanSpjForm
                                             $authUser = Auth::user();
                                             $bidangId = $resolveBidangId($get);
 
-                                            return \App\Models\User::query()
+                                            $opts = \App\Models\User::query()
                                                 ->bukanSuperAdmin()
                                                 ->where('aktif', true)
                                                 ->when(
@@ -543,31 +543,24 @@ class PengajuanSpjForm
                                                 ->orderBy('id')
                                                 ->pluck('name', 'id')
                                                 ->all();
+
+                                            if ($authUser && ! $authUser->hasAnyRole(['super_admin', 'superadmin']) && ! isset($opts[$authUser->id])) {
+                                                $opts[$authUser->id] = $authUser->name;
+                                            }
+
+                                            return $opts;
                                         })
+                                        ->disabled(function (): bool {
+                                            /** @var \App\Models\User|null $user */
+                                            $user = Auth::user();
+
+                                            return $user !== null
+                                                && ! $user->hasAnyRole(['super_admin', 'superadmin'])
+                                                && ! $user->isOperatorKeuanganBidang();
+                                        })
+                                        ->dehydrated()
                                         ->searchable()
-                                        ->required()
-                                        ->visible(function (): bool {
-                                            /** @var \App\Models\User|null $user */
-                                            $user = Auth::user();
-
-                                            return $user !== null && (
-                                                $user->canViewAllBidangKeuangan()
-                                                || $user->isPptk()
-                                                || $user->isOperatorKeuanganBidang()
-                                            );
-                                        }),
-                                    Hidden::make('user_id')
-                                        ->default(fn () => Auth::id())
-                                        ->visible(function (): bool {
-                                            /** @var \App\Models\User|null $user */
-                                            $user = Auth::user();
-
-                                            return $user === null || (
-                                                ! $user->canViewAllBidangKeuangan()
-                                                && ! $user->isPptk()
-                                                && ! $user->isOperatorKeuanganBidang()
-                                            );
-                                        }),
+                                        ->required(),
                                 ]),
 
                             // 1.B KHUSUS E-KATALOG (E-PURCHASING LKPP)
