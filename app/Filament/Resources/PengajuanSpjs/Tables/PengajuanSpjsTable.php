@@ -48,6 +48,40 @@ class PengajuanSpjsTable
         return $hasFontAwesome ? $faIcon : $heroicon;
     }
 
+    protected static function canProcessStage(PengajuanSpj $record): bool
+    {
+        if (in_array($record->status, ['draft', 'disetujui', 'dicairkan', 'ditolak'], true)) {
+            return false;
+        }
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->hasAnyRole(['super_admin', 'admin'])) {
+            return true;
+        }
+
+        $anggaranRole = $user->anggaran_role instanceof \App\Enums\AnggaranRole
+            ? $user->anggaran_role->value
+            : $user->anggaran_role;
+
+        $isPptkThisRecord = ($user->hasRole('pptk') || $anggaranRole === 'PPTK')
+            && ($user->id === $record->pptk_user_id || ((int) $user->bidang_id > 0 && (int) $user->bidang_id === (int) $record->bidang_id) || (int) $record->bidang?->kepala_id === (int) $user->id);
+
+        return match ($record->status) {
+            'diajukan' => $isPptkThisRecord,
+            'menunggu_realisasi', 'revisi_pptk' => $user->hasAnyRole(['jf', 'pegawai']) || $user->id === $record->user_id,
+            'menunggu_verifikasi_pptk' => $isPptkThisRecord,
+            'menunggu_verifikasi_ppk', 'revisi_ppk' => $user->hasRole('ppk') || $anggaranRole === 'PPK' || $user->id === $record->ppk_user_id,
+            'menunggu_persetujuan_pa', 'revisi_pa' => $user->hasRole('pa') || $anggaranRole === 'PA' || $user->id === $record->pa_user_id,
+            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => $user->hasRole('bendahara') || $anggaranRole === 'BENDAHARA' || $user->id === $record->bendahara_user_id,
+            default => true,
+        };
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -280,7 +314,7 @@ class PengajuanSpjsTable
                     ))
                     ->iconButton()
                     ->color('info')
-                    ->visible(fn(PengajuanSpj $record): bool => $record->status !== 'ditolak')
+                    ->visible(fn(PengajuanSpj $record): bool => $record->status !== 'ditolak' && ! static::canProcessStage($record))
                     ->modalHeading(fn(PengajuanSpj $record): string => "Pratinjau Dokumen SPJ — {$record->nomor_pengajuan}")
                     ->modalWidth(\Filament\Support\Enums\Width::SevenExtraLarge)
                     ->modalAutofocus(false)
@@ -432,38 +466,7 @@ class PengajuanSpjsTable
                     })
                     ->modalWidth(\Filament\Support\Enums\Width::SevenExtraLarge)
                     ->modalAutofocus(false)
-                    ->visible(function (PengajuanSpj $record): bool {
-                        if (in_array($record->status, ['draft', 'disetujui', 'dicairkan', 'ditolak'], true)) {
-                            return false;
-                        }
-
-                        /** @var \App\Models\User|null $user */
-                        $user = Auth::user();
-                        if (! $user) {
-                            return false;
-                        }
-
-                        if ($user->hasAnyRole(['super_admin', 'admin'])) {
-                            return true;
-                        }
-
-                        $anggaranRole = $user->anggaran_role instanceof \App\Enums\AnggaranRole
-                            ? $user->anggaran_role->value
-                            : $user->anggaran_role;
-
-                        $isPptkThisRecord = ($user->hasRole('pptk') || $anggaranRole === 'PPTK')
-                            && ($user->id === $record->pptk_user_id || ((int) $user->bidang_id > 0 && (int) $user->bidang_id === (int) $record->bidang_id) || (int) $record->bidang?->kepala_id === (int) $user->id || $user->hasRole('super_admin'));
-
-                        return match ($record->status) {
-                            'diajukan' => $isPptkThisRecord,
-                            'menunggu_realisasi', 'revisi_pptk' => $user->hasAnyRole(['jf', 'pegawai']) || $user->id === $record->user_id,
-                            'menunggu_verifikasi_pptk' => $isPptkThisRecord,
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => $user->hasRole('ppk') || $anggaranRole === 'PPK' || $user->id === $record->ppk_user_id,
-                            'menunggu_persetujuan_pa', 'revisi_pa' => $user->hasRole('pa') || $anggaranRole === 'PA' || $user->id === $record->pa_user_id,
-                            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => $user->hasRole('bendahara') || $anggaranRole === 'BENDAHARA' || $user->id === $record->bendahara_user_id,
-                            default => true,
-                        };
-                    })
+                    ->visible(fn(PengajuanSpj $record): bool => static::canProcessStage($record))
                     ->form(function (PengajuanSpj $record): array {
                         $schema = [];
 
