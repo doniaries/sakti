@@ -1,17 +1,5 @@
 @php
-    $record->loadMissing([
-        'bidang',
-        'kegiatan',
-        'subKegiatan',
-        'details.kodeRekening',
-        'details.masterBarang.satuan',
-        'user',
-        'pptk',
-        'ppk',
-        'pa',
-        'bendahara',
-        'masterToko',
-    ]);
+    $record->loadMissing(['masterToko']);
 
     $previewBaseUrl = route('admin.pengajuan-spj.preview', $record);
     $downloadBaseUrl = route('admin.pengajuan-spj.cetak', $record);
@@ -514,7 +502,6 @@
             <div x-show="viewMode === 'iframe'" style="width: 100%; height: 100%; overflow: auto;">
                 <iframe
                     id="spj-preview-frame-{{ $record->id }}"
-                    src="{{ $previewBaseUrl }}?tipe=semua"
                     :src="previewUrl"
                     style="width: 100%; height: 100%; border: none; display: block; background-color: #525659;"
                     :style="'transform: scale(' + (zoom / 100) + '); transform-origin: top center; width: ' + (10000 / zoom) + '%; height: ' + (10000 / zoom) + '%;'"

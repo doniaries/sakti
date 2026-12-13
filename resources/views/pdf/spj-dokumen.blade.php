@@ -435,15 +435,18 @@
         $namaBankToko = $rawBank instanceof \BackedEnum ? $rawBank->value : ($rawBank ?: null);
 
         $logoKabupatenPath = public_path('images/kabupaten-sijunjung.png');
-        $logoKabupaten = file_exists($logoKabupatenPath)
-            ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoKabupatenPath))
-            : null;
+        $logoKabupaten = !empty($isPreview)
+            ? (file_exists($logoKabupatenPath) ? asset('images/kabupaten-sijunjung.png') : null)
+            : (file_exists($logoKabupatenPath)
+                ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoKabupatenPath))
+                : null);
 
         $logoWatermarkPath = public_path('images/kabupaten-sijunjung-watermark.png');
-        $logoWatermark = file_exists($logoWatermarkPath)
-            ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoWatermarkPath))
-            : ($logoKabupaten ?:
-            null);
+        $logoWatermark = !empty($isPreview)
+            ? (file_exists($logoWatermarkPath) ? asset('images/kabupaten-sijunjung-watermark.png') : $logoKabupaten)
+            : (file_exists($logoWatermarkPath)
+                ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoWatermarkPath))
+                : ($logoKabupaten ?: null));
 
         $qrTracking = $spj->getQrTrackingBase64();
     @endphp
