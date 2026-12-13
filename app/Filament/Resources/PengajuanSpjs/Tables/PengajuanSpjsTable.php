@@ -674,6 +674,35 @@ class PengajuanSpjsTable
                             ];
                         }
 
+                        // Hitung lebih awal syarat dokumen yang belum diunggah agar otomatis tercatat di catatan revisi
+                        $uploadedSyaratEarly = (array) ($record->dokumen_syarat_files ?? []);
+                        $missingRequiredNames = [];
+                        if ($isPemeriksaanStage && $masterSyaratList->isNotEmpty()) {
+                            foreach ($masterSyaratList as $ms) {
+                                if (! $ms->is_required) {
+                                    continue;
+                                }
+                                $k = "syarat_{$ms->id}";
+                                $low = strtolower($ms->nama_syarat);
+                                $ada = ! empty($uploadedSyaratEarly[$k])
+                                    || ((str_contains($low, 'nota') || str_contains($low, 'faktur')) && ! empty($record->file_nota_penjual))
+                                    || ((str_contains($low, 'foto') || str_contains($low, 'dokumentasi')) && ! empty($record->file_dokumentasi_barang))
+                                    || ((str_contains($low, 'e-purchasing') || str_contains($low, 'katalog')) && ! empty($record->file_ekatalog_bundel))
+                                    || (str_contains($low, 'kwitansi') && ! empty($record->file_kwitansi));
+                                if (! $ada) {
+                                    $missingRequiredNames[] = $ms->nama_syarat;
+                                }
+                            }
+                        }
+                        $autoMissingNote = null;
+                        if (! empty($missingRequiredNames)) {
+                            $lines = [];
+                            foreach (array_values($missingRequiredNames) as $idx => $name) {
+                                $lines[] = ($idx + 1) . ". {$name} : Belum diunggah";
+                            }
+                            $autoMissingNote = "Perbaiki :\n" . implode("\n", $lines);
+                        }
+
                         // LANGKAH 1: KEPUTUSAN HASIL PEMERIKSAAN (DI ATAS AGAR LANGSUNG TERLIHAT TANPA SCROLL PANJANG)
                         if ($isPemeriksaanStage) {
                             $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
@@ -692,7 +721,8 @@ class PengajuanSpjsTable
                                     Textarea::make('catatan_revisi')
                                         ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
                                         ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
-                                        ->rows(3)
+                                        ->default($autoMissingNote)
+                                        ->rows(4)
                                         ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
                                         ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
 

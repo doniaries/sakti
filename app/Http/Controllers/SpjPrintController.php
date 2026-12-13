@@ -118,4 +118,67 @@ class SpjPrintController extends Controller
             'Cache-Control' => 'private, max-age=300',
         ]);
     }
+
+    /**
+     * Unggah langsung dokumen syarat SPJ yang masih kosong dari panel pratinjau (Drag & Drop).
+     */
+    public function uploadSyarat(PengajuanSpj $record): \Illuminate\Http\JsonResponse
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+        abort_unless($user && ($user->id === $record->user_id || $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])), 403);
+        abort_unless(in_array($record->status, ['draft', 'diajukan', 'menunggu_realisasi', 'revisi_pptk'], true), 422, 'Status SPJ tidak mengizinkan unggah berkas.');
+
+        $field = (string) request()->input('field', '');
+        $isFotoField = $field === 'foto';
+        if (str_starts_with($field, 'syarat_')) {
+            $syaratId = (int) str_replace('syarat_', '', $field);
+            $syarat = \App\Models\MasterSyaratBelanja::find($syaratId);
+            if ($syarat && (str_contains(strtolower($syarat->nama_syarat), 'foto') || str_contains(strtolower($syarat->nama_syarat), 'dokumentasi'))) {
+                $isFotoField = true;
+            }
+        }
+
+        request()->validate([
+            'field' => ['required', 'string', 'max:64'],
+            'file' => $isFotoField
+                ? ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+                : ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+        ], [
+            'file.max' => $isFotoField ? 'Ukuran foto maksimal 2 MB.' : 'Ukuran berkas maksimal 10 MB.',
+            'file.image' => 'Foto barang hanya boleh berupa gambar (JPG/PNG/WEBP).',
+            'file.mimes' => $isFotoField ? 'Foto barang hanya mendukung JPG, PNG, atau WEBP.' : 'Format berkas harus PDF, JPG, PNG, atau WEBP.',
+        ]);
+
+        $uploadedFile = request()->file('file');
+        $dir = str_starts_with($field, 'syarat_') ? "spj/syarat-{$record->id}" : 'spj/lampiran';
+        $path = $uploadedFile->store($dir, 'public');
+
+        $updates = [];
+        if ($field === 'nota') {
+            $updates['file_nota_penjual'] = $path;
+        } elseif ($field === 'foto') {
+            $updates['file_dokumentasi_barang'] = $path;
+        } elseif ($field === 'ekatalog') {
+            $updates['file_ekatalog_bundel'] = $path;
+        } elseif ($field === 'kwitansi') {
+            $updates['file_kwitansi'] = $path;
+        } else {
+            $syaratFiles = (array) ($record->dokumen_syarat_files ?? []);
+            $syaratFiles[$field] = $path;
+            $updates['dokumen_syarat_files'] = $syaratFiles;
+        }
+
+        $record->update($updates);
+
+        $ext = strtolower((string) $uploadedFile->getClientOriginalExtension());
+        $mode = $ext === 'pdf' ? 'pdf' : 'image';
+
+        return response()->json([
+            'ok' => true,
+            'field' => $field,
+            'url' => route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => $field]),
+            'mode' => $mode,
+        ]);
+    }
 }

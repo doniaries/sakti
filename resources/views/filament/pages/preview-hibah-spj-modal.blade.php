@@ -240,10 +240,10 @@
             </div>
             <div class="flex items-center gap-1.5">
                 @if ($isVerifikasiMode)
-                    <button type="button" @click="markTab('sesuai')"
+                    <button type="button" x-show="activeTab !== 'semua'" @click="markTab('sesuai')"
                         :style="tabStatuses[activeTab] === 'sesuai' ? 'background-color:#059669;color:#ffffff;border:1px solid #047857;' : 'background-color:#ecfdf5;color:#047857;border:1px solid #6ee7b7;'"
                         class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">✓ Sesuai</button>
-                    <button type="button" @click="markTab('tidak_sesuai')"
+                    <button type="button" x-show="activeTab !== 'semua'" @click="markTab('tidak_sesuai')"
                         :style="tabStatuses[activeTab] === 'tidak_sesuai' ? 'background-color:#dc2626;color:#ffffff;border:1px solid #b91c1c;' : 'background-color:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;'"
                         class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">✗ Tidak Sesuai</button>
                     <button type="button" @click="nextTab()"

@@ -336,6 +336,8 @@ Route::middleware('auth')->group(function () {
         ->name('admin.pengajuan-spj.cetak');
     Route::get('/admin/pengajuan-spj/{record}/lampiran/{field}', [\App\Http\Controllers\SpjPrintController::class, 'attachment'])
         ->name('admin.pengajuan-spj.lampiran');
+    Route::post('/admin/pengajuan-spj/{record}/upload-syarat', [\App\Http\Controllers\SpjPrintController::class, 'uploadSyarat'])
+        ->name('admin.pengajuan-spj.upload-syarat');
     Route::get('/admin/laporan/lrfk/preview', [\App\Http\Controllers\LaporanPrintController::class, 'previewLrfk'])
         ->name('admin.laporan.lrfk.preview');
     Route::get('/admin/laporan/lrfk/cetak', [\App\Http\Controllers\LaporanPrintController::class, 'cetakLrfk'])

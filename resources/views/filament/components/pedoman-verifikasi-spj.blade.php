@@ -44,13 +44,12 @@
     $syaratTabs = \App\Models\MasterSyaratBelanja::lampiranTabsForSpj($record);
 
     // Selalu muat Semua Dokumen SPJ 1x saat dibuka agar perpindahan tab Surat Pesanan / Kwitansi / NPD instan tanpa reload
-    $defaultDoc = 'semua';
-    $defaultTitle = 'Semua Dokumen SPJ Lengkap';
     $isVerifikasiMode = (bool) ($isVerifikasiMode ?? false);
+    $defaultDoc = $isVerifikasiMode ? 'pesanan' : 'semua';
+    $defaultTitle = $isVerifikasiMode ? 'Surat Pesanan Barang' : 'Semua Dokumen SPJ Lengkap';
     $checklistKeys = array_values((array) ($checklistKeys ?? []));
 
     $orderedTabs = [
-        ['key' => 'semua', 'title' => 'Semua Dokumen SPJ Lengkap', 'url' => $previewBaseUrl . '?tipe=semua', 'mode' => 'iframe'],
         ['key' => 'pesanan', 'title' => 'Surat Pesanan Barang', 'url' => $previewBaseUrl . '?tipe=pesanan', 'mode' => 'iframe'],
     ];
     if ($hasKwitansi) {
@@ -79,6 +78,13 @@
             'mode' => $sTab['uploaded'] ? $sTab['mode'] : 'empty',
         ];
     }
+
+    /** @var \App\Models\User|null $authUser */
+    $authUser = \Illuminate\Support\Facades\Auth::user();
+    $canDirectUpload = $authUser
+        && ($authUser->id === $record->user_id || $authUser->hasAnyRole(['super_admin', 'superadmin', 'admin']))
+        && in_array($record->status, ['draft', 'diajukan', 'menunggu_realisasi', 'revisi_pptk'], true);
+    $uploadSyaratUrl = route('admin.pengajuan-spj.upload-syarat', $record);
 @endphp
 
 <div
@@ -96,8 +102,50 @@
         pdfError: null,
         zoom: 100,
         tabStatuses: {},
+        uploadedTabs: {},
+        dragOver: false,
+        uploadingSyarat: false,
+        uploadError: null,
         checklistKeys: @js($checklistKeys),
         orderedTabs: @js($orderedTabs),
+        uploadMissingFile(file) {
+            if (!file) return;
+            this.uploadingSyarat = true;
+            this.uploadError = null;
+            const form = new FormData();
+            form.append('field', this.activeTab);
+            form.append('file', file);
+            fetch('{{ $uploadSyaratUrl }}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
+                    'Accept': 'application/json',
+                },
+                body: form,
+            })
+                .then(async (res) => {
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(data.message || 'Gagal mengunggah berkas.');
+                    }
+                    return data;
+                })
+                .then((data) => {
+                    this.uploadingSyarat = false;
+                    this.uploadedTabs[this.activeTab] = true;
+                    const t = this.orderedTabs.find(x => x.key === this.activeTab);
+                    if (t) {
+                        t.url = data.url;
+                        t.mode = data.mode;
+                    }
+                    this.setDocument(this.activeTab, this.activeTitle, data.url, data.mode);
+                })
+                .catch((err) => {
+                    this.uploadingSyarat = false;
+                    this.uploadError = err.message || 'Gagal mengunggah berkas.';
+                });
+        },
         resolveChecklistKeysForTab(tab) {
             if (tab === 'semua') return this.checklistKeys;
             if (tab === 'pesanan') {
@@ -364,20 +412,7 @@
         {{-- BARIS 2: TAB NAVIGASI DOKUMEN & CONTROLS --}}
         <div class="flex flex-wrap items-center justify-between gap-1.5 bg-gray-100 p-1.5 rounded-lg dark:bg-gray-800/95 shadow-xs border border-gray-200/80 dark:border-white/10 text-xs">
         <div class="flex flex-wrap items-center gap-1">
-            {{-- Tab 1: Semua Dokumen --}}
-            <button
-                type="button"
-                @click="setDocument('semua', 'Semua Dokumen SPJ', '{{ $previewBaseUrl }}?tipe=semua', 'iframe')"
-                :class="activeTab === 'semua' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200'"
-                class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
-            >
-                <span>📑</span>
-                <span>Semua SPJ</span>
-                <span x-show="tabStatuses['semua'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
-                <span x-show="tabStatuses['semua'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
-            </button>
-
-            {{-- Tab 2: Surat Pesanan --}}
+            {{-- Tab 1: Surat Pesanan --}}
             <button
                 type="button"
                 @click="setDocument('pesanan', 'Surat Pesanan Barang', '{{ $previewBaseUrl }}?tipe=pesanan', 'iframe')"
@@ -493,15 +528,15 @@
             @foreach ($syaratTabs as $sTab)
                 <button
                     type="button"
-                    @click="setDocument('{{ $sTab['key'] }}', '{{ addslashes($sTab['label']) }}', '{{ $sTab['url'] ?? '' }}', '{{ $sTab['uploaded'] ? $sTab['mode'] : 'empty' }}')"
-                    :class="activeTab === '{{ $sTab['key'] }}' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : ({{ $sTab['uploaded'] ? 'true' : 'false' }} ? 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200' : 'text-amber-700 bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-800/50')"
+                    @click="const t = orderedTabs.find(x => x.key === '{{ $sTab['key'] }}'); setDocument('{{ $sTab['key'] }}', '{{ addslashes($sTab['label']) }}', t ? t.url : '{{ $sTab['url'] ?? '' }}', t ? t.mode : '{{ $sTab['uploaded'] ? $sTab['mode'] : 'empty' }}')"
+                    :class="activeTab === '{{ $sTab['key'] }}' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : (({{ $sTab['uploaded'] ? 'true' : 'false' }} || uploadedTabs['{{ $sTab['key'] }}']) ? 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200' : 'text-amber-700 bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-800/50')"
                     class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
                     title="{{ $sTab['label'] }}{{ $sTab['uploaded'] ? '' : ' (Belum ada file diupload)' }}"
                 >
-                    <span>{{ $sTab['uploaded'] ? '📄' : '⚠️' }}</span>
+                    <span x-text="({{ $sTab['uploaded'] ? 'true' : 'false' }} || uploadedTabs['{{ $sTab['key'] }}']) ? '📄' : '⚠️'"></span>
                     <span>{{ \Illuminate\Support\Str::limit($sTab['label'], 22) }}</span>
                     @if (! $sTab['uploaded'])
-                        <span style="background-color:#fef3c7;color:#b45309;border:1px solid #fcd34d;" class="rounded px-1 py-0.2 text-[9px] font-bold">Belum Upload</span>
+                        <span x-show="!uploadedTabs['{{ $sTab['key'] }}']" style="background-color:#fef3c7;color:#b45309;border:1px solid #fcd34d;" class="rounded px-1 py-0.2 text-[9px] font-bold">Belum Upload</span>
                     @endif
                     <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
                     <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
@@ -511,6 +546,16 @@
 
         {{-- Tool Buttons: Zoom & Open New Tab --}}
         <div class="flex items-center gap-1">
+            <button
+                type="button"
+                @click="setDocument('semua', 'Semua Dokumen SPJ Lengkap', '{{ $previewBaseUrl }}?tipe=semua', 'iframe')"
+                :class="activeTab === 'semua' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-300'"
+                class="mr-1 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1"
+                title="Lihat Gabungan Semua Dokumen SPJ"
+            >
+                <span>📑</span>
+                <span>Semua</span>
+            </button>
             <button
                 type="button"
                 @click="zoomOut()"
@@ -576,6 +621,7 @@
                 <div class="flex items-center gap-1.5">
                     <button
                         type="button"
+                        x-show="activeTab !== 'semua'"
                         @click="markTab('sesuai')"
                         :style="tabStatuses[activeTab] === 'sesuai' ? 'background-color:#059669;color:#ffffff;border:1px solid #047857;' : 'background-color:#ecfdf5;color:#047857;border:1px solid #6ee7b7;'"
                         class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
@@ -585,6 +631,7 @@
                     </button>
                     <button
                         type="button"
+                        x-show="activeTab !== 'semua'"
                         @click="markTab('tidak_sesuai')"
                         :style="tabStatuses[activeTab] === 'tidak_sesuai' ? 'background-color:#dc2626;color:#ffffff;border:1px solid #b91c1c;' : 'background-color:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;'"
                         class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
@@ -611,13 +658,43 @@
         class="w-full rounded-xl border border-gray-300 dark:border-white/10 overflow-hidden shadow-inner"
         style="height: calc(100dvh - 220px); min-height: 420px; background-color: #525659;"
     >
-        {{-- VIEW MODE 0: DOKUMEN SYARAT BELUM DIUNGGAH --}}
+        {{-- VIEW MODE 0: DOKUMEN SYARAT BELUM DIUNGGAH (+ DRAG & DROP LANGSUNG UNTUK PENGUSUL) --}}
         <div x-show="viewMode === 'empty'" class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-gray-200">
-            <div class="rounded-xl bg-gray-800/80 border border-white/10 px-6 py-5 max-w-md space-y-1.5">
-                <div class="text-2xl">📂</div>
-                <div class="text-sm font-bold text-white" x-text="activeTitle"></div>
-                <p class="text-xs text-gray-300">Dokumen syarat ini belum diunggah oleh pemohon pada pengajuan SPJ ini.</p>
-            </div>
+            @if ($canDirectUpload)
+                <div
+                    @dragover.prevent="dragOver = true"
+                    @dragleave.prevent="dragOver = false"
+                    @drop.prevent="dragOver = false; if ($event.dataTransfer.files[0]) uploadMissingFile($event.dataTransfer.files[0])"
+                    :style="dragOver ? 'border-color:#10b981;background-color:rgba(16,185,129,0.12);' : 'border-color:rgba(255,255,255,0.25);background-color:rgba(31,41,55,0.85);'"
+                    class="rounded-xl border-2 border-dashed px-6 py-6 max-w-md w-full space-y-3 transition"
+                >
+                    <div class="text-3xl">📤</div>
+                    <div class="text-sm font-bold text-white" x-text="activeTitle"></div>
+                    <p class="text-xs text-gray-300">
+                        Tarik &amp; lepas berkas ke kotak ini, atau pilih file dari perangkat Anda untuk langsung melengkapi syarat ini.
+                    </p>
+                    <label
+                        style="background-color:#059669;color:#ffffff;"
+                        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer hover:opacity-90"
+                    >
+                        <span x-show="!uploadingSyarat">Pilih Berkas (PDF / Gambar)</span>
+                        <span x-show="uploadingSyarat">Mengunggah...</span>
+                        <input
+                            type="file"
+                            class="hidden"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            @change="if ($event.target.files[0]) { uploadMissingFile($event.target.files[0]); $event.target.value = ''; }"
+                        >
+                    </label>
+                    <div x-show="uploadError" x-text="uploadError" class="text-xs text-rose-300 font-semibold"></div>
+                </div>
+            @else
+                <div class="rounded-xl bg-gray-800/80 border border-white/10 px-6 py-5 max-w-md space-y-1.5">
+                    <div class="text-2xl">⚠️</div>
+                    <div class="text-sm font-bold text-white" x-text="activeTitle"></div>
+                    <p class="text-xs text-gray-300">Dokumen syarat ini belum diunggah oleh pemohon pada pengajuan SPJ ini.</p>
+                </div>
+            @endif
         </div>
 
         {{-- VIEW MODE 1: GAMBAR FOTO / NOTA ASLI --}}
