@@ -17,7 +17,7 @@
     $downloadBaseUrl = route('admin.pengajuan-spj.cetak', $record);
     $status = $record->status;
 
-    $hasKwitansi = !in_array($status, ['draft', 'diajukan', 'menunggu_realisasi'], true);
+    $hasKwitansi = $status !== 'ditolak';
     $hasNpd = !in_array($status, ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'], true);
 
     $totalRencana = (float) $record->total_nilai_rencana;
@@ -25,35 +25,27 @@
     $totalNominal = $totalRealisasi > 0 ? $totalRealisasi : $totalRencana;
 
     $fileNotaUrl = $record->file_nota_penjual
-        ? \Illuminate\Support\Facades\Storage::url($record->file_nota_penjual)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'nota'])
         : null;
     $fileDokumentasiUrl = $record->file_dokumentasi_barang
-        ? \Illuminate\Support\Facades\Storage::url($record->file_dokumentasi_barang)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'foto'])
         : null;
     $fileEkatalogUrl = $record->file_ekatalog_bundel
-        ? \Illuminate\Support\Facades\Storage::url($record->file_ekatalog_bundel)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'ekatalog'])
         : null;
 
-    $isNotaPdf = $fileNotaUrl && (bool) preg_match('/\.pdf$/i', $fileNotaUrl);
-    $isNotaImage = $fileNotaUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileNotaUrl);
+    $isNotaPdf = $record->file_nota_penjual && (bool) preg_match('/\.pdf$/i', $record->file_nota_penjual);
+    $isNotaImage = $record->file_nota_penjual && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_nota_penjual);
 
-    $isDokumentasiPdf = $fileDokumentasiUrl && (bool) preg_match('/\.pdf$/i', $fileDokumentasiUrl);
-    $isDokumentasiImage = $fileDokumentasiUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileDokumentasiUrl);
+    $isDokumentasiPdf = $record->file_dokumentasi_barang && (bool) preg_match('/\.pdf$/i', $record->file_dokumentasi_barang);
+    $isDokumentasiImage = $record->file_dokumentasi_barang && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_dokumentasi_barang);
 
-    $isEkatalogPdf = $fileEkatalogUrl && (bool) preg_match('/\.pdf$/i', $fileEkatalogUrl);
-    $isEkatalogImage = $fileEkatalogUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileEkatalogUrl);
+    $isEkatalogPdf = $record->file_ekatalog_bundel && (bool) preg_match('/\.pdf$/i', $record->file_ekatalog_bundel);
+    $isEkatalogImage = $record->file_ekatalog_bundel && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_ekatalog_bundel);
 
-    // Tentukan dokumen default saat pertama dibuka
-    $defaultDoc = match ($status) {
-        'diajukan' => 'pesanan',
-        'menunggu_realisasi' => 'pesanan',
-        'menunggu_verifikasi_pptk' => 'semua',
-        default => 'semua',
-    };
-    $defaultTitle = match ($defaultDoc) {
-        'pesanan' => 'Surat Pesanan Barang',
-        default => 'Semua Dokumen SPJ Lengkap',
-    };
+    // Selalu muat Semua Dokumen SPJ 1x saat dibuka agar perpindahan tab Surat Pesanan / Kwitansi / NPD instan tanpa reload
+    $defaultDoc = 'semua';
+    $defaultTitle = 'Semua Dokumen SPJ Lengkap';
 @endphp
 
 <div
@@ -91,12 +83,23 @@
                     this.renderPdf(url);
                 });
             } else {
-                this.previewUrl = url;
                 this.downloadUrl = '{{ $downloadBaseUrl }}?tipe=' + (type === 'semua' || type === 'pesanan' || type === 'kwitansi' || type === 'npd' ? type : 'semua');
                 const frame = document.getElementById('pedoman-preview-frame-{{ $record->id }}');
-                if (frame) {
-                    frame.src = url;
+                const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                if (doc && doc.readyState === 'complete') {
+                    const targetId = type === 'pesanan' ? 'doc-pesanan' : (type === 'kwitansi' ? 'doc-kwitansi' : (type === 'npd' ? 'doc-npd' : null));
+                    if (targetId) {
+                        const el = doc.getElementById(targetId);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            return;
+                        }
+                    } else if (frame.contentWindow) {
+                        frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
                 }
+                this.previewUrl = url;
             }
         },
         renderPdf(url) {
@@ -109,7 +112,13 @@
             const executeRender = () => {
                 try {
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset('js/pdf.worker.min.js') }}';
-                    window.pdfjsLib.getDocument(url).promise.then((pdf) => {
+                    fetch(url, { credentials: 'same-origin' })
+                        .then((res) => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.arrayBuffer();
+                        })
+                        .then((buf) => window.pdfjsLib.getDocument({ data: buf }).promise)
+                        .then((pdf) => {
                         this.pdfLoading = false;
                         const totalPages = pdf.numPages;
                         for (let pageNum = 1; pageNum <= totalPages; pageNum++) {

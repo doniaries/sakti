@@ -198,6 +198,30 @@ Route::prefix('mobile')->group(function () {
             return $pdf->stream('SPJ-HIBAH-' . str_replace(['/', '\\'], '-', $record->nomor_spj) . '.pdf');
         })->name('admin.hibah-spj.cetak');
 
+        Route::get('/admin/hibah-spj/{record}/lampiran/{field}', function (\App\Models\HibahSpj $record, string $field) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'penerima_hibah']), 403);
+
+            $column = match ($field) {
+                'nota' => 'file_nota_penjual',
+                'kwitansi' => 'file_kwitansi',
+                'foto' => 'file_dokumentasi_barang',
+                default => abort(404),
+            };
+            $path = $record->{$column};
+            abort_if(empty($path), 404);
+            $disk = \Illuminate\Support\Facades\Storage::disk('public')->exists($path)
+                ? 'public'
+                : (\Illuminate\Support\Facades\Storage::disk('local')->exists($path) ? 'local' : null);
+            abort_if($disk === null, 404);
+
+            return \Illuminate\Support\Facades\Storage::disk($disk)->response($path, basename($path), [
+                'Content-Type' => \Illuminate\Support\Facades\Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream',
+                'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+            ]);
+        })->name('admin.hibah-spj.lampiran');
+
         Route::get('/cetak/hibah-lpj/{hibahLpj}', function (\App\Models\HibahLpj $hibahLpj) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();
@@ -301,6 +325,8 @@ Route::middleware('auth')->group(function () {
         ->name('admin.pengajuan-spj.preview');
     Route::get('/admin/pengajuan-spj/{record}/cetak', [\App\Http\Controllers\SpjPrintController::class, 'print'])
         ->name('admin.pengajuan-spj.cetak');
+    Route::get('/admin/pengajuan-spj/{record}/lampiran/{field}', [\App\Http\Controllers\SpjPrintController::class, 'attachment'])
+        ->name('admin.pengajuan-spj.lampiran');
     Route::get('/admin/laporan/lrfk/preview', [\App\Http\Controllers\LaporanPrintController::class, 'previewLrfk'])
         ->name('admin.laporan.lrfk.preview');
     Route::get('/admin/laporan/lrfk/cetak', [\App\Http\Controllers\LaporanPrintController::class, 'cetakLrfk'])

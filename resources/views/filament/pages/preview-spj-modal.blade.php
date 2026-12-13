@@ -13,28 +13,28 @@
     $selisih = $totalRealisasi > 0 ? ($totalRealisasi - $totalRencana) : 0;
 
     $fileNotaUrl = $record->file_nota_penjual
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_nota_penjual)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'nota'])
         : null;
     $fileKwitansiUrl = $record->file_kwitansi
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_kwitansi)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'kwitansi'])
         : null;
     $fileDokumentasiUrl = $record->file_dokumentasi_barang
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_dokumentasi_barang)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'foto'])
         : null;
     $fileEkatalogUrl = $record->file_ekatalog_bundel
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_ekatalog_bundel)
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'ekatalog'])
         : null;
 
-    $isNotaPdf = $fileNotaUrl && (bool) preg_match('/\.pdf$/i', $fileNotaUrl);
-    $isNotaImage = $fileNotaUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileNotaUrl);
-    $isKwitansiPdf = $fileKwitansiUrl && (bool) preg_match('/\.pdf$/i', $fileKwitansiUrl);
-    $isKwitansiImage = $fileKwitansiUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileKwitansiUrl);
+    $isNotaPdf = $record->file_nota_penjual && (bool) preg_match('/\.pdf$/i', $record->file_nota_penjual);
+    $isNotaImage = $record->file_nota_penjual && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_nota_penjual);
+    $isKwitansiPdf = $record->file_kwitansi && (bool) preg_match('/\.pdf$/i', $record->file_kwitansi);
+    $isKwitansiImage = $record->file_kwitansi && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_kwitansi);
 
-    $isDokumentasiPdf = $fileDokumentasiUrl && (bool) preg_match('/\.pdf$/i', $fileDokumentasiUrl);
-    $isDokumentasiImage = $fileDokumentasiUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileDokumentasiUrl);
+    $isDokumentasiPdf = $record->file_dokumentasi_barang && (bool) preg_match('/\.pdf$/i', $record->file_dokumentasi_barang);
+    $isDokumentasiImage = $record->file_dokumentasi_barang && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_dokumentasi_barang);
 
-    $isEkatalogPdf = $fileEkatalogUrl && (bool) preg_match('/\.pdf$/i', $fileEkatalogUrl);
-    $isEkatalogImage = $fileEkatalogUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileEkatalogUrl);
+    $isEkatalogPdf = $record->file_ekatalog_bundel && (bool) preg_match('/\.pdf$/i', $record->file_ekatalog_bundel);
+    $isEkatalogImage = $record->file_ekatalog_bundel && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_ekatalog_bundel);
 
     $rawBank = $record->nama_bank ?: $record->masterToko?->nama_bank;
     $bankName = $rawBank instanceof \BackedEnum ? $rawBank->value : ($rawBank ?: '-');
@@ -104,7 +104,13 @@
             const executeRender = () => {
                 try {
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset('js/pdf.worker.min.js') }}';
-                    window.pdfjsLib.getDocument(url).promise.then((pdf) => {
+                    fetch(url, { credentials: 'same-origin' })
+                        .then((res) => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.arrayBuffer();
+                        })
+                        .then((buf) => window.pdfjsLib.getDocument({ data: buf }).promise)
+                        .then((pdf) => {
                         this.pdfLoading = false;
                         const totalPages = pdf.numPages;
                         for (let pageNum = 1; pageNum <= totalPages; pageNum++) {

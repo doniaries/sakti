@@ -9,6 +9,8 @@ use App\Services\Spj\SpjWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpjPrintController extends Controller
 {
@@ -74,5 +76,36 @@ class SpjPrintController extends Controller
         $filename = $prefix . str_replace(['/', '\\'], '-', $record->nomor_pengajuan) . '.pdf';
 
         return $pdf->stream($filename);
+    }
+
+    /**
+     * Stream lampiran SPJ secara inline tanpa ekstensi .pdf di URL agar tidak dicegat download manager (IDM).
+     */
+    public function attachment(PengajuanSpj $record, string $field): StreamedResponse
+    {
+        $column = match ($field) {
+            'nota' => 'file_nota_penjual',
+            'kwitansi' => 'file_kwitansi',
+            'foto' => 'file_dokumentasi_barang',
+            'ekatalog' => 'file_ekatalog_bundel',
+            default => abort(404),
+        };
+
+        $path = $record->{$column};
+        abort_if(empty($path), 404);
+
+        $disk = Storage::disk('public')->exists($path)
+            ? 'public'
+            : (Storage::disk('local')->exists($path) ? 'local' : null);
+
+        abort_if($disk === null, 404);
+
+        $mime = Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream';
+
+        return Storage::disk($disk)->response($path, basename($path), [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 }

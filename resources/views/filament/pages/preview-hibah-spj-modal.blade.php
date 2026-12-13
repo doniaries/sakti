@@ -2,9 +2,13 @@
     $record->loadMissing(['hibah.penerimaHibah', 'rincian', 'masterToko']);
     $previewBaseUrl = route('admin.hibah-spj.preview', $record);
     $downloadBaseUrl = route('admin.hibah-spj.cetak', $record);
-    $fileNotaUrl = $record->file_nota_penjual ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_nota_penjual) : null;
-    $fileKwitansiUrl = $record->file_kwitansi ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_kwitansi) : null;
-    $fileFotoUrl = $record->file_dokumentasi_barang ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_dokumentasi_barang) : null;
+    $fileNotaUrl = $record->file_nota_penjual ? route('admin.hibah-spj.lampiran', ['record' => $record, 'field' => 'nota']) : null;
+    $fileKwitansiUrl = $record->file_kwitansi ? route('admin.hibah-spj.lampiran', ['record' => $record, 'field' => 'kwitansi']) : null;
+    $fileFotoUrl = $record->file_dokumentasi_barang ? route('admin.hibah-spj.lampiran', ['record' => $record, 'field' => 'foto']) : null;
+    $isNotaPdf = $record->file_nota_penjual && (bool) preg_match('/\.pdf$/i', $record->file_nota_penjual);
+    $isKwitansiPdf = $record->file_kwitansi && (bool) preg_match('/\.pdf$/i', $record->file_kwitansi);
+    $isKwitansiExcel = $record->file_kwitansi && (bool) preg_match('/\.(xlsx|xls)$/i', $record->file_kwitansi);
+    $isFotoPdf = $record->file_dokumentasi_barang && (bool) preg_match('/\.pdf$/i', $record->file_dokumentasi_barang);
 @endphp
 
 <div style="display:flex; flex-direction:row; gap:14px; width:100%; height:calc(100dvh - 200px); min-height:420px; align-items:stretch;"
@@ -58,21 +62,21 @@
                 class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">🧾 Kwitansi</button>
 
             @if ($fileNotaUrl)
-                <button type="button" @click="setDocument('nota_upload', 'Faktur / Nota Asli Penjual', '{{ $fileNotaUrl }}', '{{ preg_match('/\.pdf$/i', $fileNotaUrl) ? 'embed' : 'image' }}')"
+                <button type="button" @click="setDocument('nota_upload', 'Faktur / Nota Asli Penjual', '{{ $fileNotaUrl }}', '{{ $isNotaPdf ? 'embed' : 'image' }}')"
                     :class="activeTab === 'nota_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
                     class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📎 Nota / Faktur Toko</button>
             @endif
             @if ($fileKwitansiUrl)
-                @if (preg_match('/\.(xlsx|xls)$/i', $fileKwitansiUrl))
+                @if ($isKwitansiExcel)
                     <a href="{{ $fileKwitansiUrl }}" download class="block w-full rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 p-2 text-xs font-bold">📊 Unduh Kwitansi (Excel)</a>
                 @else
-                    <button type="button" @click="setDocument('kwitansi_upload', 'Kwitansi Unggahan', '{{ $fileKwitansiUrl }}', '{{ preg_match('/\.pdf$/i', $fileKwitansiUrl) ? 'embed' : 'image' }}')"
+                    <button type="button" @click="setDocument('kwitansi_upload', 'Kwitansi Unggahan', '{{ $fileKwitansiUrl }}', '{{ $isKwitansiPdf ? 'embed' : 'image' }}')"
                         :class="activeTab === 'kwitansi_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
                         class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">🧾 Kwitansi Unggahan</button>
                 @endif
             @endif
             @if ($fileFotoUrl)
-                <button type="button" @click="setDocument('foto_upload', 'Foto Dokumentasi Barang', '{{ $fileFotoUrl }}', '{{ preg_match('/\.pdf$/i', $fileFotoUrl) ? 'embed' : 'image' }}')"
+                <button type="button" @click="setDocument('foto_upload', 'Foto Dokumentasi Barang', '{{ $fileFotoUrl }}', '{{ $isFotoPdf ? 'embed' : 'image' }}')"
                     :class="activeTab === 'foto_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
                     class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📷 Foto Fisik Barang</button>
             @endif
