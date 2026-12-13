@@ -16,6 +16,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -703,10 +704,15 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // LANGKAH 2: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (COLLAPSED, TERSINKRON DARI PANEL PRATINJAU KANAN)
+                        // LANGKAH 2: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (DAFTAR ACUAN TANPA TOMBOL GANDA)
                         if ($isPemeriksaanStage && ! empty($checklistOptions)) {
                             $uploadedSyarat = (array) ($record->dokumen_syarat_files ?? []);
-                            $pedomanFields = [];
+                            $pedomanItems = [];
+                            $hiddenChecklist = [];
+
+                            foreach (array_keys($checklistOptions) as $key) {
+                                $hiddenChecklist[] = Hidden::make("checklist.{$key}")->default('sesuai');
+                            }
 
                             if ($masterSyaratList->isNotEmpty()) {
                                 foreach ($masterSyaratList as $ms) {
@@ -718,56 +724,35 @@ class PengajuanSpjsTable
                                         || ((str_contains($lower, 'e-purchasing') || str_contains($lower, 'katalog')) && ! empty($record->file_ekatalog_bundel))
                                         || (str_contains($lower, 'kwitansi') && ! empty($record->file_kwitansi));
 
-                                    $statusBadge = $hasFile ? '[✓ Terlampir]' : '[⏳ Belum Diunggah]';
-                                    $tag = $ms->is_required ? 'Wajib' : 'Opsional';
-
-                                    $pedomanFields[] = ToggleButtons::make("checklist.{$key}")
-                                        ->label("{$statusBadge} ({$tag}) {$ms->nama_syarat}")
-                                        ->helperText($ms->keterangan)
-                                        ->options([
-                                            'sesuai' => 'Sesuai',
-                                            'tidak_sesuai' => 'Tidak Sesuai',
-                                        ])
-                                        ->icons([
-                                            'sesuai' => 'heroicon-m-check-circle',
-                                            'tidak_sesuai' => 'heroicon-m-x-circle',
-                                        ])
-                                        ->colors([
-                                            'sesuai' => 'success',
-                                            'tidak_sesuai' => 'danger',
-                                        ])
-                                        ->inline()
-                                        ->default('sesuai');
+                                    $pedomanItems[] = [
+                                        'nama' => $ms->nama_syarat,
+                                        'keterangan' => $ms->keterangan,
+                                        'is_required' => (bool) $ms->is_required,
+                                        'uploaded' => $hasFile,
+                                    ];
                                 }
                             } else {
-                                foreach ($checklistOptions as $key => $label) {
-                                    $pedomanFields[] = ToggleButtons::make("checklist.{$key}")
-                                        ->label($label)
-                                        ->options([
-                                            'sesuai' => 'Sesuai',
-                                            'tidak_sesuai' => 'Tidak Sesuai',
-                                        ])
-                                        ->icons([
-                                            'sesuai' => 'heroicon-m-check-circle',
-                                            'tidak_sesuai' => 'heroicon-m-x-circle',
-                                        ])
-                                        ->colors([
-                                            'sesuai' => 'success',
-                                            'tidak_sesuai' => 'danger',
-                                        ])
-                                        ->inline()
-                                        ->default('sesuai');
-                                }
+                                $pedomanItems = [
+                                    ['nama' => 'Faktur / Nota Asli Penjual', 'keterangan' => null, 'is_required' => true, 'uploaded' => ! empty($record->file_nota_penjual)],
+                                    ['nama' => 'Kwitansi Pembayaran', 'keterangan' => null, 'is_required' => true, 'uploaded' => ! empty($record->file_kwitansi)],
+                                    ['nama' => 'Foto Dokumentasi Fisik Barang', 'keterangan' => null, 'is_required' => false, 'uploaded' => ! empty($record->file_dokumentasi_barang)],
+                                ];
                             }
 
                             $jenisLabel = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->value('nama')
                                 ?? strtoupper(str_replace('_', ' ', (string) $record->jenis_belanja));
 
+                            $hasMissingRequired = collect($pedomanItems)->where('is_required', true)->where('uploaded', false)->isNotEmpty();
+
                             $schema[] = Section::make("Pedoman Syarat Dokumen ({$jenisLabel})")
-                                ->description('Acuan kelengkapan dokumen sesuai jenis belanja. Otomatis mengikuti tombol Sesuai / Tidak Sesuai di panel pratinjau kanan.')
+                                ->description($hasMissingRequired ? 'Ada syarat wajib yang belum diunggah oleh pemohon.' : 'Seluruh syarat dokumen wajib sudah terlampir.')
                                 ->compact()
-                                ->collapsed()
-                                ->schema($pedomanFields);
+                                ->collapsed(! $hasMissingRequired)
+                                ->schema([
+                                    ...$hiddenChecklist,
+                                    View::make('filament.components.pedoman-syarat-list')
+                                        ->viewData(['items' => $pedomanItems]),
+                                ]);
                         }
 
                         // Kasus 5: Saat Bendahara mencairkan dana, wajib isi Nomor BKU & Tanggal Cair
