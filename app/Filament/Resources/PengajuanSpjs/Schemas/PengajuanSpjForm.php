@@ -132,16 +132,9 @@ class PengajuanSpjForm
             return $total;
         };
 
-        return $schema
-            ->components([
-                Wizard::make([
-                    // =========================================================================
-                    // STEP 1: PENGAJUAN NOTA PESANAN / SURAT PESANAN (LAYOUT FULL WIDTH)
-                    // =========================================================================
-                    Step::make('1. Pengajuan Nota Pesanan')
-                        ->icon('heroicon-o-document-text')
-                        ->description('Data kegiatan, daftar barang pesanan, dan toko penyedia')
-                        ->schema([
+        $isCreateMode = $resolveSpjRecord($schema->getRecord(), $schema->getLivewire()) === null;
+
+        $step1Schema = [
                             // 1. IDENTITAS KEGIATAN & SURAT PESANAN (FULL WIDTH)
                             Section::make('Identitas Kegiatan & Surat Pesanan')
                                 ->description('Lengkapi klasifikasi pengadaan dan rantai hierarki anggaran kegiatan SIPD.')
@@ -1299,7 +1292,22 @@ class PengajuanSpjForm
                                                 ->placeholder('Contoh: Transfer Bank / Tempo 14 Hari'),
                                         ]),
                                 ]),
-                        ]),
+        ];
+
+        if ($isCreateMode) {
+            return $schema->components($step1Schema);
+        }
+
+        return $schema
+            ->components([
+                Wizard::make([
+                    // =========================================================================
+                    // STEP 1: PENGAJUAN NOTA PESANAN / SURAT PESANAN (LAYOUT FULL WIDTH)
+                    // =========================================================================
+                    Step::make('1. Pengajuan Nota Pesanan')
+                        ->icon('heroicon-o-document-text')
+                        ->description('Data kegiatan, daftar barang pesanan, dan toko penyedia')
+                        ->schema($step1Schema),
 
                     // =========================================================================
                     // STEP 2: PEMBUATAN SURAT KWITANSI
