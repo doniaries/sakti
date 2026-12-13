@@ -154,6 +154,12 @@
                     }
                 }
             }
+            if (this.activeTab !== 'semua') {
+                const curIdx = this.orderedTabs.findIndex(t => t.key === this.activeTab);
+                if (curIdx >= 0 && curIdx + 1 < this.orderedTabs.length) {
+                    setTimeout(() => this.nextTab(), 150);
+                }
+            }
         },
         nextTab() {
             const idx = this.orderedTabs.findIndex(t => t.key === this.activeTab);
