@@ -267,20 +267,20 @@ class PengajuanSpjsTable
                 // Aksi 1: Preview & Cetak Dokumen Bertahap dengan Modal Preview Interaktif (Icon Button dengan Tooltip)
                 Action::make('cetak_dokumen')
                     ->label(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Pesanan',
+                        'draft', 'diajukan', 'menunggu_realisasi' => 'Cetak Pesanan & Kwitansi',
                         default => 'Cek SPJ',
                     })
                     ->tooltip(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Surat Pesanan Barang (F4)',
+                        'draft', 'diajukan', 'menunggu_realisasi' => 'Cetak Surat Pesanan & Kwitansi (F4)',
                         default => 'Cek & Pratinjau Dokumen SPJ Lengkap',
                     })
                     ->icon(fn(PengajuanSpj $record): string => static::safeIcon(
-                        $record->status === 'menunggu_realisasi' ? 'fas-print' : 'fas-file-lines',
+                        in_array($record->status, ['draft', 'diajukan', 'menunggu_realisasi'], true) ? 'fas-print' : 'fas-file-lines',
                         'heroicon-o-document-magnifying-glass'
                     ))
                     ->iconButton()
                     ->color('info')
-                    ->visible(fn(PengajuanSpj $record): bool => ! in_array($record->status, ['draft', 'diajukan', 'ditolak'], true))
+                    ->visible(fn(PengajuanSpj $record): bool => $record->status !== 'ditolak')
                     ->modalHeading(fn(PengajuanSpj $record): string => "Pratinjau Dokumen SPJ — {$record->nomor_pengajuan}")
                     ->modalWidth(\Filament\Support\Enums\Width::SevenExtraLarge)
                     ->modalAutofocus(false)
