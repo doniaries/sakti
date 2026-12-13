@@ -392,12 +392,12 @@
                         <span x-show="activeTab === '{{ $sTab['key'] }}'" class="text-primary-600 dark:text-primary-400 font-bold text-xs">✓</span>
                     </button>
                 @else
-                    <div class="w-full flex items-center justify-between rounded-lg border border-dashed border-gray-200 bg-gray-50/60 text-gray-400 dark:border-white/10 dark:bg-gray-800/40 p-2 text-xs text-left">
+                    <div class="w-full flex items-center justify-between rounded-lg border border-dashed border-amber-300 bg-amber-50/70 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-300 p-2 text-xs text-left">
                         <div class="flex items-center gap-2 truncate">
-                            <span class="text-base">⏳</span>
+                            <span class="text-base">⚠️</span>
                             <span class="font-medium text-xs truncate">{{ $sTab['label'] }}</span>
                         </div>
-                        <span class="text-[10px]">Belum</span>
+                        <span style="background-color:#fef3c7;color:#b45309;border:1px solid #fcd34d;" class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold">Belum Upload</span>
                     </div>
                 @endif
             @endforeach

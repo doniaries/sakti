@@ -494,12 +494,15 @@
                 <button
                     type="button"
                     @click="setDocument('{{ $sTab['key'] }}', '{{ addslashes($sTab['label']) }}', '{{ $sTab['url'] ?? '' }}', '{{ $sTab['uploaded'] ? $sTab['mode'] : 'empty' }}')"
-                    :class="activeTab === '{{ $sTab['key'] }}' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : ({{ $sTab['uploaded'] ? 'true' : 'false' }} ? 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200' : 'text-gray-400 hover:text-gray-600 dark:text-gray-500')"
+                    :class="activeTab === '{{ $sTab['key'] }}' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : ({{ $sTab['uploaded'] ? 'true' : 'false' }} ? 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200' : 'text-amber-700 bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-800/50')"
                     class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
-                    title="{{ $sTab['label'] }}{{ $sTab['uploaded'] ? '' : ' (Belum diunggah)' }}"
+                    title="{{ $sTab['label'] }}{{ $sTab['uploaded'] ? '' : ' (Belum ada file diupload)' }}"
                 >
-                    <span>{{ $sTab['uploaded'] ? '📄' : '⏳' }}</span>
+                    <span>{{ $sTab['uploaded'] ? '📄' : '⚠️' }}</span>
                     <span>{{ \Illuminate\Support\Str::limit($sTab['label'], 22) }}</span>
+                    @if (! $sTab['uploaded'])
+                        <span style="background-color:#fef3c7;color:#b45309;border:1px solid #fcd34d;" class="rounded px-1 py-0.2 text-[9px] font-bold">Belum Upload</span>
+                    @endif
                     <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
                     <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
