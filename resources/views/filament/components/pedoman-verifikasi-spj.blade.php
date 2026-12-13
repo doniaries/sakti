@@ -137,11 +137,15 @@
                 });
                 if (status === 'tidak_sesuai') {
                     this.$wire.set('mountedActions.0.data.keputusan', 'revisi');
+                    const invalidTabs = this.orderedTabs.filter(t => t.key !== 'semua' && this.tabStatuses[t.key] === 'tidak_sesuai');
+                    const lines = invalidTabs.map((t, i) => (i + 1) + '. ' + t.title + ' : ');
+                    const nextNote = lines.length ? ('Perbaiki :\n' + lines.join('\n')) : 'Perbaiki :\n1. ';
                     const curNote = this.$wire.get('mountedActions.0.data.catatan_revisi') || '';
-                    const line = '- [' + this.activeTitle + ']: ';
-                    if (!curNote.includes('[' + this.activeTitle + ']')) {
-                        const nextNote = curNote ? (curNote.trimEnd() + '\n' + line) : line;
+                    if (!curNote || curNote.startsWith('Perbaiki :')) {
                         this.$wire.set('mountedActions.0.data.catatan_revisi', nextNote, false);
+                    } else if (!curNote.includes(this.activeTitle)) {
+                        const existingCount = (curNote.match(/^\d+\./gm) || []).length;
+                        this.$wire.set('mountedActions.0.data.catatan_revisi', curNote.trimEnd() + '\n' + (existingCount + 1) + '. ' + this.activeTitle + ' : ', false);
                     }
                 } else {
                     const hasInvalid = Object.values(this.tabStatuses).includes('tidak_sesuai');
