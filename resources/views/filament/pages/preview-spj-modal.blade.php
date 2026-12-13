@@ -16,7 +16,7 @@
     $previewBaseUrl = route('admin.pengajuan-spj.preview', $record);
     $downloadBaseUrl = route('admin.pengajuan-spj.cetak', $record);
     $status = $record->status;
-    $hasKwitansi = !in_array($status, ['draft', 'diajukan', 'menunggu_realisasi'], true);
+    $hasKwitansi = !in_array($status, ['draft', 'diajukan', 'ditolak'], true);
     $hasNpd = !in_array($status, ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'], true);
     
     $totalRencana = (float) $record->total_nilai_rencana;
@@ -27,6 +27,9 @@
     $fileNotaUrl = $record->file_nota_penjual
         ? \Illuminate\Support\Facades\Storage::url($record->file_nota_penjual)
         : null;
+    $fileKwitansiUrl = $record->file_kwitansi
+        ? \Illuminate\Support\Facades\Storage::url($record->file_kwitansi)
+        : null;
     $fileDokumentasiUrl = $record->file_dokumentasi_barang
         ? \Illuminate\Support\Facades\Storage::url($record->file_dokumentasi_barang)
         : null;
@@ -36,6 +39,8 @@
 
     $isNotaPdf = $fileNotaUrl && (bool) preg_match('/\.pdf$/i', $fileNotaUrl);
     $isNotaImage = $fileNotaUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileNotaUrl);
+    $isKwitansiPdf = $fileKwitansiUrl && (bool) preg_match('/\.pdf$/i', $fileKwitansiUrl);
+    $isKwitansiImage = $fileKwitansiUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileKwitansiUrl);
 
     $isDokumentasiPdf = $fileDokumentasiUrl && (bool) preg_match('/\.pdf$/i', $fileDokumentasiUrl);
     $isDokumentasiImage = $fileDokumentasiUrl && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $fileDokumentasiUrl);
@@ -263,6 +268,36 @@
                     </div>
                     <span x-show="activeTab === 'npd'" class="text-primary-600 dark:text-primary-400 font-bold text-sm">✓</span>
                 </button>
+            @endif
+
+            @if ($fileKwitansiUrl)
+                @if ($isKwitansiPdf || $isKwitansiImage)
+                    <button
+                        type="button"
+                        @click="setDocument('kwitansi_upload', 'File Kwitansi Unggahan', '{{ $fileKwitansiUrl }}', '{{ $isKwitansiPdf ? 'pdf' : 'image' }}')"
+                        :class="activeTab === 'kwitansi_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 dark:border-primary-500 font-bold' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:bg-gray-800'"
+                        class="w-full flex items-center justify-between rounded-lg border p-2 text-xs transition cursor-pointer text-left"
+                    >
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-base">🧾</span>
+                            <span class="font-bold text-xs truncate">Kwitansi Unggahan</span>
+                        </div>
+                        <span x-show="activeTab === 'kwitansi_upload'" class="text-primary-600 dark:text-primary-400 font-bold text-xs">✓</span>
+                    </button>
+                @else
+                    <a
+                        href="{{ $fileKwitansiUrl }}"
+                        target="_blank"
+                        download
+                        class="w-full flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 p-2 text-xs transition text-left"
+                    >
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-base">📊</span>
+                            <span class="font-bold text-xs truncate">Unduh Kwitansi (Excel)</span>
+                        </div>
+                        <span class="font-bold text-xs">⬇</span>
+                    </a>
+                @endif
             @endif
 
             {{-- 5. Faktur Toko (Otomatis Deteksi PDF vs Gambar) --}}

@@ -594,7 +594,7 @@
     @endif
 
     @if (
-        !in_array($spj->status, ['draft', 'diajukan', 'menunggu_realisasi'], true) &&
+        !in_array($spj->status, ['draft', 'diajukan', 'ditolak'], true) &&
             in_array($tipeDokumen ?? 'semua', ['semua', 'kwitansi'], true))
         {{-- ==================== HALAMAN KWITANSI (4 RANGKAP: KWITANSI I S.D. IV - F4 BAGI 2 LANDSCAPE) ==================== --}}
         @php
@@ -661,13 +661,16 @@
                         <td style="font-style: italic; padding-top: 3px;">Sebab dari :</td>
                         <td style="padding-top: 3px; text-align: justify;">
                             Pembayaran Biaya Belanja {{ $namaBarangRingkas ?: $uraianRekeningUtama }}
-                            @if ($spj->penerima_identitas)
-                                No. Rek.
-                                {{ $spj->penerima_identitas }}{{ $namaBankToko ? ' (' . $namaBankToko . ')' : '' }}
+                            @if ($spj->nama_toko)
+                                pada {{ $spj->nama_toko }}{{ $spj->alamat_toko ? ' (' . $spj->alamat_toko . ')' : '' }}.
                             @endif
-                            an. {{ $spj->penerima_nama ?: '-' }}
-                            Pada {{ $spj->nama_toko ?: '-' }} {{ $spj->alamat_toko ?: 'Muaro Sijunjung' }},
-                            sesuai DPA Dinas Parpora No Rek yang tercantum diatas ( Faktur terlampir ).
+                            @if ($spj->penerima_identitas)
+                                Dibayarkan secara Non tunai nomor rekening
+                                {{ $spj->penerima_identitas }}{{ $namaBankToko ? ' (' . $namaBankToko . ')' : '' }}
+                                an. {{ $spj->penerima_nama ?: '-' }} ( Dokumen Terlampir ).
+                            @else
+                                an. {{ $spj->penerima_nama ?: '-' }} ( Dokumen Terlampir ).
+                            @endif
                             @if ($totalPajak > 0)
                                 <br><span style="font-size: 7.5pt; font-weight: bold; color: #111;">[ Rincian Pajak: PPN
                                     {{ $ppnPersen }}% = Rp {{ number_format($nilaiPpn, 0, ',', '.') }} | PPh 22

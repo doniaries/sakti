@@ -44,6 +44,7 @@ class PengajuanSpj extends Model
         'penerima_nama',
         'penerima_identitas',
         'file_nota_penjual',
+        'file_kwitansi',
         'file_dokumentasi_barang',
         'file_ekatalog_bundel',
         'tingkat_perjalanan',

@@ -1400,6 +1400,21 @@ class PengajuanSpjForm
                                         ->maxSize(5120)
                                         ->columnSpan(['default' => 12, 'md' => 6]),
 
+                                    FileUpload::make('file_kwitansi')
+                                        ->label('File Kwitansi Unggahan (PDF / Gambar / Excel)')
+                                        ->helperText('Unggah berkas kwitansi yang telah ditandatangani atau file Excel kwitansi (.xlsx).')
+                                        ->directory('spj/kwitansi')
+                                        ->acceptedFileTypes([
+                                            'application/pdf',
+                                            'image/jpeg',
+                                            'image/png',
+                                            'image/webp',
+                                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                            'application/vnd.ms-excel',
+                                        ])
+                                        ->maxSize(10240)
+                                        ->columnSpan(['default' => 12, 'md' => 6]),
+
                                     // 2. FOTO DOKUMENTASI FISIK / PENERIMAAN
                                     FileUpload::make('file_dokumentasi_barang')
                                         ->label(fn(callable $get): string => match ($get('jenis_belanja')) {

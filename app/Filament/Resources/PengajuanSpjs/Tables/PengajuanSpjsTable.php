@@ -267,11 +267,11 @@ class PengajuanSpjsTable
                 // Aksi 1: Preview & Cetak Dokumen Bertahap dengan Modal Preview Interaktif (Icon Button dengan Tooltip)
                 Action::make('cetak_dokumen')
                     ->label(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Pesanan',
+                        'menunggu_realisasi' => 'Cetak Pesanan & Kwitansi',
                         default => 'Cek SPJ',
                     })
                     ->tooltip(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Surat Pesanan Barang (F4)',
+                        'menunggu_realisasi' => 'Cetak Surat Pesanan & Kwitansi (F4)',
                         default => 'Cek & Pratinjau Dokumen SPJ Lengkap',
                     })
                     ->icon(fn(PengajuanSpj $record): string => static::safeIcon(
@@ -557,6 +557,21 @@ class PengajuanSpjsTable
                                     ->default($record->justifikasi_selisih)
                                     ->required();
                             }
+
+                            $schema[] = FileUpload::make('file_kwitansi')
+                                ->label('Unggah File Kwitansi (PDF / Gambar / Excel)')
+                                ->helperText('Unggah kwitansi yang sudah ditandatangani atau file Excel kwitansi (.xlsx) bila diperlukan.')
+                                ->directory('spj/kwitansi')
+                                ->default($record->file_kwitansi)
+                                ->acceptedFileTypes([
+                                    'application/pdf',
+                                    'image/jpeg',
+                                    'image/png',
+                                    'image/webp',
+                                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                    'application/vnd.ms-excel',
+                                ])
+                                ->maxSize(10240);
                         }
 
                         // Kasus 4: Checklist & Keputusan Pemeriksaan Pejabat
@@ -826,7 +841,7 @@ class PengajuanSpjsTable
 
                         // Simpan data tambahan pada tahapan terkait sebelum transisi status
                         $extraUpdates = [];
-                        foreach (['penerima_nama', 'penerima_identitas', 'file_nota_penjual', 'file_dokumentasi_barang', 'justifikasi_selisih', 'nomor_bku', 'tanggal_dicairkan'] as $field) {
+                        foreach (['penerima_nama', 'penerima_identitas', 'file_nota_penjual', 'file_kwitansi', 'file_dokumentasi_barang', 'justifikasi_selisih', 'nomor_bku', 'tanggal_dicairkan'] as $field) {
                             if (! empty($data[$field])) {
                                 $extraUpdates[$field] = $data[$field];
                             }
