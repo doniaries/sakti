@@ -75,8 +75,23 @@
                     this.renderPdf(url);
                 });
             } else {
-                this.previewUrl = url;
                 this.downloadUrl = '{{ $downloadBaseUrl }}?tipe=' + (type === 'semua' || type === 'pesanan' || type === 'kwitansi' || type === 'npd' ? type : 'semua');
+                const frame = document.getElementById('spj-preview-frame-{{ $record->id }}');
+                const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                if (doc && doc.readyState === 'complete') {
+                    const targetId = type === 'pesanan' ? 'doc-pesanan' : (type === 'kwitansi' ? 'doc-kwitansi' : (type === 'npd' ? 'doc-npd' : null));
+                    if (targetId) {
+                        const el = doc.getElementById(targetId);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            return;
+                        }
+                    } else if (frame.contentWindow) {
+                        frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+                }
+                this.previewUrl = url;
             }
         },
         renderPdf(url) {

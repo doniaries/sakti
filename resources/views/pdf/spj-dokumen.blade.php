@@ -456,7 +456,7 @@
         @php
             $hasMorePagesAfterPesanan = ($tipeDokumen ?? 'semua') === 'semua';
         @endphp
-        <div class="page page-pesanan {{ $hasMorePagesAfterPesanan ? 'page-break' : '' }}">
+        <div id="doc-pesanan" class="page page-pesanan {{ $hasMorePagesAfterPesanan ? 'page-break' : '' }}">
             @if ($qrTracking)
                 <div class="qr-tracking-top-right" style="top: 8px; right: 14px;">
                     <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
@@ -605,7 +605,7 @@
         @endphp
 
         @foreach ($daftarKwitansi as $indexKwitansi => $judulKwitansi)
-            <div class="page page-kwitansi page-break">
+            <div @if ($indexKwitansi === 0) id="doc-kwitansi" @endif class="page page-kwitansi page-break">
                 @if ($qrTracking)
                     <div class="qr-tracking-top-right" style="top: 6px; right: 14px;">
                         <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
@@ -820,7 +820,7 @@
             ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'],
             true) && in_array($tipeDokumen ?? 'semua', ['semua', 'npd'], true))
         {{-- ==================== HALAMAN 4: NOTA PENCAIRAN DANA / NPD (F4 PORTRAIT) ==================== --}}
-        <div class="page page-npd">
+        <div id="doc-npd" class="page page-npd">
             @if ($qrTracking)
                 <div class="qr-tracking-top-right" style="top: 8px; right: 14px;">
                     <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
