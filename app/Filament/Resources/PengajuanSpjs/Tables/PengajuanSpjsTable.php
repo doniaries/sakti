@@ -523,6 +523,7 @@ class PengajuanSpjsTable
                                     $uploadSyaratFields[] = FileUpload::make($fieldKey)
                                         ->label("Unggah: {$syarat->nama_syarat}" . ($syarat->is_required ? ' (Wajib)' : ' (Opsional)'))
                                         ->helperText($syarat->keterangan)
+                                        ->disk('public')
                                         ->directory("spj/syarat-{$record->id}")
                                         ->default($existingVal)
                                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -537,6 +538,7 @@ class PengajuanSpjsTable
                             } else {
                                 $schema[] = FileUpload::make('file_nota_penjual')
                                     ->label('Unggah Faktur / Nota Asli Penjual (Wajib untuk Proses Kwitansi)')
+                                    ->disk('public')
                                     ->directory('spj/nota-penjual')
                                     ->default($record->file_nota_penjual)
                                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -547,6 +549,7 @@ class PengajuanSpjsTable
                                     ->label($wajibFotoBarang
                                         ? 'Unggah Foto Dokumentasi Fisik Barang (WAJIB karena nilai > Rp 2.000.000)'
                                         : 'Unggah Foto Dokumentasi Fisik Barang (Opsional)')
+                                    ->disk('public')
                                     ->directory('spj/dokumentasi-barang')
                                     ->default($record->file_dokumentasi_barang)
                                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])

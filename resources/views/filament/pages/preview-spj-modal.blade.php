@@ -13,16 +13,16 @@
     $selisih = $totalRealisasi > 0 ? ($totalRealisasi - $totalRencana) : 0;
 
     $fileNotaUrl = $record->file_nota_penjual
-        ? \Illuminate\Support\Facades\Storage::url($record->file_nota_penjual)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_nota_penjual)
         : null;
     $fileKwitansiUrl = $record->file_kwitansi
-        ? \Illuminate\Support\Facades\Storage::url($record->file_kwitansi)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_kwitansi)
         : null;
     $fileDokumentasiUrl = $record->file_dokumentasi_barang
-        ? \Illuminate\Support\Facades\Storage::url($record->file_dokumentasi_barang)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_dokumentasi_barang)
         : null;
     $fileEkatalogUrl = $record->file_ekatalog_bundel
-        ? \Illuminate\Support\Facades\Storage::url($record->file_ekatalog_bundel)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_ekatalog_bundel)
         : null;
 
     $isNotaPdf = $fileNotaUrl && (bool) preg_match('/\.pdf$/i', $fileNotaUrl);
