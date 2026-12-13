@@ -24,7 +24,7 @@ class PengajuanSpjResource extends Resource
 
     protected static ?string $modelLabel = 'Pengajuan SPJ';
 
-    protected static ?string $pluralModelLabel = 'Pengajuan & SPJ Belanja';
+    protected static ?string $pluralModelLabel = 'Pengajuan SPJ';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
