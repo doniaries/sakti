@@ -674,10 +674,18 @@ class PengajuanSpjsTable
                             ];
                         }
 
+                        // Hanya PPTK & PPK yang melakukan pemeriksaan dokumen Sesuai/Tidak Sesuai; PA & Bendahara hanya pratinjau + pengesahan/pencairan
+                        $isPemeriksaanPptkPpk = in_array($record->status, [
+                            'diajukan',
+                            'menunggu_verifikasi_pptk',
+                            'menunggu_verifikasi_ppk',
+                            'revisi_ppk',
+                        ], true);
+
                         // Hitung lebih awal syarat dokumen yang belum diunggah agar otomatis tercatat di catatan revisi
                         $uploadedSyaratEarly = (array) ($record->dokumen_syarat_files ?? []);
                         $missingRequiredNames = [];
-                        if ($isPemeriksaanStage && $masterSyaratList->isNotEmpty()) {
+                        if ($isPemeriksaanPptkPpk && $masterSyaratList->isNotEmpty()) {
                             foreach ($masterSyaratList as $ms) {
                                 if (! $ms->is_required) {
                                     continue;
@@ -703,8 +711,8 @@ class PengajuanSpjsTable
                             $autoMissingNote = "Perbaiki :\n" . implode("\n", $lines);
                         }
 
-                        // LANGKAH 1: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (DI ATAS SEBAGAI ACUAN CEPAT)
-                        if ($isPemeriksaanStage && ! empty($checklistOptions)) {
+                        // LANGKAH 1: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (KHUSUS TAHAP PEMERIKSAAN PPTK & PPK)
+                        if ($isPemeriksaanPptkPpk && ! empty($checklistOptions)) {
                             $uploadedSyarat = (array) ($record->dokumen_syarat_files ?? []);
                             $pedomanItems = [];
                             $hiddenChecklist = [];
@@ -750,8 +758,8 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // LANGKAH 2: KEPUTUSAN & CATATAN VERIFIKASI (DI BAWAH, TEPAT DI ATAS TOMBOL KIRIM)
-                        if ($isPemeriksaanStage) {
+                        // LANGKAH 2: KEPUTUSAN & CATATAN VERIFIKASI (KHUSUS PPTK & PPK)
+                        if ($isPemeriksaanPptkPpk) {
                             $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
                                 ->compact()
                                 ->schema([
@@ -779,25 +787,39 @@ class PengajuanSpjsTable
                                         ->rows(2)
                                         ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
                                 ]);
+                        } elseif (in_array($record->status, ['menunggu_persetujuan_pa', 'revisi_pa'], true)) {
+                            $schema[] = Section::make('Pengesahan Pengguna Anggaran (PA)')
+                                ->description('Pratinjau dokumen SPJ di sebelah kanan. Berkas telah diverifikasi oleh PPTK dan PPK.')
+                                ->compact()
+                                ->schema([
+                                    Textarea::make('catatan')
+                                        ->label('Catatan Pengesahan PA (Opsional)')
+                                        ->placeholder('Tambahkan catatan pengesahan bila diperlukan...')
+                                        ->rows(2),
+                                ]);
                         }
 
                         // Kasus 5: Saat Bendahara mencairkan dana, wajib isi Nomor BKU & Tanggal Cair
                         if (in_array($record->status, ['menunggu_verifikasi_bendahara', 'revisi_bendahara'], true)) {
                             $schema[] = Section::make('Pencairan Kas & Buku Kas Umum')
+                                ->description('Pratinjau dokumen SPJ di sebelah kanan. Lengkapi Nomor BKU dan tanggal pencairan untuk menyelesaikan SPJ.')
                                 ->compact()
-                                ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi')
                                 ->schema([
                                     TextInput::make('nomor_bku')
                                         ->label('Nomor Buku Kas Umum (BKU)')
                                         ->default($record->nomor_bku)
                                         ->placeholder('Contoh: BKU/2026/11/0045')
-                                        ->required(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
+                                        ->required(),
 
                                     DatePicker::make('tanggal_dicairkan')
                                         ->label('Tanggal Pencairan Kas')
                                         ->default($record->tanggal_dicairkan ?? now())
                                         ->displayFormat('d/m/Y')
-                                        ->required(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
+                                        ->required(),
+
+                                    Textarea::make('catatan')
+                                        ->label('Catatan Pencairan (Opsional)')
+                                        ->rows(2),
                                 ]);
                         }
 
@@ -822,7 +844,7 @@ class PengajuanSpjsTable
                                             View::make('filament.components.pedoman-verifikasi-spj')
                                                 ->viewData([
                                                     'record' => $record,
-                                                    'isVerifikasiMode' => $isPemeriksaanStage,
+                                                    'isVerifikasiMode' => $isPemeriksaanPptkPpk,
                                                     'checklistKeys' => array_keys($checklistOptions),
                                                 ]),
                                         ])
