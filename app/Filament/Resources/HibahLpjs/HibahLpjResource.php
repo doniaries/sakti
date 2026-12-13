@@ -41,11 +41,11 @@ class HibahLpjResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Hibah';
 
-    protected static ?string $navigationLabel = 'SPJ / LPJ Hibah';
+    protected static ?string $navigationLabel = 'LPJ Hibah';
 
     protected static ?string $modelLabel = 'LPJ Hibah';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {
@@ -57,12 +57,12 @@ class HibahLpjResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['hibah.penerimaHibah:id,nama_lembaga,user_id', 'pencairan:id,termin_ke,jumlah']);
+        $query = parent::getEloquentQuery()->with(['hibah.penerimaHibah:id,nama_lembaga,user_id,ketua_user_id', 'pencairan:id,termin_ke,jumlah']);
 
         /** @var User|null $user */
         $user = Auth::user();
         if ($user && $user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa'])) {
-            $query->whereHas('hibah.penerimaHibah', fn (Builder $q): Builder => $q->where('user_id', $user->id));
+            $query->whereHas('hibah.penerimaHibah', fn (Builder $q): Builder => $q->where(fn (Builder $sub): Builder => $sub->where('user_id', $user->id)->orWhere('ketua_user_id', $user->id)));
         }
 
         return $query;
@@ -81,7 +81,7 @@ class HibahLpjResource extends Resource
                             $user = Auth::user();
                             $q = Hibah::query()->whereIn('status', ['berjalan', 'lpj']);
                             if ($user && $user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
-                                $q->whereHas('penerimaHibah', fn (Builder $sub): Builder => $sub->where('user_id', $user->id));
+                                $q->whereHas('penerimaHibah', fn (Builder $sub): Builder => $sub->where(fn (Builder $s): Builder => $s->where('user_id', $user->id)->orWhere('ketua_user_id', $user->id)));
                             }
 
                             return $q->pluck('judul_usulan', 'id')->all();

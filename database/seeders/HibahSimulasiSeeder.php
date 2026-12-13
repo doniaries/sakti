@@ -9,6 +9,9 @@ use App\Models\HibahKegiatan;
 use App\Models\HibahLpj;
 use App\Models\HibahPencairan;
 use App\Models\HibahRincian;
+use App\Models\HibahSpj;
+use App\Models\HibahSpjDetail;
+use App\Models\MasterToko;
 use App\Models\PenerimaHibah;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -152,6 +155,7 @@ class HibahSimulasiSeeder extends Seeder
                         'npwp' => $org['npwp'],
                         'email' => $org['email_bendahara'],
                         'user_id' => $userBendahara->id,
+                        'ketua_user_id' => $userKetua->id,
                         'aktif' => true,
                     ]
                 );
@@ -258,6 +262,54 @@ class HibahSimulasiSeeder extends Seeder
                 }
 
                 $hibah->recalculateTotals();
+
+                // Seed 4 SPJ Hibah per organisasi yang berjalan (alur Bendahara -> Ketua -> Cair)
+                if ($org['status_hibah'] === 'berjalan') {
+                    $toko = MasterToko::first();
+                    $spjTahapan = [
+                        'draft',
+                        'menunggu_persetujuan_ketua',
+                        'disetujui_ketua',
+                        'dicairkan',
+                    ];
+                    foreach ($spjTahapan as $idxSpj => $stSpj) {
+                        $noSpj = sprintf('SIM-SPJ-HIBAH-%d-%02d', $hibah->id, $idxSpj + 1);
+                        $spjHibah = HibahSpj::firstOrCreate(
+                            ['nomor_spj' => $noSpj],
+                            [
+                                'hibah_id' => $hibah->id,
+                                'hibah_rincian_id' => $firstRincian?->id,
+                                'bendahara_user_id' => $userBendahara->id,
+                                'ketua_user_id' => $userKetua->id,
+                                'tahun_anggaran' => $tahun,
+                                'tanggal_pengajuan' => now('Asia/Jakarta')->subDays(5 - $idxSpj)->toDateString(),
+                                'tanggal_batas_pengiriman' => now('Asia/Jakarta')->addDays(5)->toDateString(),
+                                'master_toko_id' => $toko?->id,
+                                'nama_toko' => $toko?->nama_toko ?? 'Toko Sinar Jaya ATK',
+                                'alamat_toko' => $toko?->alamat ?? 'Muaro Sijunjung',
+                                'telepon_toko' => $toko?->telepon ?? '0813-7411-2233',
+                                'nama_bank' => 'Bank Nagari',
+                                'metode_pembayaran' => 'Non Tunai / Transfer Bank',
+                                'penerima_nama' => $toko?->nama_pemilik ?? 'Hendra Putra',
+                                'penerima_identitas' => $toko?->nomor_rekening ?? '0700.0210.33412-1',
+                                'status' => $stSpj,
+                                'tanggal_persetujuan_ketua' => in_array($stSpj, ['disetujui_ketua', 'dicairkan'], true) ? now('Asia/Jakarta')->subDays(2) : null,
+                                'tanggal_dicairkan' => $stSpj === 'dicairkan' ? now('Asia/Jakarta')->subDay()->toDateString() : null,
+                                'nomor_bukti_kas' => $stSpj === 'dicairkan' ? sprintf('BKU-HIBAH/%d/%02d', $hibah->id, $idxSpj + 1) : null,
+                            ]
+                        );
+
+                        if ($spjHibah->wasRecentlyCreated) {
+                            HibahSpjDetail::create([
+                                'hibah_spj_id' => $spjHibah->id,
+                                'nama_item_belanja' => 'Perlengkapan & Bahan Kegiatan ' . $org['lembaga'],
+                                'satuan' => 'Paket',
+                                'kuantitas' => 1 + $idxSpj,
+                                'harga_satuan' => 500000,
+                            ]);
+                        }
+                    }
+                }
             }
         });
 

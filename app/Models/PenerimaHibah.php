@@ -26,6 +26,7 @@ class PenerimaHibah extends Model
         'telepon',
         'email',
         'user_id',
+        'ketua_user_id',
         'aktif',
     ];
 
@@ -40,6 +41,11 @@ class PenerimaHibah extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function ketuaUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'ketua_user_id');
     }
 
     public function hibahs(): HasMany

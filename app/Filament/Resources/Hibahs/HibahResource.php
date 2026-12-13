@@ -58,12 +58,12 @@ class HibahResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['penerimaHibah:id,nama_lembaga,user_id', 'bidang:id,nama']);
+        $query = parent::getEloquentQuery()->with(['penerimaHibah:id,nama_lembaga,user_id,ketua_user_id', 'bidang:id,nama']);
 
         /** @var User|null $user */
         $user = Auth::user();
         if ($user && $user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa'])) {
-            $query->whereHas('penerimaHibah', fn (Builder $q): Builder => $q->where('user_id', $user->id));
+            $query->whereHas('penerimaHibah', fn (Builder $q): Builder => $q->where(fn (Builder $sub): Builder => $sub->where('user_id', $user->id)->orWhere('ketua_user_id', $user->id)));
         }
 
         return $query;
@@ -82,7 +82,7 @@ class HibahResource extends Resource
                             $user = Auth::user();
                             $q = PenerimaHibah::query()->where('aktif', true);
                             if ($user && $user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
-                                $q->where('user_id', $user->id);
+                                $q->where(fn (Builder $sub): Builder => $sub->where('user_id', $user->id)->orWhere('ketua_user_id', $user->id));
                             }
 
                             return $q->pluck('nama_lembaga', 'id')->all();

@@ -53,7 +53,7 @@ class PenerimaHibahResource extends Resource
         /** @var User|null $user */
         $user = Auth::user();
         if ($user && $user->hasRole('penerima_hibah') && ! $user->hasAnyRole(['super_admin', 'superadmin', 'admin'])) {
-            $query->where('user_id', $user->id);
+            $query->where(fn (Builder $q) => $q->where('user_id', $user->id)->orWhere('ketua_user_id', $user->id));
         }
 
         return $query;

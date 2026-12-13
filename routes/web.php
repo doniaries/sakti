@@ -172,6 +172,32 @@ Route::prefix('mobile')->group(function () {
             ]);
         })->name('cetak.hibah-kwitansi');
 
+        Route::get('/admin/hibah-spj/{record}/preview', function (\Illuminate\Http\Request $request, \App\Models\HibahSpj $record) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'penerima_hibah']), 403);
+            $record->loadMissing(['hibah.penerimaHibah', 'rincian', 'bendaharaUser', 'ketuaUser', 'details']);
+
+            return view('pdf.hibah-spj-dokumen', [
+                'spj' => $record,
+                'tipeDokumen' => (string) $request->query('tipe', 'semua'),
+            ]);
+        })->name('admin.hibah-spj.preview');
+
+        Route::get('/admin/hibah-spj/{record}/cetak', function (\Illuminate\Http\Request $request, \App\Models\HibahSpj $record) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'penerima_hibah']), 403);
+            $record->loadMissing(['hibah.penerimaHibah', 'rincian', 'bendaharaUser', 'ketuaUser', 'details']);
+            $tipe = (string) $request->query('tipe', 'semua');
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.hibah-spj-dokumen', [
+                'spj' => $record,
+                'tipeDokumen' => $tipe ?: 'semua',
+            ])->setPaper([0, 0, 609.45, 935.43], 'portrait');
+
+            return $pdf->stream('SPJ-HIBAH-' . str_replace(['/', '\\'], '-', $record->nomor_spj) . '.pdf');
+        })->name('admin.hibah-spj.cetak');
+
         Route::get('/cetak/hibah-lpj/{hibahLpj}', function (\App\Models\HibahLpj $hibahLpj) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();
