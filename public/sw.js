@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sakti-pwa-v12';
+const CACHE_NAME = 'sakti-pwa-v13';
 const urlsToCache = [
   '/offline.html',
   '/manifest.json',

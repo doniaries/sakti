@@ -66,9 +66,24 @@
                 <line x1="12" y1="20" x2="12.01" y2="20"></line>
             </svg>
         </div>
-        <h1>Koneksi Terputus / Kuota Habis</h1>
-        <p>Sinyal internet sedang tidak tersedia atau kuota data Anda habis. Pastikan Wi-Fi atau paket data aktif, lalu tekan tombol di bawah.</p>
+        <h1 id="offline-title">Server Tidak Dapat Dijangkau</h1>
+        <p id="offline-desc">Server SAKTI sedang tidak aktif atau koneksi internet Anda terputus. Silakan periksa kembali lalu tekan tombol di bawah.</p>
         <button type="button" class="btn" onclick="window.location.reload()">Coba Muat Ulang</button>
     </div>
+    <script>
+        (function () {
+            var title = document.getElementById('offline-title');
+            var desc = document.getElementById('offline-desc');
+            if (!navigator.onLine) {
+                document.title = 'Koneksi Terputus - SAKTI';
+                title.textContent = 'Koneksi Terputus / Kuota Habis';
+                desc.textContent = 'Sinyal internet sedang tidak tersedia atau kuota data Anda habis. Pastikan Wi-Fi atau paket data aktif, lalu tekan tombol di bawah.';
+            } else {
+                document.title = 'Server Tidak Merespons - SAKTI';
+                title.textContent = 'Server Sedang Tidak Aktif / Diperbarui';
+                desc.textContent = 'Perangkat Anda terhubung ke internet, namun server SAKTI sedang tidak merespons atau dalam pemeliharaan. Tunggu beberapa saat lalu tekan tombol di bawah.';
+            }
+        })();
+    </script>
 </body>
 </html>
