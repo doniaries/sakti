@@ -703,38 +703,7 @@ class PengajuanSpjsTable
                             $autoMissingNote = "Perbaiki :\n" . implode("\n", $lines);
                         }
 
-                        // LANGKAH 1: KEPUTUSAN HASIL PEMERIKSAAN (DI ATAS AGAR LANGSUNG TERLIHAT TANPA SCROLL PANJANG)
-                        if ($isPemeriksaanStage) {
-                            $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
-                                ->compact()
-                                ->schema([
-                                    Radio::make('keputusan')
-                                        ->label('Pilihan Keputusan')
-                                        ->options([
-                                            'setuju' => '✓ Setujui Dokumen SPJ & Teruskan ke Tahapan Berikutnya',
-                                            'revisi' => '⚠️ Kembalikan Berkas SPJ untuk Diperbaiki (Revisi)',
-                                        ])
-                                        ->default('setuju')
-                                        ->live()
-                                        ->required(),
-
-                                    Textarea::make('catatan_revisi')
-                                        ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
-                                        ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
-                                        ->default($autoMissingNote)
-                                        ->rows(4)
-                                        ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
-                                        ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
-
-                                    Textarea::make('catatan')
-                                        ->label('Catatan Pemeriksaan / Keterangan (Opsional)')
-                                        ->placeholder('Tambahkan catatan atau paraf keterangan bila diperlukan...')
-                                        ->rows(2)
-                                        ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
-                                ]);
-                        }
-
-                        // LANGKAH 2: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (DAFTAR ACUAN TANPA TOMBOL GANDA)
+                        // LANGKAH 1: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (DI ATAS SEBAGAI ACUAN CEPAT)
                         if ($isPemeriksaanStage && ! empty($checklistOptions)) {
                             $uploadedSyarat = (array) ($record->dokumen_syarat_files ?? []);
                             $pedomanItems = [];
@@ -772,16 +741,43 @@ class PengajuanSpjsTable
                             $jenisLabel = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->value('nama')
                                 ?? strtoupper(str_replace('_', ' ', (string) $record->jenis_belanja));
 
-                            $hasMissingRequired = collect($pedomanItems)->where('is_required', true)->where('uploaded', false)->isNotEmpty();
-
                             $schema[] = Section::make("Pedoman Syarat Dokumen ({$jenisLabel})")
-                                ->description($hasMissingRequired ? 'Ada syarat wajib yang belum diunggah oleh pemohon.' : 'Seluruh syarat dokumen wajib sudah terlampir.')
                                 ->compact()
-                                ->collapsed(! $hasMissingRequired)
                                 ->schema([
                                     ...$hiddenChecklist,
                                     View::make('filament.components.pedoman-syarat-list')
                                         ->viewData(['items' => $pedomanItems]),
+                                ]);
+                        }
+
+                        // LANGKAH 2: KEPUTUSAN & CATATAN VERIFIKASI (DI BAWAH, TEPAT DI ATAS TOMBOL KIRIM)
+                        if ($isPemeriksaanStage) {
+                            $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
+                                ->compact()
+                                ->schema([
+                                    Radio::make('keputusan')
+                                        ->label('Pilihan Keputusan')
+                                        ->options([
+                                            'setuju' => '✓ Setujui Dokumen SPJ & Teruskan ke Tahapan Berikutnya',
+                                            'revisi' => '⚠️ Kembalikan Berkas SPJ untuk Diperbaiki (Revisi)',
+                                        ])
+                                        ->default('setuju')
+                                        ->live()
+                                        ->required(),
+
+                                    Textarea::make('catatan_revisi')
+                                        ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
+                                        ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
+                                        ->default($autoMissingNote)
+                                        ->rows(4)
+                                        ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
+                                        ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
+
+                                    Textarea::make('catatan')
+                                        ->label('Catatan Pemeriksaan / Keterangan (Opsional)')
+                                        ->placeholder('Tambahkan catatan atau paraf keterangan bila diperlukan...')
+                                        ->rows(2)
+                                        ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
                                 ]);
                         }
 

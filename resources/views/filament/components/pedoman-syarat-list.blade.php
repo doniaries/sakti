@@ -16,17 +16,12 @@
 
     <ul class="divide-y divide-gray-200 dark:divide-white/10 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900">
         @forelse ($items as $item)
-            <li class="px-3 py-2 flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                    <div class="font-semibold text-gray-900 dark:text-gray-100">
-                        <span class="text-[11px] font-bold {{ $item['is_required'] ? 'text-rose-600' : 'text-gray-500' }}">
-                            [{{ $item['is_required'] ? 'Wajib' : 'Opsional' }}]
-                        </span>
-                        {{ $item['nama'] }}
-                    </div>
-                    @if (! empty($item['keterangan']))
-                        <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $item['keterangan'] }}</div>
-                    @endif
+            <li class="px-2.5 py-1.5 flex items-center justify-between gap-2" title="{{ $item['keterangan'] ?? $item['nama'] }}">
+                <div class="min-w-0 truncate font-medium text-gray-900 dark:text-gray-100">
+                    <span class="text-[10px] font-bold {{ $item['is_required'] ? 'text-rose-600' : 'text-gray-500' }}">
+                        [{{ $item['is_required'] ? 'Wajib' : 'Opsional' }}]
+                    </span>
+                    {{ $item['nama'] }}
                 </div>
                 <span
                     class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
