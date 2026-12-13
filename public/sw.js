@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sakti-pwa-v11';
+const CACHE_NAME = 'sakti-pwa-v12';
 const urlsToCache = [
   '/offline.html',
   '/manifest.json',
@@ -36,8 +36,15 @@ self.addEventListener('activate', function(event) {
 });
 
 self.addEventListener('fetch', function(event) {
-  // Jangan pernah cache halaman HTML, Livewire, Admin, atau Mobile!
+  // Jangan pernah intercept request non-GET (mis. POST /admin/logout) atau endpoint logout!
   const url = new URL(event.request.url);
+  if (
+    event.request.method !== 'GET' ||
+    url.pathname.endsWith('/logout')
+  ) {
+    return;
+  }
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(function() {
@@ -48,7 +55,6 @@ self.addEventListener('fetch', function(event) {
   }
 
   if (
-    event.request.method !== 'GET' ||
     url.pathname.startsWith('/livewire') ||
     url.pathname.startsWith('/mobile') ||
     url.pathname.startsWith('/admin')
