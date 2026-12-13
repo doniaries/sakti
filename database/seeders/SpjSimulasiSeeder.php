@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AnggaranRole;
 use App\Enums\NamaBank;
 use App\Models\Bidang;
 use App\Models\DetailPengajuanSpj;
@@ -25,9 +26,11 @@ use Illuminate\Support\Facades\Storage;
 class SpjSimulasiSeeder extends Seeder
 {
     /**
-     * Seeder 4 SPJ per Bidang (16 SPJ total) yang aman & idempoten untuk simulasi penuh:
-     * - Tahapan: diajukan, menunggu_realisasi, menunggu_verifikasi_pptk, dicairkan
-     * - Mempengaruhi nilai uang (realisasi RKA) & stok barang (StokBarang + TransaksiBarang) di semua bidang
+     * Seeder simulasi SPJ Dinas lengkap & realistis:
+     * - 9 tahapan alur SPJ × 3 pengajuan per tahapan = 27 SPJ simulasi
+     * - PPTK diambil dari Kabid masing-masing bidang (atau JF jika ditunjuk sebagai PPTK), tidak pernah Superadmin
+     * - PPK, PA, Bendahara diambil sesuai `anggaran_role` resmi
+     * - Mempengaruhi realisasi RKA & stok barang bidang pada status dicairkan
      */
     public function run(): void
     {
@@ -43,41 +46,87 @@ class SpjSimulasiSeeder extends Seeder
             ]
         );
 
-        $paUser = User::where('name', 'like', '%AFRINELDI%')->first() ?? User::first();
-        $ppkUser = User::where('name', 'like', '%NOFRIZAL%')->first() ?? User::skip(1)->first() ?? $paUser;
-        $bendaharaUser = User::where('name', 'like', '%WIWIRNA%')->first() ?? User::skip(2)->first() ?? $paUser;
+        $excludeSuperadmin = fn ($q) => $q->whereDoesntHave('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin']));
 
-        $bidangs = Bidang::with('users')->orderBy('id')->get();
+        $paUser = User::where('anggaran_role', AnggaranRole::PA->value)->tap($excludeSuperadmin)->first()
+            ?? User::where('name', 'like', '%AFRINELDI%')->tap($excludeSuperadmin)->first();
+        $ppkUser = User::where('anggaran_role', AnggaranRole::PPK->value)->tap($excludeSuperadmin)->first()
+            ?? User::where('name', 'like', '%JULHARDIANTO%')->tap($excludeSuperadmin)->first();
+        $bendaharaUser = User::where('anggaran_role', AnggaranRole::BENDAHARA->value)->tap($excludeSuperadmin)->first()
+            ?? User::where('name', 'like', '%WIWIRNA%')->tap($excludeSuperadmin)->first();
+
+        $bidangs = Bidang::with(['users' => fn ($q) => $q->with('roles')])->orderBy('id')->get();
         $masterBarangs = MasterBarang::query()->orderBy('id')->get();
         $now = Carbon::now();
 
         $tahapanList = [
-            ['status' => 'diajukan', 'label' => 'Pengajuan Nota Pesanan ATK & Operasional'],
-            ['status' => 'menunggu_realisasi', 'label' => 'Pesanan Disetujui PPTK (Siap Cetak & Upload Kwitansi)'],
-            ['status' => 'menunggu_verifikasi_pptk', 'label' => 'Realisasi Belanja Menunggu Verifikasi PPTK'],
-            ['status' => 'dicairkan', 'label' => 'SPJ Lunas Dicairkan & Masuk Stok Bidang'],
+            ['kode' => 'DRF', 'status' => 'draft', 'label' => 'Draft Nota Pesanan ATK & Operasional'],
+            ['kode' => 'AJU', 'status' => 'diajukan', 'label' => 'Nota Pesanan Menunggu Persetujuan PPTK'],
+            ['kode' => 'RLS', 'status' => 'menunggu_realisasi', 'label' => 'Pesanan Disetujui PPTK (Siap Cetak & Upload Bahan)'],
+            ['kode' => 'VPK', 'status' => 'menunggu_verifikasi_pptk', 'label' => 'Bahan & Kwitansi Menunggu Verifikasi PPTK'],
+            ['kode' => 'REV', 'status' => 'revisi_pptk', 'label' => 'Dikembalikan untuk Perbaikan Bahan / Lampiran'],
+            ['kode' => 'PPK', 'status' => 'menunggu_verifikasi_ppk', 'label' => 'Berkas SPJ Menunggu Verifikasi PPK'],
+            ['kode' => 'PA',  'status' => 'menunggu_persetujuan_pa', 'label' => 'Berkas SPJ Menunggu Pengesahan PA'],
+            ['kode' => 'BND', 'status' => 'menunggu_verifikasi_bendahara', 'label' => 'Berkas SPJ Menunggu Uji Kas Bendahara'],
+            ['kode' => 'LNS', 'status' => 'dicairkan', 'label' => 'SPJ Lunas Dicairkan & Masuk Stok Bidang'],
         ];
 
+        $jenisList = ['barang_jasa', 'makan_minum', 'bbm'];
         $totalCreated = 0;
 
-        DB::transaction(function () use ($bidangs, $toko, $paUser, $ppkUser, $bendaharaUser, $masterBarangs, $now, $tahapanList, &$totalCreated): void {
-            foreach ($bidangs as $bidang) {
-                $pptkUser = User::find($bidang->kepala_id) ?? $bidang->users->first() ?? $paUser;
-                $stafUser = $bidang->users->where('id', '!=', $pptkUser?->id)->first() ?? $pptkUser ?? $paUser;
+        DB::transaction(function () use ($bidangs, $toko, $paUser, $ppkUser, $bendaharaUser, $masterBarangs, $now, $tahapanList, $jenisList, &$totalCreated): void {
+            // Pastikan data simulasi lama (jika ada) tidak memakai akun Superadmin sebagai PPTK/Pemohon
+            $nonAdminPool = [];
+            foreach ($bidangs as $b) {
+                $pegawaiBidang = $b->users->filter(fn ($u) => ! $u->hasAnyRole(['super_admin', 'superadmin']))->values();
+                $kabid = $pegawaiBidang->firstWhere('id', $b->kepala_id)
+                    ?? $pegawaiBidang->first(fn ($u) => $u->anggaran_role === AnggaranRole::PPTK)
+                    ?? $pegawaiBidang->first(fn ($u) => $u->hasRole('kabid'));
+                $jfPptk = $pegawaiBidang->filter(fn ($u) => $u->id !== $kabid?->id && ($u->anggaran_role === AnggaranRole::PPTK || $u->hasRole('jf')))->values();
+                $stafList = $pegawaiBidang->filter(fn ($u) => ! in_array($u->id, array_filter([$kabid?->id, $paUser?->id, $ppkUser?->id, $bendaharaUser?->id]), true))->values();
 
-                $subKegiatan = MasterSubKegiatan::whereHas('kegiatan', fn ($q) => $q->where('bidang_id', $bidang->id))->first()
-                    ?? MasterSubKegiatan::first();
-                $kegiatan = $subKegiatan?->kegiatan ?? MasterKegiatan::where('bidang_id', $bidang->id)->first() ?? MasterKegiatan::first();
+                $nonAdminPool[$b->id] = [
+                    'bidang' => $b,
+                    'kabid' => $kabid,
+                    'jf_pptk' => $jfPptk,
+                    'staf' => $stafList->isNotEmpty() ? $stafList : collect([$kabid])->filter(),
+                ];
+            }
 
-                $rkaList = RincianAnggaranBelanja::query()
-                    ->when($subKegiatan, fn ($q) => $q->where('sub_kegiatan_id', $subKegiatan->id))
-                    ->get();
+            $bidangIds = $bidangs->pluck('id')->values();
+            $bidangCount = max(1, $bidangIds->count());
 
-                foreach ($tahapanList as $idx => $tahap) {
-                    $urutan = $idx + 1;
-                    $nomorPengajuan = sprintf('SIM-SPJ-B%d-%02d', $bidang->id, $urutan);
-                    $status = $tahap['status'];
-                    $tgl = $now->copy()->subDays(10 - $urutan);
+            foreach ($tahapanList as $tIdx => $tahap) {
+                $status = $tahap['status'];
+
+                for ($copy = 1; $copy <= 3; $copy++) {
+                    $bidangId = $bidangIds->get(($tIdx + $copy - 1) % $bidangCount);
+                    $pool = $nonAdminPool[$bidangId];
+                    $bidang = $pool['bidang'];
+
+                    // Ambil PPTK dari Kabid, atau JF yang ditunjuk sebagai PPTK pada salinan ke-3 jika tersedia
+                    $pptkCandidates = collect([$pool['kabid']])->merge($pool['jf_pptk'])->filter()->values();
+                    $pptkUser = ($copy === 3 && $pool['jf_pptk']->isNotEmpty())
+                        ? $pool['jf_pptk']->first()
+                        : ($pptkCandidates->first() ?? $paUser);
+
+                    $stafUser = $pool['staf']->get(($copy - 1) % max(1, $pool['staf']->count())) ?? $pptkUser;
+                    $jenisBelanja = $jenisList[($tIdx + $copy - 1) % count($jenisList)];
+
+                    $nomorPengajuan = sprintf('SIM-SPJ-%s-%02d', $tahap['kode'], $copy);
+                    $tgl = $now->copy()->subDays(12 - $tIdx - $copy);
+
+                    $hasBahan = in_array($status, ['menunggu_verifikasi_pptk', 'revisi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true);
+                    $passedPptk = in_array($status, ['menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true);
+                    $passedPpk = in_array($status, ['menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true);
+                    $passedPa = in_array($status, ['menunggu_verifikasi_bendahara', 'dicairkan'], true);
+
+                    $subKegiatan = MasterSubKegiatan::whereHas('kegiatan', fn ($q) => $q->where('bidang_id', $bidang->id))->first()
+                        ?? MasterSubKegiatan::first();
+                    $kegiatan = $subKegiatan?->kegiatan ?? MasterKegiatan::where('bidang_id', $bidang->id)->first() ?? MasterKegiatan::first();
+                    $rka1 = RincianAnggaranBelanja::query()
+                        ->when($subKegiatan, fn ($q) => $q->where('sub_kegiatan_id', $subKegiatan->id))
+                        ->first() ?? RincianAnggaranBelanja::first();
 
                     $spj = PengajuanSpj::firstOrCreate(
                         ['nomor_pengajuan' => $nomorPengajuan],
@@ -88,7 +137,7 @@ class SpjSimulasiSeeder extends Seeder
                             'sub_kegiatan_id' => $subKegiatan?->id ?? 1,
                             'tahun_anggaran' => (int) $now->year,
                             'metode_pengadaan' => 'non_katalog',
-                            'jenis_belanja' => 'barang_jasa',
+                            'jenis_belanja' => $jenisBelanja,
                             'tanggal_pengajuan' => $tgl->toDateString(),
                             'tanggal_batas_pengiriman' => $tgl->copy()->addDays(5)->toDateString(),
                             'total_nilai_rencana' => 0,
@@ -96,6 +145,7 @@ class SpjSimulasiSeeder extends Seeder
                             'ppn_persen' => 0,
                             'pph22_persen' => 0,
                             'status' => $status,
+                            'catatan_revisi' => $status === 'revisi_pptk' ? 'Mohon unggah ulang foto fisik barang yang lebih jelas dan sesuaikan nominal faktur toko.' : null,
                             'master_toko_id' => $toko->id,
                             'nama_toko' => $toko->nama_toko,
                             'alamat_toko' => $toko->alamat,
@@ -104,19 +154,28 @@ class SpjSimulasiSeeder extends Seeder
                             'metode_pembayaran' => 'Non Tunai / Transfer Bank',
                             'penerima_nama' => $toko->nama_pemilik,
                             'penerima_identitas' => $toko->nomor_rekening,
-                            'pptk_user_id' => $status !== 'diajukan' ? $pptkUser?->id : null,
-                            'ppk_user_id' => $status === 'dicairkan' ? $ppkUser?->id : null,
-                            'pa_user_id' => $status === 'dicairkan' ? $paUser?->id : null,
-                            'bendahara_user_id' => $status === 'dicairkan' ? $bendaharaUser?->id : null,
+                            'pptk_user_id' => $pptkUser?->id,
+                            'ppk_user_id' => $passedPptk ? $ppkUser?->id : null,
+                            'pa_user_id' => $passedPpk ? $paUser?->id : null,
+                            'bendahara_user_id' => $passedPa ? $bendaharaUser?->id : null,
                             'tanggal_dicairkan' => $status === 'dicairkan' ? $tgl->copy()->addDays(2)->toDateString() : null,
-                            'nomor_bku' => $status === 'dicairkan' ? sprintf('BKU/SIM/%02d/%02d', $bidang->id, $urutan) : null,
-                            'file_nota_penjual' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/nota-{$nomorPengajuan}.pdf" : null,
-                            'file_kwitansi' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/kwitansi-{$nomorPengajuan}.pdf" : null,
-                            'file_dokumentasi_barang' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/foto-{$nomorPengajuan}.png" : null,
+                            'nomor_bku' => $status === 'dicairkan' ? sprintf('BKU/SIM/%s/%02d', $tahap['kode'], $copy) : null,
+                            'file_nota_penjual' => $hasBahan ? "spj/simulasi/nota-{$nomorPengajuan}.pdf" : null,
+                            'file_kwitansi' => $hasBahan ? "spj/simulasi/kwitansi-{$nomorPengajuan}.pdf" : null,
+                            'file_dokumentasi_barang' => $hasBahan ? "spj/simulasi/foto-{$nomorPengajuan}.png" : null,
                         ]
                     );
 
-                    if (in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true)) {
+                    // Pastikan selalu menggunakan PPTK Kabid/JF dan bukan Superadmin saat re-seed
+                    $spj->updateQuietly([
+                        'user_id' => $stafUser->id,
+                        'pptk_user_id' => $pptkUser?->id,
+                        'ppk_user_id' => $passedPptk ? $ppkUser?->id : null,
+                        'pa_user_id' => $passedPpk ? $paUser?->id : null,
+                        'bendahara_user_id' => $passedPa ? $bendaharaUser?->id : null,
+                    ]);
+
+                    if ($hasBahan) {
                         $notaPath = $spj->file_nota_penjual ?: "spj/simulasi/nota-{$nomorPengajuan}.pdf";
                         $kwitansiPath = $spj->file_kwitansi ?: "spj/simulasi/kwitansi-{$nomorPengajuan}.pdf";
                         $fotoPath = "spj/simulasi/foto-{$nomorPengajuan}.png";
@@ -147,13 +206,12 @@ class SpjSimulasiSeeder extends Seeder
 
                     $totalCreated++;
 
-                    $barang1 = $masterBarangs->get(($bidang->id + $idx) % max(1, $masterBarangs->count()));
-                    $barang2 = $masterBarangs->get(($bidang->id + $idx + 1) % max(1, $masterBarangs->count()));
-                    $rka1 = $rkaList->get($idx % max(1, $rkaList->count())) ?? RincianAnggaranBelanja::first();
+                    $barang1 = $masterBarangs->get(($bidang->id + $tIdx + $copy) % max(1, $masterBarangs->count()));
+                    $barang2 = $masterBarangs->get(($bidang->id + $tIdx + $copy + 1) % max(1, $masterBarangs->count()));
 
                     $items = [
-                        ['barang' => $barang1, 'nama' => $barang1?->nama_barang ?? "Kertas HVS A4 ({$bidang->nama})", 'satuan' => 'Rim', 'qty' => 5 + $urutan, 'harga' => 60000],
-                        ['barang' => $barang2, 'nama' => $barang2?->nama_barang ?? "Tinta & ATK ({$bidang->nama})", 'satuan' => 'Buah', 'qty' => 4 + $urutan, 'harga' => 45000],
+                        ['barang' => $barang1, 'nama' => $barang1?->nama_barang ?? "Kertas HVS A4 ({$bidang->nama})", 'satuan' => 'Rim', 'qty' => 4 + $copy, 'harga' => 60000],
+                        ['barang' => $barang2, 'nama' => $barang2?->nama_barang ?? "Tinta & ATK ({$bidang->nama})", 'satuan' => 'Buah', 'qty' => 3 + $copy, 'harga' => 45000],
                     ];
 
                     $totalNominal = 0;
@@ -176,7 +234,6 @@ class SpjSimulasiSeeder extends Seeder
                             'subtotal_realisasi' => $subtotal,
                         ]);
 
-                        // Jika status dicairkan: perbarui realisasi uang RKA & tambah stok barang bidang
                         if ($status === 'dicairkan') {
                             if ($rka1) {
                                 $rka1->increment('volume_realisasi', $it['qty']);
@@ -220,21 +277,40 @@ class SpjSimulasiSeeder extends Seeder
                         'catatan' => $tahap['label'],
                     ]);
 
-                    if ($status !== 'diajukan' && $pptkUser) {
+                    if (! in_array($status, ['draft', 'diajukan'], true) && $pptkUser) {
                         VerifikasiSpj::create([
                             'pengajuan_spj_id' => $spj->id,
                             'tahap' => 'pptk',
                             'user_id' => $pptkUser->id,
                             'checklist_data' => ['sp1' => 'Nota Pesanan Disetujui PPTK'],
-                            'catatan' => 'Disetujui untuk proses kwitansi & realisasi.',
-                            'is_approved' => true,
+                            'catatan' => $status === 'revisi_pptk'
+                                ? 'Dikembalikan untuk perbaikan lampiran foto dan kesesuaian faktur.'
+                                : 'Disetujui untuk proses kwitansi & realisasi.',
+                            'is_approved' => $status !== 'revisi_pptk',
                         ]);
                     }
                 }
             }
+
+            // Perbaiki juga simulasi lama SIM-SPJ-B* jika masih memakai akun non-PPTK / Superadmin
+            PengajuanSpj::where('nomor_pengajuan', 'like', 'SIM-SPJ-B%')->get()->each(function ($old) use ($nonAdminPool, $paUser, $ppkUser, $bendaharaUser): void {
+                $pool = $nonAdminPool[$old->bidang_id] ?? null;
+                if (! $pool) {
+                    return;
+                }
+                $kabid = $pool['kabid'] ?? $paUser;
+                $staf = $pool['staf']->first() ?? $kabid;
+                $old->updateQuietly([
+                    'user_id' => $staf->id,
+                    'pptk_user_id' => $kabid?->id,
+                    'ppk_user_id' => $old->ppk_user_id ? $ppkUser?->id : null,
+                    'pa_user_id' => $old->pa_user_id ? $paUser?->id : null,
+                    'bendahara_user_id' => $old->bendahara_user_id ? $bendaharaUser?->id : null,
+                ]);
+            });
         });
 
-        $this->command?->info("SpjSimulasiSeeder selesai: {$totalCreated} SPJ simulasi baru dibuat (4 per bidang, mempengaruhi nilai uang & stok).");
+        $this->command?->info("SpjSimulasiSeeder selesai: {$totalCreated} SPJ simulasi baru dibuat (9 tahapan × 3 pengajuan, PPTK dari Kabid/JF).");
     }
 
     /**
