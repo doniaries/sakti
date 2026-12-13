@@ -234,6 +234,8 @@ class SpjSimulasiSeeder extends Seeder
                         $spj->updateQuietly(['dokumen_syarat_files' => $syaratFiles]);
                     }
 
+                    $this->syncWorkflowAuditTrail($spj, $status, $stafUser, $pptkUser, $ppkUser, $paUser, $bendaharaUser, $tgl);
+
                     if (! $spj->wasRecentlyCreated) {
                         continue;
                     }
@@ -301,28 +303,6 @@ class SpjSimulasiSeeder extends Seeder
                         'total_nilai_realisasi' => $totalNominal,
                         'nilai_bersih' => $totalNominal,
                     ]);
-
-                    RiwayatStatusSpj::create([
-                        'pengajuan_spj_id' => $spj->id,
-                        'status_sebelumnya' => 'draft',
-                        'status_berikutnya' => $status,
-                        'user_id' => $stafUser->id,
-                        'peran_saat_tindakan' => 'staf',
-                        'catatan' => $tahap['label'],
-                    ]);
-
-                    if (! in_array($status, ['draft', 'diajukan'], true) && $pptkUser) {
-                        VerifikasiSpj::create([
-                            'pengajuan_spj_id' => $spj->id,
-                            'tahap' => 'pptk',
-                            'user_id' => $pptkUser->id,
-                            'checklist_data' => ['sp1' => 'Nota Pesanan Disetujui PPTK'],
-                            'catatan' => $status === 'revisi_pptk'
-                                ? 'Dikembalikan untuk perbaikan lampiran foto dan kesesuaian faktur.'
-                                : 'Disetujui untuk proses kwitansi & realisasi.',
-                            'is_approved' => $status !== 'revisi_pptk',
-                        ]);
-                    }
                 }
             }
 
@@ -361,6 +341,88 @@ class SpjSimulasiSeeder extends Seeder
         });
 
         $this->command?->info("SpjSimulasiSeeder selesai: {$totalCreated} SPJ simulasi baru dibuat (9 tahapan × 3 pengajuan, PPTK dari Kabid/JF).");
+    }
+
+    /**
+     * Pastikan setiap SPJ simulasi terhubung lengkap dengan rantai RiwayatStatusSpj dan VerifikasiSpj sesuai tahapannya.
+     */
+    private function syncWorkflowAuditTrail(
+        PengajuanSpj $spj,
+        string $status,
+        User $stafUser,
+        ?User $pptkUser,
+        ?User $ppkUser,
+        ?User $paUser,
+        ?User $bendaharaUser,
+        Carbon $baseDate
+    ): void {
+        $chain = [];
+        if ($status !== 'draft') {
+            $chain[] = ['draft', 'diajukan', $stafUser->id, 'staf', 'Pengajuan Surat Pesanan diajukan ke PPTK.'];
+        }
+        if (in_array($status, ['menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+            $chain[] = ['diajukan', 'menunggu_realisasi', $pptkUser?->id ?? $stafUser->id, 'pptk', 'Surat Pesanan disetujui PPTK.'];
+        }
+        if (in_array($status, ['menunggu_verifikasi_pptk', 'revisi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+            $chain[] = ['menunggu_realisasi', 'menunggu_verifikasi_pptk', $stafUser->id, 'staf', 'Kwitansi & berkas syarat diunggah untuk verifikasi PPTK.'];
+        }
+        if ($status === 'revisi_pptk') {
+            $chain[] = ['menunggu_verifikasi_pptk', 'revisi_pptk', $pptkUser?->id ?? $stafUser->id, 'pptk', 'Dikembalikan untuk melengkapi syarat wajib.'];
+        }
+        if (in_array($status, ['menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+            $chain[] = ['menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk', $pptkUser?->id ?? $stafUser->id, 'pptk', 'Berkas SPJ diverifikasi sesuai oleh PPTK, diteruskan ke PPK.'];
+        }
+        if (in_array($status, ['menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+            $chain[] = ['menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', $ppkUser?->id ?? $stafUser->id, 'ppk', 'Kepatuhan anggaran & perpajakan sesuai, diteruskan ke PA.'];
+        }
+        if (in_array($status, ['menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+            $chain[] = ['menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', $paUser?->id ?? $stafUser->id, 'pa', 'Disahkan Pengguna Anggaran, diteruskan ke Bendahara.'];
+        }
+        if ($status === 'dicairkan') {
+            $chain[] = ['menunggu_verifikasi_bendahara', 'dicairkan', $bendaharaUser?->id ?? $stafUser->id, 'bendahara', 'Dana SPJ dicairkan dan dicatat pada BKU.'];
+        }
+
+        foreach ($chain as $i => [$prev, $next, $actorId, $peran, $note]) {
+            RiwayatStatusSpj::firstOrCreate(
+                [
+                    'pengajuan_spj_id' => $spj->id,
+                    'status_sebelumnya' => $prev,
+                    'status_berikutnya' => $next,
+                ],
+                [
+                    'user_id' => $actorId,
+                    'peran_saat_tindakan' => $peran,
+                    'catatan' => $note,
+                    'created_at' => $baseDate->copy()->addHours($i + 1),
+                ]
+            );
+        }
+
+        $verifications = [];
+        if (in_array($status, ['menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true) && $pptkUser) {
+            $verifications['pptk'] = [$pptkUser->id, $status !== 'revisi_pptk', $status === 'revisi_pptk' ? 'Dikembalikan untuk melengkapi syarat wajib.' : 'Disetujui PPTK.'];
+        }
+        if (in_array($status, ['menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true) && $ppkUser) {
+            $verifications['ppk'] = [$ppkUser->id, true, 'Diverifikasi sesuai oleh PPK.'];
+        }
+        if (in_array($status, ['menunggu_verifikasi_bendahara', 'dicairkan'], true) && $paUser) {
+            $verifications['pa'] = [$paUser->id, true, 'Disahkan oleh Pengguna Anggaran (PA).'];
+        }
+        if ($status === 'dicairkan' && $bendaharaUser) {
+            $verifications['bendahara'] = [$bendaharaUser->id, true, 'Dicairkan oleh Bendahara Pengeluaran.'];
+        }
+
+        foreach ($verifications as $tahap => [$uid, $approved, $catatan]) {
+            VerifikasiSpj::updateOrCreate(
+                ['pengajuan_spj_id' => $spj->id, 'tahap' => $tahap],
+                [
+                    'user_id' => $uid,
+                    'checklist_data' => ['status' => $approved ? 'sesuai' : 'tidak_sesuai'],
+                    'catatan' => $catatan,
+                    'is_approved' => $approved,
+                ]
+            );
+        }
     }
 
     /**
