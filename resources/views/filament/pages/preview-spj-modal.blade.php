@@ -49,7 +49,6 @@
         previewUrl: '{{ $previewBaseUrl }}?tipe=semua',
         downloadUrl: '{{ $downloadBaseUrl }}?tipe=semua',
         viewMode: 'iframe', // 'iframe' | 'image' | 'pdf'
-        iframeLoading: true,
         activeImageUrl: '',
         activePdfUrl: '',
         pdfLoading: false,
@@ -76,9 +75,6 @@
                     this.renderPdf(url);
                 });
             } else {
-                if (this.previewUrl !== url) {
-                    this.iframeLoading = true;
-                }
                 this.previewUrl = url;
                 this.downloadUrl = '{{ $downloadBaseUrl }}?tipe=' + (type === 'semua' || type === 'pesanan' || type === 'kwitansi' || type === 'npd' ? type : 'semua');
             }
@@ -230,13 +226,13 @@
             @if ($hasKwitansi)
                 <button
                     type="button"
-                    @click="setDocument('kwitansi', 'Kwitansi Pembayaran (F4 Bagi 2 Landscape - 4 Rangkap)', '{{ $previewBaseUrl }}?tipe=kwitansi', 'iframe')"
+                    @click="setDocument('kwitansi', 'Kwitansi', '{{ $previewBaseUrl }}?tipe=kwitansi', 'iframe')"
                     :class="activeTab === 'kwitansi' ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 dark:border-primary-500 font-bold' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:bg-gray-800'"
                     class="w-full flex items-center justify-between rounded-lg border p-2 text-xs transition cursor-pointer text-left"
                 >
                     <div class="flex items-center gap-2 truncate">
                         <span class="text-base">🧾</span>
-                        <span class="font-bold text-xs truncate">Kwitansi (F4/2 Landscape)</span>
+                        <span class="font-bold text-xs truncate">Kwitansi</span>
                     </div>
                     <span x-show="activeTab === 'kwitansi'" class="text-primary-600 dark:text-primary-400 font-bold text-sm">✓</span>
                 </button>
@@ -499,19 +495,10 @@
         <div style="flex: 1; width: 100%; border-radius: 0 0 12px 12px; overflow: hidden; border: 1px solid rgba(156, 163, 175, 0.3); background-color: #525659; position: relative;">
             
             {{-- Tampilan Dokumen HTML A4 (Mencegah Auto-Download) --}}
-            <div x-show="viewMode === 'iframe'" wire:ignore style="width: 100%; height: 100%; overflow: auto; position: relative;">
-                <div x-show="iframeLoading" x-cloak
-                    style="position: absolute; inset: 0; z-index: 10; background: rgba(31, 41, 55, 0.72); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f8fafc;">
-                    <svg class="animate-spin h-7 w-7 text-sky-400 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                    </svg>
-                    <span class="text-xs font-semibold" x-text="'Memuat ' + activeTitle + '...'"></span>
-                </div>
+            <div x-show="viewMode === 'iframe'" wire:ignore style="width: 100%; height: 100%; overflow: auto;">
                 <iframe
                     id="spj-preview-frame-{{ $record->id }}"
                     :src="previewUrl"
-                    @load="iframeLoading = false"
                     style="width: 100%; height: 100%; border: none; display: block; background-color: #525659;"
                     :style="'transform: scale(' + (zoom / 100) + '); transform-origin: top center; width: ' + (10000 / zoom) + '%; height: ' + (10000 / zoom) + '%;'"
                     allow="fullscreen"
