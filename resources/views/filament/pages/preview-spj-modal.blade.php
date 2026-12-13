@@ -49,6 +49,7 @@
         previewUrl: '{{ $previewBaseUrl }}?tipe=semua',
         downloadUrl: '{{ $downloadBaseUrl }}?tipe=semua',
         viewMode: 'iframe', // 'iframe' | 'image' | 'pdf'
+        iframeLoading: true,
         activeImageUrl: '',
         activePdfUrl: '',
         pdfLoading: false,
@@ -75,12 +76,11 @@
                     this.renderPdf(url);
                 });
             } else {
+                if (this.previewUrl !== url) {
+                    this.iframeLoading = true;
+                }
                 this.previewUrl = url;
                 this.downloadUrl = '{{ $downloadBaseUrl }}?tipe=' + (type === 'semua' || type === 'pesanan' || type === 'kwitansi' || type === 'npd' ? type : 'semua');
-                const frame = document.getElementById('spj-preview-frame-{{ $record->id }}');
-                if (frame) {
-                    frame.src = url;
-                }
             }
         },
         renderPdf(url) {
@@ -499,10 +499,19 @@
         <div style="flex: 1; width: 100%; border-radius: 0 0 12px 12px; overflow: hidden; border: 1px solid rgba(156, 163, 175, 0.3); background-color: #525659; position: relative;">
             
             {{-- Tampilan Dokumen HTML A4 (Mencegah Auto-Download) --}}
-            <div x-show="viewMode === 'iframe'" style="width: 100%; height: 100%; overflow: auto;">
+            <div x-show="viewMode === 'iframe'" wire:ignore style="width: 100%; height: 100%; overflow: auto; position: relative;">
+                <div x-show="iframeLoading" x-cloak
+                    style="position: absolute; inset: 0; z-index: 10; background: rgba(31, 41, 55, 0.72); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f8fafc;">
+                    <svg class="animate-spin h-7 w-7 text-sky-400 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span class="text-xs font-semibold" x-text="'Memuat ' + activeTitle + '...'"></span>
+                </div>
                 <iframe
                     id="spj-preview-frame-{{ $record->id }}"
                     :src="previewUrl"
+                    @load="iframeLoading = false"
                     style="width: 100%; height: 100%; border: none; display: block; background-color: #525659;"
                     :style="'transform: scale(' + (zoom / 100) + '); transform-origin: top center; width: ' + (10000 / zoom) + '%; height: ' + (10000 / zoom) + '%;'"
                     allow="fullscreen"
