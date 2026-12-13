@@ -173,12 +173,13 @@ class HibahSpjsTable
                                         ->maxSize(10240)
                                         ->visible(fn (): bool => $record->status === 'revisi_ketua' || filled($record->file_kwitansi)),
                                     FileUpload::make('file_dokumentasi_barang')
-                                        ->label('Foto Dokumentasi Fisik Barang (Opsional)')
+                                        ->label('Foto Dokumentasi Fisik Barang (Gambar Maks. 2 MB)')
+                                        ->image()
                                         ->disk('public')
                                         ->directory('hibah-spj/foto')
                                         ->default($record->file_dokumentasi_barang)
-                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                                        ->maxSize(10240)
+                                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(2048)
                                         ->visible(fn (): bool => $record->status === 'revisi_ketua' || filled($record->file_dokumentasi_barang)),
                                     Textarea::make('catatan_pengajuan')
                                         ->label('Catatan Pengajuan / Perbaikan untuk Ketua (Opsional)')
@@ -229,12 +230,13 @@ class HibahSpjsTable
                                         ])
                                         ->maxSize(10240),
                                     FileUpload::make('file_dokumentasi_barang')
-                                        ->label('Foto Dokumentasi Fisik Barang')
+                                        ->label('Foto Dokumentasi Fisik Barang (Gambar Maks. 2 MB)')
+                                        ->image()
                                         ->disk('public')
                                         ->directory('hibah-spj/foto')
                                         ->default($record->file_dokumentasi_barang)
-                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                                        ->maxSize(10240),
+                                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(2048),
                                     DatePicker::make('tanggal_dicairkan')
                                         ->label('Tanggal Pencairan / Bayar')
                                         ->displayFormat('d/m/Y')

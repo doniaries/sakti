@@ -1438,10 +1438,11 @@ class PengajuanSpjForm
                                                 ? 'Dokumentasi foto fisik saat paket barang e-katalog tiba dan diperiksa di kantor dinas.'
                                                 : 'Foto fisik barang yang dibeli di toko rekanan offline (Wajib jika total belanja melebihi Rp 2.000.000,-).'),
                                         })
+                                        ->image()
                                         ->disk('public')
                                         ->directory('spj/dokumentasi-barang')
-                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                                        ->maxSize(5120)
+                                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(2048)
                                         ->columnSpan(['default' => 12, 'md' => 6]),
 
                                     // 3. SMART SLOTS KHUSUS: MAKAN & MINUM

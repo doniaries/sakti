@@ -104,12 +104,21 @@
             const executeRender = () => {
                 try {
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset('js/pdf.worker.min.js') }}';
-                    fetch(url, { credentials: 'same-origin' })
+                    const fetchUrl = url + (url.includes('?') ? '&' : '?') + 'mode=base64';
+                    fetch(fetchUrl, { credentials: 'same-origin' })
                         .then((res) => {
                             if (!res.ok) throw new Error('HTTP ' + res.status);
-                            return res.arrayBuffer();
+                            return res.json();
                         })
-                        .then((buf) => window.pdfjsLib.getDocument({ data: buf }).promise)
+                        .then((payload) => {
+                            if (!payload || !payload.data) throw new Error('Data PDF kosong.');
+                            const bin = atob(payload.data);
+                            const bytes = new Uint8Array(bin.length);
+                            for (let i = 0; i < bin.length; i++) {
+                                bytes[i] = bin.charCodeAt(i);
+                            }
+                            return window.pdfjsLib.getDocument({ data: bytes }).promise;
+                        })
                         .then((pdf) => {
                         this.pdfLoading = false;
                         const totalPages = pdf.numPages;

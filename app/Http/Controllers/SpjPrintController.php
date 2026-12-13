@@ -80,8 +80,9 @@ class SpjPrintController extends Controller
 
     /**
      * Stream lampiran SPJ secara inline tanpa ekstensi .pdf di URL agar tidak dicegat download manager (IDM).
+     * Mendukung ?mode=base64 agar PDF.js dapat merender dokumen via JSON tanpa pernah dicegat oleh ekstensi browser (IDM).
      */
-    public function attachment(PengajuanSpj $record, string $field): StreamedResponse
+    public function attachment(PengajuanSpj $record, string $field): \Symfony\Component\HttpFoundation\Response
     {
         $column = match ($field) {
             'nota' => 'file_nota_penjual',
@@ -101,6 +102,13 @@ class SpjPrintController extends Controller
         abort_if($disk === null, 404);
 
         $mime = Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream';
+
+        if (request()->query('mode') === 'base64') {
+            return response()->json([
+                'mime' => $mime,
+                'data' => base64_encode(Storage::disk($disk)->get($path)),
+            ]);
+        }
 
         return Storage::disk($disk)->response($path, basename($path), [
             'Content-Type' => $mime,

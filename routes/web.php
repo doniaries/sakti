@@ -216,8 +216,17 @@ Route::prefix('mobile')->group(function () {
                 : (\Illuminate\Support\Facades\Storage::disk('local')->exists($path) ? 'local' : null);
             abort_if($disk === null, 404);
 
+            $mime = \Illuminate\Support\Facades\Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream';
+
+            if (request()->query('mode') === 'base64') {
+                return response()->json([
+                    'mime' => $mime,
+                    'data' => base64_encode(\Illuminate\Support\Facades\Storage::disk($disk)->get($path)),
+                ]);
+            }
+
             return \Illuminate\Support\Facades\Storage::disk($disk)->response($path, basename($path), [
-                'Content-Type' => \Illuminate\Support\Facades\Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream',
+                'Content-Type' => $mime,
                 'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
             ]);
         })->name('admin.hibah-spj.lampiran');

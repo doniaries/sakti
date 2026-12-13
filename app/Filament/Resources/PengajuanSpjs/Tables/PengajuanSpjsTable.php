@@ -554,13 +554,14 @@ class PengajuanSpjsTable
 
                                 $schema[] = FileUpload::make('file_dokumentasi_barang')
                                     ->label($wajibFotoBarang
-                                        ? 'Unggah Foto Dokumentasi Fisik Barang (WAJIB karena nilai > Rp 2.000.000)'
-                                        : 'Unggah Foto Dokumentasi Fisik Barang (Opsional)')
+                                        ? 'Unggah Foto Dokumentasi Fisik Barang (WAJIB, Gambar Maks. 2 MB)'
+                                        : 'Unggah Foto Dokumentasi Fisik Barang (Opsional, Gambar Maks. 2 MB)')
+                                    ->image()
                                     ->disk('public')
                                     ->directory('spj/dokumentasi-barang')
                                     ->default($record->file_dokumentasi_barang)
-                                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                                    ->maxSize(5120)
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->maxSize(2048)
                                     ->required(fn() => $wajibFotoBarang && empty($record->file_dokumentasi_barang));
                             }
 

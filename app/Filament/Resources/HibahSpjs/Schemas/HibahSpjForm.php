@@ -219,11 +219,12 @@ class HibahSpjForm
                         ->maxSize(10240),
 
                     FileUpload::make('file_dokumentasi_barang')
-                        ->label('Foto Dokumentasi Fisik Barang')
+                        ->label('Foto Dokumentasi Fisik Barang (Gambar Maks. 2 MB)')
+                        ->image()
                         ->disk('public')
                         ->directory('hibah-spj/foto')
-                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize(10240),
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->maxSize(2048),
                 ]),
         ]);
     }
