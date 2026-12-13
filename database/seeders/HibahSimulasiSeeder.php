@@ -1,0 +1,266 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Bidang;
+use App\Models\Hibah;
+use App\Models\HibahDetailLpj;
+use App\Models\HibahKegiatan;
+use App\Models\HibahLpj;
+use App\Models\HibahPencairan;
+use App\Models\HibahRincian;
+use App\Models\PenerimaHibah;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+
+class HibahSimulasiSeeder extends Seeder
+{
+    /**
+     * Seeder lengkap Hibah & SPJ/LPJ Hibah untuk simulasi:
+     * - Melengkapi akun User Hibah (Bendahara & Ketua Organisasi)
+     * - Membuat Hibah, Kegiatan, Rincian, Pencairan Termin, serta LPJ Hibah beserta detailnya
+     */
+    public function run(): void
+    {
+        $role = Role::firstOrCreate(['name' => 'penerima_hibah', 'guard_name' => 'web']);
+        $bendaharaDinas = User::where('name', 'like', '%WIWIRNA%')->first() ?? User::first();
+        $bidangPariwisata = Bidang::where('nama', 'like', '%Pariwisata%')->first() ?? Bidang::first();
+        $bidangPor = Bidang::where('nama', 'like', '%Pemuda%')->first() ?? $bidangPariwisata;
+        $tahun = (int) now('Asia/Jakarta')->year;
+
+        $organisasis = [
+            [
+                'lembaga' => 'BP Geopark Ranah Minang Silokek',
+                'bidang_id' => $bidangPariwisata?->id,
+                'email_bendahara' => 'geopark@sijunjung.go.id',
+                'nama_bendahara' => 'Siti Rahma (Bendahara Geopark)',
+                'email_ketua' => 'ketua.geopark@sijunjung.go.id',
+                'nama_ketua' => 'Drs. Hendrianto (Ketua Geopark)',
+                'bank' => 'Bank Nagari',
+                'rekening' => '2100.0101.000123-4',
+                'npwp' => '01.234.567.8-201.000',
+                'alamat' => 'Muaro Sijunjung, Kab. Sijunjung',
+                'judul' => 'Pengelolaan & Promosi Geopark Ranah Minang Silokek TA ' . $tahun,
+                'status_hibah' => 'berjalan',
+                'sk' => "188.45/101/KPTS-BPT/{$tahun}",
+                'nphd' => "420/01/NPHD-PARPORA/{$tahun}",
+                'pagu' => 150000000,
+                'termins' => [
+                    ['ke' => 1, 'jumlah' => 75000000, 'lpj_status' => 'disampaikan'],
+                ],
+            ],
+            [
+                'lembaga' => 'KONI Kabupaten Sijunjung',
+                'bidang_id' => $bidangPor?->id,
+                'email_bendahara' => 'koni@sijunjung.go.id',
+                'nama_bendahara' => 'Rina Marlina (Bendahara KONI)',
+                'email_ketua' => 'ketua.koni@sijunjung.go.id',
+                'nama_ketua' => 'H. Rusdianto, SH (Ketua KONI)',
+                'bank' => 'Bank Nagari',
+                'rekening' => '2100.0101.000201-1',
+                'npwp' => '01.234.567.8-202.000',
+                'alamat' => 'Jl. Prof. M. Yamin, Muaro Sijunjung',
+                'judul' => 'Pembinaan Cabang Olahraga Prestasi KONI Kab. Sijunjung TA ' . $tahun,
+                'status_hibah' => 'berjalan',
+                'sk' => "188.45/102/KPTS-BPT/{$tahun}",
+                'nphd' => "420/02/NPHD-PARPORA/{$tahun}",
+                'pagu' => 200000000,
+                'termins' => [
+                    ['ke' => 1, 'jumlah' => 100000000, 'lpj_status' => 'diterima'],
+                    ['ke' => 2, 'jumlah' => 50000000, 'lpj_status' => null],
+                ],
+            ],
+            [
+                'lembaga' => 'Kwarcab Gerakan Pramuka Sijunjung',
+                'bidang_id' => $bidangPor?->id,
+                'email_bendahara' => 'pramuka@sijunjung.go.id',
+                'nama_bendahara' => 'Dewi Sartika (Bendahara Pramuka)',
+                'email_ketua' => 'ketua.pramuka@sijunjung.go.id',
+                'nama_ketua' => 'Drs. Syamsul Bahri (Ketua Kwarcab)',
+                'bank' => 'Bank Nagari',
+                'rekening' => '2100.0101.000203-3',
+                'npwp' => '01.234.567.8-203.000',
+                'alamat' => 'Muaro Sijunjung, Kab. Sijunjung',
+                'judul' => 'Kegiatan Kepramukaan & Jambore Daerah Kwarcab Sijunjung TA ' . $tahun,
+                'status_hibah' => 'berjalan',
+                'sk' => "188.45/103/KPTS-BPT/{$tahun}",
+                'nphd' => "420/03/NPHD-PARPORA/{$tahun}",
+                'pagu' => 80000000,
+                'termins' => [
+                    ['ke' => 1, 'jumlah' => 40000000, 'lpj_status' => 'draft'],
+                ],
+            ],
+            [
+                'lembaga' => 'PMI Kabupaten Sijunjung',
+                'bidang_id' => $bidangPor?->id,
+                'email_bendahara' => 'pmi@sijunjung.go.id',
+                'nama_bendahara' => 'Yulia Fitri (Bendahara PMI)',
+                'email_ketua' => 'ketua.pmi@sijunjung.go.id',
+                'nama_ketua' => 'dr. Arman Wijaya (Ketua PMI)',
+                'bank' => 'Bank Nagari',
+                'rekening' => '2100.0101.000202-2',
+                'npwp' => '01.234.567.8-204.000',
+                'alamat' => 'Muaro Sijunjung, Kab. Sijunjung',
+                'judul' => 'Pelayanan Kepalangmerahan & Relawan PMR Kab. Sijunjung TA ' . $tahun,
+                'status_hibah' => 'disetujui',
+                'sk' => null,
+                'nphd' => null,
+                'pagu' => 60000000,
+                'termins' => [],
+            ],
+        ];
+
+        DB::transaction(function () use ($organisasis, $role, $bendaharaDinas, $tahun): void {
+            foreach ($organisasis as $org) {
+                $userBendahara = User::updateOrCreate(
+                    ['email' => $org['email_bendahara']],
+                    [
+                        'name' => $org['nama_bendahara'],
+                        'password' => Hash::make('parpora'),
+                        'aktif' => true,
+                    ]
+                );
+                if (! $userBendahara->hasRole($role)) {
+                    $userBendahara->assignRole($role);
+                }
+
+                $userKetua = User::updateOrCreate(
+                    ['email' => $org['email_ketua']],
+                    [
+                        'name' => $org['nama_ketua'],
+                        'password' => Hash::make('parpora'),
+                        'aktif' => true,
+                    ]
+                );
+                if (! $userKetua->hasRole($role)) {
+                    $userKetua->assignRole($role);
+                }
+
+                $penerima = PenerimaHibah::updateOrCreate(
+                    ['nama_lembaga' => $org['lembaga']],
+                    [
+                        'jenis_penerima' => 'lembaga',
+                        'dasar_pembentukan' => 'SK Pengurus / Akta Pendirian Organisasi',
+                        'alamat' => $org['alamat'],
+                        'nama_ketua' => $org['nama_ketua'],
+                        'nama_bendahara' => $org['nama_bendahara'],
+                        'nama_bank' => $org['bank'],
+                        'nomor_rekening' => $org['rekening'],
+                        'npwp' => $org['npwp'],
+                        'email' => $org['email_bendahara'],
+                        'user_id' => $userBendahara->id,
+                        'aktif' => true,
+                    ]
+                );
+
+                $hibah = Hibah::firstOrCreate(
+                    ['penerima_hibah_id' => $penerima->id, 'tahun_anggaran' => $tahun],
+                    [
+                        'bidang_id' => $org['bidang_id'],
+                        'nomor_dpa_organisasi' => sprintf('DPA-HIBAH/%d/%03d', $tahun, $penerima->id),
+                        'judul_usulan' => $org['judul'],
+                        'latar_belakang' => 'Mendukung program kerja organisasi penerima hibah sesuai DPA Dinas Pariwisata Pemuda dan Olahraga.',
+                        'total_usulan' => $org['pagu'],
+                        'total_disetujui' => $org['pagu'],
+                        'status' => $org['status_hibah'],
+                        'nomor_sk_penetapan' => $org['sk'],
+                        'tanggal_sk_penetapan' => $org['sk'] ? now('Asia/Jakarta')->subDays(20)->toDateString() : null,
+                        'nomor_nphd' => $org['nphd'],
+                        'tanggal_nphd' => $org['nphd'] ? now('Asia/Jakarta')->subDays(15)->toDateString() : null,
+                    ]
+                );
+
+                if ($hibah->kegiatans()->count() === 0) {
+                    $keg = HibahKegiatan::create([
+                        'hibah_id' => $hibah->id,
+                        'nama_kegiatan' => 'Pelaksanaan Program Utama ' . $org['lembaga'],
+                        'output_kegiatan' => 'Terlaksananya program kerja sesuai NPHD',
+                        'urutan' => 1,
+                    ]);
+
+                    $item1Nominal = round($org['pagu'] * 0.5);
+                    $item2Nominal = $org['pagu'] - $item1Nominal;
+
+                    HibahRincian::create([
+                        'hibah_kegiatan_id' => $keg->id,
+                        'uraian' => 'Belanja Perlengkapan & Bahan Kegiatan',
+                        'spesifikasi' => 'Sesuai NPHD',
+                        'kategori_belanja' => 'barang_jasa',
+                        'volume' => 1,
+                        'satuan' => 'Paket',
+                        'harga_satuan' => $item1Nominal,
+                        'harga_standar' => $item1Nominal,
+                        'urutan' => 1,
+                    ]);
+
+                    HibahRincian::create([
+                        'hibah_kegiatan_id' => $keg->id,
+                        'uraian' => 'Belanja Honorarium, Konsumsi & Operasional Pelaksanaan',
+                        'spesifikasi' => 'Sesuai NPHD',
+                        'kategori_belanja' => 'barang_jasa',
+                        'volume' => 1,
+                        'satuan' => 'Paket',
+                        'harga_satuan' => $item2Nominal,
+                        'harga_standar' => $item2Nominal,
+                        'urutan' => 2,
+                    ]);
+                }
+
+                $firstRincian = $hibah->kegiatans()->first()?->rincians()->first();
+
+                foreach ($org['termins'] as $t) {
+                    $pencairan = HibahPencairan::firstOrCreate(
+                        ['hibah_id' => $hibah->id, 'termin_ke' => $t['ke']],
+                        [
+                            'tanggal' => now('Asia/Jakarta')->subDays(10 - $t['ke'])->toDateString(),
+                            'jumlah' => $t['jumlah'],
+                            'keterangan' => "Pencairan Termin {$t['ke']} - {$org['lembaga']}",
+                            'dicatat_oleh_id' => $bendaharaDinas?->id,
+                        ]
+                    );
+
+                    if ($t['lpj_status'] !== null) {
+                        $lpj = HibahLpj::firstOrCreate(
+                            ['hibah_id' => $hibah->id, 'pencairan_id' => $pencairan->id],
+                            [
+                                'disusun_oleh_id' => $userBendahara->id,
+                                'bidang_id' => $org['bidang_id'],
+                                'tahun_anggaran' => $tahun,
+                                'tanggal_disampaikan' => $t['lpj_status'] !== 'draft' ? now('Asia/Jakarta')->subDays(3)->toDateString() : null,
+                                'periode' => "Termin {$t['ke']} TA {$tahun}",
+                                'total_nilai_rencana' => $t['jumlah'],
+                                'total_nilai_realisasi' => $t['jumlah'],
+                                'status' => $t['lpj_status'],
+                                'ttd_bendahara_penerima' => $org['nama_bendahara'],
+                                'ttd_ketua_penerima' => $org['nama_ketua'],
+                                'tanggal_ditandatangani' => now('Asia/Jakarta')->subDays(3)->toDateString(),
+                            ]
+                        );
+
+                        if ($lpj->details()->count() === 0 && $firstRincian) {
+                            HibahDetailLpj::create([
+                                'hibah_lpj_id' => $lpj->id,
+                                'hibah_rincian_id' => $firstRincian->id,
+                                'nama_item_belanja' => 'Realisasi Belanja Termin ' . $t['ke'],
+                                'satuan' => 'Paket',
+                                'kuantitas' => 1,
+                                'harga_satuan' => $t['jumlah'],
+                                'kuantitas_realisasi' => 1,
+                                'harga_realisasi' => $t['jumlah'],
+                                'nomor_bukti' => sprintf('KW-HIBAH/%d/%02d-%02d', $tahun, $hibah->id, $t['ke']),
+                                'file_bukti' => sprintf('hibah/simulasi-bukti-%02d-%02d.pdf', $hibah->id, $t['ke']),
+                            ]);
+                        }
+                    }
+                }
+
+                $hibah->recalculateTotals();
+            }
+        });
+
+        $this->command?->info('HibahSimulasiSeeder selesai: 4 organisasi, 8 akun (Ketua & Bendahara, password: "parpora"), pencairan termin & LPJ Hibah siap disimulasikan.');
+    }
+}

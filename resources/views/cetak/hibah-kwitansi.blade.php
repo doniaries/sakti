@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Kwitansi Hibah - {{ $hibah->nomor_sk ?: $hibah->kode_hibah }}</title>
+    <title>Kwitansi Hibah - {{ $hibah->nomor_sk_penetapan ?: ($hibah->nomor_dpa_organisasi ?: ('HIBAH-' . $hibah->id)) }}</title>
     <style>
         body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 24px; background: #f3f4f6; font-size: 11.5px; }
         .toolbar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
@@ -41,7 +41,7 @@
         @endphp
         <div class="sheet">
             <div style="display:flex; justify-content:space-between; font-size:10.5px;">
-                <div>Kode Hibah: <strong>{{ $hibah->kode_hibah }}</strong></div>
+                <div>No. DPA Org: <strong>{{ $hibah->nomor_dpa_organisasi ?: ('HIBAH-' . $hibah->id) }}</strong></div>
                 <div style="text-align:right;">
                     Termin Ke-{{ $pencairan->termin_ke }}<br>
                     <strong>NPHD: {{ $hibah->nomor_nphd ?: '-' }}</strong>
@@ -75,7 +75,7 @@
                     <td style="padding-top: 8px; text-align: justify;">
                         Pembayaran Belanja Hibah Uang Termin ke-{{ $pencairan->termin_ke }} kepada
                         <strong>{{ $penerima?->nama_lembaga ?? '-' }}</strong>
-                        sesuai SK Nomor {{ $hibah->nomor_sk ?: '-' }} dan NPHD Nomor {{ $hibah->nomor_nphd ?: '-' }}.
+                        sesuai SK Nomor {{ $hibah->nomor_sk_penetapan ?: '-' }} dan NPHD Nomor {{ $hibah->nomor_nphd ?: '-' }}.
                         @if ($penerima?->nomor_rekening)
                             Dibayarkan ke Rekening {{ $penerima->nama_bank ? $penerima->nama_bank . ' ' : '' }}{{ $penerima->nomor_rekening }}.
                         @endif
@@ -83,7 +83,7 @@
                 </tr>
                 <tr>
                     <td style="font-style: italic; padding-top: 6px;">Untuk kegiatan :</td>
-                    <td style="padding-top: 6px;">{{ $hibah->judul_hibah }} (Tahun Anggaran {{ $hibah->tahun_anggaran }})</td>
+                    <td style="padding-top: 6px;">{{ $hibah->judul_usulan }} (Tahun Anggaran {{ $hibah->tahun_anggaran }})</td>
                 </tr>
             </table>
 
