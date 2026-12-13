@@ -172,8 +172,8 @@ class PengajuanSpjsTable
             ->extraAttributes([
                 'class' => 'spj-scrollable-table',
             ])
-            ->defaultPaginationPageOption(10)
-            ->paginationPageOptions([10, 25, 50])
+            ->defaultPaginationPageOption(25)
+            ->paginationPageOptions([10, 25, 50, 100])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->recordActionsColumnLabel('Aksi')
             ->recordAction('view')

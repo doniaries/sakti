@@ -21,10 +21,13 @@ use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class KeuanganBidangOverviewWidget extends StatsOverviewWidget
 {
     protected static ?int $sort = 0;
+
+    protected static bool $isLazy = false;
 
     protected string $view = 'filament.widgets.keuangan-bidang-overview-widget';
 
@@ -228,48 +231,54 @@ class KeuanganBidangOverviewWidget extends StatsOverviewWidget
         $bidang = $this->getActiveBidang();
         $bidangId = $bidang?->id;
         $tahun = $this->selectedTahun ?? (int) date('Y');
+        $cacheKey = sprintf(
+            'keuangan_overview_stats:%s:%s:%s:%s',
+            $bidangId ?? 'all',
+            $tahun,
+            $this->selectedBulan ?? 'all',
+            $this->selectedTanggal ?? 'none'
+        );
 
-        // 1. Total Anggaran (Pagu Kegiatan Bidang / Semua pada tahun terpilih)
-        $totalAnggaranQuery = MasterKegiatan::query()->where('tahun_anggaran', $tahun);
-        if ($bidangId !== null) {
-            $totalAnggaranQuery->where('bidang_id', $bidangId);
-        }
-        $totalAnggaran = (float) $totalAnggaranQuery->sum('pagu_anggaran');
+        $metrics = Cache::remember($cacheKey, 30, function () use ($bidangId, $tahun): array {
+            $kegiatanQuery = MasterKegiatan::query()->where('tahun_anggaran', $tahun);
+            $subKegiatanQuery = MasterSubKegiatan::query()->where('tahun_anggaran', $tahun);
+            if ($bidangId !== null) {
+                $kegiatanQuery->where('bidang_id', $bidangId);
+                $subKegiatanQuery->whereHas('kegiatan', fn ($q) => $q->where('bidang_id', $bidangId));
+            }
 
-        // 2. Total Kegiatan & Sub Kegiatan pada tahun terpilih
-        $totalKegiatanQuery = MasterKegiatan::query()->where('tahun_anggaran', $tahun);
-        $totalSubKegiatanQuery = MasterSubKegiatan::query()->where('tahun_anggaran', $tahun);
-        if ($bidangId !== null) {
-            $totalKegiatanQuery->where('bidang_id', $bidangId);
-            $totalSubKegiatanQuery->whereHas('kegiatan', fn ($q) => $q->where('bidang_id', $bidangId));
-        }
-        $totalKegiatan = $totalKegiatanQuery->count();
-        $totalSubKegiatan = $totalSubKegiatanQuery->count();
+            $kegiatanAgg = $kegiatanQuery
+                ->selectRaw('COUNT(*) as total_kegiatan, COALESCE(SUM(pagu_anggaran), 0) as total_anggaran')
+                ->first();
+            $totalAnggaran = (float) ($kegiatanAgg->total_anggaran ?? 0);
+            $totalKegiatan = (int) ($kegiatanAgg->total_kegiatan ?? 0);
+            $totalSubKegiatan = (int) $subKegiatanQuery->count();
 
-        // 3. Total Uang Sudah Di-SPJ-kan (Realisasi Belanja)
-        $validStatuses = [
-            'dicairkan',
-            'disetujui',
-            'menunggu_verifikasi_bendahara',
-            'menunggu_persetujuan_pa',
-            'menunggu_verifikasi_ppk',
-            'menunggu_verifikasi_pptk',
-        ];
+            $validStatusesSql = "'dicairkan','disetujui','menunggu_verifikasi_bendahara','menunggu_persetujuan_pa','menunggu_verifikasi_ppk','menunggu_verifikasi_pptk'";
+            $spjAgg = PengajuanSpj::query()
+                ->where('tahun_anggaran', $tahun)
+                ->when($bidangId !== null, fn ($q) => $q->where('bidang_id', $bidangId))
+                ->when($this->selectedBulan !== null, fn ($q) => $q->whereMonth('tanggal_pengajuan', $this->selectedBulan))
+                ->when($this->selectedTanggal !== null, fn ($q) => $q->whereDate('tanggal_pengajuan', $this->selectedTanggal))
+                ->selectRaw("COUNT(*) as total_semua, SUM(CASE WHEN status = 'dicairkan' THEN 1 ELSE 0 END) as total_cair, COALESCE(SUM(CASE WHEN status IN ({$validStatusesSql}) THEN total_nilai_realisasi ELSE 0 END), 0) as total_sudah_spj")
+                ->first();
 
-        $spjQuery = PengajuanSpj::query()->where('tahun_anggaran', $tahun);
-        if ($bidangId !== null) {
-            $spjQuery->where('bidang_id', $bidangId);
-        }
-        if ($this->selectedBulan !== null) {
-            $spjQuery->whereMonth('tanggal_pengajuan', $this->selectedBulan);
-        }
-        if ($this->selectedTanggal !== null) {
-            $spjQuery->whereDate('tanggal_pengajuan', $this->selectedTanggal);
-        }
+            return [
+                'totalAnggaran' => $totalAnggaran,
+                'totalKegiatan' => $totalKegiatan,
+                'totalSubKegiatan' => $totalSubKegiatan,
+                'totalSudahSpj' => (float) ($spjAgg->total_sudah_spj ?? 0),
+                'totalSpjCair' => (int) ($spjAgg->total_cair ?? 0),
+                'totalSemuaSpj' => (int) ($spjAgg->total_semua ?? 0),
+            ];
+        });
 
-        $totalSudahSpj = (float) (clone $spjQuery)->whereIn('status', $validStatuses)->sum('total_nilai_realisasi');
-        $totalSpjCair = (clone $spjQuery)->where('status', 'dicairkan')->count();
-        $totalSemuaSpj = (clone $spjQuery)->count();
+        $totalAnggaran = $metrics['totalAnggaran'];
+        $totalKegiatan = $metrics['totalKegiatan'];
+        $totalSubKegiatan = $metrics['totalSubKegiatan'];
+        $totalSudahSpj = $metrics['totalSudahSpj'];
+        $totalSpjCair = $metrics['totalSpjCair'];
+        $totalSemuaSpj = $metrics['totalSemuaSpj'];
 
         // 4. Sisa Anggaran (Pagu - Realisasi SPJ)
         $sisaAnggaran = max(0, $totalAnggaran - $totalSudahSpj);

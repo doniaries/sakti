@@ -830,12 +830,12 @@ a.sakti-stat-slate:hover {
 }
 
 /* ==========================================================================
-   SPJ Scrollable Table: Tampilan Kompak ~3 Baris dengan Scroll Vertikal Internal
+   SPJ Scrollable Table: Tampilan Nyaman Banyak Baris dengan Scroll Vertikal Internal
    ========================================================================== */
 .spj-scrollable-table .fi-ta-content,
 .spj-scrollable-table .fi-ta-content-ctn,
 .spj-scrollable-table div:has(> table.fi-ta-table) {
-    max-height: 255px !important;
+    max-height: min(68vh, 680px) !important;
     overflow-y: auto !important;
     overflow-x: auto !important;
     scrollbar-gutter: stable;
