@@ -598,7 +598,7 @@
             in_array($tipeDokumen ?? 'semua', ['semua', 'kwitansi'], true))
         {{-- ==================== HALAMAN KWITANSI (4 RANGKAP: KWITANSI I S.D. IV - F4 BAGI 2 LANDSCAPE) ==================== --}}
         @php
-            $daftarKwitansi = ['KWITANSI I', 'KWITANSI II', 'KWITANSI III', 'KWITANSI IV'];
+            $daftarKwitansi = ['KWITANSI', 'KWITANSI', 'KWITANSI', 'KWITANSI'];
         @endphp
 
         @foreach ($daftarKwitansi as $indexKwitansi => $judulKwitansi)
