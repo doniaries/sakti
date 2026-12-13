@@ -198,6 +198,40 @@ class SpjSimulasiSeeder extends Seeder
                         if (! Storage::disk('public')->exists($fotoPath)) {
                             Storage::disk('public')->put($fotoPath, $this->generateDummyPhotoPng($nomorPengajuan, $bidang->nama, $toko->nama_toko));
                         }
+
+                        // Lengkapi seluruh syarat wajib sesuai MasterSyaratBelanja agar SPJ yang sudah masuk PPTK/PPK/PA/Bendahara lengkap 100%
+                        $syaratFiles = (array) ($spj->dokumen_syarat_files ?? []);
+                        $syaratList = \App\Models\MasterSyaratBelanja::forSpj($spj)->values();
+                        $lastRequiredIdx = $syaratList->search(fn ($m) => $m->is_required && ! str_contains(strtolower($m->nama_syarat), 'nota') && ! str_contains(strtolower($m->nama_syarat), 'faktur') && ! str_contains(strtolower($m->nama_syarat), 'kwitansi') && ! str_contains(strtolower($m->nama_syarat), 'foto'));
+
+                        foreach ($syaratList as $sIdx => $ms) {
+                            $key = "syarat_{$ms->id}";
+                            $low = strtolower($ms->nama_syarat);
+
+                            if ($status === 'revisi_pptk' && $sIdx === $lastRequiredIdx) {
+                                unset($syaratFiles[$key]);
+                                continue;
+                            }
+
+                            if (str_contains($low, 'nota') || str_contains($low, 'faktur')) {
+                                $syaratFiles[$key] = $notaPath;
+                            } elseif (str_contains($low, 'kwitansi')) {
+                                $syaratFiles[$key] = $kwitansiPath;
+                            } elseif (str_contains($low, 'foto') || str_contains($low, 'dokumentasi')) {
+                                $syaratFiles[$key] = $fotoPath;
+                            } else {
+                                $syaratPath = "spj/simulasi/syarat-{$nomorPengajuan}-{$ms->id}.pdf";
+                                $syaratFiles[$key] = $syaratPath;
+                                if (! Storage::disk('public')->exists($syaratPath)) {
+                                    Storage::disk('public')->put(
+                                        $syaratPath,
+                                        Pdf::loadHTML("<h3>{$ms->nama_syarat} (SIMULASI)</h3><p>No SPJ: <b>{$nomorPengajuan}</b><br>Bidang: {$bidang->nama}<br>Keterangan: {$ms->keterangan}</p>")->output()
+                                    );
+                                }
+                            }
+                        }
+
+                        $spj->updateQuietly(['dokumen_syarat_files' => $syaratFiles]);
                     }
 
                     if (! $spj->wasRecentlyCreated) {
