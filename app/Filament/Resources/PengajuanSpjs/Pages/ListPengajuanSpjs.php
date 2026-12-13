@@ -182,6 +182,7 @@ class ListPengajuanSpjs extends ListRecords
 
         $draftCount = (int) ($statusCounts['draft'] ?? 0);
         $semuaCount = (int) $statusCounts->sum();
+        $pptkCount = (int) (($statusCounts['diajukan'] ?? 0) + ($statusCounts['menunggu_verifikasi_pptk'] ?? 0));
         $ppkCount = (int) ($statusCounts['menunggu_verifikasi_ppk'] ?? 0);
         $paCount = (int) ($statusCounts['menunggu_persetujuan_pa'] ?? 0);
         $bendaharaCount = (int) ($statusCounts['menunggu_verifikasi_bendahara'] ?? 0);
@@ -297,6 +298,35 @@ class ListPengajuanSpjs extends ListRecords
                     }
                     if (filled($selectedTanggal)) {
                         $query->whereDate('tanggal_pengajuan', $selectedTanggal);
+                    }
+                }),
+
+            'menunggu_pptk' => Tab::make('Menunggu PPTK')
+                ->badge($pptkCount)
+                ->badgeColor($pptkCount > 0 ? 'warning' : 'gray')
+                ->modifyQueryUsing(function (Builder $query) use ($user, $tahunAktif, $selectedBidang, $selectedBulan, $selectedTanggal) {
+                    $query->where('tahun_anggaran', $tahunAktif)->whereIn('status', ['diajukan', 'menunggu_verifikasi_pptk']);
+                    if (filled($selectedBidang)) {
+                        $query->where('bidang_id', (int) $selectedBidang);
+                    }
+                    if (filled($selectedBulan)) {
+                        $query->whereMonth('tanggal_pengajuan', (int) $selectedBulan);
+                    }
+                    if (filled($selectedTanggal)) {
+                        $query->whereDate('tanggal_pengajuan', $selectedTanggal);
+                    }
+                    if ($user && ! $user->canViewAllBidangKeuangan()) {
+                        if ($user->isPptk()) {
+                            $userBidangId = (int) ($user->bidang_id ?: (\App\Models\Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
+                            $query->where(function (Builder $q) use ($user, $userBidangId) {
+                                if ($userBidangId > 0) {
+                                    $q->where('bidang_id', $userBidangId);
+                                }
+                                $q->orWhere('user_id', $user->id);
+                            });
+                        } else {
+                            $query->where('user_id', $user->id);
+                        }
                     }
                 }),
 
