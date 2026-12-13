@@ -46,6 +46,39 @@
     // Selalu muat Semua Dokumen SPJ 1x saat dibuka agar perpindahan tab Surat Pesanan / Kwitansi / NPD instan tanpa reload
     $defaultDoc = 'semua';
     $defaultTitle = 'Semua Dokumen SPJ Lengkap';
+    $isVerifikasiMode = (bool) ($isVerifikasiMode ?? false);
+    $checklistKeys = array_values((array) ($checklistKeys ?? []));
+
+    $orderedTabs = [
+        ['key' => 'semua', 'title' => 'Semua Dokumen SPJ Lengkap', 'url' => $previewBaseUrl . '?tipe=semua', 'mode' => 'iframe'],
+        ['key' => 'pesanan', 'title' => 'Surat Pesanan Barang', 'url' => $previewBaseUrl . '?tipe=pesanan', 'mode' => 'iframe'],
+    ];
+    if ($hasKwitansi) {
+        $orderedTabs[] = ['key' => 'kwitansi', 'title' => 'Kwitansi Pembayaran', 'url' => $previewBaseUrl . '?tipe=kwitansi', 'mode' => 'iframe'];
+    }
+    if ($hasNpd) {
+        $orderedTabs[] = ['key' => 'npd', 'title' => 'Nota Pencairan Dana (NPD)', 'url' => $previewBaseUrl . '?tipe=npd', 'mode' => 'iframe'];
+    }
+    if ($fileNotaUrl) {
+        $orderedTabs[] = ['key' => 'nota', 'title' => 'Faktur / Nota Rekanan', 'url' => $fileNotaUrl, 'mode' => $isNotaPdf ? 'pdf' : ($isNotaImage ? 'image' : 'iframe')];
+    }
+    if ($fileDokumentasiUrl) {
+        $orderedTabs[] = ['key' => 'foto', 'title' => 'Foto Dokumentasi Fisik Barang', 'url' => $fileDokumentasiUrl, 'mode' => $isDokumentasiPdf ? 'pdf' : ($isDokumentasiImage ? 'image' : 'iframe')];
+    }
+    if ($fileEkatalogUrl) {
+        $orderedTabs[] = ['key' => 'ekatalog', 'title' => 'Dokumen E-Katalog', 'url' => $fileEkatalogUrl, 'mode' => $isEkatalogPdf ? 'pdf' : ($isEkatalogImage ? 'image' : 'iframe')];
+    }
+    if ($fileKwitansiUrl && ($isKwitansiPdf || $isKwitansiImage)) {
+        $orderedTabs[] = ['key' => 'kwitansi_upload', 'title' => 'Kwitansi Unggahan', 'url' => $fileKwitansiUrl, 'mode' => $isKwitansiPdf ? 'pdf' : 'image'];
+    }
+    foreach ($syaratTabs as $sTab) {
+        $orderedTabs[] = [
+            'key' => $sTab['key'],
+            'title' => $sTab['label'],
+            'url' => $sTab['url'] ?? '',
+            'mode' => $sTab['uploaded'] ? $sTab['mode'] : 'empty',
+        ];
+    }
 @endphp
 
 <div
@@ -56,12 +89,75 @@
         activeTitle: '{{ $defaultTitle }}',
         previewUrl: '{{ $previewBaseUrl }}?tipe={{ $defaultDoc }}',
         downloadUrl: '{{ $downloadBaseUrl }}?tipe={{ $defaultDoc }}',
-        viewMode: 'iframe', // 'iframe' | 'image' | 'pdf'
+        viewMode: 'iframe', // 'iframe' | 'image' | 'pdf' | 'empty'
         activeImageUrl: '',
         activePdfUrl: '',
         pdfLoading: false,
         pdfError: null,
         zoom: 100,
+        tabStatuses: {},
+        checklistKeys: @js($checklistKeys),
+        orderedTabs: @js($orderedTabs),
+        resolveChecklistKeysForTab(tab) {
+            if (tab === 'semua') return this.checklistKeys;
+            if (tab === 'pesanan') {
+                const m = this.checklistKeys.filter(k => k === 'core_pesanan' || k.startsWith('sp'));
+                return m.length ? m : this.checklistKeys.slice(0, 1);
+            }
+            if (tab === 'npd') {
+                const m = this.checklistKeys.filter(k => k === 'core_npd');
+                return m.length ? m : this.checklistKeys.slice(-1);
+            }
+            if (tab.startsWith('syarat_') && this.checklistKeys.includes(tab)) {
+                return [tab];
+            }
+            if (tab === 'nota') {
+                const m = this.checklistKeys.filter(k => ['c_nota', 'p_berkas'].includes(k));
+                return m.length ? m : this.checklistKeys.filter(k => k.startsWith('syarat_')).slice(0, 1);
+            }
+            if (tab === 'foto') {
+                const m = this.checklistKeys.filter(k => ['c_foto', 'p_berkas'].includes(k));
+                return m.length ? m : this.checklistKeys.filter(k => k.startsWith('syarat_')).slice(0, 1);
+            }
+            if (tab === 'kwitansi' || tab === 'kwitansi_upload') {
+                const m = this.checklistKeys.filter(k => ['c_kwitansi', 'pa3', 'b2'].includes(k));
+                return m.length ? m : this.checklistKeys.slice(0, 1);
+            }
+            return this.checklistKeys.slice(0, 1);
+        },
+        markTab(status) {
+            this.tabStatuses[this.activeTab] = status;
+            if (this.activeTab === 'semua') {
+                this.orderedTabs.forEach(t => { this.tabStatuses[t.key] = status; });
+            }
+            const keys = this.resolveChecklistKeysForTab(this.activeTab);
+            if (this.$wire) {
+                keys.forEach((k) => {
+                    this.$wire.set('mountedActions.0.data.checklist.' + k, status, false);
+                });
+                if (status === 'tidak_sesuai') {
+                    this.$wire.set('mountedActions.0.data.keputusan', 'revisi');
+                    const curNote = this.$wire.get('mountedActions.0.data.catatan_revisi') || '';
+                    const line = '- [' + this.activeTitle + ']: ';
+                    if (!curNote.includes('[' + this.activeTitle + ']')) {
+                        const nextNote = curNote ? (curNote.trimEnd() + '\n' + line) : line;
+                        this.$wire.set('mountedActions.0.data.catatan_revisi', nextNote, false);
+                    }
+                } else {
+                    const hasInvalid = Object.values(this.tabStatuses).includes('tidak_sesuai');
+                    if (!hasInvalid && this.activeTab === 'semua') {
+                        this.$wire.set('mountedActions.0.data.keputusan', 'setuju');
+                    }
+                }
+            }
+        },
+        nextTab() {
+            const idx = this.orderedTabs.findIndex(t => t.key === this.activeTab);
+            const next = this.orderedTabs[(idx + 1) % this.orderedTabs.length];
+            if (next) {
+                this.setDocument(next.key, next.title, next.url, next.mode);
+            }
+        },
         zoomIn() {
             if (this.zoom < 160) this.zoom += 10;
         },
@@ -430,6 +526,52 @@
                 </svg>
             </button>
         </div>
+
+        @if ($isVerifikasiMode)
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-1.5 mt-1 border-t border-gray-200/80 dark:border-white/10">
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 dark:text-gray-300 truncate">
+                    <span>Periksa:</span>
+                    <span class="font-bold text-gray-900 dark:text-white truncate" x-text="activeTitle"></span>
+                    <span
+                        x-show="tabStatuses[activeTab] === 'sesuai'"
+                        class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                    >✓ Sesuai</span>
+                    <span
+                        x-show="tabStatuses[activeTab] === 'tidak_sesuai'"
+                        class="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700"
+                    >✗ Tidak Sesuai</span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        @click="markTab('sesuai')"
+                        :class="tabStatuses[activeTab] === 'sesuai' ? 'bg-emerald-600 text-white ring-2 ring-emerald-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'"
+                        class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                    >
+                        <span>✓</span>
+                        <span>Sesuai</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="markTab('tidak_sesuai')"
+                        :class="tabStatuses[activeTab] === 'tidak_sesuai' ? 'bg-rose-600 text-white ring-2 ring-rose-300' : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'"
+                        class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                    >
+                        <span>✗</span>
+                        <span>Tidak Sesuai</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="nextTab()"
+                        class="px-2.5 py-1 rounded-md text-xs font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 transition cursor-pointer"
+                        title="Lanjut ke dokumen berikutnya"
+                    >
+                        Berikutnya →
+                    </button>
+                </div>
+            </div>
+        @endif
     </div>
 
     {{-- BARIS 3: CONTAINER PRATINJAU DOKUMEN (IFRAME / GAMBAR / PDF CANVAS) --}}

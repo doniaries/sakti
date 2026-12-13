@@ -254,7 +254,10 @@ class HibahSpjsTable
                                 Group::make($leftFields)->columnSpan(['default' => 12, 'lg' => 5]),
                                 Group::make([
                                     View::make('filament.pages.preview-hibah-spj-modal')
-                                        ->viewData(['record' => $record]),
+                                        ->viewData([
+                                            'record' => $record,
+                                            'isVerifikasiMode' => $record->status === 'menunggu_persetujuan_ketua',
+                                        ]),
                                 ])
                                 ->extraAttributes(['wire:ignore' => true, 'style' => 'position: sticky; top: 0.5rem; z-index: 20; align-self: start;'])
                                     ->columnSpan(['default' => 12, 'lg' => 7]),

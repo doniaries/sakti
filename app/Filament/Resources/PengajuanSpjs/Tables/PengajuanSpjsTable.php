@@ -670,7 +670,37 @@ class PengajuanSpjsTable
                             ];
                         }
 
-                        // LANGKAH 1: DAFTAR CHECKLIST UJI KEPATUHAN (DITAMPILKAN PERTAMA DI ATAS DENGAN CENTANG ✓ DAN SILANG ✗)
+                        // LANGKAH 1: KEPUTUSAN HASIL PEMERIKSAAN (DI ATAS AGAR LANGSUNG TERLIHAT TANPA SCROLL PANJANG)
+                        if ($isPemeriksaanStage) {
+                            $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
+                                ->compact()
+                                ->schema([
+                                    Radio::make('keputusan')
+                                        ->label('Pilihan Keputusan')
+                                        ->options([
+                                            'setuju' => '✓ Setujui Dokumen SPJ & Teruskan ke Tahapan Berikutnya',
+                                            'revisi' => '⚠️ Kembalikan Berkas SPJ untuk Diperbaiki (Revisi)',
+                                        ])
+                                        ->default('setuju')
+                                        ->live()
+                                        ->required(),
+
+                                    Textarea::make('catatan_revisi')
+                                        ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
+                                        ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
+                                        ->rows(3)
+                                        ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
+                                        ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
+
+                                    Textarea::make('catatan')
+                                        ->label('Catatan Pemeriksaan / Keterangan (Opsional)')
+                                        ->placeholder('Tambahkan catatan atau paraf keterangan bila diperlukan...')
+                                        ->rows(2)
+                                        ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
+                                ]);
+                        }
+
+                        // LANGKAH 2: RINGKASAN CHECKLIST UJI KEPATUHAN (COLLAPSED, TERSINKRON DARI TOMBOL SESUAI / TIDAK SESUAI DI PREVIEW)
                         if ($isPemeriksaanStage && ! empty($checklistOptions)) {
                             $checklistFields = [];
                             foreach ($checklistOptions as $key => $label) {
@@ -692,39 +722,11 @@ class PengajuanSpjsTable
                                     ->default('sesuai');
                             }
 
-                            $schema[] = Section::make('Daftar Checklist Uji Kepatuhan Dokumen')
-                                ->description('Tandai Centang (✓) atau Silang (✗) berdasarkan dokumen di sebelah kanan:')
+                            $schema[] = Section::make('Rincian Checklist Kepatuhan (' . count($checklistFields) . ' Butir)')
+                                ->description('Otomatis mengikuti tombol Sesuai / Tidak Sesuai di panel pratinjau kanan. Klik untuk melihat atau ubah manual.')
                                 ->compact()
+                                ->collapsed()
                                 ->schema($checklistFields);
-                        }
-
-                        // LANGKAH 2: KEPUTUSAN HASIL PEMERIKSAAN (DITAMPILKAN SETELAH CHECKLIST)
-                        if ($isPemeriksaanStage) {
-                            $schema[] = Section::make('Keputusan Hasil Pemeriksaan')
-                                ->compact()
-                                ->schema([
-                                    Radio::make('keputusan')
-                                        ->label('Pilihan Keputusan')
-                                        ->options([
-                                            'setuju' => '✓ Setujui Dokumen SPJ & Teruskan ke Tahapan Berikutnya',
-                                            'revisi' => '⚠️ Kembalikan Berkas SPJ untuk Diperbaiki (Revisi)',
-                                        ])
-                                        ->default('setuju')
-                                        ->live()
-                                        ->required(),
-
-                                    Textarea::make('catatan_revisi')
-                                        ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
-                                        ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
-                                        ->rows(4)
-                                        ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
-                                        ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
-
-                                    Textarea::make('catatan')
-                                        ->label('Catatan Pemeriksaan / Keterangan (Opsional)')
-                                        ->placeholder('Tambahkan catatan atau paraf keterangan bila diperlukan...')
-                                        ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
-                                ]);
                         }
 
                         // Kasus 5: Saat Bendahara mencairkan dana, wajib isi Nomor BKU & Tanggal Cair
@@ -768,6 +770,8 @@ class PengajuanSpjsTable
                                             View::make('filament.components.pedoman-verifikasi-spj')
                                                 ->viewData([
                                                     'record' => $record,
+                                                    'isVerifikasiMode' => $isPemeriksaanStage,
+                                                    'checklistKeys' => array_keys($checklistOptions),
                                                 ]),
                                         ])
                                             ->extraAttributes(['wire:ignore' => true, 'style' => 'position: sticky; top: 0.5rem; z-index: 20; align-self: start;'])
