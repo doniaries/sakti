@@ -856,6 +856,24 @@ a.sakti-stat-slate:hover {
     padding-bottom: 0.15rem !important;
 }
 
+.sakti-col-resizer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    user-select: none;
+    z-index: 5;
+    border-right: 2px solid transparent;
+    transition: border-color 0.15s ease;
+}
+
+.fi-ta-table thead th:hover .sakti-col-resizer,
+.sakti-col-resizer.is-resizing {
+    border-right-color: rgba(16, 185, 129, 0.75);
+}
+
 .spj-scrollable-table .fi-ta-content::-webkit-scrollbar,
 .spj-scrollable-table .fi-ta-content-ctn::-webkit-scrollbar,
 .spj-scrollable-table div:has(> table.fi-ta-table)::-webkit-scrollbar {

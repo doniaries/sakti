@@ -205,6 +205,17 @@ class AdminPanelProvider extends PanelProvider
                         'Staf (Roni Rivandra)' => 'princesikabu@gmail.com',
                         'Penerima Hibah (BP Geopark)' => 'geopark@sijunjung.go.id',
                     ]),
-            ]);
+            ])
+            ->renderHook(
+                PanelsRenderHook::SCRIPTS_AFTER,
+                fn () => view('filament.components.table-column-resizer'),
+            );
+    }
+
+    public function boot(): void
+    {
+        \Filament\Tables\Table::configureUsing(function (\Filament\Tables\Table $table): void {
+            $table->reorderableColumns();
+        });
     }
 }
