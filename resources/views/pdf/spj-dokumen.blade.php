@@ -297,7 +297,13 @@
     @if (!empty($isPreview))
         {{-- Khusus Tampilan Layar Interaktif (Preview di Modal/Iframe) --}}
         <style>
-            html,
+            html {
+                background-color: #525659;
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden;
+            }
+
             body {
                 background-color: #525659;
                 margin: 0;
@@ -305,7 +311,7 @@
                 box-sizing: border-box;
                 display: block;
                 width: 100%;
-                overflow-x: hidden;
+                overflow: visible;
             }
 
             .page {

@@ -31,15 +31,18 @@
             const frame = document.getElementById('hibah-spj-frame-{{ $record->id }}');
             const doc = frame?.contentDocument || frame?.contentWindow?.document;
             if (doc && doc.readyState === 'complete') {
+                const scroller = doc.scrollingElement || doc.documentElement || doc.body;
                 const targetId = type === 'pesanan' ? 'doc-pesanan' : (type === 'kwitansi' ? 'doc-kwitansi' : null);
                 if (targetId) {
                     const el = doc.getElementById(targetId);
-                    if (el && frame.contentWindow) {
-                        const top = el.getBoundingClientRect().top + (frame.contentWindow.scrollY || doc.documentElement.scrollTop || 0);
-                        frame.contentWindow.scrollTo({ top: Math.max(0, top - 12), behavior: 'smooth' });
+                    if (el) {
+                        const targetTop = Math.max(0, el.offsetTop - 12);
+                        scroller?.scrollTo({ top: targetTop, behavior: 'smooth' });
+                        frame.contentWindow?.scrollTo({ top: targetTop, behavior: 'smooth' });
                         return;
                     }
                 }
+                scroller?.scrollTo({ top: 0, behavior: 'smooth' });
                 frame.contentWindow?.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
