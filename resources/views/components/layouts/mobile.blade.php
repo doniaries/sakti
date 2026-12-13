@@ -44,11 +44,6 @@
             };
         </script>
     @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0"
-        rel="stylesheet">
     <script>
         (function() {
             const apply = () => {
@@ -274,6 +269,14 @@
         document.addEventListener('livewire:navigate-failed', () => endNav());" x-show="navigating" x-cloak
             x-transition.opacity.duration.100ms
             class="fixed top-0 inset-x-0 z-50 h-1 bg-sky-500/90 animate-pulse pointer-events-none">
+        </div>
+
+        <!-- Indikator Status Koneksi Offline / Lemah -->
+        <div x-data="{ offline: !navigator.onLine }"
+            x-init="window.addEventListener('offline', () => offline = true); window.addEventListener('online', () => offline = false);"
+            x-show="offline" x-cloak
+            class="sticky top-0 z-50 bg-amber-500 text-white text-[11px] font-bold text-center py-1.5 px-3 shadow-xs">
+            Sinyal sedang lemah / offline — menampilkan data tersimpan.
         </div>
 
         <!-- Global Livewire File Upload Progress (Agenda, Surat Tugas, Izin, LHK, Profil) -->

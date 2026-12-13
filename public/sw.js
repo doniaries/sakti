@@ -1,7 +1,8 @@
-const CACHE_NAME = 'sakti-pwa-v9';
+const CACHE_NAME = 'sakti-pwa-v10';
 const urlsToCache = [
   '/manifest.json',
   '/manifest-admin.json',
+  '/fonts/material-symbols-rounded.woff2',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/pwa-192x192.png',
@@ -43,6 +44,33 @@ self.addEventListener('fetch', function(event) {
     url.pathname.startsWith('/mobile') ||
     url.pathname.startsWith('/admin')
   ) {
+    return;
+  }
+
+  const isStaticAsset =
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/fonts/') ||
+      url.pathname.startsWith('/build/') ||
+      url.pathname.startsWith('/images/') ||
+      url.pathname.startsWith('/icons/') ||
+      url.pathname.startsWith('/css/') ||
+      url.pathname.startsWith('/js/'));
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(event.request).then(function(cached) {
+        if (cached) return cached;
+        return fetch(event.request).then(function(response) {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(function(cache) {
+              cache.put(event.request, copy);
+            });
+          }
+          return response;
+        });
+      })
+    );
     return;
   }
 

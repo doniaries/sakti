@@ -1,4 +1,12 @@
     <style>
+        @font-face {
+            font-family: 'Material Symbols Rounded';
+            font-style: normal;
+            font-weight: 100 700;
+            font-display: swap;
+            src: url('/fonts/material-symbols-rounded.woff2') format('woff2');
+        }
+
         @media (max-width: 639px) {
             html {
                 font-size: 15px;
@@ -180,8 +188,15 @@
             font-weight: normal;
             font-style: normal;
             line-height: 1;
-            display: inline-block;
+            width: 1em;
+            height: 1em;
+            overflow: hidden;
             white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
             word-wrap: normal;
             direction: ltr;
             -webkit-font-smoothing: antialiased;
