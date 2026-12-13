@@ -193,6 +193,9 @@ class PengajuanSpjsTable
                     ->badge()
                     ->color(fn(PengajuanSpj $record): string => $record->status_color)
                     ->formatStateUsing(fn(PengajuanSpj $record): string => $record->status_label)
+                    ->description(fn(PengajuanSpj $record): ?string => str_starts_with($record->status, 'revisi_') && filled($record->catatan_revisi)
+                        ? \Illuminate\Support\Str::limit("Catatan: {$record->catatan_revisi}", 80)
+                        : null)
                     ->sortable(),
 
                 TextColumn::make('total_nilai_realisasi')
@@ -700,33 +703,71 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // LANGKAH 2: RINGKASAN CHECKLIST UJI KEPATUHAN (COLLAPSED, TERSINKRON DARI TOMBOL SESUAI / TIDAK SESUAI DI PREVIEW)
+                        // LANGKAH 2: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (COLLAPSED, TERSINKRON DARI PANEL PRATINJAU KANAN)
                         if ($isPemeriksaanStage && ! empty($checklistOptions)) {
-                            $checklistFields = [];
-                            foreach ($checklistOptions as $key => $label) {
-                                $checklistFields[] = ToggleButtons::make("checklist.{$key}")
-                                    ->label($label)
-                                    ->options([
-                                        'sesuai' => 'Sesuai',
-                                        'tidak_sesuai' => 'Tidak Sesuai',
-                                    ])
-                                    ->icons([
-                                        'sesuai' => 'heroicon-m-check-circle',
-                                        'tidak_sesuai' => 'heroicon-m-x-circle',
-                                    ])
-                                    ->colors([
-                                        'sesuai' => 'success',
-                                        'tidak_sesuai' => 'danger',
-                                    ])
-                                    ->inline()
-                                    ->default('sesuai');
+                            $uploadedSyarat = (array) ($record->dokumen_syarat_files ?? []);
+                            $pedomanFields = [];
+
+                            if ($masterSyaratList->isNotEmpty()) {
+                                foreach ($masterSyaratList as $ms) {
+                                    $key = "syarat_{$ms->id}";
+                                    $lower = strtolower($ms->nama_syarat);
+                                    $hasFile = ! empty($uploadedSyarat[$key])
+                                        || ((str_contains($lower, 'nota') || str_contains($lower, 'faktur')) && ! empty($record->file_nota_penjual))
+                                        || ((str_contains($lower, 'foto') || str_contains($lower, 'dokumentasi')) && ! empty($record->file_dokumentasi_barang))
+                                        || ((str_contains($lower, 'e-purchasing') || str_contains($lower, 'katalog')) && ! empty($record->file_ekatalog_bundel))
+                                        || (str_contains($lower, 'kwitansi') && ! empty($record->file_kwitansi));
+
+                                    $statusBadge = $hasFile ? '[✓ Terlampir]' : '[⏳ Belum Diunggah]';
+                                    $tag = $ms->is_required ? 'Wajib' : 'Opsional';
+
+                                    $pedomanFields[] = ToggleButtons::make("checklist.{$key}")
+                                        ->label("{$statusBadge} ({$tag}) {$ms->nama_syarat}")
+                                        ->helperText($ms->keterangan)
+                                        ->options([
+                                            'sesuai' => 'Sesuai',
+                                            'tidak_sesuai' => 'Tidak Sesuai',
+                                        ])
+                                        ->icons([
+                                            'sesuai' => 'heroicon-m-check-circle',
+                                            'tidak_sesuai' => 'heroicon-m-x-circle',
+                                        ])
+                                        ->colors([
+                                            'sesuai' => 'success',
+                                            'tidak_sesuai' => 'danger',
+                                        ])
+                                        ->inline()
+                                        ->default('sesuai');
+                                }
+                            } else {
+                                foreach ($checklistOptions as $key => $label) {
+                                    $pedomanFields[] = ToggleButtons::make("checklist.{$key}")
+                                        ->label($label)
+                                        ->options([
+                                            'sesuai' => 'Sesuai',
+                                            'tidak_sesuai' => 'Tidak Sesuai',
+                                        ])
+                                        ->icons([
+                                            'sesuai' => 'heroicon-m-check-circle',
+                                            'tidak_sesuai' => 'heroicon-m-x-circle',
+                                        ])
+                                        ->colors([
+                                            'sesuai' => 'success',
+                                            'tidak_sesuai' => 'danger',
+                                        ])
+                                        ->inline()
+                                        ->default('sesuai');
+                                }
                             }
 
-                            $schema[] = Section::make('Rincian Checklist Kepatuhan (' . count($checklistFields) . ' Butir)')
-                                ->description('Otomatis mengikuti tombol Sesuai / Tidak Sesuai di panel pratinjau kanan. Klik untuk melihat atau ubah manual.')
+                            $jenisLabel = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->value('nama')
+                                ?? strtoupper(str_replace('_', ' ', (string) $record->jenis_belanja));
+
+                            $schema[] = Section::make("Pedoman Syarat Dokumen ({$jenisLabel})")
+                                ->description('Acuan kelengkapan dokumen sesuai jenis belanja. Otomatis mengikuti tombol Sesuai / Tidak Sesuai di panel pratinjau kanan.')
                                 ->compact()
                                 ->collapsed()
-                                ->schema($checklistFields);
+                                ->schema($pedomanFields);
                         }
 
                         // Kasus 5: Saat Bendahara mencairkan dana, wajib isi Nomor BKU & Tanggal Cair

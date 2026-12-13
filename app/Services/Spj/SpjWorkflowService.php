@@ -32,13 +32,13 @@ class SpjWorkflowService
             }
 
             if ($user) {
-                if (in_array($nextStatus, ['menunggu_realisasi', 'menunggu_verifikasi_ppk', 'revisi_pptk'], true)) {
+                if (in_array($nextStatus, ['menunggu_realisasi', 'menunggu_verifikasi_ppk'], true)) {
                     $updateData['pptk_user_id'] = $user->id;
-                } elseif ($nextStatus === 'menunggu_persetujuan_pa' || $nextStatus === 'revisi_ppk') {
+                } elseif ($nextStatus === 'menunggu_persetujuan_pa') {
                     $updateData['ppk_user_id'] = $user->id;
-                } elseif ($nextStatus === 'menunggu_verifikasi_bendahara' || $nextStatus === 'revisi_pa') {
+                } elseif ($nextStatus === 'menunggu_verifikasi_bendahara') {
                     $updateData['pa_user_id'] = $user->id;
-                } elseif ($nextStatus === 'dicairkan' || $nextStatus === 'revisi_bendahara') {
+                } elseif ($nextStatus === 'dicairkan') {
                     $updateData['bendahara_user_id'] = $user->id;
                     if ($nextStatus === 'dicairkan') {
                         $updateData['tanggal_dicairkan'] = now()->toDateString();
@@ -95,6 +95,15 @@ class SpjWorkflowService
                 'catatan' => $catatan,
                 'created_at' => now(),
             ]);
+
+            // Kirim notifikasi ke user pengaju saat SPJ dikembalikan untuk diperbaiki
+            if (in_array($nextStatus, ['revisi_pptk', 'draft'], true) && $prevStatus !== 'draft' && $spj->user) {
+                \Filament\Notifications\Notification::make()
+                    ->title("SPJ {$spj->nomor_pengajuan} Dikembalikan")
+                    ->body($catatan ?: 'Berkas SPJ dikembalikan untuk diperbaiki.')
+                    ->warning()
+                    ->sendToDatabase($spj->user);
+            }
 
             // Simpan checklist verifikasi jika disertakan
             if ($checklist && $peran && $user) {

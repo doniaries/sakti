@@ -83,7 +83,10 @@ class HibahSpjsTable
                     ->label('Status SPJ')
                     ->badge()
                     ->color(fn (HibahSpj $r): string => $r->status_color)
-                    ->formatStateUsing(fn (HibahSpj $r): string => $r->status_label),
+                    ->formatStateUsing(fn (HibahSpj $r): string => $r->status_label)
+                    ->description(fn (HibahSpj $r): ?string => in_array($r->status, ['revisi_ketua', 'ditolak'], true) && filled($r->catatan_ketua)
+                        ? \Illuminate\Support\Str::limit("Catatan Ketua: {$r->catatan_ketua}", 80)
+                        : null),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -279,12 +282,25 @@ class HibahSpjsTable
 
                         if ($record->status === 'menunggu_persetujuan_ketua') {
                             $keputusan = (string) ($data['keputusan'] ?? 'disetujui_ketua');
+                            $catatanKetua = $data['catatan_ketua'] ?? null;
                             $record->update([
                                 'status' => $keputusan,
                                 'ketua_user_id' => $record->ketua_user_id ?: Auth::id(),
-                                'catatan_ketua' => $data['catatan_ketua'] ?? null,
+                                'catatan_ketua' => $catatanKetua,
                                 'tanggal_persetujuan_ketua' => $keputusan === 'disetujui_ketua' ? now() : null,
                             ]);
+
+                            if (in_array($keputusan, ['revisi_ketua', 'ditolak'], true)) {
+                                $penerimaUser = $record->bendahara ?? $record->hibah?->penerimaHibah?->user;
+                                if ($penerimaUser) {
+                                    Notification::make()
+                                        ->title("SPJ Hibah {$record->nomor_spj} " . ($keputusan === 'ditolak' ? 'Ditolak' : 'Dikembalikan'))
+                                        ->body($catatanKetua ?: 'Silakan periksa catatan Ketua Organisasi.')
+                                        ->warning()
+                                        ->sendToDatabase($penerimaUser);
+                                }
+                            }
+
                             Notification::make()->title('Keputusan Ketua Organisasi disimpan')->success()->send();
                             return;
                         }

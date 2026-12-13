@@ -363,6 +363,8 @@
             >
                 <span>📑</span>
                 <span>Semua SPJ</span>
+                <span x-show="tabStatuses['semua'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                <span x-show="tabStatuses['semua'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
             </button>
 
             {{-- Tab 2: Surat Pesanan --}}
@@ -374,6 +376,8 @@
             >
                 <span>📄</span>
                 <span>Surat Pesanan</span>
+                <span x-show="tabStatuses['pesanan'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                <span x-show="tabStatuses['pesanan'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
             </button>
 
             {{-- Tab 3: Kwitansi --}}
@@ -386,6 +390,8 @@
                 >
                     <span>🧾</span>
                     <span>Kwitansi</span>
+                    <span x-show="tabStatuses['kwitansi'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['kwitansi'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -399,6 +405,8 @@
                 >
                     <span>💰</span>
                     <span>NPD</span>
+                    <span x-show="tabStatuses['npd'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['npd'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -415,6 +423,8 @@
                 >
                     <span>🏬</span>
                     <span>Faktur Toko</span>
+                    <span x-show="tabStatuses['nota'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['nota'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -431,6 +441,8 @@
                 >
                     <span>📸</span>
                     <span>Foto Barang</span>
+                    <span x-show="tabStatuses['foto'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['foto'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -447,6 +459,8 @@
                 >
                     <span>🛍️</span>
                     <span>E-Katalog</span>
+                    <span x-show="tabStatuses['ekatalog'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['ekatalog'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -460,6 +474,8 @@
                 >
                     <span>📎</span>
                     <span>Kwitansi Scan</span>
+                    <span x-show="tabStatuses['kwitansi_upload'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['kwitansi_upload'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endif
 
@@ -474,6 +490,8 @@
                 >
                     <span>{{ $sTab['uploaded'] ? '📄' : '⏳' }}</span>
                     <span>{{ \Illuminate\Support\Str::limit($sTab['label'], 22) }}</span>
+                    <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['{{ $sTab['key'] }}'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
                 </button>
             @endforeach
         </div>
@@ -546,7 +564,7 @@
                     <button
                         type="button"
                         @click="markTab('sesuai')"
-                        :class="tabStatuses[activeTab] === 'sesuai' ? 'bg-emerald-600 text-white ring-2 ring-emerald-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'"
+                        :style="tabStatuses[activeTab] === 'sesuai' ? 'background-color:#059669;color:#ffffff;border:1px solid #047857;' : 'background-color:#ecfdf5;color:#047857;border:1px solid #6ee7b7;'"
                         class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
                     >
                         <span>✓</span>
@@ -555,7 +573,7 @@
                     <button
                         type="button"
                         @click="markTab('tidak_sesuai')"
-                        :class="tabStatuses[activeTab] === 'tidak_sesuai' ? 'bg-rose-600 text-white ring-2 ring-rose-300' : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'"
+                        :style="tabStatuses[activeTab] === 'tidak_sesuai' ? 'background-color:#dc2626;color:#ffffff;border:1px solid #b91c1c;' : 'background-color:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;'"
                         class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1"
                     >
                         <span>✗</span>
@@ -564,7 +582,8 @@
                     <button
                         type="button"
                         @click="nextTab()"
-                        class="px-2.5 py-1 rounded-md text-xs font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 transition cursor-pointer"
+                        style="background-color:#ffffff;color:#374151;border:1px solid #d1d5db;"
+                        class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer hover:bg-gray-50"
                         title="Lanjut ke dokumen berikutnya"
                     >
                         Berikutnya →

@@ -160,18 +160,34 @@
             <div class="text-[10px] font-extrabold uppercase text-gray-500 px-1">Dokumen SPJ Hibah</div>
             <button type="button" @click="setDocument('semua', 'Semua Dokumen SPJ Hibah', '{{ $previewBaseUrl }}?tipe=semua', 'iframe')"
                 :class="activeTab === 'semua' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📄 Semua Dokumen SPJ</button>
+                class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                <span>📄 Semua Dokumen SPJ</span>
+                <span x-show="tabStatuses['semua'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                <span x-show="tabStatuses['semua'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+            </button>
             <button type="button" @click="setDocument('pesanan', 'Nota Pesanan Hibah', '{{ $previewBaseUrl }}?tipe=pesanan', 'iframe')"
                 :class="activeTab === 'pesanan' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📝 Nota Pesanan</button>
+                class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                <span>📝 Nota Pesanan</span>
+                <span x-show="tabStatuses['pesanan'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                <span x-show="tabStatuses['pesanan'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+            </button>
             <button type="button" @click="setDocument('kwitansi', 'Kwitansi Hibah', '{{ $previewBaseUrl }}?tipe=kwitansi', 'iframe')"
                 :class="activeTab === 'kwitansi' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">🧾 Kwitansi</button>
+                class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                <span>🧾 Kwitansi</span>
+                <span x-show="tabStatuses['kwitansi'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                <span x-show="tabStatuses['kwitansi'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+            </button>
 
             @if ($fileNotaUrl)
                 <button type="button" @click="setDocument('nota_upload', 'Faktur / Nota Asli Penjual', '{{ $fileNotaUrl }}', '{{ $isNotaPdf ? 'pdf' : 'image' }}')"
                     :class="activeTab === 'nota_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                    class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📎 Nota / Faktur Toko</button>
+                    class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                    <span>📎 Nota / Faktur Toko</span>
+                    <span x-show="tabStatuses['nota_upload'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['nota_upload'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+                </button>
             @endif
             @if ($fileKwitansiUrl)
                 @if ($isKwitansiExcel)
@@ -179,13 +195,21 @@
                 @else
                     <button type="button" @click="setDocument('kwitansi_upload', 'Kwitansi Unggahan', '{{ $fileKwitansiUrl }}', '{{ $isKwitansiPdf ? 'pdf' : 'image' }}')"
                         :class="activeTab === 'kwitansi_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                        class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">🧾 Kwitansi Unggahan</button>
+                        class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                        <span>🧾 Kwitansi Unggahan</span>
+                        <span x-show="tabStatuses['kwitansi_upload'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                        <span x-show="tabStatuses['kwitansi_upload'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+                    </button>
                 @endif
             @endif
             @if ($fileFotoUrl)
                 <button type="button" @click="setDocument('foto_upload', 'Foto Dokumentasi Barang', '{{ $fileFotoUrl }}', '{{ $isFotoPdf ? 'pdf' : 'image' }}')"
                     :class="activeTab === 'foto_upload' ? 'border-primary-600 bg-primary-50 text-primary-700 font-bold' : 'border-gray-200 text-gray-700'"
-                    class="w-full rounded-lg border p-2 text-xs text-left cursor-pointer">📷 Foto Fisik Barang</button>
+                    class="w-full flex items-center justify-between rounded-lg border p-2 text-xs text-left cursor-pointer">
+                    <span>📷 Foto Fisik Barang</span>
+                    <span x-show="tabStatuses['foto_upload'] === 'sesuai'" style="color:#059669;" class="font-black">✓</span>
+                    <span x-show="tabStatuses['foto_upload'] === 'tidak_sesuai'" style="color:#dc2626;" class="font-black">✗</span>
+                </button>
             @endif
 
             <a :href="downloadUrl" target="_blank"
@@ -207,13 +231,14 @@
             <div class="flex items-center gap-1.5">
                 @if ($isVerifikasiMode)
                     <button type="button" @click="markTab('sesuai')"
-                        :class="tabStatuses[activeTab] === 'sesuai' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'"
+                        :style="tabStatuses[activeTab] === 'sesuai' ? 'background-color:#059669;color:#ffffff;border:1px solid #047857;' : 'background-color:#ecfdf5;color:#047857;border:1px solid #6ee7b7;'"
                         class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">✓ Sesuai</button>
                     <button type="button" @click="markTab('tidak_sesuai')"
-                        :class="tabStatuses[activeTab] === 'tidak_sesuai' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'"
+                        :style="tabStatuses[activeTab] === 'tidak_sesuai' ? 'background-color:#dc2626;color:#ffffff;border:1px solid #b91c1c;' : 'background-color:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;'"
                         class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">✗ Tidak Sesuai</button>
                     <button type="button" @click="nextTab()"
-                        class="px-2 py-0.5 rounded text-[11px] font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 cursor-pointer">Berikutnya →</button>
+                        style="background-color:#ffffff;color:#374151;border:1px solid #d1d5db;"
+                        class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">Berikutnya →</button>
                 @endif
                 <a :href="viewMode === 'iframe' ? previewUrl : activeFileUrl" target="_blank" class="text-sky-600 hover:underline ml-1">Buka Tab Baru</a>
             </div>
