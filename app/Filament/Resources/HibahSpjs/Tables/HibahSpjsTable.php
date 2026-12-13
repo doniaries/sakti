@@ -16,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
@@ -139,10 +140,48 @@ class HibahSpjsTable
                         $leftFields = [];
 
                         if (in_array($record->status, ['draft', 'revisi_ketua'], true)) {
-                            $leftFields[] = Section::make('Pengajuan Bendahara ke Ketua Organisasi')
+                            if ($record->status === 'revisi_ketua' && filled($record->catatan_ketua)) {
+                                $leftFields[] = Section::make('Catatan Revisi Ketua Organisasi')
+                                    ->description($record->catatan_ketua)
+                                    ->icon('heroicon-o-exclamation-triangle')
+                                    ->compact();
+                            }
+
+                            $leftFields[] = Section::make($record->status === 'revisi_ketua' ? 'Perbaikan & Ajukan Ulang ke Ketua' : 'Pengajuan Bendahara ke Ketua Organisasi')
                                 ->schema([
-                                    Textarea::make('catatan_ketua')
-                                        ->label('Catatan Pengajuan untuk Ketua (Opsional)')
+                                    FileUpload::make('file_nota_penjual')
+                                        ->label('Faktur / Nota Asli Toko (Opsional saat pengajuan)')
+                                        ->disk('public')
+                                        ->directory('hibah-spj/nota')
+                                        ->default($record->file_nota_penjual)
+                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(10240)
+                                        ->visible(fn (): bool => $record->status === 'revisi_ketua' || filled($record->file_nota_penjual)),
+                                    FileUpload::make('file_kwitansi')
+                                        ->label('Kwitansi Bertandatangan (Opsional saat pengajuan)')
+                                        ->disk('public')
+                                        ->directory('hibah-spj/kwitansi')
+                                        ->default($record->file_kwitansi)
+                                        ->acceptedFileTypes([
+                                            'application/pdf',
+                                            'image/jpeg',
+                                            'image/png',
+                                            'image/webp',
+                                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                            'application/vnd.ms-excel',
+                                        ])
+                                        ->maxSize(10240)
+                                        ->visible(fn (): bool => $record->status === 'revisi_ketua' || filled($record->file_kwitansi)),
+                                    FileUpload::make('file_dokumentasi_barang')
+                                        ->label('Foto Dokumentasi Fisik Barang (Opsional)')
+                                        ->disk('public')
+                                        ->directory('hibah-spj/foto')
+                                        ->default($record->file_dokumentasi_barang)
+                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(10240)
+                                        ->visible(fn (): bool => $record->status === 'revisi_ketua' || filled($record->file_dokumentasi_barang)),
+                                    Textarea::make('catatan_pengajuan')
+                                        ->label('Catatan Pengajuan / Perbaikan untuk Ketua (Opsional)')
                                         ->rows(3),
                                 ]);
                         } elseif ($record->status === 'menunggu_persetujuan_ketua') {
@@ -156,9 +195,12 @@ class HibahSpjsTable
                                             'ditolak' => 'Tolak Pengajuan',
                                         ])
                                         ->default('disetujui_ketua')
+                                        ->live()
                                         ->required(),
                                     Textarea::make('catatan_ketua')
                                         ->label('Catatan Ketua')
+                                        ->placeholder('Wajib diisi apabila dikembalikan untuk revisi atau ditolak...')
+                                        ->required(fn (Get $get): bool => $get('keputusan') !== 'disetujui_ketua')
                                         ->rows(3),
                                 ]);
                         } elseif ($record->status === 'disetujui_ketua') {
@@ -208,8 +250,11 @@ class HibahSpjsTable
                         return [
                             Grid::make(12)->schema([
                                 Group::make($leftFields)->columnSpan(['default' => 12, 'lg' => 5]),
-                                View::make('filament.pages.preview-hibah-spj-modal')
-                                    ->viewData(['record' => $record])
+                                Group::make([
+                                    View::make('filament.pages.preview-hibah-spj-modal')
+                                        ->viewData(['record' => $record]),
+                                ])
+                                    ->extraAttributes(['wire:ignore' => true, 'class' => 'sticky top-2 z-20'])
                                     ->columnSpan(['default' => 12, 'lg' => 7]),
                             ]),
                         ];
@@ -218,7 +263,10 @@ class HibahSpjsTable
                         if (in_array($record->status, ['draft', 'revisi_ketua'], true)) {
                             $record->update([
                                 'status' => 'menunggu_persetujuan_ketua',
-                                'catatan_ketua' => $data['catatan_ketua'] ?? $record->catatan_ketua,
+                                'file_nota_penjual' => $data['file_nota_penjual'] ?? $record->file_nota_penjual,
+                                'file_kwitansi' => $data['file_kwitansi'] ?? $record->file_kwitansi,
+                                'file_dokumentasi_barang' => $data['file_dokumentasi_barang'] ?? $record->file_dokumentasi_barang,
+                                'catatan_ketua' => filled($data['catatan_pengajuan'] ?? null) ? $data['catatan_pengajuan'] : $record->catatan_ketua,
                             ]);
                             Notification::make()->title('SPJ Hibah diajukan ke Ketua Organisasi')->success()->send();
                             return;

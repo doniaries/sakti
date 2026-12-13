@@ -49,7 +49,7 @@
 @endphp
 
 <div
-    class="flex flex-col gap-3 w-full"
+    class="flex flex-col gap-3 w-full h-full"
     x-data="{
         recordId: '{{ $record->id }}',
         activeTab: '{{ $defaultDoc }}',
@@ -240,8 +240,10 @@
         </div>
     </div>
 
-    {{-- BARIS 2: TAB NAVIGASI DOKUMEN & CONTROLS --}}
-    <div class="flex flex-wrap items-center justify-between gap-1.5 bg-gray-100 p-1.5 rounded-lg dark:bg-gray-800/90 text-xs">
+    {{-- BARIS 2 & 3 STICKY WRAPPER: TAB NAVIGASI + PRATINJAU DOKUMEN --}}
+    <div class="sticky top-2 z-20 flex flex-col gap-2">
+        {{-- BARIS 2: TAB NAVIGASI DOKUMEN & CONTROLS --}}
+        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-gray-100 p-1.5 rounded-lg dark:bg-gray-800/95 shadow-xs border border-gray-200/80 dark:border-white/10 text-xs">
         <div class="flex flex-wrap items-center gap-1">
             {{-- Tab 1: Semua Dokumen --}}
             <button
@@ -393,7 +395,7 @@
     {{-- BARIS 3: CONTAINER PRATINJAU DOKUMEN (IFRAME / GAMBAR / PDF CANVAS) --}}
     <div
         class="w-full rounded-xl border border-gray-300 dark:border-white/10 overflow-hidden shadow-inner"
-        style="height: calc(100dvh - 160px); min-height: 440px; position: sticky; top: 1rem; background-color: #525659;"
+        style="height: calc(100dvh - 220px); min-height: 420px; background-color: #525659;"
     >
         {{-- VIEW MODE 1: GAMBAR FOTO / NOTA ASLI --}}
         <div x-show="viewMode === 'image'" class="w-full h-full flex items-center justify-center p-3 bg-gray-950/40 overflow-auto">
@@ -433,5 +435,6 @@
                 title="Pratinjau Dokumen SPJ"
             ></iframe>
         </div>
+    </div>
     </div>
 </div>

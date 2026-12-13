@@ -472,6 +472,13 @@ class PengajuanSpjsTable
 
                         // Kasus 3: Saat Surat Pesanan sudah di-TTD Kabid, Staf memproses Surat Kwitansi & Upload Bukti Syarat Dokumen
                         if (in_array($record->status, ['menunggu_realisasi', 'revisi_pptk'], true)) {
+                            if ($record->status === 'revisi_pptk' && filled($record->catatan_revisi)) {
+                                $schema[] = Section::make('Catatan Perbaikan dari Pemeriksa')
+                                    ->description($record->catatan_revisi)
+                                    ->icon('heroicon-o-exclamation-triangle')
+                                    ->compact();
+                            }
+
                             $nominalAktif = (float) ($record->total_nilai_realisasi ?: $record->total_nilai_rencana);
                             $wajibFotoBarang = $nominalAktif > 2000000;
 
@@ -702,24 +709,7 @@ class PengajuanSpjsTable
                                         'tidak_sesuai' => 'danger',
                                     ])
                                     ->inline()
-                                    ->default('sesuai')
-                                    ->live()
-                                    ->afterStateUpdated(function (Set $set, $state, Get $get) use ($checklistOptions) {
-                                        if ($state === 'tidak_sesuai') {
-                                            $set('keputusan', 'revisi');
-                                        } else {
-                                            $allSesuai = true;
-                                            foreach (array_keys($checklistOptions) as $otherKey) {
-                                                if ($get("checklist.{$otherKey}") === 'tidak_sesuai') {
-                                                    $allSesuai = false;
-                                                    break;
-                                                }
-                                            }
-                                            if ($allSesuai) {
-                                                $set('keputusan', 'setuju');
-                                            }
-                                        }
-                                    });
+                                    ->default('sesuai');
                             }
 
                             $schema[] = Section::make('Daftar Checklist Uji Kepatuhan Dokumen')
@@ -799,7 +789,9 @@ class PengajuanSpjsTable
                                                 ->viewData([
                                                     'record' => $record,
                                                 ]),
-                                        ])->columnSpan([
+                                        ])
+                                            ->extraAttributes(['wire:ignore' => true])
+                                            ->columnSpan([
                                             'default' => 1,
                                             'lg' => 7,
                                             'xl' => 7,
@@ -814,10 +806,14 @@ class PengajuanSpjsTable
                         if (($data['keputusan'] ?? 'setuju') === 'revisi') {
                             $revisiStatus = match ($record->status) {
                                 'diajukan' => 'draft',
-                                'menunggu_verifikasi_pptk' => 'revisi_pptk',
-                                'menunggu_verifikasi_ppk', 'revisi_ppk' => 'revisi_ppk',
-                                'menunggu_persetujuan_pa', 'revisi_pa' => 'revisi_pa',
-                                'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'revisi_bendahara',
+                                'menunggu_verifikasi_pptk',
+                                'menunggu_verifikasi_ppk',
+                                'menunggu_persetujuan_pa',
+                                'menunggu_verifikasi_bendahara',
+                                'revisi_pptk',
+                                'revisi_ppk',
+                                'revisi_pa',
+                                'revisi_bendahara' => 'revisi_pptk',
                                 default => 'draft',
                             };
 
