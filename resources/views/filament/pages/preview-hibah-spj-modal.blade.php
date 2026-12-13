@@ -56,7 +56,7 @@
             }
             if (this.$wire) {
                 if (status === 'tidak_sesuai') {
-                    this.$wire.set('mountedActions.0.data.keputusan', 'revisi_ketua');
+                    this.$wire.set('mountedActions.0.data.keputusan', 'revisi_ketua', false);
                     const invalidTabs = this.orderedTabs.filter(t => t.key !== 'semua' && this.tabStatuses[t.key] === 'tidak_sesuai');
                     const lines = invalidTabs.map((t, i) => (i + 1) + '. ' + t.title + ' : ');
                     const nextNote = lines.length ? ('Perbaiki :\n' + lines.join('\n')) : 'Perbaiki :\n1. ';
@@ -70,7 +70,7 @@
                 } else {
                     const hasInvalid = Object.values(this.tabStatuses).includes('tidak_sesuai');
                     if (!hasInvalid && this.activeTab === 'semua') {
-                        this.$wire.set('mountedActions.0.data.keputusan', 'disetujui_ketua');
+                        this.$wire.set('mountedActions.0.data.keputusan', 'disetujui_ketua', false);
                     }
                 }
             }

@@ -117,6 +117,7 @@
         uploadingSyarat: false,
         uploadError: null,
         checklistKeys: @js($checklistKeys),
+        missingRequiredNames: @js(array_values((array) ($missingRequiredNames ?? []))),
         orderedTabs: @js($orderedTabs),
         uploadMissingFile(file) {
             if (!file) return;
@@ -194,9 +195,15 @@
                     this.$wire.set('mountedActions.0.data.checklist.' + k, status, false);
                 });
                 if (status === 'tidak_sesuai') {
-                    this.$wire.set('mountedActions.0.data.keputusan', 'revisi');
+                    this.$wire.set('mountedActions.0.data.keputusan', 'revisi', false);
                     const invalidTabs = this.orderedTabs.filter(t => t.key !== 'semua' && this.tabStatuses[t.key] === 'tidak_sesuai');
                     const lines = invalidTabs.map((t, i) => (i + 1) + '. ' + t.title + ' : ');
+                    const invalidTitles = invalidTabs.map(t => t.title.toLowerCase());
+                    this.missingRequiredNames.forEach((name) => {
+                        if (!invalidTitles.includes(name.toLowerCase())) {
+                            lines.push((lines.length + 1) + '. ' + name + ' : Belum diunggah');
+                        }
+                    });
                     const nextNote = lines.length ? ('Perbaiki :\n' + lines.join('\n')) : 'Perbaiki :\n1. ';
                     const curNote = this.$wire.get('mountedActions.0.data.catatan_revisi') || '';
                     if (!curNote || curNote.startsWith('Perbaiki :')) {
@@ -208,7 +215,7 @@
                 } else {
                     const hasInvalid = Object.values(this.tabStatuses).includes('tidak_sesuai');
                     if (!hasInvalid && this.activeTab === 'semua') {
-                        this.$wire.set('mountedActions.0.data.keputusan', 'setuju');
+                        this.$wire.set('mountedActions.0.data.keputusan', 'setuju', false);
                     }
                 }
             }

@@ -770,22 +770,14 @@ class PengajuanSpjsTable
                                             'revisi' => '⚠️ Kembalikan Berkas SPJ untuk Diperbaiki (Revisi)',
                                         ])
                                         ->default('setuju')
-                                        ->live()
                                         ->required(),
 
                                     Textarea::make('catatan_revisi')
-                                        ->label('Keterangan Alasan Pengembalian & Instruksi Perbaikan (Wajib Diisi)')
-                                        ->placeholder('Sebutkan secara rinci butir yang tidak sesuai, kekurangan berkas, atau petunjuk yang wajib diperbaiki pemohon...')
+                                        ->label('Catatan Pemeriksaan / Instruksi Perbaikan (Wajib jika Revisi)')
+                                        ->placeholder('Otomatis terisi saat dokumen ditandai Tidak Sesuai atau ada syarat wajib yang belum diunggah...')
                                         ->default($autoMissingNote)
                                         ->rows(4)
-                                        ->visible(fn(Get $get): bool => $get('keputusan') === 'revisi')
                                         ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
-
-                                    Textarea::make('catatan')
-                                        ->label('Catatan Pemeriksaan / Keterangan (Opsional)')
-                                        ->placeholder('Tambahkan catatan atau paraf keterangan bila diperlukan...')
-                                        ->rows(2)
-                                        ->visible(fn(Get $get): bool => $get('keputusan') !== 'revisi'),
                                 ]);
                         } elseif (in_array($record->status, ['menunggu_persetujuan_pa', 'revisi_pa'], true)) {
                             $schema[] = Section::make('Pengesahan Pengguna Anggaran (PA)')
@@ -846,6 +838,7 @@ class PengajuanSpjsTable
                                                     'record' => $record,
                                                     'isVerifikasiMode' => $isPemeriksaanPptkPpk,
                                                     'checklistKeys' => array_keys($checklistOptions),
+                                                    'missingRequiredNames' => $missingRequiredNames,
                                                 ]),
                                         ])
                                             ->extraAttributes(['wire:ignore' => true, 'style' => 'position: sticky; top: 0.5rem; z-index: 20; align-self: start;'])
