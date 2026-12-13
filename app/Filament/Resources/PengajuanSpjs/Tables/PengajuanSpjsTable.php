@@ -524,7 +524,19 @@ class PengajuanSpjsTable
                                         ->disk('public')
                                         ->directory("spj/syarat-{$record->id}")
                                         ->default($existingVal)
-                                        ->required((bool) $syarat->is_required && empty($existingVal));
+                                        ->required(function () use ($record, $syarat, $lowerSyarat, $isFotoSyarat): bool {
+                                            if (! $syarat->is_required) {
+                                                return false;
+                                            }
+                                            $fresh = $record->fresh() ?? $record;
+                                            $has = ! empty(data_get($fresh->dokumen_syarat_files, "syarat_{$syarat->id}"))
+                                                || ((str_contains($lowerSyarat, 'nota') || str_contains($lowerSyarat, 'faktur')) && ! empty($fresh->file_nota_penjual))
+                                                || ($isFotoSyarat && ! empty($fresh->file_dokumentasi_barang))
+                                                || ((str_contains($lowerSyarat, 'e-purchasing') || str_contains($lowerSyarat, 'katalog')) && ! empty($fresh->file_ekatalog_bundel))
+                                                || (str_contains($lowerSyarat, 'kwitansi') && ! empty($fresh->file_kwitansi));
+
+                                            return ! $has;
+                                        });
 
                                     if ($isFotoSyarat) {
                                         $upload->image()
@@ -750,8 +762,12 @@ class PengajuanSpjsTable
                             $jenisLabel = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->value('nama')
                                 ?? strtoupper(str_replace('_', ' ', (string) $record->jenis_belanja));
 
+                            $missingCount = count($missingRequiredNames);
+
                             $schema[] = Section::make("Pedoman Syarat Dokumen ({$jenisLabel})")
+                                ->description($missingCount > 0 ? "⚠️ Belum Lengkap ({$missingCount} syarat wajib belum diunggah) — klik untuk rincian" : '✓ Seluruh syarat dokumen wajib sudah lengkap')
                                 ->compact()
+                                ->collapsed()
                                 ->schema([
                                     ...$hiddenChecklist,
                                     View::make('filament.components.pedoman-syarat-list')
@@ -903,7 +919,7 @@ class PengajuanSpjsTable
                         }
 
                         if (! empty($data['dokumen_syarat_files']) && is_array($data['dokumen_syarat_files'])) {
-                            $existingFiles = (array) ($record->dokumen_syarat_files ?? []);
+                            $existingFiles = (array) (($record->fresh()?->dokumen_syarat_files ?? $record->dokumen_syarat_files) ?? []);
                             $mergedFiles = array_merge($existingFiles, array_filter($data['dokumen_syarat_files']));
                             $extraUpdates['dokumen_syarat_files'] = $mergedFiles;
 
@@ -939,6 +955,38 @@ class PengajuanSpjsTable
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
                             default => $record->status,
                         };
+
+                        // Blokir pengiriman ke PPTK maupun penerusan ke PPK jika masih ada file syarat wajib yang belum diunggah
+                        if (in_array($nextStatus, ['menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk'], true)) {
+                            $freshRecord = $record->fresh() ?? $record;
+                            $syaratFiles = (array) ($freshRecord->dokumen_syarat_files ?? []);
+                            $missingRequired = [];
+
+                            foreach (\App\Models\MasterSyaratBelanja::forSpj($freshRecord) as $ms) {
+                                if (! $ms->is_required) {
+                                    continue;
+                                }
+                                $low = strtolower($ms->nama_syarat);
+                                $ada = ! empty($syaratFiles["syarat_{$ms->id}"])
+                                    || ((str_contains($low, 'nota') || str_contains($low, 'faktur')) && ! empty($freshRecord->file_nota_penjual))
+                                    || ((str_contains($low, 'foto') || str_contains($low, 'dokumentasi')) && ! empty($freshRecord->file_dokumentasi_barang))
+                                    || ((str_contains($low, 'e-purchasing') || str_contains($low, 'katalog')) && ! empty($freshRecord->file_ekatalog_bundel))
+                                    || (str_contains($low, 'kwitansi') && ! empty($freshRecord->file_kwitansi));
+                                if (! $ada) {
+                                    $missingRequired[] = $ms->nama_syarat;
+                                }
+                            }
+
+                            if (! empty($missingRequired)) {
+                                Notification::make()
+                                    ->title('Syarat Dokumen Belum Lengkap')
+                                    ->body('Tidak dapat dikirim ke PPTK/PPK sebelum melengkapi syarat wajib: ' . implode(', ', $missingRequired))
+                                    ->danger()
+                                    ->send();
+
+                                throw new \Filament\Support\Exceptions\Halt();
+                            }
+                        }
 
                         $peran = match ($record->status) {
                             'draft', 'menunggu_realisasi', 'revisi_pptk' => 'staf',
