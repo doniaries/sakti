@@ -15,14 +15,14 @@
         @else
             @page {
                 size: 215mm 330mm portrait;
-                margin: 0.8cm 1.2cm;
+                margin: 1.2cm 1.5cm;
             }
         @endif
 
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 9.5pt;
-            line-height: 1.3;
+            font-size: 10pt;
+            line-height: 1.4;
             color: #000;
             margin: 0;
             padding: 0;
@@ -460,9 +460,14 @@
     {{-- ==================== HALAMAN 1: SURAT PESANAN BARANG (F4 PORTRAIT) ==================== --}}
     @if (in_array($tipeDokumen ?? 'semua', ['semua', 'pesanan'], true))
         @php
-            $hasMorePagesAfterPesanan = ($tipeDokumen ?? 'semua') === 'semua';
+            $hasNpdInDoc = !in_array(
+                $spj->status,
+                ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'],
+                true
+            );
+            $hasMorePagesAfterPesanan = ($tipeDokumen ?? 'semua') === 'semua' && ($spj->status !== 'ditolak' || $hasNpdInDoc);
         @endphp
-        <div id="doc-pesanan" class="page page-pesanan {{ $hasMorePagesAfterPesanan ? 'page-break' : '' }}">
+        <div id="doc-pesanan" class="page page-pesanan {{ $hasMorePagesAfterPesanan ? 'page-break' : '' }}" style="font-size: 10.5pt; line-height: 1.45;">
             @if ($qrTracking)
                 <div class="qr-tracking-top-right" style="top: 8px; right: 14px;">
                     <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
@@ -608,10 +613,16 @@
         {{-- ==================== HALAMAN KWITANSI (4 RANGKAP: KWITANSI I S.D. IV - F4 BAGI 2 LANDSCAPE) ==================== --}}
         @php
             $daftarKwitansi = ['KWITANSI', 'KWITANSI', 'KWITANSI', 'KWITANSI'];
+            $hasNpdAfterKwitansi = ($tipeDokumen ?? 'semua') === 'semua'
+                && !in_array(
+                    $spj->status,
+                    ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'],
+                    true
+                );
         @endphp
 
         @foreach ($daftarKwitansi as $indexKwitansi => $judulKwitansi)
-            <div @if ($indexKwitansi === 0) id="doc-kwitansi" @endif class="page page-kwitansi page-break">
+            <div @if ($indexKwitansi === 0) id="doc-kwitansi" @endif class="page page-kwitansi {{ ($indexKwitansi < 3 || $hasNpdAfterKwitansi) ? 'page-break' : '' }}">
                 @if ($qrTracking)
                     <div class="qr-tracking-top-right" style="top: 6px; right: 14px;">
                         <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
@@ -826,7 +837,7 @@
             ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'],
             true) && in_array($tipeDokumen ?? 'semua', ['semua', 'npd'], true))
         {{-- ==================== HALAMAN 4: NOTA PENCAIRAN DANA / NPD (F4 PORTRAIT) ==================== --}}
-        <div id="doc-npd" class="page page-npd">
+        <div id="doc-npd" class="page page-npd" style="font-size: 10pt; line-height: 1.45;">
             @if ($qrTracking)
                 <div class="qr-tracking-top-right" style="top: 8px; right: 14px;">
                     <img src="{{ $qrTracking }}" alt="QR Tracking Dokumen">
