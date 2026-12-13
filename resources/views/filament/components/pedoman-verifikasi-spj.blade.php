@@ -100,7 +100,17 @@
         activePdfUrl: '',
         pdfLoading: false,
         pdfError: null,
+        pdfInFlight: {},
         zoom: 100,
+        init() {
+            setTimeout(() => {
+                this.orderedTabs.forEach((t) => {
+                    if (t.mode === 'pdf' && t.url) {
+                        this.renderPdf(t.url, true);
+                    }
+                });
+            }, 350);
+        },
         tabStatuses: {},
         uploadedTabs: {},
         dragOver: false,
@@ -260,12 +270,39 @@
                 this.previewUrl = url;
             }
         },
-        renderPdf(url) {
+        renderPdf(url, background = false) {
             if (!url) return;
-            this.pdfLoading = true;
-            this.pdfError = null;
             const container = document.getElementById('pedoman-pdf-container-{{ $record->id }}');
-            if (container) container.innerHTML = '';
+            if (!container) return;
+
+            let wrapper = Array.from(container.children).find(el => el.dataset.pdfUrl === url);
+            if (!background) {
+                this.pdfError = null;
+                Array.from(container.children).forEach(el => { el.style.display = 'none'; });
+            }
+
+            if (wrapper && wrapper.dataset.rendered === '1') {
+                if (!background) {
+                    wrapper.style.display = 'block';
+                    this.pdfLoading = false;
+                }
+                return;
+            }
+
+            if (!wrapper) {
+                wrapper = document.createElement('div');
+                wrapper.dataset.pdfUrl = url;
+                wrapper.style.display = background ? 'none' : 'block';
+                container.appendChild(wrapper);
+            } else if (!background) {
+                wrapper.style.display = 'block';
+            }
+
+            if (!background) {
+                this.pdfLoading = true;
+            }
+            if (this.pdfInFlight[url]) return;
+            this.pdfInFlight[url] = true;
 
             const executeRender = () => {
                 try {
@@ -286,32 +323,43 @@
                             return window.pdfjsLib.getDocument({ data: bytes }).promise;
                         })
                         .then((pdf) => {
-                        this.pdfLoading = false;
-                        const totalPages = pdf.numPages;
-                        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-                            pdf.getPage(pageNum).then((page) => {
-                                const viewport = page.getViewport({ scale: 1.5 });
-                                const canvas = document.createElement('canvas');
-                                canvas.className = 'shadow-2xl rounded-lg mb-4 max-w-full block bg-white mx-auto border border-gray-400';
-                                canvas.height = viewport.height;
-                                canvas.width = viewport.width;
-                                const ctx = canvas.getContext('2d');
-                                page.render({
-                                    canvasContext: ctx,
-                                    viewport: viewport
+                            wrapper.innerHTML = '';
+                            wrapper.dataset.rendered = '1';
+                            delete this.pdfInFlight[url];
+                            if (!background && this.activePdfUrl === url) {
+                                this.pdfLoading = false;
+                            }
+                            const totalPages = pdf.numPages;
+                            for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                                pdf.getPage(pageNum).then((page) => {
+                                    const viewport = page.getViewport({ scale: 1.3 });
+                                    const canvas = document.createElement('canvas');
+                                    canvas.className = 'shadow-2xl rounded-lg mb-4 max-w-full block bg-white mx-auto border border-gray-400';
+                                    canvas.height = viewport.height;
+                                    canvas.width = viewport.width;
+                                    const ctx = canvas.getContext('2d');
+                                    page.render({
+                                        canvasContext: ctx,
+                                        viewport: viewport
+                                    });
+                                    wrapper.appendChild(canvas);
                                 });
-                                if (container) container.appendChild(canvas);
-                            });
-                        }
-                    }).catch((err) => {
-                        console.error('PDF.js error:', err);
-                        this.pdfLoading = false;
-                        this.pdfError = 'Gagal memuat pratinjau PDF: ' + (err.message || 'Format tidak terbaca.');
-                    });
+                            }
+                        }).catch((err) => {
+                            delete this.pdfInFlight[url];
+                            console.error('PDF.js error:', err);
+                            if (!background && this.activePdfUrl === url) {
+                                this.pdfLoading = false;
+                                this.pdfError = 'Gagal memuat pratinjau PDF: ' + (err.message || 'Format tidak terbaca.');
+                            }
+                        });
                 } catch (e) {
+                    delete this.pdfInFlight[url];
                     console.error('PDF.js execution error:', e);
-                    this.pdfLoading = false;
-                    this.pdfError = 'Kesalahan saat merender PDF.';
+                    if (!background) {
+                        this.pdfLoading = false;
+                        this.pdfError = 'Kesalahan saat merender PDF.';
+                    }
                 }
             };
 
