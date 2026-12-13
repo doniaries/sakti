@@ -380,16 +380,6 @@
                     <span>{{ \Illuminate\Support\Str::limit($sTab['label'], 22) }}</span>
                 </button>
             @endforeach
-                <button
-                    type="button"
-                    @click="setDocument('ekatalog', 'Dokumen / Bundel E-Katalog', '{{ $fileEkatalogUrl }}', '{{ $ekatMode }}')"
-                    :class="activeTab === 'ekatalog' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200'"
-                    class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
-                >
-                    <span>🛍️</span>
-                    <span>Bundel E-Katalog</span>
-                </button>
-            @endif
         </div>
 
         {{-- Tool Buttons: Zoom & Open New Tab --}}
