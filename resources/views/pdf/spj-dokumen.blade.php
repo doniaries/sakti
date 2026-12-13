@@ -667,9 +667,9 @@
                             @if ($spj->penerima_identitas)
                                 Dibayarkan secara Non tunai nomor rekening
                                 {{ $spj->penerima_identitas }}{{ $namaBankToko ? ' (' . $namaBankToko . ')' : '' }}
-                                an. {{ $spj->penerima_nama ?: '-' }} ( Dokumen Terlampir ).
+                                an. {{ $spj->penerima_nama ?: '-' }} <span style="white-space: nowrap;">(Dokumen Terlampir).</span>
                             @else
-                                an. {{ $spj->penerima_nama ?: '-' }} ( Dokumen Terlampir ).
+                                an. {{ $spj->penerima_nama ?: '-' }} <span style="white-space: nowrap;">(Dokumen Terlampir).</span>
                             @endif
                             @if ($totalPajak > 0)
                                 <br><span style="font-size: 7.5pt; font-weight: bold; color: #111;">[ Rincian Pajak: PPN
