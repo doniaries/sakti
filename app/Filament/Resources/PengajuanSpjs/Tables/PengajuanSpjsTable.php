@@ -267,11 +267,11 @@ class PengajuanSpjsTable
                 // Aksi 1: Preview & Cetak Dokumen Bertahap dengan Modal Preview Interaktif (Icon Button dengan Tooltip)
                 Action::make('cetak_dokumen')
                     ->label(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Pesanan & Kwitansi',
+                        'menunggu_realisasi' => 'Cetak Pesanan',
                         default => 'Cek SPJ',
                     })
                     ->tooltip(fn(PengajuanSpj $record): string => match ($record->status) {
-                        'menunggu_realisasi' => 'Cetak Surat Pesanan & Kwitansi (F4)',
+                        'menunggu_realisasi' => 'Cetak Surat Pesanan Barang (F4)',
                         default => 'Cek & Pratinjau Dokumen SPJ Lengkap',
                     })
                     ->icon(fn(PengajuanSpj $record): string => static::safeIcon(

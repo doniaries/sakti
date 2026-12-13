@@ -16,7 +16,7 @@
     $previewBaseUrl = route('admin.pengajuan-spj.preview', $record);
     $downloadBaseUrl = route('admin.pengajuan-spj.cetak', $record);
     $status = $record->status;
-    $hasKwitansi = !in_array($status, ['draft', 'diajukan', 'ditolak'], true);
+    $hasKwitansi = in_array($status, ['menunggu_persetujuan_pa', 'revisi_pa', 'menunggu_verifikasi_bendahara', 'revisi_bendahara', 'disetujui', 'dicairkan'], true);
     $hasNpd = !in_array($status, ['draft', 'diajukan', 'menunggu_realisasi', 'menunggu_verifikasi_pptk', 'revisi_pptk'], true);
     
     $totalRencana = (float) $record->total_nilai_rencana;

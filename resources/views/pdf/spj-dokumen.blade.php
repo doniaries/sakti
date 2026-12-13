@@ -594,7 +594,7 @@
     @endif
 
     @if (
-        !in_array($spj->status, ['draft', 'diajukan', 'ditolak'], true) &&
+        in_array($spj->status, ['menunggu_persetujuan_pa', 'revisi_pa', 'menunggu_verifikasi_bendahara', 'revisi_bendahara', 'disetujui', 'dicairkan'], true) &&
             in_array($tipeDokumen ?? 'semua', ['semua', 'kwitansi'], true))
         {{-- ==================== HALAMAN KWITANSI (4 RANGKAP: KWITANSI I S.D. IV - F4 BAGI 2 LANDSCAPE) ==================== --}}
         @php
