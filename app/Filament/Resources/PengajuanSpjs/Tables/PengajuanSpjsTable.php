@@ -195,8 +195,9 @@ class PengajuanSpjsTable
                     ->color(fn(PengajuanSpj $record): string => $record->status_color)
                     ->formatStateUsing(fn(PengajuanSpj $record): string => $record->status_label)
                     ->description(fn(PengajuanSpj $record): ?string => str_starts_with($record->status, 'revisi_') && filled($record->catatan_revisi)
-                        ? \Illuminate\Support\Str::limit("Catatan: {$record->catatan_revisi}", 80)
+                        ? \Illuminate\Support\Str::limit("Catatan: {$record->catatan_revisi}", 42)
                         : null)
+                    ->wrap()
                     ->sortable(),
 
                 TextColumn::make('total_nilai_realisasi')

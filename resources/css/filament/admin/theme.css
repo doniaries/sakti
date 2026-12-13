@@ -841,6 +841,21 @@ a.sakti-stat-slate:hover {
     scrollbar-gutter: stable;
 }
 
+.spj-scrollable-table .fi-ta-table thead th {
+    padding: 0.5rem 0.65rem !important;
+    white-space: nowrap;
+}
+
+.spj-scrollable-table .fi-ta-table tbody td {
+    padding: 0.35rem 0.65rem !important;
+}
+
+.spj-scrollable-table .fi-ta-text,
+.spj-scrollable-table .fi-ta-col-wrp {
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+}
+
 .spj-scrollable-table .fi-ta-content::-webkit-scrollbar,
 .spj-scrollable-table .fi-ta-content-ctn::-webkit-scrollbar,
 .spj-scrollable-table div:has(> table.fi-ta-table)::-webkit-scrollbar {
