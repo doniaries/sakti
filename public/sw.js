@@ -1,5 +1,6 @@
-const CACHE_NAME = 'sakti-pwa-v10';
+const CACHE_NAME = 'sakti-pwa-v11';
 const urlsToCache = [
+  '/offline.html',
   '/manifest.json',
   '/manifest-admin.json',
   '/fonts/material-symbols-rounded.woff2',
@@ -37,9 +38,17 @@ self.addEventListener('activate', function(event) {
 self.addEventListener('fetch', function(event) {
   // Jangan pernah cache halaman HTML, Livewire, Admin, atau Mobile!
   const url = new URL(event.request.url);
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(function() {
+        return caches.match('/offline.html');
+      })
+    );
+    return;
+  }
+
   if (
     event.request.method !== 'GET' ||
-    event.request.mode === 'navigate' ||
     url.pathname.startsWith('/livewire') ||
     url.pathname.startsWith('/mobile') ||
     url.pathname.startsWith('/admin')

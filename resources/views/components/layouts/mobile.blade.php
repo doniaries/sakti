@@ -271,12 +271,56 @@
             class="fixed top-0 inset-x-0 z-50 h-1 bg-sky-500/90 animate-pulse pointer-events-none">
         </div>
 
-        <!-- Indikator Status Koneksi Offline / Lemah -->
-        <div x-data="{ offline: !navigator.onLine }"
-            x-init="window.addEventListener('offline', () => offline = true); window.addEventListener('online', () => offline = false);"
-            x-show="offline" x-cloak
-            class="sticky top-0 z-50 bg-amber-500 text-white text-[11px] font-bold text-center py-1.5 px-3 shadow-xs">
-            Sinyal sedang lemah / offline — menampilkan data tersimpan.
+        <!-- Indikator Status Koneksi Offline / Sinyal Lemah / Kuota Habis -->
+        <div x-data="{
+                netState: navigator.onLine ? 'ok' : 'offline',
+                checking: false,
+                evaluateConnection() {
+                    if (!navigator.onLine) {
+                        this.netState = 'offline';
+                        return;
+                    }
+                    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                    const isSlowType = conn && (['slow-2g', '2g'].includes(conn.effectiveType) || (conn.rtt && conn.rtt > 1500) || (typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 0.35));
+                    this.netState = isSlowType ? 'slow' : 'ok';
+                },
+                async probeServer() {
+                    if (this.checking) return;
+                    this.checking = true;
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 4000);
+                    const start = Date.now();
+                    try {
+                        const res = await fetch('/manifest.json?_=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: ctrl.signal });
+                        clearTimeout(t);
+                        if (!res.ok) {
+                            this.netState = 'offline';
+                        } else {
+                            this.netState = (Date.now() - start) > 2500 ? 'slow' : 'ok';
+                        }
+                    } catch (e) {
+                        clearTimeout(t);
+                        this.netState = navigator.onLine ? 'slow' : 'offline';
+                    } finally {
+                        this.checking = false;
+                    }
+                }
+            }"
+            x-init="
+                evaluateConnection();
+                window.addEventListener('offline', () => netState = 'offline');
+                window.addEventListener('online', () => probeServer());
+                window.addEventListener('livewire:navigate-failed', () => probeServer());
+                (navigator.connection || navigator.mozConnection || navigator.webkitConnection)?.addEventListener?.('change', () => evaluateConnection());
+            "
+            x-show="netState !== 'ok'" x-cloak
+            :class="netState === 'offline' ? 'bg-rose-600' : 'bg-amber-500'"
+            class="sticky top-0 z-50 text-white text-[11px] font-bold py-1.5 px-3 shadow-xs flex items-center justify-between gap-2">
+            <span x-text="netState === 'offline' ? 'Tidak ada internet / kuota habis. Periksa sinyal atau paket data Anda.' : 'Sinyal lemah atau kuota menipis — koneksi lambat.'"></span>
+            <button type="button" @click="probeServer(); if (netState === 'ok') window.location.reload();"
+                class="shrink-0 px-2 py-0.5 rounded-md bg-white/20 hover:bg-white/30 text-[10px] font-extrabold cursor-pointer">
+                <span x-text="checking ? 'Cek...' : 'Coba Lagi'"></span>
+            </button>
         </div>
 
         <!-- Global Livewire File Upload Progress (Agenda, Surat Tugas, Izin, LHK, Profil) -->
