@@ -411,6 +411,13 @@ class HibahResource extends Resource
                     ->icon('heroicon-o-printer')
                     ->color('gray')
                     ->url(fn (Hibah $r): string => route('cetak.hibah-dpa', $r), shouldOpenInNewTab: true),
+
+                Action::make('cetak_kwitansi_hibah')
+                    ->label('Cetak Kwitansi')
+                    ->icon('heroicon-o-document-text')
+                    ->color('success')
+                    ->visible(fn (Hibah $r): bool => $r->pencairans()->exists())
+                    ->url(fn (Hibah $r): string => route('cetak.hibah-kwitansi', $r), shouldOpenInNewTab: true),
             ]);
     }
 

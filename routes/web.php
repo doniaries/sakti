@@ -159,6 +159,19 @@ Route::prefix('mobile')->group(function () {
             ]);
         })->name('cetak.hibah-dpa');
 
+        Route::get('/cetak/hibah-kwitansi/{hibah}', function (\App\Models\Hibah $hibah) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kabid', 'bendahara', 'penerima_hibah']), 403);
+
+            $hibah->load(['penerimaHibah', 'pencairans']);
+
+            return view('cetak.hibah-kwitansi', [
+                'instansi' => \App\Models\Instansi::first(),
+                'hibah' => $hibah,
+            ]);
+        })->name('cetak.hibah-kwitansi');
+
         Route::get('/cetak/hibah-lpj/{hibahLpj}', function (\App\Models\HibahLpj $hibahLpj) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();

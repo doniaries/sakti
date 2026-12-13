@@ -54,6 +54,30 @@ class SpjWorkflowService
                                     $rka->increment('nilai_realisasi', $subtotal);
                                 }
                             }
+
+                            if ($detail->master_barang_id && $spj->bidang_id) {
+                                $qty = (float) ($detail->kuantitas_realisasi ?? $detail->kuantitas);
+                                $harga = (float) ($detail->harga_realisasi ?? $detail->harga_satuan);
+                                $subtotal = (float) ($detail->subtotal_realisasi ?? $detail->subtotal);
+
+                                $stok = \App\Models\StokBarang::firstOrCreate(
+                                    ['bidang_id' => $spj->bidang_id, 'master_barang_id' => $detail->master_barang_id],
+                                    ['stok_tersedia' => 0]
+                                );
+                                $stok->increment('stok_tersedia', (int) $qty);
+
+                                \App\Models\TransaksiBarang::create([
+                                    'bidang_id' => $spj->bidang_id,
+                                    'master_barang_id' => $detail->master_barang_id,
+                                    'jenis_transaksi' => 'masuk',
+                                    'jumlah' => (int) $qty,
+                                    'harga_satuan' => $harga,
+                                    'nilai_barang' => $subtotal,
+                                    'tanggal_transaksi' => now()->toDateString(),
+                                    'keterangan' => "Realisasi SPJ {$spj->nomor_pengajuan}",
+                                    'created_by' => $user?->id ?? $spj->user_id,
+                                ]);
+                            }
                         }
                     }
                 }
