@@ -341,6 +341,22 @@ class SpjSimulasiSeeder extends Seeder
                     'pa_user_id' => $old->pa_user_id ? $paUser?->id : null,
                     'bendahara_user_id' => $old->bendahara_user_id ? $bendaharaUser?->id : null,
                 ]);
+
+                if (in_array($old->status, ['menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara', 'dicairkan'], true)) {
+                    $syaratFiles = (array) ($old->dokumen_syarat_files ?? []);
+                    foreach (\App\Models\MasterSyaratBelanja::forSpj($old) as $ms) {
+                        $key = "syarat_{$ms->id}";
+                        if (! empty($syaratFiles[$key])) {
+                            continue;
+                        }
+                        $syaratPath = "spj/simulasi/syarat-{$old->nomor_pengajuan}-{$ms->id}.pdf";
+                        $syaratFiles[$key] = $syaratPath;
+                        if (! Storage::disk('public')->exists($syaratPath)) {
+                            Storage::disk('public')->put($syaratPath, Pdf::loadHTML("<h3>{$ms->nama_syarat} (SIMULASI)</h3><p>No SPJ: <b>{$old->nomor_pengajuan}</b></p>")->output());
+                        }
+                    }
+                    $old->updateQuietly(['dokumen_syarat_files' => $syaratFiles]);
+                }
             });
         });
 

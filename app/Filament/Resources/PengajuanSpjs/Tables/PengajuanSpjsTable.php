@@ -691,10 +691,17 @@ class PengajuanSpjsTable
                             'revisi_ppk',
                         ], true);
 
+                        // Pedoman syarat dokumen berlaku setelah tahap realisasi (saat verifikasi berkas oleh PPTK & PPK), bukan saat pengajuan Surat Pesanan awal ('diajukan')
+                        $isVerifikasiBerkasStage = in_array($record->status, [
+                            'menunggu_verifikasi_pptk',
+                            'menunggu_verifikasi_ppk',
+                            'revisi_ppk',
+                        ], true);
+
                         // Hitung lebih awal syarat dokumen yang belum diunggah agar otomatis tercatat di catatan revisi
                         $uploadedSyaratEarly = (array) ($record->dokumen_syarat_files ?? []);
                         $missingRequiredNames = [];
-                        if ($isPemeriksaanPptkPpk && $masterSyaratList->isNotEmpty()) {
+                        if ($isVerifikasiBerkasStage && $masterSyaratList->isNotEmpty()) {
                             foreach ($masterSyaratList as $ms) {
                                 if (! $ms->is_required) {
                                     continue;
@@ -720,8 +727,8 @@ class PengajuanSpjsTable
                             $autoMissingNote = "Perbaiki :\n" . implode("\n", $lines);
                         }
 
-                        // LANGKAH 1: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (KHUSUS TAHAP PEMERIKSAAN PPTK & PPK)
-                        if ($isPemeriksaanPptkPpk && ! empty($checklistOptions)) {
+                        // LANGKAH 1: PEDOMAN SYARAT DOKUMEN SESUAI JENIS BELANJA (KHUSUS TAHAP VERIFIKASI BERKAS PPTK & PPK)
+                        if ($isVerifikasiBerkasStage && ! empty($checklistOptions)) {
                             $uploadedSyarat = (array) ($record->dokumen_syarat_files ?? []);
                             $pedomanItems = [];
                             $hiddenChecklist = [];
