@@ -89,10 +89,12 @@ class SpjPrintController extends Controller
             'kwitansi' => 'file_kwitansi',
             'foto' => 'file_dokumentasi_barang',
             'ekatalog' => 'file_ekatalog_bundel',
-            default => abort(404),
+            default => null,
         };
 
-        $path = $record->{$column};
+        $path = $column
+            ? $record->{$column}
+            : data_get((array) ($record->dokumen_syarat_files ?? []), $field);
         abort_if(empty($path), 404);
 
         $disk = Storage::disk('public')->exists($path)

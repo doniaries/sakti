@@ -38,6 +38,7 @@
 
     $rawBank = $record->nama_bank ?: $record->masterToko?->nama_bank;
     $bankName = $rawBank instanceof \BackedEnum ? $rawBank->value : ($rawBank ?: '-');
+    $syaratTabs = \App\Models\MasterSyaratBelanja::lampiranTabsForSpj($record);
 @endphp
 
 <div
@@ -374,6 +375,32 @@
                     <span x-show="activeTab === 'ekatalog'" class="text-primary-600 dark:text-primary-400 font-bold text-xs">✓</span>
                 </button>
             @endif
+
+            {{-- Syarat Dokumen Dinamis Sesuai Jenis Belanja --}}
+            @foreach ($syaratTabs as $sTab)
+                @if ($sTab['uploaded'])
+                    <button
+                        type="button"
+                        @click="setDocument('{{ $sTab['key'] }}', '{{ addslashes($sTab['label']) }}', '{{ $sTab['url'] }}', '{{ $sTab['mode'] }}')"
+                        :class="activeTab === '{{ $sTab['key'] }}' ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 dark:border-primary-500 font-bold' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:bg-gray-800'"
+                        class="w-full flex items-center justify-between rounded-lg border p-2 text-xs transition cursor-pointer text-left"
+                    >
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-base">📄</span>
+                            <span class="font-bold text-xs truncate">{{ $sTab['label'] }}</span>
+                        </div>
+                        <span x-show="activeTab === '{{ $sTab['key'] }}'" class="text-primary-600 dark:text-primary-400 font-bold text-xs">✓</span>
+                    </button>
+                @else
+                    <div class="w-full flex items-center justify-between rounded-lg border border-dashed border-gray-200 bg-gray-50/60 text-gray-400 dark:border-white/10 dark:bg-gray-800/40 p-2 text-xs text-left">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-base">⏳</span>
+                            <span class="font-medium text-xs truncate">{{ $sTab['label'] }}</span>
+                        </div>
+                        <span class="text-[10px]">Belum</span>
+                    </div>
+                @endif
+            @endforeach
         </div>
 
         {{-- CARD 3: TOMBOL AKSI CETAK & UNDUH PDF RESMI --}}

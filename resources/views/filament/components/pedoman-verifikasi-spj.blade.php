@@ -1,16 +1,8 @@
 @php
     $record->loadMissing([
-        'bidang',
-        'kegiatan',
-        'subKegiatan',
-        'details.kodeRekening',
-        'details.masterBarang.satuan',
-        'user',
-        'pptk',
-        'ppk',
-        'pa',
-        'bendahara',
-        'masterToko',
+        'kegiatan:id,nama_kegiatan',
+        'subKegiatan:id,nama_sub_kegiatan',
+        'masterToko:id,nama_toko',
     ]);
 
     $previewBaseUrl = route('admin.pengajuan-spj.preview', $record);
@@ -27,6 +19,9 @@
     $fileNotaUrl = $record->file_nota_penjual
         ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'nota'])
         : null;
+    $fileKwitansiUrl = $record->file_kwitansi
+        ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'kwitansi'])
+        : null;
     $fileDokumentasiUrl = $record->file_dokumentasi_barang
         ? route('admin.pengajuan-spj.lampiran', ['record' => $record, 'field' => 'foto'])
         : null;
@@ -37,11 +32,16 @@
     $isNotaPdf = $record->file_nota_penjual && (bool) preg_match('/\.pdf$/i', $record->file_nota_penjual);
     $isNotaImage = $record->file_nota_penjual && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_nota_penjual);
 
+    $isKwitansiPdf = $record->file_kwitansi && (bool) preg_match('/\.pdf$/i', $record->file_kwitansi);
+    $isKwitansiImage = $record->file_kwitansi && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_kwitansi);
+
     $isDokumentasiPdf = $record->file_dokumentasi_barang && (bool) preg_match('/\.pdf$/i', $record->file_dokumentasi_barang);
     $isDokumentasiImage = $record->file_dokumentasi_barang && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_dokumentasi_barang);
 
     $isEkatalogPdf = $record->file_ekatalog_bundel && (bool) preg_match('/\.pdf$/i', $record->file_ekatalog_bundel);
     $isEkatalogImage = $record->file_ekatalog_bundel && (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $record->file_ekatalog_bundel);
+
+    $syaratTabs = \App\Models\MasterSyaratBelanja::lampiranTabsForSpj($record);
 
     // Selalu muat Semua Dokumen SPJ 1x saat dibuka agar perpindahan tab Surat Pesanan / Kwitansi / NPD instan tanpa reload
     $defaultDoc = 'semua';
@@ -345,6 +345,43 @@
                 @endphp
                 <button
                     type="button"
+                    @click="setDocument('ekatalog', 'Dokumen E-Katalog', '{{ $fileEkatalogUrl }}', '{{ $ekatMode }}')"
+                    :class="activeTab === 'ekatalog' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200'"
+                    class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
+                >
+                    <span>🛍️</span>
+                    <span>E-Katalog</span>
+                </button>
+            @endif
+
+            {{-- Tab 8: Kwitansi Unggahan (jika ada) --}}
+            @if ($fileKwitansiUrl && ($isKwitansiPdf || $isKwitansiImage))
+                <button
+                    type="button"
+                    @click="setDocument('kwitansi_upload', 'Kwitansi Unggahan', '{{ $fileKwitansiUrl }}', '{{ $isKwitansiPdf ? 'pdf' : 'image' }}')"
+                    :class="activeTab === 'kwitansi_upload' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200'"
+                    class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
+                >
+                    <span>📎</span>
+                    <span>Kwitansi Scan</span>
+                </button>
+            @endif
+
+            {{-- Tab Syarat Dokumen Dinamis Sesuai Jenis Belanja --}}
+            @foreach ($syaratTabs as $sTab)
+                <button
+                    type="button"
+                    @click="setDocument('{{ $sTab['key'] }}', '{{ addslashes($sTab['label']) }}', '{{ $sTab['url'] ?? '' }}', '{{ $sTab['uploaded'] ? $sTab['mode'] : 'empty' }}')"
+                    :class="activeTab === '{{ $sTab['key'] }}' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : ({{ $sTab['uploaded'] ? 'true' : 'false' }} ? 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200' : 'text-gray-400 hover:text-gray-600 dark:text-gray-500')"
+                    class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
+                    title="{{ $sTab['label'] }}{{ $sTab['uploaded'] ? '' : ' (Belum diunggah)' }}"
+                >
+                    <span>{{ $sTab['uploaded'] ? '📄' : '⏳' }}</span>
+                    <span>{{ \Illuminate\Support\Str::limit($sTab['label'], 22) }}</span>
+                </button>
+            @endforeach
+                <button
+                    type="button"
                     @click="setDocument('ekatalog', 'Dokumen / Bundel E-Katalog', '{{ $fileEkatalogUrl }}', '{{ $ekatMode }}')"
                     :class="activeTab === 'ekatalog' ? 'bg-white text-primary-700 shadow-xs font-bold dark:bg-gray-700 dark:text-primary-300' : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 dark:text-gray-400 dark:hover:text-gray-200'"
                     class="px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5"
@@ -410,6 +447,15 @@
         class="w-full rounded-xl border border-gray-300 dark:border-white/10 overflow-hidden shadow-inner"
         style="height: calc(100dvh - 220px); min-height: 420px; background-color: #525659;"
     >
+        {{-- VIEW MODE 0: DOKUMEN SYARAT BELUM DIUNGGAH --}}
+        <div x-show="viewMode === 'empty'" class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-gray-200">
+            <div class="rounded-xl bg-gray-800/80 border border-white/10 px-6 py-5 max-w-md space-y-1.5">
+                <div class="text-2xl">📂</div>
+                <div class="text-sm font-bold text-white" x-text="activeTitle"></div>
+                <p class="text-xs text-gray-300">Dokumen syarat ini belum diunggah oleh pemohon pada pengajuan SPJ ini.</p>
+            </div>
+        </div>
+
         {{-- VIEW MODE 1: GAMBAR FOTO / NOTA ASLI --}}
         <div x-show="viewMode === 'image'" class="w-full h-full flex items-center justify-center p-3 bg-gray-950/40 overflow-auto">
             <img

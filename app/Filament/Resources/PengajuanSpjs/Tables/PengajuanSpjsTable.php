@@ -492,50 +492,45 @@ class PengajuanSpjsTable
                                 ->default($record->penerima_identitas)
                                 ->placeholder('Contoh: Pimpinan Toko / NPWP');
 
-                            // Ambil seluruh syarat dokumen resmi dari MasterSyaratBelanja untuk transaksi ini
-                            $masterJenis = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->first();
-
-                            $syaratBelanjaList = \App\Models\MasterSyaratBelanja::query()
-                                ->where('aktif', true)
-                                ->where(function ($q) use ($record) {
-                                    $q->where('metode_pengadaan', $record->metode_pengadaan)
-                                        ->orWhere('metode_pengadaan', 'semua');
-                                })
-                                ->where(function ($q) use ($record, $masterJenis) {
-                                    $q->where('jenis_belanja', $record->jenis_belanja)
-                                        ->orWhere('jenis_belanja', 'semua');
-                                    if ($masterJenis) {
-                                        $q->orWhere('master_jenis_belanja_id', $masterJenis->id);
-                                    }
-                                })
-                                ->orderBy('urutan')
-                                ->get();
+                            // Ambil seluruh syarat dokumen resmi dari MasterSyaratBelanja sesuai transaksi ini (tercache per-request)
+                            $syaratBelanjaList = \App\Models\MasterSyaratBelanja::forSpj($record);
 
                             if ($syaratBelanjaList->isNotEmpty()) {
                                 $uploadSyaratFields = [];
                                 foreach ($syaratBelanjaList as $syarat) {
                                     $fieldKey = "dokumen_syarat_files.syarat_{$syarat->id}";
                                     $existingVal = data_get($record->dokumen_syarat_files, "syarat_{$syarat->id}");
+                                    $lowerSyarat = strtolower($syarat->nama_syarat);
+                                    $isFotoSyarat = str_contains($lowerSyarat, 'foto') || str_contains($lowerSyarat, 'dokumentasi');
 
                                     if (! $existingVal) {
-                                        if (str_contains(strtolower($syarat->nama_syarat), 'nota') || str_contains(strtolower($syarat->nama_syarat), 'faktur')) {
+                                        if (str_contains($lowerSyarat, 'nota') || str_contains($lowerSyarat, 'faktur')) {
                                             $existingVal = $record->file_nota_penjual;
-                                        } elseif (str_contains(strtolower($syarat->nama_syarat), 'foto') || str_contains(strtolower($syarat->nama_syarat), 'dokumentasi')) {
+                                        } elseif ($isFotoSyarat) {
                                             $existingVal = $record->file_dokumentasi_barang;
-                                        } elseif (str_contains(strtolower($syarat->nama_syarat), 'e-purchasing') || str_contains(strtolower($syarat->nama_syarat), 'katalog')) {
+                                        } elseif (str_contains($lowerSyarat, 'e-purchasing') || str_contains($lowerSyarat, 'katalog')) {
                                             $existingVal = $record->file_ekatalog_bundel;
                                         }
                                     }
 
-                                    $uploadSyaratFields[] = FileUpload::make($fieldKey)
+                                    $upload = FileUpload::make($fieldKey)
                                         ->label("Unggah: {$syarat->nama_syarat}" . ($syarat->is_required ? ' (Wajib)' : ' (Opsional)'))
                                         ->helperText($syarat->keterangan)
                                         ->disk('public')
                                         ->directory("spj/syarat-{$record->id}")
                                         ->default($existingVal)
-                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                                        ->maxSize(10240)
                                         ->required((bool) $syarat->is_required && empty($existingVal));
+
+                                    if ($isFotoSyarat) {
+                                        $upload->image()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(2048);
+                                    } else {
+                                        $upload->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(10240);
+                                    }
+
+                                    $uploadSyaratFields[] = $upload;
                                 }
 
                                 $schema[] = Section::make('Kelengkapan Berkas & Dokumen SPJ')
@@ -603,24 +598,8 @@ class PengajuanSpjsTable
 
                         $isEkatalog = $record->metode_pengadaan === 'e_katalog';
 
-                        // Ambil daftar syarat resmi dari MasterSyaratBelanja sesuai metode & jenis belanja transaksi ini
-                        $masterJenis = \App\Models\MasterJenisBelanja::where('kode', $record->jenis_belanja)->first();
-
-                        $masterSyaratList = \App\Models\MasterSyaratBelanja::query()
-                            ->where('aktif', true)
-                            ->where(function ($q) use ($record) {
-                                $q->where('metode_pengadaan', $record->metode_pengadaan)
-                                    ->orWhere('metode_pengadaan', 'semua');
-                            })
-                            ->where(function ($q) use ($record, $masterJenis) {
-                                $q->where('jenis_belanja', $record->jenis_belanja)
-                                    ->orWhere('jenis_belanja', 'semua');
-                                if ($masterJenis) {
-                                    $q->orWhere('master_jenis_belanja_id', $masterJenis->id);
-                                }
-                            })
-                            ->orderBy('urutan')
-                            ->get();
+                        // Ambil daftar syarat resmi dari MasterSyaratBelanja (tercache per-request)
+                        $masterSyaratList = \App\Models\MasterSyaratBelanja::forSpj($record);
 
                         $checklistOptions = [];
 
