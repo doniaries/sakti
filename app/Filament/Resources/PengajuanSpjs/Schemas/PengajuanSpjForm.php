@@ -509,7 +509,24 @@ class PengajuanSpjForm
 
                                     Select::make('user_id')
                                         ->label('Pegawai / JF Pengusul')
-                                        ->default(fn () => Auth::id())
+                                        ->placeholder('Pilih Pegawai / JF Pengusul')
+                                        ->default(function () use ($resolveUserBidangId): ?int {
+                                            /** @var \App\Models\User|null $authUser */
+                                            $authUser = Auth::user();
+                                            if ($authUser && ! $authUser->hasAnyRole(['super_admin', 'superadmin'])) {
+                                                return (int) $authUser->id;
+                                            }
+
+                                            $bidangId = $resolveUserBidangId();
+
+                                            return User::query()
+                                                ->bukanSuperAdmin()
+                                                ->where('aktif', true)
+                                                ->when($bidangId, fn ($q) => $q->where('bidang_id', $bidangId))
+                                                ->orderBy('id')
+                                                ->value('id');
+                                        })
+                                        ->getOptionLabelUsing(fn ($value): ?string => $value ? User::whereKey($value)->value('name') : null)
                                         ->options(function (callable $get) use ($resolveBidangId): array {
                                             /** @var \App\Models\User|null $authUser */
                                             $authUser = Auth::user();
@@ -1295,7 +1312,7 @@ class PengajuanSpjForm
         ];
 
         if ($isCreateMode) {
-            return $schema->components($step1Schema);
+            return $schema->columns(1)->components($step1Schema);
         }
 
         return $schema
