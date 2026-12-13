@@ -1406,6 +1406,7 @@ class PengajuanSpjForm
                                     FileUpload::make('file_kwitansi')
                                         ->label('File Kwitansi Unggahan (PDF / Gambar / Excel)')
                                         ->helperText('Unggah berkas kwitansi yang telah ditandatangani atau file Excel kwitansi (.xlsx).')
+                                        ->disk('public')
                                         ->directory('spj/kwitansi')
                                         ->acceptedFileTypes([
                                             'application/pdf',

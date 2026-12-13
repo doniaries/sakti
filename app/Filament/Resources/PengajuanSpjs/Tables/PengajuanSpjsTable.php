@@ -564,6 +564,7 @@ class PengajuanSpjsTable
                             $schema[] = FileUpload::make('file_kwitansi')
                                 ->label('Unggah File Kwitansi (PDF / Gambar / Excel)')
                                 ->helperText('Unggah kwitansi yang sudah ditandatangani atau file Excel kwitansi (.xlsx) bila diperlukan.')
+                                ->disk('public')
                                 ->directory('spj/kwitansi')
                                 ->default($record->file_kwitansi)
                                 ->acceptedFileTypes([

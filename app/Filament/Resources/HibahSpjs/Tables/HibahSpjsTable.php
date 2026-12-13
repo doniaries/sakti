@@ -166,6 +166,7 @@ class HibahSpjsTable
                                 ->schema([
                                     FileUpload::make('file_nota_penjual')
                                         ->label('Faktur / Nota Asli Toko (Wajib)')
+                                        ->disk('public')
                                         ->directory('hibah-spj/nota')
                                         ->default($record->file_nota_penjual)
                                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -173,6 +174,7 @@ class HibahSpjsTable
                                         ->required(fn (): bool => empty($record->file_nota_penjual)),
                                     FileUpload::make('file_kwitansi')
                                         ->label('Kwitansi Bertandatangan (PDF / Gambar / Excel)')
+                                        ->disk('public')
                                         ->directory('hibah-spj/kwitansi')
                                         ->default($record->file_kwitansi)
                                         ->acceptedFileTypes([
@@ -186,6 +188,7 @@ class HibahSpjsTable
                                         ->maxSize(10240),
                                     FileUpload::make('file_dokumentasi_barang')
                                         ->label('Foto Dokumentasi Fisik Barang')
+                                        ->disk('public')
                                         ->directory('hibah-spj/foto')
                                         ->default($record->file_dokumentasi_barang)
                                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])

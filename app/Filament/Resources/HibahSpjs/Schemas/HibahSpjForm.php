@@ -199,12 +199,14 @@ class HibahSpjForm
                 ->schema([
                     FileUpload::make('file_nota_penjual')
                         ->label('Faktur / Nota Asli Penjual')
+                        ->disk('public')
                         ->directory('hibah-spj/nota')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                         ->maxSize(10240),
 
                     FileUpload::make('file_kwitansi')
                         ->label('Kwitansi Bertandatangan (PDF / Gambar / Excel)')
+                        ->disk('public')
                         ->directory('hibah-spj/kwitansi')
                         ->acceptedFileTypes([
                             'application/pdf',
@@ -218,6 +220,7 @@ class HibahSpjForm
 
                     FileUpload::make('file_dokumentasi_barang')
                         ->label('Foto Dokumentasi Fisik Barang')
+                        ->disk('public')
                         ->directory('hibah-spj/foto')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                         ->maxSize(10240),

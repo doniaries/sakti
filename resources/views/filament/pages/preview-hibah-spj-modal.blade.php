@@ -2,9 +2,9 @@
     $record->loadMissing(['hibah.penerimaHibah', 'rincian', 'masterToko']);
     $previewBaseUrl = route('admin.hibah-spj.preview', $record);
     $downloadBaseUrl = route('admin.hibah-spj.cetak', $record);
-    $fileNotaUrl = $record->file_nota_penjual ? \Illuminate\Support\Facades\Storage::url($record->file_nota_penjual) : null;
-    $fileKwitansiUrl = $record->file_kwitansi ? \Illuminate\Support\Facades\Storage::url($record->file_kwitansi) : null;
-    $fileFotoUrl = $record->file_dokumentasi_barang ? \Illuminate\Support\Facades\Storage::url($record->file_dokumentasi_barang) : null;
+    $fileNotaUrl = $record->file_nota_penjual ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_nota_penjual) : null;
+    $fileKwitansiUrl = $record->file_kwitansi ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_kwitansi) : null;
+    $fileFotoUrl = $record->file_dokumentasi_barang ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->file_dokumentasi_barang) : null;
 @endphp
 
 <div style="display:flex; flex-direction:row; gap:14px; width:100%; height:calc(100dvh - 200px); min-height:420px; align-items:stretch;"
