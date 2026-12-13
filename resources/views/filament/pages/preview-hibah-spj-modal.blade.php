@@ -50,7 +50,7 @@
         <div class="rounded-xl border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-gray-900 space-y-1 text-xs">
             <div class="font-extrabold text-gray-900 dark:text-white">{{ $record->nomor_spj }}</div>
             <div class="text-gray-500">{{ $record->hibah?->penerimaHibah?->nama_lembaga ?? '-' }}</div>
-            <div class="font-black text-emerald-600 pt-1">Rp {{ number_format((float) $record->total_nilai_rencana, 0, ',', '.') }}</div>
+            <div class="text-lg font-black tracking-tight text-emerald-600 pt-1">Rp {{ number_format((float) $record->total_nilai_rencana, 0, ',', '.') }}</div>
         </div>
 
         <div class="rounded-xl border border-gray-200 bg-white p-2.5 dark:border-white/10 dark:bg-gray-900 space-y-1.5">

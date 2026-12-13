@@ -211,8 +211,8 @@
                 </div>
 
                 <div class="flex justify-between items-baseline pt-2 border-t border-gray-100 dark:border-white/5">
-                    <span class="text-gray-500 dark:text-gray-400 font-semibold">Total Belanja:</span>
-                    <span class="text-base font-black text-emerald-600 dark:text-emerald-400">
+                    <span class="text-gray-500 dark:text-gray-400 font-semibold text-xs">Total Belanja:</span>
+                    <span class="text-xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
                         Rp {{ number_format((float) $totalNominal, 0, ',', '.') }}
                     </span>
                 </div>

@@ -208,9 +208,9 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-500 dark:text-gray-400">Total Belanja:</span>
-                <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+            <div class="flex items-baseline gap-2.5 rounded-lg bg-emerald-50/80 px-3 py-1.5 border border-emerald-200/80 dark:bg-emerald-950/40 dark:border-emerald-800/50">
+                <span class="text-xs font-semibold uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">Total Belanja:</span>
+                <span class="text-xl sm:text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
                     Rp {{ number_format($totalNominal, 0, ',', '.') }}
                 </span>
             </div>
