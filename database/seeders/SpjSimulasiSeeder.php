@@ -16,9 +16,11 @@ use App\Models\StokBarang;
 use App\Models\TransaksiBarang;
 use App\Models\User;
 use App\Models\VerifikasiSpj;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class SpjSimulasiSeeder extends Seeder
 {
@@ -108,8 +110,36 @@ class SpjSimulasiSeeder extends Seeder
                             'bendahara_user_id' => $status === 'dicairkan' ? $bendaharaUser?->id : null,
                             'tanggal_dicairkan' => $status === 'dicairkan' ? $tgl->copy()->addDays(2)->toDateString() : null,
                             'nomor_bku' => $status === 'dicairkan' ? sprintf('BKU/SIM/%02d/%02d', $bidang->id, $urutan) : null,
+                            'file_nota_penjual' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/nota-{$nomorPengajuan}.pdf" : null,
+                            'file_kwitansi' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/kwitansi-{$nomorPengajuan}.pdf" : null,
+                            'file_dokumentasi_barang' => in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true) ? "spj/simulasi/foto-{$nomorPengajuan}.pdf" : null,
                         ]
                     );
+
+                    if (in_array($status, ['menunggu_verifikasi_pptk', 'dicairkan'], true)) {
+                        $notaPath = $spj->file_nota_penjual ?: "spj/simulasi/nota-{$nomorPengajuan}.pdf";
+                        $kwitansiPath = $spj->file_kwitansi ?: "spj/simulasi/kwitansi-{$nomorPengajuan}.pdf";
+                        $fotoPath = $spj->file_dokumentasi_barang ?: "spj/simulasi/foto-{$nomorPengajuan}.pdf";
+
+                        if (! $spj->file_nota_penjual || ! $spj->file_kwitansi || ! $spj->file_dokumentasi_barang) {
+                            $spj->updateQuietly([
+                                'file_nota_penjual' => $notaPath,
+                                'file_kwitansi' => $kwitansiPath,
+                                'file_dokumentasi_barang' => $fotoPath,
+                            ]);
+                        }
+
+                        Storage::disk('public')->makeDirectory('spj/simulasi');
+                        if (! Storage::disk('public')->exists($notaPath)) {
+                            Storage::disk('public')->put($notaPath, Pdf::loadHTML("<h3>FAKTUR / NOTA PENJUAL (SIMULASI)</h3><p>No SPJ: <b>{$nomorPengajuan}</b><br>Toko: {$toko->nama_toko}</p><p>Status: LUNAS</p>")->output());
+                        }
+                        if (! Storage::disk('public')->exists($kwitansiPath)) {
+                            Storage::disk('public')->put($kwitansiPath, Pdf::loadHTML("<h3>KWITANSI TTD BASAH (SIMULASI)</h3><p>No SPJ: <b>{$nomorPengajuan}</b><br>Penerima: {$toko->nama_pemilik}</p><p>Telah ditandatangani & distempel.</p>")->output());
+                        }
+                        if (! Storage::disk('public')->exists($fotoPath)) {
+                            Storage::disk('public')->put($fotoPath, Pdf::loadHTML("<h3>DOKUMENTASI FISIK BARANG (SIMULASI)</h3><p>No SPJ: <b>{$nomorPengajuan}</b><br>Barang diterima lengkap & baik di {$bidang->nama}.</p>")->output());
+                        }
+                    }
 
                     if (! $spj->wasRecentlyCreated) {
                         continue;

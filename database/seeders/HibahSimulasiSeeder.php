@@ -14,9 +14,11 @@ use App\Models\HibahSpjDetail;
 use App\Models\MasterToko;
 use App\Models\PenerimaHibah;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 class HibahSimulasiSeeder extends Seeder
@@ -245,6 +247,7 @@ class HibahSimulasiSeeder extends Seeder
                         );
 
                         if ($lpj->details()->count() === 0 && $firstRincian) {
+                            $buktiPath = sprintf('hibah/simulasi-bukti-%02d-%02d.pdf', $hibah->id, $t['ke']);
                             HibahDetailLpj::create([
                                 'hibah_lpj_id' => $lpj->id,
                                 'hibah_rincian_id' => $firstRincian->id,
@@ -255,8 +258,13 @@ class HibahSimulasiSeeder extends Seeder
                                 'kuantitas_realisasi' => 1,
                                 'harga_realisasi' => $t['jumlah'],
                                 'nomor_bukti' => sprintf('KW-HIBAH/%d/%02d-%02d', $tahun, $hibah->id, $t['ke']),
-                                'file_bukti' => sprintf('hibah/simulasi-bukti-%02d-%02d.pdf', $hibah->id, $t['ke']),
+                                'file_bukti' => $buktiPath,
                             ]);
+                        }
+                        $buktiFile = sprintf('hibah/simulasi-bukti-%02d-%02d.pdf', $hibah->id, $t['ke']);
+                        Storage::disk('public')->makeDirectory('hibah');
+                        if (! Storage::disk('public')->exists($buktiFile)) {
+                            Storage::disk('public')->put($buktiFile, Pdf::loadHTML("<h3>BUKTI LPJ HIBAH (SIMULASI)</h3><p>Lembaga: <b>{$org['lembaga']}</b><br>Termin ke-{$t['ke']}</p>")->output());
                         }
                     }
                 }
@@ -296,8 +304,36 @@ class HibahSimulasiSeeder extends Seeder
                                 'tanggal_persetujuan_ketua' => in_array($stSpj, ['disetujui_ketua', 'dicairkan'], true) ? now('Asia/Jakarta')->subDays(2) : null,
                                 'tanggal_dicairkan' => $stSpj === 'dicairkan' ? now('Asia/Jakarta')->subDay()->toDateString() : null,
                                 'nomor_bukti_kas' => $stSpj === 'dicairkan' ? sprintf('BKU-HIBAH/%d/%02d', $hibah->id, $idxSpj + 1) : null,
+                                'file_nota_penjual' => $stSpj === 'dicairkan' ? "hibah-spj/simulasi/nota-{$noSpj}.pdf" : null,
+                                'file_kwitansi' => $stSpj === 'dicairkan' ? "hibah-spj/simulasi/kwitansi-{$noSpj}.pdf" : null,
+                                'file_dokumentasi_barang' => $stSpj === 'dicairkan' ? "hibah-spj/simulasi/foto-{$noSpj}.pdf" : null,
                             ]
                         );
+
+                        if ($stSpj === 'dicairkan') {
+                            $hNota = $spjHibah->file_nota_penjual ?: "hibah-spj/simulasi/nota-{$noSpj}.pdf";
+                            $hKwitansi = $spjHibah->file_kwitansi ?: "hibah-spj/simulasi/kwitansi-{$noSpj}.pdf";
+                            $hFoto = $spjHibah->file_dokumentasi_barang ?: "hibah-spj/simulasi/foto-{$noSpj}.pdf";
+
+                            if (! $spjHibah->file_nota_penjual || ! $spjHibah->file_kwitansi || ! $spjHibah->file_dokumentasi_barang) {
+                                $spjHibah->updateQuietly([
+                                    'file_nota_penjual' => $hNota,
+                                    'file_kwitansi' => $hKwitansi,
+                                    'file_dokumentasi_barang' => $hFoto,
+                                ]);
+                            }
+
+                            Storage::disk('public')->makeDirectory('hibah-spj/simulasi');
+                            if (! Storage::disk('public')->exists($hNota)) {
+                                Storage::disk('public')->put($hNota, Pdf::loadHTML("<h3>FAKTUR / NOTA TOKO HIBAH (SIMULASI)</h3><p>No: <b>{$noSpj}</b><br>Organisasi: {$org['lembaga']}</p>")->output());
+                            }
+                            if (! Storage::disk('public')->exists($hKwitansi)) {
+                                Storage::disk('public')->put($hKwitansi, Pdf::loadHTML("<h3>KWITANSI HIBAH TTD BASAH (SIMULASI)</h3><p>No: <b>{$noSpj}</b><br>Organisasi: {$org['lembaga']}</p>")->output());
+                            }
+                            if (! Storage::disk('public')->exists($hFoto)) {
+                                Storage::disk('public')->put($hFoto, Pdf::loadHTML("<h3>FOTO DOKUMENTASI BARANG HIBAH (SIMULASI)</h3><p>No: <b>{$noSpj}</b><br>Organisasi: {$org['lembaga']}</p>")->output());
+                            }
+                        }
 
                         if ($spjHibah->wasRecentlyCreated) {
                             HibahSpjDetail::create([
