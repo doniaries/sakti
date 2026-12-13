@@ -8,6 +8,7 @@ use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class PengajuanSpjObserver
 {
@@ -60,7 +61,7 @@ class PengajuanSpjObserver
             'ditolak',
         ], true);
 
-        if ($spj->user_id && ($spj->wasChanged('status') || $isProgressStatus) && $spj->user_id !== auth()->id()) {
+        if ($spj->user_id && ($spj->wasChanged('status') || $isProgressStatus) && $spj->user_id !== Auth::id()) {
             $isRevisi = str_contains((string) $spj->status, 'revisi') || $spj->status === 'ditolak';
 
             Notification::make()
@@ -81,12 +82,28 @@ class PengajuanSpjObserver
     protected function resolveTargetUsers(PengajuanSpj $spj): Collection
     {
         $roleTargets = match ($spj->status) {
-            'diajukan', 'menunggu_verifikasi_pptk' => $spj->pptk_id
-                ? User::where('id', $spj->pptk_id)->get()
-                : User::role('pptk')->when($spj->bidang_id, fn($q) => $q->where('bidang_id', $spj->bidang_id))->get(),
-            'menunggu_verifikasi_ppk' => User::role('ppk')->get(),
-            'menunggu_persetujuan_pa', 'menunggu_verifikasi_pa' => User::role('pa')->get(),
-            'menunggu_verifikasi_bendahara', 'menunggu_pencairan', 'disetujui' => User::role('bendahara')->get(),
+            'diajukan', 'menunggu_verifikasi_pptk' => $spj->pptk_user_id
+                ? User::where('id', $spj->pptk_user_id)->get()
+                : User::query()
+                    ->where('aktif', true)
+                    ->where(function ($q): void {
+                        $q->where('anggaran_role', 'PPTK')
+                            ->orWhereHas('roles', fn ($rq) => $rq->whereIn('name', ['pptk', 'kabid', 'kepala_bidang']));
+                    })
+                    ->when($spj->bidang_id, fn ($q) => $q->where('bidang_id', $spj->bidang_id))
+                    ->get(),
+            'menunggu_verifikasi_ppk' => User::query()
+                ->where('aktif', true)
+                ->where(fn ($q) => $q->where('anggaran_role', 'PPK')->orWhereHas('roles', fn ($rq) => $rq->where('name', 'ppk')))
+                ->get(),
+            'menunggu_persetujuan_pa', 'menunggu_verifikasi_pa' => User::query()
+                ->where('aktif', true)
+                ->where(fn ($q) => $q->where('anggaran_role', 'PA')->orWhereHas('roles', fn ($rq) => $rq->whereIn('name', ['pa', 'kadis', 'kepala_dinas'])))
+                ->get(),
+            'menunggu_verifikasi_bendahara', 'menunggu_pencairan', 'disetujui' => User::query()
+                ->where('aktif', true)
+                ->where(fn ($q) => $q->where('anggaran_role', 'BENDAHARA')->orWhereHas('roles', fn ($rq) => $rq->where('name', 'bendahara')))
+                ->get(),
             default => collect(),
         };
 
