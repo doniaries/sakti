@@ -90,8 +90,9 @@
                     const targetId = type === 'pesanan' ? 'doc-pesanan' : (type === 'kwitansi' ? 'doc-kwitansi' : (type === 'npd' ? 'doc-npd' : null));
                     if (targetId) {
                         const el = doc.getElementById(targetId);
-                        if (el) {
-                            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        if (el && frame.contentWindow) {
+                            const top = el.getBoundingClientRect().top + (frame.contentWindow.scrollY || doc.documentElement.scrollTop || 0);
+                            frame.contentWindow.scrollTo({ top: Math.max(0, top - 12), behavior: 'smooth' });
                             return;
                         }
                     } else if (frame.contentWindow) {

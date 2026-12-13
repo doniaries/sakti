@@ -791,7 +791,7 @@ class PengajuanSpjsTable
                                                     'record' => $record,
                                                 ]),
                                         ])
-                                            ->extraAttributes(['wire:ignore' => true])
+                                            ->extraAttributes(['wire:ignore' => true, 'style' => 'position: sticky; top: 0.5rem; z-index: 20; align-self: start;'])
                                             ->columnSpan([
                                             'default' => 1,
                                             'lg' => 7,

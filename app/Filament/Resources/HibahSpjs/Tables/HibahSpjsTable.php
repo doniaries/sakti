@@ -256,7 +256,7 @@ class HibahSpjsTable
                                     View::make('filament.pages.preview-hibah-spj-modal')
                                         ->viewData(['record' => $record]),
                                 ])
-                                    ->extraAttributes(['wire:ignore' => true, 'class' => 'sticky top-2 z-20'])
+                                ->extraAttributes(['wire:ignore' => true, 'style' => 'position: sticky; top: 0.5rem; z-index: 20; align-self: start;'])
                                     ->columnSpan(['default' => 12, 'lg' => 7]),
                             ]),
                         ];

@@ -33,8 +33,12 @@
             if (doc && doc.readyState === 'complete') {
                 const targetId = type === 'pesanan' ? 'doc-pesanan' : (type === 'kwitansi' ? 'doc-kwitansi' : null);
                 if (targetId) {
-                    doc.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    return;
+                    const el = doc.getElementById(targetId);
+                    if (el && frame.contentWindow) {
+                        const top = el.getBoundingClientRect().top + (frame.contentWindow.scrollY || doc.documentElement.scrollTop || 0);
+                        frame.contentWindow.scrollTo({ top: Math.max(0, top - 12), behavior: 'smooth' });
+                        return;
+                    }
                 }
                 frame.contentWindow?.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
