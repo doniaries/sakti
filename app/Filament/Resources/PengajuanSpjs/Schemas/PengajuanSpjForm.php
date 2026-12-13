@@ -415,7 +415,7 @@ class PengajuanSpjForm
                                                         ->with('jf');
 
                                                     /** @var \App\Models\User|null $user */
-                                                    $user = auth()->user();
+                                                    $user = Auth::user();
                                                     if ($user && $user->hasRole('jf') && ! $user->hasAnyRole(['super_admin', 'admin', 'pa', 'ppk', 'pptk'])) {
                                                         if ((clone $query)->where('jf_id', $user->id)->exists()) {
                                                             $query->where('jf_id', $user->id);
@@ -457,9 +457,12 @@ class PengajuanSpjForm
                                                         ->nullable(),
                                                 ])
                                                 ->createOptionUsing(function (array $data, callable $get): int {
+                                                    /** @var \App\Models\User|null $user */
+                                                    $user = Auth::user();
+
                                                     return MasterSubKegiatan::create([
                                                         'kegiatan_id' => (int) $get('kegiatan_id'),
-                                                        'jf_id' => $data['jf_id'] ?? (auth()->user()?->hasRole('jf') ? auth()->id() : null),
+                                                        'jf_id' => $data['jf_id'] ?? ($user?->hasRole('jf') ? $user->id : null),
                                                         'kode_sub_kegiatan' => $data['kode_sub_kegiatan'],
                                                         'nama_sub_kegiatan' => $data['nama_sub_kegiatan'],
                                                     ])->id;
