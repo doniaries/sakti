@@ -115,70 +115,81 @@ class ListPengajuanSpjs extends ListRecords
             return $query->where('user_id', $user->id);
         };
 
-        // Hitung badge antrean khusus tugas user aktif
-        $antreanSayaQuery = $baseQuery();
-        if ($user) {
-            if ($user->hasAnyRole(['super_admin', 'admin'])) {
-                $antreanSayaQuery->whereIn('status', [
-                    'draft',
-                    'diajukan',
-                    'menunggu_realisasi',
-                    'menunggu_verifikasi_pptk',
-                    'menunggu_verifikasi_ppk',
-                    'menunggu_persetujuan_pa',
-                    'menunggu_verifikasi_bendahara',
-                    'revisi_pptk',
-                    'revisi_ppk',
-                    'revisi_pa',
-                    'revisi_bendahara',
-                ]);
-            } elseif ($user->isPptk()) {
-                $antreanSayaQuery->where(function (Builder $sub) use ($user) {
-                    $sub->where(function (Builder $pptk) use ($user) {
-                        $pptk->whereIn('status', ['diajukan', 'menunggu_verifikasi_pptk']);
-                        if (filled($user->bidang_id)) {
-                            $pptk->where('bidang_id', $user->bidang_id);
-                        }
-                    })->orWhere(function (Builder $own) use ($user) {
-                        $own->where('user_id', $user->id);
-                    });
-                });
-            } elseif ($user->hasRole('ppk') || $anggaranRole === 'PPK') {
-                $antreanSayaQuery->where(function (Builder $sub) use ($user) {
-                    $sub->where('status', 'menunggu_verifikasi_ppk')
-                        ->orWhere(function (Builder $own) use ($user) {
-                            $own->where('user_id', $user->id)
-                                ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
-                        });
-                });
-            } elseif ($user->hasRole('pa') || $anggaranRole === 'PA') {
-                $antreanSayaQuery->where(function (Builder $sub) use ($user) {
-                    $sub->where('status', 'menunggu_persetujuan_pa')
-                        ->orWhere(function (Builder $own) use ($user) {
-                            $own->where('user_id', $user->id)
-                                ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
-                        });
-                });
-            } elseif ($user->hasRole('bendahara') || $anggaranRole === 'BENDAHARA') {
-                $antreanSayaQuery->where(function (Builder $sub) use ($user) {
-                    $sub->where('status', 'menunggu_verifikasi_bendahara')
-                        ->orWhere(function (Builder $own) use ($user) {
-                            $own->where('user_id', $user->id)
-                                ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
-                        });
-                });
-            } else {
-                // Untuk JF / Staf: tampilkan semua SPJ miliknya tanpa tersembunyi saat status berganti
-                $antreanSayaQuery->where('user_id', $user->id);
-            }
-        }
-        $antreanSayaCount = $antreanSayaQuery->count();
+        $tabCacheKey = sprintf(
+            'spj_tab_counts:%s:%s:%s:%s:%s',
+            $user?->id ?? 'guest',
+            $tahunAktif,
+            $selectedBidang ?? 'all',
+            $selectedBulan ?? 'all',
+            $selectedTanggal ?? 'none'
+        );
 
-        // Hitung total berkas per tahapan dalam 1 single grouped query (Anti N+1)
-        $statusCounts = $baseQuery()
-            ->groupBy('status')
-            ->selectRaw('status, count(*) as aggregate')
-            ->pluck('aggregate', 'status');
+        [$antreanSayaCount, $statusCounts] = \Illuminate\Support\Facades\Cache::remember($tabCacheKey, 15, function () use ($baseQuery, $user, $anggaranRole) {
+            // Hitung badge antrean khusus tugas user aktif
+            $antreanSayaQuery = $baseQuery();
+            if ($user) {
+                if ($user->hasAnyRole(['super_admin', 'admin'])) {
+                    $antreanSayaQuery->whereIn('status', [
+                        'draft',
+                        'diajukan',
+                        'menunggu_realisasi',
+                        'menunggu_verifikasi_pptk',
+                        'menunggu_verifikasi_ppk',
+                        'menunggu_persetujuan_pa',
+                        'menunggu_verifikasi_bendahara',
+                        'revisi_pptk',
+                        'revisi_ppk',
+                        'revisi_pa',
+                        'revisi_bendahara',
+                    ]);
+                } elseif ($user->isPptk()) {
+                    $antreanSayaQuery->where(function (Builder $sub) use ($user) {
+                        $sub->where(function (Builder $pptk) use ($user) {
+                            $pptk->whereIn('status', ['diajukan', 'menunggu_verifikasi_pptk']);
+                            if (filled($user->bidang_id)) {
+                                $pptk->where('bidang_id', $user->bidang_id);
+                            }
+                        })->orWhere(function (Builder $own) use ($user) {
+                            $own->where('user_id', $user->id);
+                        });
+                    });
+                } elseif ($user->hasRole('ppk') || $anggaranRole === 'PPK') {
+                    $antreanSayaQuery->where(function (Builder $sub) use ($user) {
+                        $sub->where('status', 'menunggu_verifikasi_ppk')
+                            ->orWhere(function (Builder $own) use ($user) {
+                                $own->where('user_id', $user->id)
+                                    ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
+                            });
+                    });
+                } elseif ($user->hasRole('pa') || $anggaranRole === 'PA') {
+                    $antreanSayaQuery->where(function (Builder $sub) use ($user) {
+                        $sub->where('status', 'menunggu_persetujuan_pa')
+                            ->orWhere(function (Builder $own) use ($user) {
+                                $own->where('user_id', $user->id)
+                                    ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
+                            });
+                    });
+                } elseif ($user->hasRole('bendahara') || $anggaranRole === 'BENDAHARA') {
+                    $antreanSayaQuery->where(function (Builder $sub) use ($user) {
+                        $sub->where('status', 'menunggu_verifikasi_bendahara')
+                            ->orWhere(function (Builder $own) use ($user) {
+                                $own->where('user_id', $user->id)
+                                    ->whereIn('status', ['draft', 'menunggu_realisasi', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
+                            });
+                    });
+                } else {
+                    // Untuk JF / Staf: tampilkan semua SPJ miliknya tanpa tersembunyi saat status berganti
+                    $antreanSayaQuery->where('user_id', $user->id);
+                }
+            }
+
+            $counts = $baseQuery()
+                ->groupBy('status')
+                ->selectRaw('status, count(*) as aggregate')
+                ->pluck('aggregate', 'status');
+
+            return [$antreanSayaQuery->count(), $counts];
+        });
 
         $draftCount = (int) ($statusCounts['draft'] ?? 0);
         $semuaCount = (int) $statusCounts->sum();

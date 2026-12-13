@@ -88,14 +88,10 @@ class PengajuanSpjsTable
         return $table
             ->modifyQueryUsing(function (Builder $query, Table $table): Builder {
                 $query->with([
-                    'bidang',
-                    'kegiatan.program',
-                    'subKegiatan',
-                    'user',
-                    'masterToko',
-                    'pptk',
-                    'details.masterBarang.satuan',
-                    'details.rincianAnggaranBelanja',
+                    'bidang:id,nama',
+                    'kegiatan:id,nama_kegiatan',
+                    'subKegiatan:id,nama_sub_kegiatan',
+                    'user:id,name',
                 ]);
 
                 /** @var \App\Models\User|null $user */
@@ -172,8 +168,8 @@ class PengajuanSpjsTable
             ->extraAttributes([
                 'class' => 'spj-scrollable-table',
             ])
-            ->defaultPaginationPageOption(25)
-            ->paginationPageOptions([10, 25, 50, 100])
+            ->defaultPaginationPageOption(15)
+            ->paginationPageOptions([10, 15, 25, 50])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->recordActionsColumnLabel('Aksi')
             ->recordAction('view')

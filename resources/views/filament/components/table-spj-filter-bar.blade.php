@@ -8,9 +8,10 @@
         $user->can('viewAny', \App\Models\Bidang::class)
     );
 
+    $allBidang = \Illuminate\Support\Facades\Cache::remember('spj_daftar_bidang_all', 60, fn () => \App\Models\Bidang::with('kepala:id,name,nip')->orderBy('nama')->get());
     $daftarBidang = $canChooseBidang
-        ? \App\Models\Bidang::with('kepala:id,name,nip')->orderBy('nama')->get()
-        : ($user && filled($user->bidang_id) ? \App\Models\Bidang::with('kepala:id,name,nip')->whereKey($user->bidang_id)->get() : collect());
+        ? $allBidang
+        : ($user && filled($user->bidang_id) ? $allBidang->where('id', (int) $user->bidang_id)->values() : collect());
 
     $activeBidang = null;
     $selectedBidangId = request()->query('bidang')
