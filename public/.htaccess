@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Redirect domain lama sakti.sijunjung.cloud ke sakti.sijunjung.go.id
+    RewriteCond %{HTTP_HOST} ^(www\.)?sakti\.sijunjung\.cloud$ [NC]
+    RewriteRule ^(.*)$ https://sakti.sijunjung.go.id/$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
