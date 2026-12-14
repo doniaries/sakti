@@ -6,6 +6,9 @@
             $authUserRiwayat->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
             || $authUserRiwayat->isKepalaBidang()
         );
+        $daftarBidangRekap = $canCetakRekap
+            ? \Illuminate\Support\Facades\Cache::remember('rekap_absensi_bidang_list', 300, fn () => \App\Models\Bidang::orderBy('nama')->get(['id', 'nama']))
+            : collect();
     @endphp
     <section x-data="{ riwayatTab: 'semua' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
@@ -137,6 +140,7 @@
                 statusFilter: 'all',
                 pejabatOnly: false,
                 cetakMode: 'harian',
+                cetakBidang: '',
                 cetakStatus: '',
                 cetakTanggal: @entangle('riwayatSemuaTanggal').live,
                 cetakBulan: {{ (int) now()->month }},
@@ -150,6 +154,9 @@
                         bulan: this.cetakBulan,
                         tahun: this.cetakTahun,
                     });
+                    if (this.cetakBidang) {
+                        params.set('bidang_id', this.cetakBidang);
+                    }
                     if (this.cetakStatus) {
                         params.set('status', this.cetakStatus);
                     }
@@ -283,6 +290,13 @@
                                         class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
                                         <option value="harian">Per Hari</option>
                                         <option value="bulanan">Per Bulan</option>
+                                    </select>
+                                    <select x-model="cetakBidang"
+                                        class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                                        <option value="">Semua Bidang</option>
+                                        @foreach ($daftarBidangRekap as $bidangRekap)
+                                            <option value="{{ $bidangRekap->id }}">{{ $bidangRekap->nama }}</option>
+                                        @endforeach
                                     </select>
                                     <select x-model="cetakStatus"
                                         class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
