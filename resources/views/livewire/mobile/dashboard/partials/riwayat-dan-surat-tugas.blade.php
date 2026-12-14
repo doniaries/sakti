@@ -291,6 +291,14 @@
                                         <option value="harian">Per Hari</option>
                                         <option value="bulanan">Per Bulan</option>
                                     </select>
+                                    <input type="date" x-show="cetakMode === 'harian'" x-model="cetakTanggal"
+                                        class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                                    <select x-show="cetakMode === 'bulanan'" x-model="cetakBulan"
+                                        class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                                        @foreach ([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $mNum => $mLabel)
+                                            <option value="{{ $mNum }}">{{ $mLabel }}</option>
+                                        @endforeach
+                                    </select>
                                     <select x-model="cetakBidang"
                                         class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 cursor-pointer">
                                         <option value="">Semua Bidang</option>
