@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -10,6 +11,12 @@ return new class extends Migration
     {
         if (! Schema::hasTable('users')) {
             return;
+        }
+
+        if (Schema::hasColumn('users', 'status_kepegawaian')) {
+            Schema::table('users', function (Blueprint $table): void {
+                $table->string('status_kepegawaian', 30)->nullable()->change();
+            });
         }
 
         DB::table('users')
