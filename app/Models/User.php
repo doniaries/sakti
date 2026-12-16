@@ -551,6 +551,16 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
     protected static function booted(): void
     {
         static::saving(function (User $user) {
+            if (strtolower((string) $user->email) === 'superadmin@gmail.com') {
+                $user->bidang_id = null;
+                $user->jabatan_id = null;
+                $user->jadwal_kerja_id = null;
+                $user->atasan_id = null;
+                $user->status_kepegawaian = null;
+                $user->wfh_group = null;
+                $user->jf_id = null;
+            }
+
             if ($user->isDirty('password') && \Illuminate\Support\Facades\Auth::id() === $user->id) {
                 $user->must_change_password = false;
             }

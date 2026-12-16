@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pembebasan Akun Sistem Superadmin
+- Membebaskan `superadmin@gmail.com` dari atribut kepegawaian (`bidang_id`, `jabatan_id`, `jadwal_kerja_id`, `atasan_id`, `status_kepegawaian`, `wfh_group`, `jf_id` di-null-kan otomatis pada model `User` dan migration).
+
 ## [2026-12-16] Log Error Server (Superadmin)
 - Menambahkan halaman Filament **Log Error Server** (`App\Filament\Pages\LogErrorServer`) di grup `Pengaturan` khusus `super_admin`/`superadmin`.
 - Membaca tail 400 KB terakhir dari `storage/logs/*.log` secara cepat, mendukung filter level (`ERROR`, `CRITICAL`, `WARNING`, `INFO`, `ALL`), pencarian pesan, toggle stack trace, unduh file log, dan bersihkan log.
