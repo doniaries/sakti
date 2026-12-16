@@ -515,7 +515,8 @@
 
                     <!-- 4. Persetujuan (Atasan/Admin) atau LHK (Pegawai) -->
                     @if (auth()->user()
-                            ?->hasAnyRole(['super_admin', 'admin', 'pimpinan', 'kepala_dinas', 'kabid', 'atasan']))
+                            ?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pimpinan', 'kepala_dinas', 'kadis', 'pa', 'sekretaris', 'kabid', 'kepala_bidang', 'atasan'])
+                            || auth()->user()?->isKepalaBidang())
                         <a href="{{ route('mobile.persetujuan') }}"
                             class="nav-item {{ request()->routeIs('mobile.persetujuan') ? 'active' : '' }}"
                             wire:navigate.hover>
