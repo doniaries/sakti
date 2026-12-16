@@ -324,11 +324,26 @@
         </div>
 
         <!-- Global Livewire File Upload Progress (Agenda, Surat Tugas, Izin, LHK, Profil) -->
-        <div x-data="{ uploading: false, progress: 0, status: '' }"
-            x-on:livewire-upload-start.window="uploading = true; progress = 0; status = 'uploading'"
-            x-on:livewire-upload-progress.window="progress = $event.detail.progress"
-            x-on:livewire-upload-finish.window="progress = 100; status = 'done'; setTimeout(() => { uploading = false; status = ''; }, 2000)"
-            x-on:livewire-upload-error.window="status = 'error'; setTimeout(() => { uploading = false; status = ''; }, 3000)"
+        <div x-data="{
+                uploading: false,
+                progress: 0,
+                status: '',
+                hideTimer: null,
+                scheduleHide(ms) {
+                    clearTimeout(this.hideTimer);
+                    this.hideTimer = setTimeout(() => {
+                        this.uploading = false;
+                        this.status = '';
+                        this.progress = 0;
+                    }, ms);
+                }
+            }"
+            x-on:livewire-upload-start.window="clearTimeout(hideTimer); uploading = true; progress = 0; status = 'uploading'"
+            x-on:livewire-upload-progress.window="progress = $event.detail.progress; if (progress >= 100) { scheduleHide(2500); }"
+            x-on:livewire-upload-finish.window="progress = 100; status = 'done'; scheduleHide(1200)"
+            x-on:livewire-upload-error.window="status = 'error'; scheduleHide(2500)"
+            x-on:livewire-upload-cancel.window="clearTimeout(hideTimer); uploading = false; status = ''; progress = 0"
+            x-on:livewire:navigated.window="clearTimeout(hideTimer); uploading = false; status = ''; progress = 0"
             x-show="uploading" x-cloak
             class="fixed top-3 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
             <div class="w-full max-w-xs rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg px-3.5 py-2.5 space-y-1.5">
