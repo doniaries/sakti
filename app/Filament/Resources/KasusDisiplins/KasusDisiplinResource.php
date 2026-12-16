@@ -39,12 +39,12 @@ class KasusDisiplinResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return PengaturanAplikasi::isModulAktif('pembinaan_disiplin');
+        return PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin');
     }
 
     public static function canViewAny(): bool
     {
-        if (! PengaturanAplikasi::isModulAktif('pembinaan_disiplin')) {
+        if (! PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin')) {
             return false;
         }
 

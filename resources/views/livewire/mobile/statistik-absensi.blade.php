@@ -274,7 +274,7 @@
                                             class="font-bold text-slate-800 dark:text-zinc-200 truncate">{{ $tp['name'] }}</span>
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $catMeta['pill'] }}">{{ $tp[$sKey] }}x</span>
-                                            @if ($isAllAccess && \App\Models\PengaturanAplikasi::isModulAktif('pembinaan_disiplin'))
+                                            @if ($isAllAccess && \App\Models\PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'))
                                                 <a href="{{ route('mobile.disiplin', ['buat_klarifikasi' => 1, 'pegawai_id' => $tp['id']]) }}"
                                                     onclick="event.stopPropagation()"
                                                     class="px-1.5 py-0.5 rounded-md bg-sky-600 text-white text-[9px] font-bold hover:bg-sky-700">

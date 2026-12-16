@@ -40,7 +40,7 @@ class Show extends Component
 
     public function mount(KasusDisiplin $kasus): void
     {
-        abort_unless(PengaturanAplikasi::isModulAktif('pembinaan_disiplin'), 404);
+        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 404);
 
         /** @var User|null $user */
         $user = Auth::user();

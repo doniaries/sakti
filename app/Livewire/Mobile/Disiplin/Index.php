@@ -51,7 +51,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        abort_unless(PengaturanAplikasi::isModulAktif('pembinaan_disiplin'), 404);
+        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 404);
 
         if (request()->boolean('buat_klarifikasi') && request()->filled('pegawai_id')) {
             $this->tab = 'kasus';
