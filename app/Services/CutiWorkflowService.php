@@ -758,10 +758,6 @@ class CutiWorkflowService
             return false;
         }
 
-        if ($actor->hasAnyRole(['pa', 'kepala_dinas', 'super_admin'])) {
-            return true;
-        }
-
         if ($actor->hasAnyRole(['kabid', 'sekretaris']) || $actor->isKepalaBidang()) {
             return self::isSameBidangOrAtasan($actor, $izin);
         }
@@ -787,7 +783,7 @@ class CutiWorkflowService
     {
         if (! self::canDirectCancelByLeader($actor, $izin)) {
             throw ValidationException::withMessages([
-                'alasanBatal' => 'Hanya Kabid, Sekretaris, dan Kepala Dinas yang berwenang membatalkan cuti yang telah disetujui.',
+                'alasanBatal' => 'Hanya pimpinan bidang (Kabid atau Sekretaris) yang berwenang membatalkan cuti pada bidangnya.',
             ]);
         }
 
@@ -863,5 +859,13 @@ class CutiWorkflowService
         AbsensiHarian::where('pengajuan_izin_id', $izin->id)
             ->whereNull('log_masuk_id')
             ->delete();
+
+        AbsensiHarian::where('pengajuan_izin_id', $izin->id)
+            ->whereNotNull('log_masuk_id')
+            ->update([
+                'pengajuan_izin_id' => null,
+                'status' => 'hadir',
+                'keterangan' => null,
+            ]);
     }
 }
