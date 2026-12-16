@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Standardisasi Icon Button Android pada Seluruh Halaman Mobile
+- Mengubah tombol aksi Print/PDF, Download, Edit, dan Hapus menjadi tombol ikon bulat ala Android (`material-symbols-rounded`) pada [surat-tugas/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/surat-tugas/index.blade.php), [izin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/izin/index.blade.php), [disiplin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php), dan [disiplin/show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).
+
 ## [2026-12-17] Tombol Aksi Icon-Only ala Android Material di Kartu Kegiatan
 - Mengubah tombol teks panjang (`Cetak Daftar Hadir (PDF)`, `Edit`, `Hapus`) menjadi ikon bulat kompak (`print`, `edit`, `delete`) di pojok kanan atas kartu kegiatan pada [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php).
 

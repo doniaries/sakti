@@ -60,12 +60,18 @@
                         <p class="text-[11px] text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed">{{ $m->ringkasan }}</p>
                     @endif
 
-                    <div class="flex flex-wrap gap-1.5 pt-1">
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
                         @if($m->file_pdf)
-                            <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Buka PDF</a>
+                            <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" title="Buka PDF" aria-label="Buka PDF"
+                                class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition">
+                                <span class="material-symbols-rounded text-[18px]">picture_as_pdf</span>
+                            </a>
                         @endif
                         @if($m->file_gambar)
-                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Buka Gambar Penuh</a>
+                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" title="Buka Gambar Penuh" aria-label="Buka Gambar Penuh"
+                                class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 active:scale-90 transition">
+                                <span class="material-symbols-rounded text-[18px]">open_in_new</span>
+                            </a>
                         @endif
                         @if(! $sudahBaca)
                             <button type="button" wire:click="tandaiSudahDibaca({{ $m->id }})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">Tandai Sudah Dibaca</button>

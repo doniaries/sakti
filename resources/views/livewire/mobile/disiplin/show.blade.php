@@ -30,7 +30,10 @@
                             <p class="text-[10px] text-zinc-500 dark:text-zinc-400">{{ $doc->nomor_surat ?? '-' }} • {{ $doc->tanggal_surat?->format('d/m/Y') }}</p>
                         </div>
                         @if($doc->file_pdf)
-                            <a href="{{ asset('storage/' . $doc->file_pdf) }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[10px] font-bold">PDF</a>
+                            <a href="{{ asset('storage/' . $doc->file_pdf) }}" target="_blank" title="Cetak / Unduh PDF" aria-label="Cetak / Unduh PDF"
+                                class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition">
+                                <span class="material-symbols-rounded text-[18px]">print</span>
+                            </a>
                         @endif
                     </div>
                 @endif

@@ -138,40 +138,35 @@
 
                 <div class="pt-1 flex items-center gap-2" @click.stop>
                     @if ($surat->status === 'terbit')
-                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold">
-                            <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                            <span>Lihat Surat</span>
+                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank" title="Lihat Surat PDF" aria-label="Lihat Surat PDF"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 active:scale-90 transition">
+                            <span class="material-symbols-rounded text-[19px]">picture_as_pdf</span>
                         </a>
-                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" download="Surat-Tugas-{{ str_replace('/', '-', $surat->nomor_surat ?? $surat->id) }}.pdf"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                            <i class="fa-solid fa-download"></i>
-                            <span>Simpan PDF</span>
+                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" download="Surat-Tugas-{{ str_replace('/', '-', $surat->nomor_surat ?? $surat->id) }}.pdf" title="Unduh PDF" aria-label="Unduh PDF"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 active:scale-90 transition">
+                            <span class="material-symbols-rounded text-[19px]">download</span>
                         </a>
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                            <span>Preview PDF</span>
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })" title="Preview PDF" aria-label="Preview PDF"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[19px]">print</span>
                         </button>
-                        <a href="{{ route('mobile.surat-tugas.edit', $surat) }}" wire:navigate
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-semibold">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                            <span>Edit</span>
+                        <a href="{{ route('mobile.surat-tugas.edit', $surat) }}" wire:navigate title="Edit Surat Tugas" aria-label="Edit Surat Tugas"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 active:scale-90 transition">
+                            <span class="material-symbols-rounded text-[19px]">edit</span>
                         </a>
                         <button type="button"
                             @click.stop="$dispatch('open-kirim-confirm', { id: {{ $surat->id }} })"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-paper-plane"></i>
+                            class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold active:scale-95 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[16px]">send</span>
                             <span>Kirim</span>
                         </button>
                     @endif
                     @if (auth()->user()?->canManageSuratTugas() && $surat->status !== 'terbit')
-                        <button type="button"
+                        <button type="button" title="Hapus Surat Tugas" aria-label="Hapus Surat Tugas"
                             @click.prevent="$dispatch('sakti-confirm', { message: 'Yakin ingin menghapus surat tugas ini?', wireId: '{{ $this->getId() }}', method: 'hapus', params: [{{ $surat->id }}] })"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer">
-                        <i class="fa-solid fa-trash"></i>
-                        <span>Hapus</span>
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[19px]">delete</span>
                         </button>
                     @endif
                 </div>

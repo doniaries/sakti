@@ -430,16 +430,16 @@
 
                 <!-- Tombol Batalkan Pengajuan Saya (Hanya sebelum diputuskan PyBMC) -->
                 @if ($activeTab === 'saya' && in_array($item->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'dikembalikan'], true))
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end gap-4">
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2">
                         <a href="{{ route('mobile.izin.create', ['edit' => $item->id]) }}"
-                            @click.stop
-                            class="text-[13px] font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1 transition">
-                            <i class="fa-solid fa-pen-to-square text-xs"></i> Edit
+                            @click.stop title="Edit Pengajuan" aria-label="Edit Pengajuan"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 active:scale-90 transition">
+                            <span class="material-symbols-rounded text-[19px]">edit</span>
                         </a>
-                        <button type="button"
+                        <button type="button" title="Batalkan & Hapus Pengajuan" aria-label="Batalkan & Hapus Pengajuan"
                             @click.stop.prevent="$dispatch('sakti-confirm', { message: 'Yakin ingin membatalkan dan menghapus pengajuan izin ini?', wireId: '{{ $this->getId() }}', method: 'batalkanPengajuan', params: [{{ $item->id }}] })"
-                            class="text-[13px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition">
-                            <i class="fa-solid fa-trash-can text-xs"></i> Batalkan Pengajuan
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[19px]">delete</span>
                         </button>
                     </div>
                 @endif
