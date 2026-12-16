@@ -31,6 +31,26 @@
                 <strong>Dasar Hukum:</strong> {{ $kasus->dasar_hukum_kasus }}<br>
                 <strong>Status Aturan Lokal:</strong> {{ $kasus->status_aturan_lokal }}
             </div>
+
+            <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1">
+                <p class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Jejak Tahapan (Read-Only)</p>
+                <div class="flex flex-wrap gap-1">
+                    @foreach($semuaTahap as $kode => $th)
+                        @php
+                            $cls = match($th['status']) {
+                                'sudah_dilalui' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                                'saat_ini' => 'bg-sky-600 text-white border-sky-600',
+                                'dilewati' => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 line-through border-zinc-200 dark:border-zinc-700',
+                                'tersedia' => 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800',
+                                default => 'bg-zinc-50 dark:bg-zinc-900 text-zinc-400 border-zinc-200 dark:border-zinc-800',
+                            };
+                        @endphp
+                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold {{ $cls }}">
+                            @if($th['status'] === 'sudah_dilalui') ✓ @endif{{ $th['label'] }}
+                        </span>
+                    @endforeach
+                </div>
+            </div>
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
@@ -64,8 +84,17 @@
                 <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Proses Tahap Berikutnya</h3>
                 <select wire:model="keTahap" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                     <option value="">-- Pilih Tahap Berikutnya --</option>
-                    @foreach($opsiTahapBerikutnya as $kode => $lbl)
-                        <option value="{{ $kode }}">{{ $lbl }}</option>
+                    @foreach($semuaTahap as $kode => $th)
+                        @php
+                            $suffix = match($th['status']) {
+                                'sudah_dilalui' => ' [Sudah Dilalui]',
+                                'saat_ini' => ' [Tahap Saat Ini]',
+                                'dilewati' => ' [Dilewati — LHP Tidak Wajib]',
+                                'terkunci' => ' [Belum Terbuka]',
+                                default => '',
+                            };
+                        @endphp
+                        <option value="{{ $kode }}" @disabled(! $th['selectable'])>{{ $th['label'] }}{{ $suffix }}</option>
                     @endforeach
                 </select>
                 <input type="text" wire:model="nomorSurat" placeholder="Nomor Surat / BA (otomatis per bidang jika dikosongkan)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">

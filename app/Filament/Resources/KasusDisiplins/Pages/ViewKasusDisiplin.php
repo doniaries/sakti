@@ -103,11 +103,28 @@ class ViewKasusDisiplin extends ViewRecord
                 ->visible($canProcess && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
                 ->form(function () use ($kasus): array {
                     $wf = app(DisiplinWorkflowService::class);
-                    $opsiNext = $wf->opsiTahapBerikutnya($kasus);
+                    $semuaTahap = $wf->daftarTahapDenganStatus($kasus);
                     $auto = $wf->ringkasanDataOtomatis($kasus);
 
+                    $opsiLabel = [];
+                    foreach ($semuaTahap as $kode => $th) {
+                        $suffix = match ($th['status']) {
+                            'sudah_dilalui' => ' [Sudah Dilalui]',
+                            'saat_ini' => ' [Tahap Saat Ini]',
+                            'dilewati' => ' [Dilewati — LHP Tidak Wajib]',
+                            'terkunci' => ' [Belum Terbuka]',
+                            default => '',
+                        };
+                        $opsiLabel[$kode] = $th['label'] . $suffix;
+                    }
+
                     return [
-                        Select::make('ke_tahap')->label('Tahap Berikutnya')->options($opsiNext)->default($auto['saran_tahap'])->required(),
+                        Select::make('ke_tahap')
+                            ->label('Tahap Berikutnya')
+                            ->options($opsiLabel)
+                            ->disableOptionWhen(fn (string $value): bool => ! ($semuaTahap[$value]['selectable'] ?? false))
+                            ->default($auto['saran_tahap'])
+                            ->required(),
                         TextInput::make('nomor_surat')
                             ->label('Nomor Surat / BA / SK')
                             ->default($auto['nomor_surat_otomatis'])

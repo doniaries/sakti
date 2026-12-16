@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tampilan Read-Only Tahapan yang Sudah Dilalui
+- Menambahkan `DisiplinWorkflowService::daftarTahapDenganStatus()` dan menampilkannya sebagai jejak tahapan read-only serta opsi `disabled` bertanda `[Sudah Dilalui]` / `[Tahap Saat Ini]` / `[Dilewati]` pada dropdown proses tahap di [show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).
+
 ## [2026-12-17] Pengisian Otomatis Formulir Tahap Disiplin dari Data Sistem
 - Menambahkan `DisiplinWorkflowService::ringkasanDataOtomatis()` yang mengisi otomatis data kepegawaian (nama, NIP, pangkat/golongan, jabatan, bidang, atasan, jenis ASN), daftar tanggal alpa, alpa kumulatif tahun berjalan, LHK terakhir, temuan sebelumnya, saran tahap, nomor surat per bidang, dan draf ringkasan di Mobile (`Show.php`) maupun Filament (`ViewKasusDisiplin.php`).
 - Menambahkan kolom `alasan_koreksi` yang tercatat di audit trail `kasus_disiplin_status_logs` bila atasan mengoreksi data otomatis.

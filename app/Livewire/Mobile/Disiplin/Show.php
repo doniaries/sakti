@@ -128,11 +128,11 @@ class Show extends Component
                 ->get(['id', 'tingkat_hukuman', 'nama_hukuman'])
             : collect();
 
-        $opsiTahapBerikutnya = $bolehProses
-            ? app(DisiplinWorkflowService::class)->opsiTahapBerikutnya($this->kasus)
-            : [];
-        $ringkasanSistem = app(DisiplinWorkflowService::class)->ringkasanDataOtomatis($this->kasus);
+        $wf = app(DisiplinWorkflowService::class);
+        $opsiTahapBerikutnya = $bolehProses ? $wf->opsiTahapBerikutnya($this->kasus) : [];
+        $semuaTahap = $wf->daftarTahapDenganStatus($this->kasus);
+        $ringkasanSistem = $wf->ringkasanDataOtomatis($this->kasus);
 
-        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList', 'opsiTahapBerikutnya', 'ringkasanSistem'));
+        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList', 'opsiTahapBerikutnya', 'semuaTahap', 'ringkasanSistem'));
     }
 }

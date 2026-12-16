@@ -499,6 +499,48 @@ class DisiplinWorkflowService
     }
 
     /**
+     * Seluruh daftar tahap berurutan beserta statusnya (sudah_dilalui, saat_ini, tersedia, dilewati, terkunci).
+     *
+     * @return array<string, array{label: string, status: string, selectable: bool}>
+     */
+    public function daftarTahapDenganStatus(KasusDisiplin $kasus): array
+    {
+        $urutanSaatIni = KasusDisiplin::TAHAP_URUTAN[$kasus->status_alur] ?? 1;
+        $opsiTersedia = $this->opsiTahapBerikutnya($kasus);
+        $sudahLog = $kasus->statusLogs()->pluck('ke_status')->unique()->all();
+
+        $hasil = [];
+        foreach (KasusDisiplin::TAHAP_LABELS as $kode => $label) {
+            if ($kode === 'selesai_pembinaan' && ! isset($opsiTersedia[$kode]) && $kasus->status_alur !== 'selesai_pembinaan') {
+                continue;
+            }
+
+            $urutan = KasusDisiplin::TAHAP_URUTAN[$kode] ?? 99;
+            $selectable = isset($opsiTersedia[$kode]);
+
+            if ($kode === $kasus->status_alur) {
+                $status = 'saat_ini';
+            } elseif ($kode === 'lhp' && ! $kasus->butuhLhp()) {
+                $status = 'dilewati';
+            } elseif (in_array($kode, $sudahLog, true) || ($urutan < $urutanSaatIni && $kode !== 'lhp')) {
+                $status = 'sudah_dilalui';
+            } elseif ($selectable) {
+                $status = 'tersedia';
+            } else {
+                $status = 'terkunci';
+            }
+
+            $hasil[$kode] = [
+                'label' => $opsiTersedia[$kode] ?? $label,
+                'status' => $status,
+                'selectable' => $selectable,
+            ];
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Tutup kegiatan pembinaan dengan validasi bukti minimum wajib.
      */
     public function tutupKegiatanPembinaan(PembinaanKegiatan $kegiatan, User $aktor): PembinaanKegiatan
