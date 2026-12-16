@@ -186,6 +186,21 @@
 
         <!-- Form Card -->
         <form wire:submit="save" class="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-4">
+            @if ($cutiAktifBelumSelesai)
+                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    <div class="font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-rose-600"></i>
+                        <span>Pengajuan Cuti Baru Belum Dapat Dilakukan</span>
+                    </div>
+                    <p class="text-[11px] text-rose-700 leading-relaxed">
+                        Anda masih memiliki <strong>{{ $cutiAktifBelumSelesai->jenisIzin?->nama ?? 'Cuti' }}</strong>
+                        ({{ $cutiAktifBelumSelesai->tanggal_mulai?->format('d/m/Y') }}@if ($cutiAktifBelumSelesai->tanggal_selesai && $cutiAktifBelumSelesai->tanggal_selesai->ne($cutiAktifBelumSelesai->tanggal_mulai)) - {{ $cutiAktifBelumSelesai->tanggal_selesai->format('d/m/Y') }}@endif,
+                        status: <strong>{{ \App\Services\CutiWorkflowService::STATUS_LABELS[$cutiAktifBelumSelesai->status] ?? $cutiAktifBelumSelesai->status }}</strong>)
+                        yang belum selesai persetujuan atau pelaksanaannya.
+                    </p>
+                </div>
+            @endif
+
             <!-- Error Banner -->
             @if ($errors->any())
                 <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">

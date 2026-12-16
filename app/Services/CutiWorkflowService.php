@@ -291,6 +291,32 @@ class CutiWorkflowService
         ];
     }
 
+    public static function getCutiAktifBelumSelesai(User $user, ?int $excludeIzinId = null): ?PengajuanIzin
+    {
+        $today = now()->toDateString();
+
+        return PengajuanIzin::query()
+            ->with('jenisIzin')
+            ->where('user_id', $user->id)
+            ->when($excludeIzinId, fn ($q) => $q->where('id', '!=', $excludeIzinId))
+            ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+            ->where(function ($q) use ($today): void {
+                $q->whereIn('status', [
+                    'diajukan',
+                    'menunggu',
+                    'menunggu_pertimbangan_atasan',
+                    'menunggu_keputusan_pybmc',
+                    'menunggu_kadis',
+                    'menunggu_pembatalan',
+                ])->orWhere(function ($sub) use ($today): void {
+                    $sub->where('status', 'disetujui')
+                        ->whereDate('tanggal_selesai', '>=', $today);
+                });
+            })
+            ->latest('id')
+            ->first();
+    }
+
     /**
      * Validasi aturan pengajuan cuti PNS & PPPK sebelum disimpan.
      */
@@ -299,6 +325,20 @@ class CutiWorkflowService
         $isPppk = self::isPppk($user);
         $jumlahHari = (int) ($data['jumlah_hari'] ?? 1);
         $hasLampiran = ! empty($data['lampiran']) || ! empty($data['existingLampiran']);
+
+        if ($jenis->kategori === 'cuti') {
+            $cutiAktif = self::getCutiAktifBelumSelesai($user, $data['exclude_izin_id'] ?? null);
+            if ($cutiAktif) {
+                $statusLbl = self::STATUS_LABELS[$cutiAktif->status] ?? $cutiAktif->status;
+                $tglStr = $cutiAktif->tanggal_mulai?->format('d/m/Y') ?? '-';
+                $tglEnd = $cutiAktif->tanggal_selesai?->format('d/m/Y');
+                $rentang = ($tglEnd && $tglEnd !== $tglStr) ? "{$tglStr} - {$tglEnd}" : $tglStr;
+
+                throw ValidationException::withMessages([
+                    'jenis_izin_id' => "Anda masih memiliki pengajuan {$cutiAktif->jenisIzin?->nama} ({$rentang}, status: {$statusLbl}) yang belum selesai persetujuan/pelaksanaannya. Selesaikan atau batalkan pengajuan tersebut terlebih dahulu.",
+                ]);
+            }
+        }
 
         if ($isPppk && in_array($jenis->kode, ['cuti_besar', 'cuti_alasan_penting', 'cuti_cltn'], true)) {
             throw ValidationException::withMessages([

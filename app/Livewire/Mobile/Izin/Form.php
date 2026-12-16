@@ -479,6 +479,9 @@ class Form extends Component
         $kuotaBidangStatus = ($this->kategoriFilter === 'cuti' || $selectedJenis?->kategori === 'cuti')
             ? CutiWorkflowService::cekKuotaCutiBersamaanBidang($user, $selectedJenis, $this->getSelectedDatesForCheck(), $this->editingId)
             : ['penuh' => false, 'max' => 0, 'total_bidang' => 0, 'tanggal_penuh' => null, 'jumlah_pada_tanggal' => 0, 'bidang_nama' => ''];
+        $cutiAktifBelumSelesai = ($this->kategoriFilter === 'cuti' || $selectedJenis?->kategori === 'cuti')
+            ? CutiWorkflowService::getCutiAktifBelumSelesai($user, $this->editingId)
+            : null;
 
         return view('livewire.mobile.izin.form', [
             'user' => $user,
@@ -495,6 +498,7 @@ class Form extends Component
             'cutiBersamaan' => $cutiBersamaan,
             'jumlahPegawaiCutiBersamaan' => $jumlahPegawaiCutiBersamaan,
             'kuotaBidangStatus' => $kuotaBidangStatus,
+            'cutiAktifBelumSelesai' => $cutiAktifBelumSelesai,
         ]);
     }
 }
