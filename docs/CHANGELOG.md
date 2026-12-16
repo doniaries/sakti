@@ -4,6 +4,11 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penguncian Pembinaan Awal vs Proses Formal & LHP Bersyarat
+- Menandai tahap 2–4 sebagai Pembinaan Awal Manajerial dan batas klarifikasi 3 hari kerja sebagai Keputusan Desain pada `KasusDisiplin::TAHAP_LABELS`.
+- Menolak penutupan `selesai_pembinaan` bila alpa kumulatif sudah mencapai $\ge 3$ hari (`DisiplinWorkflowService::transisiTahap()`).
+- Menyatukan daftar opsi tahap sah pada `DisiplinWorkflowService::opsiTahapBerikutnya()` (otomatis melewati LHP bila pemeriksa = pejabat penghukum dan menyembunyikan opsi penutupan bila alpa $\ge 3$ hari) untuk Filament maupun Mobile.
+
 ## [2026-12-17] Penomoran Surat Otomatis Per Bidang, Deteksi Alpa Kumulatif, & Bahasa Resmi PDF
 - Menambahkan penomoran surat dinas otomatis per bidang (`800.1.6.2/{URUT}/{KODE}/{BIDANG}/{TAHUN}`) pada `DisiplinWorkflowService::generateNomorSurat()`.
 - Menambahkan `DisiplinWorkflowService::deteksiOtomatisPresensiTahunBerjalan()` dan tombol **Deteksi Presensi Tahun Berjalan** di Filament untuk membuat draf temuan (`deteksi`) beserta pemutihan dan notifikasi saran ke atasan langsung tanpa menjatuhkan hukuman otomatis.

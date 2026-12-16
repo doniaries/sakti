@@ -242,6 +242,11 @@ class DisiplinWorkflowService
             throw new InvalidArgumentException("Urutan tahap tidak sah: dari '{$dariTahap}' tidak dapat langsung ke '{$keTahap}'.");
         }
 
+        // Aturan PP 94/2021 Pasal 9(1)c & Pasal 33: alpa kumulatif >= 3 hari TIDAK boleh ditutup sebagai pembinaan awal membaik
+        if ($keTahap === 'selesai_pembinaan' && $kasus->dasar_pelanggaran === 'tidak_hadir' && (int) $kasus->jumlah_hari_pelanggaran >= 3) {
+            throw new InvalidArgumentException('Penutupan sebagai Pembinaan Awal Membaik ditolak: alpa kumulatif sudah mencapai ambang hukuman (>= 3 hari). Wajib lanjut ke Panggilan Pemeriksaan dan Keputusan Hukuman Disiplin.');
+        }
+
         // Validasi khusus PerBKN 6/2022 Pasal 34: Panggilan minimal 7 hari kerja sebelum pemeriksaan
         if ($keTahap === 'panggilan_pemeriksaan') {
             $tglPanggil = Carbon::parse($payload['tanggal_panggilan_1'] ?? now());
@@ -343,6 +348,52 @@ class DisiplinWorkflowService
         }
 
         return $kasus->fresh();
+    }
+
+    /**
+     * Daftar opsi tahap berikutnya yang sah untuk kasus ini.
+     *
+     * @return array<string, string>
+     */
+    public function opsiTahapBerikutnya(KasusDisiplin $kasus): array
+    {
+        $wajibProsesFormal = $kasus->dasar_pelanggaran === 'tidak_hadir' && (int) $kasus->jumlah_hari_pelanggaran >= 3;
+
+        $opsi = match ($kasus->status_alur) {
+            'deteksi' => ['klarifikasi' => KasusDisiplin::TAHAP_LABELS['klarifikasi']],
+            'klarifikasi' => [
+                'pembinaan_lisan' => KasusDisiplin::TAHAP_LABELS['pembinaan_lisan'],
+                'panggilan_pemeriksaan' => KasusDisiplin::TAHAP_LABELS['panggilan_pemeriksaan'],
+                'selesai_pembinaan' => KasusDisiplin::TAHAP_LABELS['selesai_pembinaan'],
+            ],
+            'pembinaan_lisan' => [
+                'teguran_tertulis_atasan' => KasusDisiplin::TAHAP_LABELS['teguran_tertulis_atasan'],
+                'panggilan_pemeriksaan' => KasusDisiplin::TAHAP_LABELS['panggilan_pemeriksaan'],
+                'selesai_pembinaan' => KasusDisiplin::TAHAP_LABELS['selesai_pembinaan'],
+            ],
+            'teguran_tertulis_atasan' => [
+                'panggilan_pemeriksaan' => KasusDisiplin::TAHAP_LABELS['panggilan_pemeriksaan'],
+                'selesai_pembinaan' => KasusDisiplin::TAHAP_LABELS['selesai_pembinaan'],
+            ],
+            'panggilan_pemeriksaan' => ['pemeriksaan_bap' => KasusDisiplin::TAHAP_LABELS['pemeriksaan_bap']],
+            'pemeriksaan_bap' => $kasus->butuhLhp()
+                ? ['lhp' => KasusDisiplin::TAHAP_LABELS['lhp']]
+                : ['keputusan_hukuman' => '8. Keputusan Hukuman Disiplin (Langsung Tanpa LHP — PerBKN 6/2022 Pasal 36(7))'],
+            'lhp' => ['keputusan_hukuman' => KasusDisiplin::TAHAP_LABELS['keputusan_hukuman']],
+            'keputusan_hukuman' => ['penyampaian_keputusan' => KasusDisiplin::TAHAP_LABELS['penyampaian_keputusan']],
+            'penyampaian_keputusan' => [
+                'upaya_administratif' => KasusDisiplin::TAHAP_LABELS['upaya_administratif'],
+                'pemulihan' => KasusDisiplin::TAHAP_LABELS['pemulihan'],
+            ],
+            'upaya_administratif' => ['pemulihan' => KasusDisiplin::TAHAP_LABELS['pemulihan']],
+            default => [],
+        };
+
+        if ($wajibProsesFormal) {
+            unset($opsi['selesai_pembinaan']);
+        }
+
+        return $opsi;
     }
 
     /**

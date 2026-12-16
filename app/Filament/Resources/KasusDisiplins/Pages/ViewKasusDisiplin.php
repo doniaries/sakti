@@ -102,35 +102,7 @@ class ViewKasusDisiplin extends ViewRecord
                 ->color('primary')
                 ->visible($canProcess && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
                 ->form(function () use ($kasus): array {
-                    $opsiNext = match ($kasus->status_alur) {
-                        'deteksi' => ['klarifikasi' => '2. Klarifikasi (3 Hari Kerja)'],
-                        'klarifikasi' => [
-                            'pembinaan_lisan' => '3. Pembinaan Lisan (BA Pembinaan PDF)',
-                            'panggilan_pemeriksaan' => '5. Panggilan Pemeriksaan Formal',
-                            'selesai_pembinaan' => 'Tutup (Klarifikasi Wajar)',
-                        ],
-                        'pembinaan_lisan' => [
-                            'teguran_tertulis_atasan' => '4. Teguran Tertulis Atasan + Kesanggupan',
-                            'panggilan_pemeriksaan' => '5. Panggilan Pemeriksaan Formal',
-                            'selesai_pembinaan' => 'Tutup (Membaik)',
-                        ],
-                        'teguran_tertulis_atasan' => [
-                            'panggilan_pemeriksaan' => '5. Panggilan Pemeriksaan Formal',
-                            'selesai_pembinaan' => 'Tutup (Membaik)',
-                        ],
-                        'panggilan_pemeriksaan' => ['pemeriksaan_bap' => '6. Pemeriksaan & BAP (Lampiran Angka 11)'],
-                        'pemeriksaan_bap' => $kasus->butuhLhp()
-                            ? ['lhp' => '7. Laporan Hasil Pemeriksaan (LHP)']
-                            : ['keputusan_hukuman' => '8. Keputusan Hukuman Disiplin (Tanpa LHP)'],
-                        'lhp' => ['keputusan_hukuman' => '8. Keputusan Hukuman Disiplin'],
-                        'keputusan_hukuman' => ['penyampaian_keputusan' => '9. Penyampaian Keputusan'],
-                        'penyampaian_keputusan' => [
-                            'upaya_administratif' => '10. Upaya Administratif (Keberatan/Banding)',
-                            'pemulihan' => '11. Pemulihan & Penutupan',
-                        ],
-                        'upaya_administratif' => ['pemulihan' => '11. Pemulihan & Penutupan'],
-                        default => [],
-                    };
+                    $opsiNext = app(DisiplinWorkflowService::class)->opsiTahapBerikutnya($kasus);
 
                     return [
                         Select::make('ke_tahap')->label('Tahap Berikutnya')->options($opsiNext)->required(),

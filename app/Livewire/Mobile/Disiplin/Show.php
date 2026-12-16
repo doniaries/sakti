@@ -114,6 +114,10 @@ class Show extends Component
                 ->get(['id', 'tingkat_hukuman', 'nama_hukuman'])
             : collect();
 
-        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList'));
+        $opsiTahapBerikutnya = $bolehProses
+            ? app(DisiplinWorkflowService::class)->opsiTahapBerikutnya($this->kasus)
+            : [];
+
+        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList', 'opsiTahapBerikutnya'));
     }
 }

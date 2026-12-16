@@ -27,12 +27,12 @@ class KasusDisiplin extends Model
 
     public const TAHAP_LABELS = [
         'deteksi' => '1. Deteksi / Temuan',
-        'klarifikasi' => '2. Klarifikasi (3 Hari Kerja)',
-        'pembinaan_lisan' => '3. Pembinaan Lisan (BA Pembinaan)',
-        'teguran_tertulis_atasan' => '4. Teguran Atasan + Kesanggupan',
-        'panggilan_pemeriksaan' => '5. Panggilan Pemeriksaan',
+        'klarifikasi' => '2. Klarifikasi — Pembinaan Awal (Tenggat Desain: 3 Hari Kerja)',
+        'pembinaan_lisan' => '3. Pembinaan Lisan — Pembinaan Awal (BA Pembinaan)',
+        'teguran_tertulis_atasan' => '4. Teguran Atasan + Kesanggupan — Pembinaan Awal (Non-Hukuman)',
+        'panggilan_pemeriksaan' => '5. Panggilan Pemeriksaan Formal',
         'pemeriksaan_bap' => '6. Pemeriksaan & BAP',
-        'lhp' => '7. Laporan Hasil Pemeriksaan (LHP)',
+        'lhp' => '7. Laporan Hasil Pemeriksaan / LHP (Khusus Kewenangan Naik)',
         'keputusan_hukuman' => '8. Keputusan Hukuman Disiplin',
         'penyampaian_keputusan' => '9. Penyampaian Keputusan',
         'upaya_administratif' => '10. Upaya Administratif',
