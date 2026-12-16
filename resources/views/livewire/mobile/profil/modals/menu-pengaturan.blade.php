@@ -45,7 +45,7 @@
                     </a>
                 @endif
                 @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
-                    <button type="button" wire:click="tesKirimNotif"
+                    <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 flex items-center justify-between text-left cursor-pointer border border-sky-200/70 dark:border-sky-800/60">
                         <span class="text-xs font-bold text-sky-800 dark:text-sky-200"><i class="fa-solid fa-paper-plane text-sky-600 mr-2"></i>Tes Kirim Notif (Simulasi Superadmin)</span>
                         <i class="fa-solid fa-bolt text-xs text-sky-500"></i>

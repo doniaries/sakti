@@ -92,39 +92,60 @@
 
         // Native Android/PWA Status Bar Notification + Web Push (VAPID) Bridge
         (function() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            let audioCtx = null;
+            let notifBuffer = null;
+            let loadingBuffer = false;
             const saktiNotifAudio = new Audio('/sounds/sakti-notif.mp3');
             saktiNotifAudio.preload = 'auto';
             let lastSoundPlayedAt = 0;
-            let audioUnlocked = false;
+
+            const loadNotifBuffer = () => {
+                if (!AudioCtx || notifBuffer || loadingBuffer) return;
+                loadingBuffer = true;
+                try {
+                    if (!audioCtx) audioCtx = new AudioCtx();
+                    fetch('/sounds/sakti-notif.mp3')
+                        .then((res) => res.arrayBuffer())
+                        .then((buf) => audioCtx.decodeAudioData(buf))
+                        .then((decoded) => {
+                            notifBuffer = decoded;
+                        })
+                        .catch(() => {});
+                } catch (e) {}
+            };
 
             const unlockNotifAudio = () => {
-                if (audioUnlocked) return;
-                audioUnlocked = true;
                 try {
-                    saktiNotifAudio.muted = true;
-                    const p = saktiNotifAudio.play();
-                    if (p && typeof p.then === 'function') {
-                        p.then(() => {
-                            saktiNotifAudio.pause();
-                            saktiNotifAudio.currentTime = 0;
-                            saktiNotifAudio.muted = false;
-                        }).catch(() => {
-                            saktiNotifAudio.muted = false;
-                        });
-                    } else {
-                        saktiNotifAudio.muted = false;
+                    if (AudioCtx) {
+                        if (!audioCtx) audioCtx = new AudioCtx();
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                        loadNotifBuffer();
                     }
-                } catch (e) {
-                    saktiNotifAudio.muted = false;
-                }
+                } catch (e) {}
             };
-            window.addEventListener('pointerdown', unlockNotifAudio, { once: true, passive: true });
-            window.addEventListener('keydown', unlockNotifAudio, { once: true, passive: true });
+            window.__saktiUnlockNotifAudio = unlockNotifAudio;
+            window.addEventListener('pointerdown', unlockNotifAudio, { passive: true });
+            window.addEventListener('keydown', unlockNotifAudio, { passive: true });
 
             const playSaktiNotifSound = () => {
                 const now = Date.now();
                 if (now - lastSoundPlayedAt < 1200) return;
                 lastSoundPlayedAt = now;
+                try {
+                    if (audioCtx && notifBuffer) {
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = notifBuffer;
+                        src.connect(audioCtx.destination);
+                        src.start(0);
+                        return;
+                    }
+                } catch (e) {}
                 try {
                     saktiNotifAudio.muted = false;
                     saktiNotifAudio.currentTime = 0;
@@ -141,7 +162,7 @@
                 window.Capacitor?.Plugins?.Toast?.show({ text: body, duration: 'short' });
 
                 const hasNativeBridge = window.SaktiNative && typeof window.SaktiNative.postMessage === 'function';
-                if (hasNativeBridge && !detail.forceWebAudio) {
+                if (hasNativeBridge) {
                     try {
                         window.SaktiNative.postMessage(JSON.stringify({
                             action: 'notify',
@@ -149,7 +170,8 @@
                             body
                         }));
                     } catch (e) {}
-                } else {
+                }
+                if (!hasNativeBridge || detail.forceWebAudio) {
                     playSaktiNotifSound();
                 }
 
