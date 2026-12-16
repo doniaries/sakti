@@ -133,6 +133,17 @@ class DinasLuarResource extends Resource
                         ->placeholder("1. ...\n2. ...")
                         ->rows(4)
                         ->columnSpanFull(),
+                    FileUpload::make('foto_kegiatan')
+                        ->label('Foto-foto Kegiatan (Maks. 5 Foto)')
+                        ->multiple()
+                        ->maxFiles(5)
+                        ->image()
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('1280')
+                        ->imageResizeTargetHeight('1280')
+                        ->disk('public')
+                        ->directory('dinas-luar/foto-kegiatan')
+                        ->columnSpanFull(),
                     Textarea::make('keterangan')
                         ->label('Catatan Tambahan')
                         ->columnSpanFull(),

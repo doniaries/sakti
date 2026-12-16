@@ -258,6 +258,59 @@
                 </div>
             </div>
 
+            <!-- Foto-foto Kegiatan (Maks. 5 Foto, Dikompres Otomatis) -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold text-slate-700">
+                        Foto-foto Kegiatan
+                    </label>
+                    <span class="text-[11px] font-bold {{ (count($existingFotos) + count($foto_kegiatan_uploads)) >= 5 ? 'text-amber-600' : 'text-slate-500' }}">
+                        {{ count($existingFotos) + count($foto_kegiatan_uploads) }}/5 Foto
+                    </span>
+                </div>
+
+                @if ((count($existingFotos) + count($foto_kegiatan_uploads)) < 5)
+                    <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-3 text-xs font-bold text-indigo-600 bg-slate-50/40 hover:border-indigo-400 cursor-pointer">
+                        <input type="file" wire:model="foto_kegiatan_uploads" multiple accept="image/*" class="hidden">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Pilih Foto Kegiatan (Maks. 5)</span>
+                    </label>
+                @endif
+
+                <div wire:loading wire:target="foto_kegiatan_uploads" class="mt-1.5 text-xs font-bold text-indigo-600">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat foto...
+                </div>
+
+                @if (! empty($existingFotos) || ! empty($foto_kegiatan_uploads))
+                    <div class="grid grid-cols-5 gap-2 mt-2">
+                        @foreach ($existingFotos as $fIdx => $fPath)
+                            <div wire:key="form-ex-foto-{{ $fIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                                <img src="{{ asset('storage/' . $fPath) }}" alt="Foto kegiatan" class="w-full h-full object-cover">
+                                <button type="button" wire:click="hapusFoto({{ $fIdx }})"
+                                    class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        @endforeach
+                        @foreach ($foto_kegiatan_uploads as $uIdx => $uFile)
+                            <div wire:key="form-up-foto-{{ $uIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-indigo-200 bg-indigo-50">
+                                <img src="{{ $uFile->temporaryUrl() }}" alt="Preview foto" class="w-full h-full object-cover">
+                                <button type="button" wire:click="hapusUploadFoto({{ $uIdx }})"
+                                    class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+                @error('foto_kegiatan_uploads')
+                    <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>
+                @enderror
+                @error('foto_kegiatan_uploads.*')
+                    <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
             <!-- Keterangan -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan</label>
@@ -349,6 +402,20 @@
                     </div>
                 @endif
 
+                @if (! empty($item->foto_kegiatan))
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 mb-1.5">Foto Kegiatan ({{ count($item->foto_kegiatan) }}/5):</p>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            @foreach ($item->foto_kegiatan as $fotoPath)
+                                <a href="{{ asset('storage/' . $fotoPath) }}" target="_blank"
+                                    class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 block hover:opacity-90">
+                                    <img src="{{ asset('storage/' . $fotoPath) }}" alt="Foto kegiatan" class="w-full h-full object-cover">
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 @if ($item->catatan_verifikasi)
                     <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
                         <strong>Catatan Verifikator:</strong> {{ $item->catatan_verifikasi }}
@@ -368,7 +435,7 @@
                             <button type="button" wire:click="bukaModalLaporan({{ $item->id }})"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 cursor-pointer">
                                 <i class="fa-solid fa-list-ol"></i>
-                                <span>{{ $item->laporan_hasil ? 'Edit Laporan' : 'Isi Laporan Hasil' }}</span>
+                                <span>{{ ($item->laporan_hasil || ! empty($item->foto_kegiatan)) ? 'Edit Laporan & Foto' : 'Isi Laporan & Foto' }}</span>
                             </button>
                         @endif
                     </div>
@@ -444,6 +511,58 @@
                 @error('modal_laporan_poin')
                     <span class="text-xs text-rose-500 block">{{ $message }}</span>
                 @enderror
+
+                <!-- Foto-foto Kegiatan di Modal -->
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700">Foto-foto Kegiatan</label>
+                        <span class="text-[11px] font-bold {{ (count($modal_existing_fotos) + count($modal_foto_uploads)) >= 5 ? 'text-amber-600' : 'text-slate-500' }}">
+                            {{ count($modal_existing_fotos) + count($modal_foto_uploads) }}/5 Foto
+                        </span>
+                    </div>
+
+                    @if ((count($modal_existing_fotos) + count($modal_foto_uploads)) < 5)
+                        <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-2.5 text-xs font-bold text-indigo-600 bg-slate-50/40 hover:border-indigo-400 cursor-pointer">
+                            <input type="file" wire:model="modal_foto_uploads" multiple accept="image/*" class="hidden">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Pilih Foto Kegiatan (Maks. 5)</span>
+                        </label>
+                    @endif
+
+                    <div wire:loading wire:target="modal_foto_uploads" class="text-xs font-bold text-indigo-600">
+                        <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat foto...
+                    </div>
+
+                    @if (! empty($modal_existing_fotos) || ! empty($modal_foto_uploads))
+                        <div class="grid grid-cols-5 gap-2">
+                            @foreach ($modal_existing_fotos as $mIdx => $mPath)
+                                <div wire:key="modal-ex-foto-{{ $mIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                                    <img src="{{ asset('storage/' . $mPath) }}" alt="Foto kegiatan" class="w-full h-full object-cover">
+                                    <button type="button" wire:click="hapusFoto({{ $mIdx }}, true)"
+                                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            @endforeach
+                            @foreach ($modal_foto_uploads as $muIdx => $muFile)
+                                <div wire:key="modal-up-foto-{{ $muIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-indigo-200 bg-indigo-50">
+                                    <img src="{{ $muFile->temporaryUrl() }}" alt="Preview foto" class="w-full h-full object-cover">
+                                    <button type="button" wire:click="hapusUploadFoto({{ $muIdx }}, true)"
+                                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    @error('modal_foto_uploads')
+                        <span class="text-xs text-rose-500 block">{{ $message }}</span>
+                    @enderror
+                    @error('modal_foto_uploads.*')
+                        <span class="text-xs text-rose-500 block">{{ $message }}</span>
+                    @enderror
+                </div>
+
                 <div class="flex gap-2 pt-1">
                     <button type="button" wire:click="tutupModalLaporan"
                         class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>

@@ -30,6 +30,7 @@ class DinasLuar extends Model
         'file_surat_tugas',
         'keterangan',
         'laporan_hasil',
+        'foto_kegiatan',
         'status',
         'diverifikasi_oleh',
         'diverifikasi_at',
@@ -40,6 +41,7 @@ class DinasLuar extends Model
     {
         return [
             'pegawai_ids' => 'array',
+            'foto_kegiatan' => 'array',
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'diverifikasi_at' => 'datetime',
@@ -90,6 +92,57 @@ class DinasLuar extends Model
         $ids = array_map('intval', $this->pegawai_ids ?? []);
 
         return in_array((int) $user->id, $ids, true);
+    }
+
+    public static function compressAndStorePhoto(\Illuminate\Http\UploadedFile $file, string $directory = 'dinas-luar/foto-kegiatan'): string
+    {
+        $realPath = $file->getRealPath();
+        $raw = $realPath ? @file_get_contents($realPath) : false;
+        $src = $raw !== false ? @imagecreatefromstring($raw) : false;
+
+        if (! $src) {
+            return $file->store($directory, 'public');
+        }
+
+        if (function_exists('exif_read_data') && $realPath) {
+            $exif = @exif_read_data($realPath);
+            $orientation = (int) ($exif['Orientation'] ?? 1);
+            $src = match ($orientation) {
+                3 => imagerotate($src, 180, 0) ?: $src,
+                6 => imagerotate($src, -90, 0) ?: $src,
+                8 => imagerotate($src, 90, 0) ?: $src,
+                default => $src,
+            };
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+        $maxSide = 1280;
+
+        if ($origW > $maxSide || $origH > $maxSide) {
+            $scale = min($maxSide / $origW, $maxSide / $origH);
+            $newW = max(1, (int) round($origW * $scale));
+            $newH = max(1, (int) round($origH * $scale));
+            $dst = imagecreatetruecolor($newW, $newH);
+            imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+            imagedestroy($src);
+            $src = $dst;
+        }
+
+        ob_start();
+        imagejpeg($src, null, 75);
+        $jpegBinary = ob_get_clean();
+        imagedestroy($src);
+
+        if ($jpegBinary === false || $jpegBinary === '') {
+            return $file->store($directory, 'public');
+        }
+
+        $filename = trim($directory, '/') . '/' . \Illuminate\Support\Str::uuid() . '.jpg';
+        \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $jpegBinary);
+
+        return $filename;
     }
 
     public function creator(): BelongsTo

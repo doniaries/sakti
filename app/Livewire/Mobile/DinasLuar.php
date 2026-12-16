@@ -41,6 +41,10 @@ class DinasLuar extends Component
 
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $file_surat_tugas = null;
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
+    public array $foto_kegiatan_uploads = [];
+    /** @var array<int, string> */
+    public array $existingFotos = [];
 
     public ?int $rejectingId = null;
     public string $catatan_verifikasi = '';
@@ -48,6 +52,10 @@ class DinasLuar extends Component
     public ?int $laporanTargetId = null;
     /** @var array<int, string> */
     public array $modal_laporan_poin = [''];
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
+    public array $modal_foto_uploads = [];
+    /** @var array<int, string> */
+    public array $modal_existing_fotos = [];
 
     public function mount(): void
     {
@@ -83,6 +91,7 @@ class DinasLuar extends Component
         $user = Auth::user();
         $this->resetValidation();
         $this->file_surat_tugas = null;
+        $this->foto_kegiatan_uploads = [];
         $this->searchPegawai = '';
 
         if ($id) {
@@ -109,6 +118,7 @@ class DinasLuar extends Component
             $this->nomor_surat_tugas = (string) ($record->nomor_surat_tugas ?? '');
             $this->keterangan = (string) ($record->keterangan ?? '');
             $this->laporan_poin = $this->parseLaporanPoin($record->laporan_hasil);
+            $this->existingFotos = array_values($record->foto_kegiatan ?? []);
         } else {
             $today = now()->toDateString();
             $this->editingId = null;
@@ -121,6 +131,7 @@ class DinasLuar extends Component
             $this->nomor_surat_tugas = '';
             $this->keterangan = '';
             $this->laporan_poin = [''];
+            $this->existingFotos = [];
         }
 
         $this->showForm = true;
@@ -171,6 +182,8 @@ class DinasLuar extends Component
             'nomor_surat_tugas' => ['nullable', 'string', 'max:120'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
             'file_surat_tugas' => $fileRule,
+            'foto_kegiatan_uploads' => ['nullable', 'array', 'max:5'],
+            'foto_kegiatan_uploads.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
             'pegawai_ids.required' => 'Pilih minimal satu pegawai yang berangkat dinas luar.',
             'pegawai_ids.min' => 'Pilih minimal satu pegawai yang berangkat dinas luar.',
@@ -180,7 +193,16 @@ class DinasLuar extends Component
             'file_surat_tugas.required' => 'File Surat Tugas wajib diunggah.',
             'file_surat_tugas.mimes' => 'Format Surat Tugas harus PDF, JPG, atau PNG.',
             'file_surat_tugas.max' => 'Ukuran file Surat Tugas maksimal 5MB.',
+            'foto_kegiatan_uploads.max' => 'Maksimal 5 foto kegiatan.',
+            'foto_kegiatan_uploads.*.image' => 'File foto kegiatan harus berupa gambar.',
+            'foto_kegiatan_uploads.*.max' => 'Ukuran awal tiap foto maksimal 10MB.',
         ]);
+
+        $totalFotos = count($this->existingFotos) + count($this->foto_kegiatan_uploads);
+        if ($totalFotos > 5) {
+            $this->addError('foto_kegiatan_uploads', 'Total foto kegiatan maksimal 5 foto.');
+            return;
+        }
 
         $filePath = $this->existingFilePath;
         if ($this->file_surat_tugas) {
@@ -188,6 +210,11 @@ class DinasLuar extends Component
                 Storage::disk('public')->delete($this->existingFilePath);
             }
             $filePath = $this->file_surat_tugas->store('dinas-luar/surat-tugas', 'public');
+        }
+
+        $fotoPaths = $this->existingFotos;
+        foreach ($this->foto_kegiatan_uploads as $foto) {
+            $fotoPaths[] = DinasLuarModel::compressAndStorePhoto($foto);
         }
 
         $pegawaiIds = array_values(array_unique(array_map('intval', $validated['pegawai_ids'])));
@@ -204,6 +231,7 @@ class DinasLuar extends Component
                 'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
                 'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
                 'laporan_hasil' => $laporanHasil,
+                'foto_kegiatan' => $fotoPaths,
                 'file_surat_tugas' => $filePath,
             ]);
 
@@ -223,6 +251,7 @@ class DinasLuar extends Component
                 'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
                 'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
                 'laporan_hasil' => $laporanHasil,
+                'foto_kegiatan' => $fotoPaths,
                 'file_surat_tugas' => $filePath,
                 'status' => 'menunggu',
             ]);
@@ -277,12 +306,52 @@ class DinasLuar extends Component
 
         $this->laporanTargetId = $record->id;
         $this->modal_laporan_poin = $this->parseLaporanPoin($record->laporan_hasil);
+        $this->modal_existing_fotos = array_values($record->foto_kegiatan ?? []);
+        $this->modal_foto_uploads = [];
+        $this->resetValidation(['modal_laporan_poin', 'modal_foto_uploads']);
     }
 
     public function tutupModalLaporan(): void
     {
         $this->laporanTargetId = null;
         $this->modal_laporan_poin = [''];
+        $this->modal_existing_fotos = [];
+        $this->modal_foto_uploads = [];
+    }
+
+    public function hapusFoto(int $index, bool $modal = false): void
+    {
+        $list = $modal ? $this->modal_existing_fotos : $this->existingFotos;
+        $path = $list[$index] ?? null;
+
+        if ($path && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
+
+        unset($list[$index]);
+        $list = array_values($list);
+
+        if ($modal) {
+            $this->modal_existing_fotos = $list;
+            if ($this->laporanTargetId) {
+                DinasLuarModel::whereKey($this->laporanTargetId)->update(['foto_kegiatan' => $list]);
+            }
+        } else {
+            $this->existingFotos = $list;
+        }
+    }
+
+    public function hapusUploadFoto(int $index, bool $modal = false): void
+    {
+        $uploads = $modal ? $this->modal_foto_uploads : $this->foto_kegiatan_uploads;
+        unset($uploads[$index]);
+        $uploads = array_values($uploads);
+
+        if ($modal) {
+            $this->modal_foto_uploads = $uploads;
+        } else {
+            $this->foto_kegiatan_uploads = $uploads;
+        }
     }
 
     public function simpanLaporanHasil(): void
@@ -298,19 +367,41 @@ class DinasLuar extends Component
             abort(403);
         }
 
-        $formatted = $this->formatLaporanHasil($this->modal_laporan_poin);
-        if (blank($formatted)) {
-            $this->addError('modal_laporan_poin', 'Isi minimal satu poin laporan hasil perjalanan dinas.');
+        $this->validate([
+            'modal_foto_uploads' => ['nullable', 'array', 'max:5'],
+            'modal_foto_uploads.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ], [
+            'modal_foto_uploads.max' => 'Maksimal 5 foto kegiatan.',
+            'modal_foto_uploads.*.image' => 'File foto kegiatan harus berupa gambar.',
+            'modal_foto_uploads.*.max' => 'Ukuran awal tiap foto maksimal 10MB.',
+        ]);
+
+        if ((count($this->modal_existing_fotos) + count($this->modal_foto_uploads)) > 5) {
+            $this->addError('modal_foto_uploads', 'Total foto kegiatan maksimal 5 foto.');
             return;
         }
 
-        $record->update(['laporan_hasil' => $formatted]);
+        $formatted = $this->formatLaporanHasil($this->modal_laporan_poin);
+        if (blank($formatted) && empty($this->modal_existing_fotos) && empty($this->modal_foto_uploads)) {
+            $this->addError('modal_laporan_poin', 'Isi minimal satu poin laporan atau unggah foto kegiatan.');
+            return;
+        }
+
+        $fotoPaths = $this->modal_existing_fotos;
+        foreach ($this->modal_foto_uploads as $foto) {
+            $fotoPaths[] = DinasLuarModel::compressAndStorePhoto($foto);
+        }
+
+        $record->update([
+            'laporan_hasil' => $formatted,
+            'foto_kegiatan' => $fotoPaths,
+        ]);
         $this->tutupModalLaporan();
 
         $this->dispatch('notify', [
             'type' => 'success',
-            'title' => 'Laporan Disimpan',
-            'message' => 'Laporan hasil perjalanan dinas berhasil disimpan.',
+            'title' => 'Laporan & Foto Disimpan',
+            'message' => 'Laporan hasil perjalanan dinas dan foto kegiatan berhasil disimpan.',
         ]);
     }
 
