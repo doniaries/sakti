@@ -295,7 +295,7 @@
 
         <!-- Overlapping White Quick Action Card (Semua Layanan) -->
         @if (!empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty())
-            <div class="relative z-10 -mt-8 mx-4 mb-10 space-y-2">
+            <div class="relative z-20 -mt-8 mx-4 mb-3 space-y-2">
                 @foreach ($kasusDisiplinAktif as $ksAktif)
                     <a href="{{ route('mobile.disiplin.show', $ksAktif) }}" wire:navigate
                         class="flex items-center gap-3 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 shadow-lg active:scale-[0.99] transition">
@@ -440,7 +440,7 @@
             ];
         @endphp
         <div
-            class="relative z-10 -mt-8 mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
+            class="relative z-10 {{ !empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty() ? 'mt-0' : '-mt-8' }} mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <div x-data="{
                 defaultOrder: [
                     'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
