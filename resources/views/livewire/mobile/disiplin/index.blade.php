@@ -320,16 +320,51 @@
                 </div>
             @endforeach
         @else
-            @forelse($kasusList as $ks)
-                <a href="{{ route('mobile.disiplin.show', $ks) }}" class="block rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold text-sky-700 dark:text-sky-300">{{ $ks->nomor_register }} • {{ strtoupper(str_replace('_', ' ', $ks->jenis_asn)) }}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">{{ $ks->status_label }}</span>
+            @if($user->hasAnyRole(['super_admin', 'superadmin']))
+                <div x-data="{ openSim: false }" class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 p-3.5 space-y-2">
+                    <button type="button" @click="openSim = !openSim" class="w-full flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">
+                        <span>Simulasi Kasus Disiplin (Khusus Superadmin)</span>
+                        <span x-text="openSim ? 'Tutup' : 'Buka'"></span>
+                    </button>
+                    <div x-show="openSim" x-cloak class="space-y-2 pt-1.5 border-t border-amber-200/70 dark:border-amber-800/60">
+                        <select wire:model="simulasiUserId" class="w-full rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                            <option value="">-- Pilih Pegawai ASN (PNS / PPPK) --</option>
+                            @foreach($daftarPegawai as $pg)
+                                <option value="{{ $pg->id }}">{{ $pg->name }} ({{ strtoupper($pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian) }})</option>
+                            @endforeach
+                        </select>
+                        <div class="flex items-center gap-2">
+                            <input type="number" min="1" max="60" wire:model="simulasiHariAlpa" placeholder="Hari alpa"
+                                class="w-28 rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                            <button type="button" wire:click="simulasiBuatKasus"
+                                class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                                Buat Kasus Simulasi
+                            </button>
+                        </div>
                     </div>
-                    <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $ks->pegawai?->name }}</h3>
-                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">{{ $ks->uraian_dugaan }}</p>
-                    <p class="text-[10px] text-zinc-400 dark:text-zinc-500">Diketahui: {{ $ks->tanggal_dugaan_diketahui?->format('d/m/Y') }} | Batas 30 Hr: {{ $ks->deadline_perbup_30_hari_at?->format('d/m/Y') ?? '-' }}</p>
-                </a>
+                </div>
+            @endif
+
+            @forelse($kasusList as $ks)
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <a href="{{ route('mobile.disiplin.show', $ks) }}" class="text-[10px] font-bold text-sky-700 dark:text-sky-300">{{ $ks->nomor_register }} • {{ strtoupper(str_replace('_', ' ', $ks->jenis_asn)) }}</a>
+                        <div class="flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">{{ $ks->status_label }}</span>
+                            @if($user->hasAnyRole(['super_admin', 'superadmin']))
+                                <button type="button" wire:click="simulasiHapus({{ $ks->id }})" wire:confirm="Hapus kasus simulasi ini?" title="Hapus Simulasi" aria-label="Hapus Simulasi"
+                                    class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                                    <span class="material-symbols-rounded text-[16px]">delete</span>
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                    <a href="{{ route('mobile.disiplin.show', $ks) }}" class="block space-y-1">
+                        <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $ks->pegawai?->name }}</h3>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">{{ $ks->uraian_dugaan }}</p>
+                        <p class="text-[10px] text-zinc-400 dark:text-zinc-500">Diketahui: {{ $ks->tanggal_dugaan_diketahui?->format('d/m/Y') }} | Batas 30 Hr: {{ $ks->deadline_perbup_30_hari_at?->format('d/m/Y') ?? '-' }}</p>
+                    </a>
+                </div>
             @empty
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada kasus disiplin aktif.</div>
             @endforelse

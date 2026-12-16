@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Fitur Simulasi Kasus Disiplin Khusus Superadmin
+- Menambahkan panel **Simulasi Kasus Disiplin (Khusus Superadmin)** pada tab Kasus `/mobile/disiplin` untuk membuat kasus simulasi PNS/PPPK (beserta jumlah hari alpa) dan menghapus ulang kasus simulasi dengan tombol ikon `delete`.
+
 ## [2026-12-17] Catatan Penolakan & Pengajuan Ulang Jadwal WFH
 - Menambahkan input wajib catatan penolakan saat Kepala Dinas menolak pengajuan Jadwal WFH di [Persetujuan.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Persetujuan.php) & [persetujuan.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/persetujuan.blade.php) beserta notifikasi ke pengaju.
 - Menampilkan catatan penolakan dan tombol **Ajukan Ulang Kadis** pada halaman [/mobile/jadwal-wfh](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/jadwal-wfh.blade.php).
