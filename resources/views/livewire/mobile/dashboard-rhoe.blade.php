@@ -331,6 +331,7 @@
                 [
                     'route' => 'mobile.persetujuan',
                     'module' => 'persetujuan',
+                    'allow' => $user->isKepalaBidang(),
                     'roles' => [
                         'super_admin',
                         'superadmin',
@@ -383,7 +384,7 @@
                 @foreach ($layanan as $item)
                     @if (Route::has($item['route']) &&
                             (empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module'])) &&
-                            (empty($item['roles']) || $user->hasAnyRole($item['roles'])))
+                            ((! empty($item['allow'])) || empty($item['roles']) || $user->hasAnyRole($item['roles'])))
                         @php
                             $isDisabledPresensi =
                                 $item['route'] === 'mobile.absensi' && $infoLiburHariIni['is_libur'] && !$modeSimulasi;
