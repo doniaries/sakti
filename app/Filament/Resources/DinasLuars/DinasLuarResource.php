@@ -87,9 +87,12 @@ class DinasLuarResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema
+            ->columns(1)
+            ->components([
             Section::make('Data Dinas Luar & Surat Tugas')
                 ->columns(2)
+                ->columnSpanFull()
                 ->schema([
                     Select::make('pegawai_ids')
                         ->label('Pegawai yang Berangkat')
@@ -127,6 +130,8 @@ class DinasLuarResource extends Resource
                         ->directory('dinas-luar/surat-tugas')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                         ->maxSize(5120)
+                        ->openable()
+                        ->downloadable()
                         ->required(),
                     Textarea::make('laporan_hasil')
                         ->label('Laporan Hasil Perjalanan Dinas')
@@ -137,10 +142,13 @@ class DinasLuarResource extends Resource
                         ->label('Foto-foto Kegiatan (Maks. 5 Foto)')
                         ->multiple()
                         ->maxFiles(5)
+                        ->panelLayout('grid')
                         ->image()
                         ->imageResizeMode('contain')
                         ->imageResizeTargetWidth('1280')
                         ->imageResizeTargetHeight('1280')
+                        ->openable()
+                        ->downloadable()
                         ->disk('public')
                         ->directory('dinas-luar/foto-kegiatan')
                         ->columnSpanFull(),
@@ -261,7 +269,8 @@ class DinasLuarResource extends Resource
                             Notification::make()->title('Dinas Luar ditolak')->warning()->send();
                         }
                     }),
-                EditAction::make(),
+                EditAction::make()
+                    ->modalWidth('4xl'),
                 DeleteAction::make(),
             ]);
     }

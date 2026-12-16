@@ -17,6 +17,7 @@ class ListDinasLuars extends ListRecords
     {
         return [
             CreateAction::make()
+                ->modalWidth('4xl')
                 ->mutateDataUsing(function (array $data): array {
                     $data['created_by'] = Auth::id();
                     $data['status'] = 'disetujui';
