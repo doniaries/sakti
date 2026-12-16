@@ -34,8 +34,21 @@ class Index extends Component
 
     public function setTab(string $tab): void
     {
-        $this->activeTab = $tab;
+        /** @var User|null $user */
+        $user = Auth::user();
+        $this->activeTab = ($tab !== 'saya' && $user && $this->isPimpinanUser($user)) ? $tab : 'saya';
         $this->statusFilter = 'semua';
+    }
+
+    private function isPimpinanUser(User $user): bool
+    {
+        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris'])
+            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id
+            || CutiWorkflowService::isKabidMemilikiDelegasiPybmc($user);
+        $isPembatalanApprover = $user->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
+            || $user->isKepalaBidang();
+
+        return $user->bawahan()->exists() || $isPybmc || $isPembatalanApprover;
     }
 
     public function setFilter(string $status): void
@@ -273,7 +286,7 @@ class Index extends Component
             if (! $isPybmc && ! $isPembatalanApprover) {
                 $query->whereIn('user_id', $bawahanIds);
             }
-        } elseif ($this->activeTab === 'semua_pegawai') {
+        } elseif ($this->activeTab === 'semua_pegawai' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('status', 'disetujui')
                 ->latest('tanggal_mulai');
