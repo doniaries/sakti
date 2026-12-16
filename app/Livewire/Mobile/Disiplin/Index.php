@@ -87,10 +87,10 @@ class Index extends Component
 
     public function mount(): void
     {
+        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 403, 'Modul BerAKHLAK & Pembinaan ASN sedang dinonaktifkan oleh Administrator.');
+
         /** @var User|null $user */
         $user = Auth::user();
-        $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
-        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin') || $isSuperAdmin, 403, 'Modul BerAKHLAK & Pembinaan ASN sedang dinonaktifkan sementara oleh Administrator.');
 
         if (! $user || ! $this->bolehAksesTabKasus($user)) {
             if ($this->tab === 'kasus') {
@@ -593,11 +593,11 @@ class Index extends Component
             'kasus' => PengaturanAplikasi::isModuleEnabled('berakhlak_tab_pelanggaran'),
         ];
 
-        $bolehTabKasus = $this->bolehAksesTabKasus($user) && ($tabStatus['kasus'] || $isSuperAdmin);
+        $bolehTabKasus = $this->bolehAksesTabKasus($user) && $tabStatus['kasus'];
         $tabTersedia = array_filter([
-            'materi' => $tabStatus['materi'] || $isSuperAdmin,
-            'kegiatan' => $tabStatus['kegiatan'] || $isSuperAdmin,
-            'konsultasi' => $tabStatus['konsultasi'] || $isSuperAdmin,
+            'materi' => $tabStatus['materi'],
+            'kegiatan' => $tabStatus['kegiatan'],
+            'konsultasi' => $tabStatus['konsultasi'],
             'kasus' => $bolehTabKasus,
         ]);
 

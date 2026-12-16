@@ -67,9 +67,6 @@
                     <button type="button" wire:click="$set('tab', '{{ $k }}')"
                         class="h-9 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 {{ $tab === $k ? 'bg-sky-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
                         <span>{{ $lbl }}</span>
-                        @if($isSuperAdmin && ! ($tabStatus[$k] ?? true))
-                            <span class="px-1 py-0.2 rounded bg-amber-500 text-white text-[8px] font-extrabold">OFF</span>
-                        @endif
                     </button>
                 @endforeach
             </div>

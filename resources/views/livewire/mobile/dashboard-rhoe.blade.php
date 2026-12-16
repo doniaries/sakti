@@ -445,13 +445,8 @@
             }" x-init="syncPrefs()" x-on:livewire:navigated.window="syncPrefs()"
                 class="grid grid-cols-4 gap-x-2 gap-y-3">
                 @foreach ($layanan as $item)
-                    @php
-                        $isSuperAdminDash = $user->hasAnyRole(['super_admin', 'superadmin']);
-                        $isModEnabled = empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module']);
-                        $isBerakhlakPrep = ($item['module'] ?? '') === 'pembinaan_disiplin' && ! $isModEnabled && $isSuperAdminDash;
-                    @endphp
                     @if (Route::has($item['route']) &&
-                            ($isModEnabled || $isBerakhlakPrep) &&
+                            (empty($item['module']) || \App\Models\PengaturanAplikasi::isModuleEnabled($item['module'])) &&
                             ((! empty($item['allow'])) || empty($item['roles']) || $user->hasAnyRole($item['roles'])))
                         @php
                             $isDisabledPresensi =
@@ -499,12 +494,6 @@
                                     @else
                                         <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                             style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
-                                    @endif
-                                    @if (!empty($isBerakhlakPrep))
-                                        <span style="position: absolute; top: -6px; left: -6px;"
-                                            class="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-extrabold shadow ring-2 ring-white dark:ring-zinc-900">
-                                            OFF
-                                        </span>
                                     @endif
                                     @if (($item['count'] ?? 0) > 0)
                                         @if (($item['module'] ?? '') === 'pegawai')

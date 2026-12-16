@@ -471,13 +471,12 @@ class Index extends Component
             ? ($cutiBentrokMap[$this->targetAksiId] ?? collect())
             : collect();
 
-        $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
         $izinTabStatus = [
             'saya' => PengaturanAplikasi::isModuleEnabled('izin_tab_saya'),
             'verifikasi' => PengaturanAplikasi::isModuleEnabled('izin_tab_verifikasi'),
             'semua_pegawai' => PengaturanAplikasi::isModuleEnabled('izin_tab_daftar'),
         ];
-        if (! ($izinTabStatus[$this->activeTab] ?? false) && ! $isSuperAdmin) {
+        if (! ($izinTabStatus[$this->activeTab] ?? false)) {
             $firstEnabled = collect($izinTabStatus)->search(fn (bool $on): bool => $on);
             $this->activeTab = is_string($firstEnabled) ? $firstEnabled : 'saya';
         }
@@ -489,7 +488,6 @@ class Index extends Component
             'cutiBentrokMap' => $cutiBentrokMap,
             'aksiBentrokList' => $aksiBentrokList,
             'izinTabStatus' => $izinTabStatus,
-            'isSuperAdmin' => $isSuperAdmin,
         ]);
     }
 }
