@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pengisian Otomatis Formulir Tahap Disiplin dari Data Sistem
+- Menambahkan `DisiplinWorkflowService::ringkasanDataOtomatis()` yang mengisi otomatis data kepegawaian (nama, NIP, pangkat/golongan, jabatan, bidang, atasan, jenis ASN), daftar tanggal alpa, alpa kumulatif tahun berjalan, LHK terakhir, temuan sebelumnya, saran tahap, nomor surat per bidang, dan draf ringkasan di Mobile (`Show.php`) maupun Filament (`ViewKasusDisiplin.php`).
+- Menambahkan kolom `alasan_koreksi` yang tercatat di audit trail `kasus_disiplin_status_logs` bila atasan mengoreksi data otomatis.
+
 ## [2026-12-17] Penguncian Pembinaan Awal vs Proses Formal & LHP Bersyarat
 - Menandai tahap 2–4 sebagai Pembinaan Awal Manajerial dan batas klarifikasi 3 hari kerja sebagai Keputusan Desain pada `KasusDisiplin::TAHAP_LABELS`.
 - Menolak penutupan `selesai_pembinaan` bila alpa kumulatif sudah mencapai $\ge 3$ hari (`DisiplinWorkflowService::transisiTahap()`).

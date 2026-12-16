@@ -10,6 +10,7 @@ use App\Models\KasusDisiplin;
 use App\Models\KasusDisiplinDokumen;
 use App\Models\KasusDisiplinStatusLog;
 use App\Models\KasusDisiplinTemuan;
+use App\Models\Lhk;
 use App\Models\PembinaanKegiatan;
 use App\Models\PengajuanIzin;
 use App\Models\SuratTugas;
@@ -309,6 +310,19 @@ class DisiplinWorkflowService
             'user_agent' => substr((string) request()?->userAgent(), 0, 250),
         ]);
 
+        if (! empty($payload['alasan_koreksi'])) {
+            KasusDisiplinStatusLog::create([
+                'kasus_disiplin_id' => $kasus->id,
+                'dari_status' => $dariTahap,
+                'ke_status' => $keTahap,
+                'aksi' => 'koreksi_data_oleh_atasan',
+                'aktor_id' => $aktor->id,
+                'catatan' => 'Alasan koreksi data oleh atasan: ' . $payload['alasan_koreksi'],
+                'ip_address' => request()?->ip(),
+                'user_agent' => substr((string) request()?->userAgent(), 0, 250),
+            ]);
+        }
+
         // Terbitkan dokumen PDF otomatis sesuai tahap yang baru diproses
         $jenisDocMap = [
             'pembinaan_lisan' => ['ba_pembinaan', 'Berita Acara Pembinaan'],
@@ -348,6 +362,94 @@ class DisiplinWorkflowService
         }
 
         return $kasus->fresh();
+    }
+
+    /**
+     * Kumpulkan ringkasan otomatis dari database untuk mengisi formulir tahap proses tanpa ketik ulang.
+     *
+     * @return array<string, mixed>
+     */
+    public function ringkasanDataOtomatis(KasusDisiplin $kasus): array
+    {
+        $kasus->loadMissing(['pegawai.jabatan', 'pegawai.bidang', 'atasanLangsung', 'temuans']);
+        $pegawai = $kasus->pegawai;
+        $tahun = now()->year;
+
+        $tanggalAlpa = $pegawai
+            ? AbsensiHarian::query()
+                ->where('user_id', $pegawai->id)
+                ->whereYear('tanggal', $tahun)
+                ->where('status', 'tidak_hadir')
+                ->orderBy('tanggal')
+                ->pluck('tanggal')
+                ->map(fn ($d) => Carbon::parse($d)->format('d/m/Y'))
+                ->all()
+            : [];
+
+        $rekapPresensi = $pegawai
+            ? AbsensiHarian::query()
+                ->where('user_id', $pegawai->id)
+                ->whereYear('tanggal', $tahun)
+                ->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status')
+                ->all()
+            : [];
+
+        $lhkTerakhir = $pegawai
+            ? Lhk::query()->where('user_id', $pegawai->id)->latest('tanggal')->first(['tanggal', 'status_kehadiran'])
+            : null;
+
+        $pangkat = $pegawai?->pangkat_golongan instanceof \BackedEnum
+            ? $pegawai->pangkat_golongan->value
+            : ($pegawai?->pangkat_golongan ?? '-');
+
+        $opsiNext = $this->opsiTahapBerikutnya($kasus);
+        $saranTahap = array_key_first($opsiNext) ?? '';
+        $alpaKumulatif = max((int) $kasus->jumlah_hari_pelanggaran, count($tanggalAlpa));
+
+        $aturanSaran = DisiplinKonfigurasiAturan::query()
+            ->where('status_kepegawaian', $kasus->jenis_asn)
+            ->where('is_aktif', true)
+            ->where(function ($q) use ($alpaKumulatif): void {
+                $q->whereNull('ambang_alpa_min')->orWhere('ambang_alpa_min', '<=', max(3, $alpaKumulatif));
+            })
+            ->orderByDesc('ambang_alpa_min')
+            ->first();
+
+        $temuanTerakhir = $kasus->temuans->first();
+
+        $catatanDraft = sprintf(
+            'Validasi data %s (NIP/NI PPPK: %s): alpa kumulatif tahun %d tercatat %d hari%s. LHK terakhir: %s.%s',
+            $pegawai?->name ?? '-',
+            $pegawai?->nip ?? '-',
+            $tahun,
+            $alpaKumulatif,
+            ! empty($tanggalAlpa) ? ' (' . implode(', ', array_slice($tanggalAlpa, 0, 8)) . ')' : '',
+            $lhkTerakhir?->tanggal ? $lhkTerakhir->tanggal->format('d/m/Y') : 'belum ada',
+            $temuanTerakhir ? ' Temuan terakhir: ' . $temuanTerakhir->uraian_fakta : ''
+        );
+
+        return [
+            'nama' => $pegawai?->name ?? '-',
+            'nip' => $pegawai?->nip ?? '-',
+            'pangkat_golongan' => $pangkat,
+            'jabatan' => $pegawai?->jabatan?->nama ?? '-',
+            'bidang' => $pegawai?->bidang?->nama ?? '-',
+            'atasan_langsung' => $kasus->atasanLangsung?->name ?? '-',
+            'jenis_asn' => strtoupper(str_replace('_', ' ', $kasus->jenis_asn)),
+            'tahap_berjalan' => $kasus->status_label,
+            'alpa_kumulatif' => $alpaKumulatif,
+            'tanggal_alpa' => $tanggalAlpa,
+            'rekap_presensi' => $rekapPresensi,
+            'lhk_terakhir' => $lhkTerakhir?->tanggal?->format('d/m/Y') ?? 'Belum ada LHK',
+            'jumlah_temuan' => $kasus->temuans->count(),
+            'temuan_terakhir' => $temuanTerakhir?->uraian_fakta ?? '-',
+            'saran_tahap' => $saranTahap,
+            'saran_aturan_id' => $aturanSaran?->id,
+            'nomor_surat_otomatis' => $saranTahap ? $this->generateNomorSurat($kasus, $saranTahap) : '',
+            'catatan_draft' => $catatanDraft,
+        ];
     }
 
     /**
@@ -528,8 +630,14 @@ class DisiplinWorkflowService
                 'tanggal_dugaan_diketahui' => now()->toDateString(),
                 'sumber_diketahui' => "Deteksi Presensi Tahun {$tahun} (Dengan Pemutihan)",
                 'uraian_dugaan' => $jumlahAlpa >= 3
-                    ? "Draf temuan otomatis: tercatat {$jumlahAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} setelah pemutihan cuti, izin, dinas luar, surat tugas, dan hari libur."
+                    ? "Draf temuan otomatis: tercatat {$jumlahAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} (" . implode(', ', array_slice($alpaBersih, 0, 10)) . (count($alpaBersih) > 10 ? ', ...' : '') . ') setelah pemutihan cuti, izin, dinas luar, surat tugas, dan hari libur.'
                     : "Draf temuan otomatis: tercatat {$telatBulanIni} kali keterlambatan pada bulan berjalan.",
+            ]);
+
+            $this->catatTemuan($kasus, $aktor, [
+                'tanggal_kejadian' => now()->toDateString(),
+                'jenis_temuan' => 'absensi',
+                'uraian_fakta' => 'Data otomatis sistem: ' . ($jumlahAlpa >= 3 ? "{$jumlahAlpa} hari alpa bersih (" . implode(', ', $alpaBersih) . ')' : "{$telatBulanIni}x terlambat bulan ini") . '.',
             ]);
 
             DisiplinNotifikasiService::kirimNotifDeteksiAtasan($kasus, $saran);

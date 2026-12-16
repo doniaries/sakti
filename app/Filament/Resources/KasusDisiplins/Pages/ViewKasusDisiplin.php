@@ -102,25 +102,30 @@ class ViewKasusDisiplin extends ViewRecord
                 ->color('primary')
                 ->visible($canProcess && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
                 ->form(function () use ($kasus): array {
-                    $opsiNext = app(DisiplinWorkflowService::class)->opsiTahapBerikutnya($kasus);
+                    $wf = app(DisiplinWorkflowService::class);
+                    $opsiNext = $wf->opsiTahapBerikutnya($kasus);
+                    $auto = $wf->ringkasanDataOtomatis($kasus);
 
                     return [
-                        Select::make('ke_tahap')->label('Tahap Berikutnya')->options($opsiNext)->required(),
+                        Select::make('ke_tahap')->label('Tahap Berikutnya')->options($opsiNext)->default($auto['saran_tahap'])->required(),
                         TextInput::make('nomor_surat')
                             ->label('Nomor Surat / BA / SK')
+                            ->default($auto['nomor_surat_otomatis'])
                             ->placeholder('Otomatis per bidang jika dikosongkan'),
                         DatePicker::make('tanggal_surat')->label('Tanggal Surat')->displayFormat('d/m/Y')->default(now()),
                         DatePicker::make('tanggal_panggilan_1')->label('Tanggal Panggilan (Khusus Tahap Panggilan)')->displayFormat('d/m/Y'),
                         DatePicker::make('tanggal_pemeriksaan_1')->label('Tanggal Pemeriksaan (Min +7 Hari Kerja)')->displayFormat('d/m/Y'),
                         Select::make('konfigurasi_aturan_id')
                             ->label('Jenis Hukuman (Khusus Tahap Keputusan — Sesuai Status ASN)')
+                            ->default($auto['saran_aturan_id'])
                             ->options(fn (): array => DisiplinKonfigurasiAturan::query()
                                 ->where('status_kepegawaian', $kasus->jenis_asn)
                                 ->where('is_aktif', true)
                                 ->orderBy('urutan')
                                 ->pluck('nama_hukuman', 'id')
                                 ->all()),
-                        Textarea::make('catatan')->label('Ringkasan Proses / Hasil')->rows(3)->required(),
+                        Textarea::make('catatan')->label('Ringkasan Proses / Hasil (Terisi Otomatis)')->default($auto['catatan_draft'])->rows(3)->required(),
+                        TextInput::make('alasan_koreksi')->label('Alasan Koreksi Data (jika mengubah data sistem)'),
                     ];
                 })
                 ->action(function (array $data) use ($kasus): void {

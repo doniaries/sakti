@@ -13,7 +13,20 @@
 
         <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-1.5 text-xs shadow-xs">
             <div class="font-bold text-sky-700 dark:text-sky-300">{{ $kasus->status_label }}</div>
-            <p class="text-[11px] text-zinc-600 dark:text-zinc-300">{{ $kasus->uraian_dugaan }}</p>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300 pt-1">
+                <div><strong>NIP/NI PPPK:</strong> {{ $ringkasanSistem['nip'] }}</div>
+                <div><strong>Pangkat/Gol:</strong> {{ $ringkasanSistem['pangkat_golongan'] }}</div>
+                <div><strong>Jabatan:</strong> {{ $ringkasanSistem['jabatan'] }}</div>
+                <div><strong>Bidang:</strong> {{ $ringkasanSistem['bidang'] }}</div>
+                <div><strong>Atasan:</strong> {{ $ringkasanSistem['atasan_langsung'] }}</div>
+                <div><strong>LHK Terakhir:</strong> {{ $ringkasanSistem['lhk_terakhir'] }}</div>
+                <div><strong>Alpa Kumulatif:</strong> {{ $ringkasanSistem['alpa_kumulatif'] }} hari</div>
+                <div><strong>Temuan Tercatat:</strong> {{ $ringkasanSistem['jumlah_temuan'] }} catatan</div>
+            </div>
+            @if(!empty($ringkasanSistem['tanggal_alpa']))
+                <p class="text-[10px] text-zinc-500 dark:text-zinc-400"><strong>Tanggal Alpa:</strong> {{ implode(', ', array_slice($ringkasanSistem['tanggal_alpa'], 0, 10)) }}</p>
+            @endif
+            <p class="text-[11px] text-zinc-600 dark:text-zinc-300 pt-1">{{ $kasus->uraian_dugaan }}</p>
             <div class="text-[10px] text-zinc-500 dark:text-zinc-400 pt-1">
                 <strong>Dasar Hukum:</strong> {{ $kasus->dasar_hukum_kasus }}<br>
                 <strong>Status Aturan Lokal:</strong> {{ $kasus->status_aturan_lokal }}
@@ -62,7 +75,8 @@
                         <option value="{{ $at->id }}">{{ strtoupper($at->tingkat_hukuman) }} - {{ $at->nama_hukuman }}</option>
                     @endforeach
                 </select>
-                <textarea wire:model="catatan" rows="2" placeholder="Ringkasan hasil / catatan tahap..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
+                <textarea wire:model="catatan" rows="3" placeholder="Ringkasan hasil / catatan tahap (terisi otomatis, silakan validasi)..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
+                <input type="text" wire:model="alasanKoreksi" placeholder="Alasan koreksi (isi hanya jika mengubah data otomatis sistem)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                 <button type="button" wire:click="prosesTahap" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Proses &amp; Terbitkan PDF + Notif</button>
             </div>
         @endif

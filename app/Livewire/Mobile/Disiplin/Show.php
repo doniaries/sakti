@@ -24,6 +24,8 @@ class Show extends Component
 
     public string $catatan = '';
 
+    public string $alasanKoreksi = '';
+
     public string $nomorSurat = '';
 
     public ?int $konfigurasiAturanId = null;
@@ -47,6 +49,16 @@ class Show extends Component
         abort_unless($user && $user->can('view', $kasus), 403);
 
         $this->kasus = $kasus;
+        $this->isiOtomatisDariSistem();
+    }
+
+    public function isiOtomatisDariSistem(): void
+    {
+        $data = app(DisiplinWorkflowService::class)->ringkasanDataOtomatis($this->kasus);
+        $this->keTahap = (string) ($data['saran_tahap'] ?? '');
+        $this->nomorSurat = (string) ($data['nomor_surat_otomatis'] ?? '');
+        $this->konfigurasiAturanId = $data['saran_aturan_id'] ?? null;
+        $this->catatan = (string) ($data['catatan_draft'] ?? '');
     }
 
     public function prosesTahap(): void
@@ -64,10 +76,12 @@ class Show extends Component
         try {
             $this->kasus = app(DisiplinWorkflowService::class)->transisiTahap($this->kasus, $this->keTahap, $aktor, [
                 'catatan' => $this->catatan,
+                'alasan_koreksi' => $this->alasanKoreksi ?: null,
                 'nomor_surat' => $this->nomorSurat ?: null,
                 'konfigurasi_aturan_id' => $this->konfigurasiAturanId,
             ]);
-            $this->reset(['keTahap', 'catatan', 'nomorSurat', 'konfigurasiAturanId']);
+            $this->reset(['alasanKoreksi']);
+            $this->isiOtomatisDariSistem();
             $this->pesanSukses = 'Tahap diproses. Dokumen PDF & notifikasi otomatis terkirim.';
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
@@ -117,7 +131,8 @@ class Show extends Component
         $opsiTahapBerikutnya = $bolehProses
             ? app(DisiplinWorkflowService::class)->opsiTahapBerikutnya($this->kasus)
             : [];
+        $ringkasanSistem = app(DisiplinWorkflowService::class)->ringkasanDataOtomatis($this->kasus);
 
-        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList', 'opsiTahapBerikutnya'));
+        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList', 'opsiTahapBerikutnya', 'ringkasanSistem'));
     }
 }
