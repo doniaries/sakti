@@ -10,6 +10,12 @@
                 <p class="text-[11px] text-slate-500 font-medium">Aktif/nonaktifkan seluruh notifikasi sistem</p>
             </div>
         </div>
+
+        <button type="button" wire:click="tesKirimNotif"
+            class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Tes Kirim Notif</span>
+        </button>
     </div>
 
     <div class="grid grid-cols-2 gap-2 mb-4">

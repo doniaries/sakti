@@ -97,14 +97,34 @@
                             </button>
                         @endif
 
-                        @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
-                            <div class="col-span-3 flex justify-end">
-                                <button type="button" wire:click="tesKirimNotif"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs hover:border-sky-300 active:scale-95 transition-all text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-                                    <i class="fa-solid fa-bell text-sky-600 text-[10px]"></i>
-                                    <span>Tes Kirim Notif</span>
-                                </button>
+                        <button type="button" wire:click="$set('showPasswordModal', true)"
+                            class="col-span-3 w-full bg-white p-3.5 rounded-2xl border border-amber-200/80 shadow-md shadow-slate-900/5 hover:border-amber-400 active:scale-[0.99] transition-all flex items-center justify-between text-left cursor-pointer">
+                            <div class="flex items-center space-x-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-key"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 leading-tight">Ganti Password</div>
+                                    <div class="text-xs text-slate-400 mt-0.5 truncate">Perbarui kata sandi akun Anda</div>
+                                </div>
                             </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
+                        </button>
+
+                        @if (\App\Livewire\Mobile\PengaturanNotifikasi::canAccess(auth()->user()))
+                            <a href="{{ route('mobile.pengaturan-notifikasi') }}" wire:navigate
+                                class="col-span-3 w-full bg-white p-3.5 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 hover:border-sky-300 active:scale-[0.99] transition-all flex items-center justify-between text-left">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-base shrink-0">
+                                        <i class="fa-solid fa-bell"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-extrabold text-slate-800 leading-tight">Pengaturan Notifikasi</div>
+                                        <div class="text-xs text-slate-400 mt-0.5 truncate">Atur semua notifikasi &amp; tes kirim notif</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 text-xs shrink-0"></i>
+                            </a>
                         @endif
 
                         @if (

@@ -469,9 +469,12 @@ class Profil extends Component
 
         /** @var User $user */
         $user = Auth::user();
+        $hashed = \Illuminate\Support\Facades\Hash::make($this->password_baru);
         $user->update([
-            'password' => \Illuminate\Support\Facades\Hash::make($this->password_baru),
+            'password' => $hashed,
         ]);
+        session()->put('password_hash_web', $hashed);
+        session()->save();
 
         $this->reset(['password_lama', 'password_baru', 'password_baru_confirmation', 'showPasswordModal']);
         $this->dispatch('notify', [
@@ -943,53 +946,6 @@ class Profil extends Component
         ]);
 
         $this->dispatch('notify', type: 'success', title: 'Pengaturan Disimpan', message: 'Pembatasan device ' . ($pengaturan->device_binding_enabled ? 'diaktifkan' : 'dinonaktifkan') . '.');
-    }
-
-    public function tesKirimNotif(): void
-    {
-        /** @var \App\Models\User|null $user */
-        $user = Auth::user();
-        if (! $user || ! $user->hasAnyRole(['super_admin', 'superadmin'])) {
-            return;
-        }
-
-        $subscribersQuery = User::where('id', $user->id)->whereHas('pushSubscriptions');
-        $fcmUsersQuery = User::where('id', $user->id)->whereNotNull('fcm_token')->where('fcm_token', '!=', '');
-
-        $subscribers = $subscribersQuery->get();
-        $fcmUsers = $fcmUsersQuery->get();
-        $totalDevices = 0;
-
-        foreach ($subscribers as $subscriber) {
-            $totalDevices += $subscriber->pushSubscriptions()->count();
-            $subscriber->sendWebPush(
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Web Push berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                route('mobile.dashboard')
-            );
-        }
-
-        $fcmOnlyUsers = $fcmUsers;
-        if ($fcmOnlyUsers->isNotEmpty()) {
-            \App\Services\PushNotificationService::sendFcmToUsers(
-                $fcmOnlyUsers,
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Push Android berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                ['url' => route('mobile.dashboard')]
-            );
-        }
-
-        $totalFcm = $fcmUsers->count();
-        $statusPush = ($subscribers->isNotEmpty() || $totalFcm > 0)
-            ? "Terkirim ke {$totalDevices} perangkat Web Push & {$totalFcm} perangkat Android FCM."
-            : 'Belum ada perangkat terdaftar Web Push / FCM (0 perangkat).';
-
-        $this->dispatch(
-            'notify',
-            type: 'info',
-            title: 'Tes Notifikasi SAKTI',
-            message: 'Notifikasi berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB. ' . $statusPush
-        );
     }
 
     public function logout()
