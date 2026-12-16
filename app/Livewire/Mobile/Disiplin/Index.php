@@ -212,7 +212,7 @@ class Index extends Component
         $this->reset(['batalRekapUserId', 'alasanBatal']);
     }
 
-    public function batalkanDariRekap(int $userId): void
+    public function batalkanDariRekap(int $userId, int $totalAlpa = 0): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
@@ -233,15 +233,15 @@ class Index extends Component
             return;
         }
 
-        $wf = app(DisiplinWorkflowService::class);
-        $rekap = collect($wf->jaringAbsensiSemuaBulan((int) now()->year, $pegawai->bidang_id, true))
-            ->first(fn (array $r): bool => (int) $r['user']->id === (int) $pegawai->id) ?? [];
-
         try {
-            $kasus = $wf->batalkanPenjaringan($pegawai, $aktor, $this->alasanBatal, $rekap);
+            $kasus = app(DisiplinWorkflowService::class)->batalkanPenjaringan($pegawai, $aktor, $this->alasanBatal, [
+                'total_alpa' => $totalAlpa,
+                'tahun' => (int) now()->year,
+            ]);
             $this->tutupBatalRekap();
             $this->tutupDetailRekap();
             $this->pesanSukses = "Pelanggaran {$pegawai->name} ({$kasus->nomor_register}) dibatalkan.";
+            $this->dispatch('batal-rekap-selesai');
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }

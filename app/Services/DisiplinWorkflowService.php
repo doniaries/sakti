@@ -16,6 +16,7 @@ use App\Models\PengajuanIzin;
 use App\Models\SuratTugas;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -591,6 +592,18 @@ class DisiplinWorkflowService
         return sprintf('800.1.6.2/%03d/%s/%s/%d', $urut, $kodeDoc, $kodeBidang, $tahun);
     }
 
+    public static function lupakanCacheJaring(?int $tahun = null, ?int $bidangId = null): void
+    {
+        $tahun = $tahun ?? (int) now()->year;
+        foreach (['all', (string) ($bidangId ?? '')] as $scope) {
+            if ($scope === '') {
+                continue;
+            }
+            Cache::forget("disiplin_jaring_{$tahun}_{$scope}_1");
+            Cache::forget("disiplin_jaring_{$tahun}_{$scope}_0");
+        }
+    }
+
     /**
      * Menjaring data absensi pegawai di semua bulan dalam satu tahun, dirinci per bulan dan ditotalkan.
      * Menggunakan hari kerja yang sudah memiliki sinkronisasi presensi instansi + pemutihan resmi.
@@ -600,6 +613,18 @@ class DisiplinWorkflowService
     public function jaringAbsensiSemuaBulan(?int $tahun = null, ?int $bidangId = null, bool $hanyaBerkasus = true): array
     {
         $tahun = $tahun ?? (int) now()->year;
+        $cacheKey = "disiplin_jaring_{$tahun}_" . ($bidangId ?? 'all') . '_' . ($hanyaBerkasus ? '1' : '0');
+
+        return Cache::remember($cacheKey, 180, function () use ($tahun, $bidangId, $hanyaBerkasus): array {
+            return $this->hitungJaringAbsensiSemuaBulan($tahun, $bidangId, $hanyaBerkasus);
+        });
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function hitungJaringAbsensiSemuaBulan(int $tahun, ?int $bidangId, bool $hanyaBerkasus): array
+    {
         $awalTahun = Carbon::create($tahun, 1, 1)->toDateString();
         $akhirCarbon = $tahun === (int) now()->year ? now()->startOfDay() : Carbon::create($tahun, 12, 31)->startOfDay();
         $akhir = $akhirCarbon->toDateString();
@@ -1090,6 +1115,8 @@ class DisiplinWorkflowService
                 'oleh_user_id' => $aktor->id,
                 'created_at' => now(),
             ]);
+
+            self::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
 
             return $kasus->fresh();
         });
