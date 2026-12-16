@@ -483,7 +483,7 @@
                 <nav class="bottom-nav">
                     <!-- 1. Beranda (Halaman Awal) -->
                     <a href="{{ route('mobile.dashboard') }}"
-                        class="nav-item {{ request()->routeIs('mobile.dashboard') ? 'active' : '' }}" wire:navigate.hover>
+                        class="nav-item {{ request()->routeIs('mobile.dashboard') ? 'active' : '' }}" wire:navigate>
                         <span class="material-symbols-rounded">home</span>
                         <span>Beranda</span>
                     </a>
@@ -491,7 +491,7 @@
                     <!-- 2. Riwayat & Izin -->
                     <a href="{{ route('mobile.riwayat') }}"
                         class="nav-item {{ request()->routeIs('mobile.riwayat') || request()->routeIs('mobile.izin.*') ? 'active' : '' }}"
-                        wire:navigate.hover>
+                        wire:navigate>
                         <span class="material-symbols-rounded">calendar_month</span>
                         <span>Riwayat</span>
                     </a>
@@ -505,7 +505,7 @@
                             title="{{ $infoLiburNav['label'] ?? 'Bukan Jadwal Kerja' }}">
                             <img src="{{ asset('images/geopark-silokek.png') }}" alt="Geopark Silokek" class="w-full h-full object-cover rounded-full">
                         </button>
-                        <a href="{{ route('mobile.absensi') }}" wire:navigate.hover x-show="!isLibur || simAktif"
+                        <a href="{{ route('mobile.absensi') }}" wire:navigate x-show="!isLibur || simAktif"
                             @if ($disablePresensiNav) x-cloak @endif
                             class="center-absen-btn center-absen-glass group ring-4 ring-white dark:ring-zinc-800 transition-all duration-300 active:scale-95 cursor-pointer {{ request()->routeIs('mobile.absensi') ? '!ring-sky-500 dark:!ring-sky-400 shadow-sky-500/40' : '' }}"
                             title="Halaman Presensi Kehadiran">
@@ -519,13 +519,13 @@
                             || auth()->user()?->isKepalaBidang())
                         <a href="{{ route('mobile.persetujuan') }}"
                             class="nav-item {{ request()->routeIs('mobile.persetujuan') ? 'active' : '' }}"
-                            wire:navigate.hover>
+                            wire:navigate>
                             <span class="material-symbols-rounded">fact_check</span>
                             <span>Persetujuan</span>
                         </a>
                     @else
                         <a href="{{ route('mobile.lhk.index') }}"
-                            class="nav-item {{ request()->routeIs('mobile.lhk.*') ? 'active' : '' }}" wire:navigate.hover>
+                            class="nav-item {{ request()->routeIs('mobile.lhk.*') ? 'active' : '' }}" wire:navigate>
                             <span class="material-symbols-rounded">assignment</span>
                             <span>LHK</span>
                         </a>
@@ -533,7 +533,7 @@
 
                     <!-- 5. Profil (Halaman sama dengan data pegawai Filament & bisa diedit) -->
                     <a href="{{ route('mobile.profil') }}"
-                        class="nav-item {{ request()->routeIs('mobile.profil') ? 'active' : '' }}" wire:navigate.hover>
+                        class="nav-item {{ request()->routeIs('mobile.profil') ? 'active' : '' }}" wire:navigate>
                         <span class="material-symbols-rounded">account_circle</span>
                         <span>Profil</span>
                     </a>

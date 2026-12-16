@@ -70,9 +70,18 @@ trait HasRoleCapabilities
      */
     public function isKepalaBidang(): bool
     {
-        return $this->hasAnyRole(['kabid', 'kepala_bidang'])
-            || Bidang::where('kepala_id', $this->id)->exists()
-            || str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'kepala bidang');
+        if ($this->hasAnyRole(['kabid', 'kepala_bidang'])) {
+            return true;
+        }
+
+        static $cache = [];
+        $uid = (int) $this->id;
+        if (! array_key_exists($uid, $cache)) {
+            $cache[$uid] = Bidang::where('kepala_id', $uid)->exists()
+                || str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'kepala bidang');
+        }
+
+        return $cache[$uid];
     }
 
     /**

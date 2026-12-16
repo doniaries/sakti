@@ -79,7 +79,6 @@ class Riwayat extends Component
 
         $allBulanIni = AbsensiHarian::where('user_id', $userId)
             ->whereBetween('tanggal', [$startDate, $endDate])
-            ->with(['logMasuk', 'logPulang'])
             ->orderBy('tanggal', 'desc')
             ->get();
 
@@ -103,14 +102,22 @@ class Riwayat extends Component
             ->whereDate('tanggal_selesai', '>=', $startOfMonth)
             ->get();
 
+        $liburSet = $approvedIzins->isNotEmpty()
+            ? \App\Models\HariLibur::query()
+                ->whereBetween('tanggal', [$startDate, $endDate])
+                ->pluck('tanggal')
+                ->map(fn ($d): string => Carbon::parse($d)->format('Y-m-d'))
+                ->flip()
+            : collect();
+
         foreach ($approvedIzins as $izin) {
             $from = $izin->tanggal_mulai->copy()->max($startOfMonth);
             $to = $izin->tanggal_selesai->copy()->min($endOfMonth);
             foreach (\Carbon\CarbonPeriod::create($from, $to) as $date) {
-                if (\App\Models\HariLibur::isHariLibur($date)) {
+                $key = $date->format('Y-m-d');
+                if ($date->isWeekend() || $liburSet->has($key)) {
                     continue;
                 }
-                $key = $date->format('Y-m-d');
                 if ($existingDates->has($key)) {
                     continue;
                 }
@@ -153,7 +160,11 @@ class Riwayat extends Component
             ->keyBy(fn (Lhk $lhk) => Carbon::parse($lhk->tanggal)->format('Y-m-d'));
 
         $totalMenitBulanIni = (int) $allBulanIni->sum(fn (AbsensiHarian $a) => $a->hitungMenitKerjaEfektif());
-        $targetBulananAsn = AbsensiHarian::hitungTargetBulananAsn((int) $this->bulan, (int) $this->tahun);
+        $targetBulananAsn = \Illuminate\Support\Facades\Cache::remember(
+            "asn_target_bulanan_{$this->tahun}_{$this->bulan}",
+            300,
+            fn (): array => AbsensiHarian::hitungTargetBulananAsn((int) $this->bulan, (int) $this->tahun)
+        );
         $persenJamKerja = $targetBulananAsn['target_menit'] > 0
             ? min(100, (int) round(($totalMenitBulanIni / $targetBulananAsn['target_menit']) * 100))
             : 0;
