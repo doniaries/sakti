@@ -51,11 +51,11 @@ class Login extends Component
     {
         $pengaturan = \App\Models\PengaturanAplikasi::getPengaturan();
         $tema = request()->query('tema', $pengaturan->portal_theme ?? 'default');
-        $hariLiburHariIni = \App\Models\HariLibur::whereDate('tanggal', today())->first();
+        $hariLiburHariIni = \App\Models\HariLibur::where('is_aktif', true)->whereDate('tanggal', today())->first();
         $hariLiburTerdekat = $hariLiburHariIni
             ? null
-            : \App\Models\HariLibur::whereDate('tanggal', '>', today())
-                ->whereDate('tanggal', '<=', today()->addDays(7))
+            : \App\Models\HariLibur::where('is_aktif', true)
+                ->whereDate('tanggal', today()->addDay())
                 ->orderBy('tanggal')
                 ->first();
 
