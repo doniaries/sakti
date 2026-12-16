@@ -206,24 +206,65 @@
                 @php
                     $bentrokList = $cutiBentrokMap[$item->id] ?? collect();
                     $jumlahBentrok = $bentrokList->pluck('user_id')->unique()->count();
+                    $bidangPemohonId = $item->user?->bidang_id;
+                    $bentrokBidang = $bidangPemohonId
+                        ? $bentrokList->filter(fn ($bl): bool => (int) $bl->user?->bidang_id === (int) $bidangPemohonId)->values()
+                        : collect();
+                    $jumlahBentrokBidang = $bentrokBidang->pluck('user_id')->unique()->count();
                 @endphp
                 @if ($activeTab === 'verifikasi' && $item->jenisIzin?->kategori === 'cuti')
-                    <div class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
-                        <div class="flex items-center justify-between gap-2 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
-                            <span class="flex items-center gap-1.5">
+                    <div x-data="{ scope: 'bidang' }" @click.stop
+                        class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="flex items-center gap-1.5 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
                                 <i class="fa-solid {{ $jumlahBentrok > 0 ? 'fa-users-viewfinder text-amber-600' : 'fa-circle-check text-emerald-600' }}"></i>
-                                <span>
+                                <span x-show="scope === 'bidang'">
+                                    {{ $jumlahBentrokBidang > 0
+                                        ? "{$jumlahBentrokBidang} pegawai bidang ini cuti bersamaan"
+                                        : 'Tidak ada pegawai bidang ini cuti bersamaan' }}
+                                </span>
+                                <span x-show="scope === 'semua'" x-cloak>
                                     {{ $jumlahBentrok > 0
-                                        ? "Ada {$jumlahBentrok} pegawai lain cuti di tanggal ini"
-                                        : 'Tidak ada pegawai lain cuti di tanggal ini' }}
+                                        ? "{$jumlahBentrok} pegawai (semua bidang) cuti bersamaan"
+                                        : 'Tidak ada pegawai lain cuti bersamaan' }}
                                 </span>
                             </span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrok > 0 ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-200/70 text-emerald-900' }}">
-                                {{ $jumlahBentrok }} Pegawai
-                            </span>
+
+                            <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 border border-amber-200/70 text-[10px] font-extrabold">
+                                <button type="button" @click.stop="scope = 'bidang'"
+                                    :class="scope === 'bidang' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                    class="px-2 py-0.5 rounded-lg transition cursor-pointer">
+                                    Bidang ({{ $jumlahBentrokBidang }})
+                                </button>
+                                <button type="button" @click.stop="scope = 'semua'"
+                                    :class="scope === 'semua' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                    class="px-2 py-0.5 rounded-lg transition cursor-pointer">
+                                    Semua ({{ $jumlahBentrok }})
+                                </button>
+                            </div>
                         </div>
+
                         @if ($bentrokList->isNotEmpty())
-                            <div class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
+                            <div x-show="scope === 'bidang'" class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
+                                @forelse ($bentrokBidang as $bl)
+                                    <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                        <div class="min-w-0">
+                                            <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
+                                            <span class="text-[10px] text-amber-700">
+                                                {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
+                                                @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
+                                            </span>
+                                        </div>
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                            {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                        </span>
+                                    </div>
+                                @empty
+                                    <p class="text-[11px] text-amber-700 px-1 py-0.5">Tidak ada pegawai di bidang ini yang cuti di tanggal tersebut.</p>
+                                @endforelse
+                            </div>
+
+                            <div x-show="scope === 'semua'" x-cloak class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
                                 @foreach ($bentrokList as $bl)
                                     <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
                                         <div class="min-w-0">
