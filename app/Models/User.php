@@ -469,6 +469,26 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      * Scope untuk mengecualikan akun murni IT/SuperAdmin & Admin Sistem (yang bukan pegawai dinas).
      * Pegawai definitif yang juga memegang role manajerial tetap disertakan sebagai pegawai.
      */
+    /**
+     * Cek apakah user adalah akun organisasi/penerima hibah (hanya akses panel Filament, bukan pegawai/mobile).
+     */
+    public function isAkunOrganisasiHibah(): bool
+    {
+        if ($this->hasAnyRole(['penerima_hibah', 'ketua_hibah', 'bendahara_hibah'])) {
+            return true;
+        }
+
+        if ($this->status_kepegawaian === 'Penerima Hibah') {
+            return true;
+        }
+
+        $name = (string) $this->name;
+
+        return $this->jabatan_id === null
+            && $this->bidang_id === null
+            && (str_starts_with($name, 'Bendahara ') || str_starts_with($name, 'Ketua '));
+    }
+
     public function scopePenerimaHibah(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->where(function ($q) {

@@ -34,7 +34,7 @@ class RedirectNonAdminToMobile
             return $next($request);
         }
 
-        if ($user->hasAnyRole(self::ALLOWED_ADMIN_ROLES)) {
+        if ($user->hasAnyRole(self::ALLOWED_ADMIN_ROLES) || $user->isAkunOrganisasiHibah()) {
             return $next($request);
         }
 

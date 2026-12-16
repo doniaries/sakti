@@ -60,6 +60,10 @@ class MobileLoginController extends Controller
             return $this->failed('Akun Google belum terdaftar atau nonaktif.');
         }
 
+        if ($user->isAkunOrganisasiHibah()) {
+            return $this->failed('Akun organisasi hibah hanya dapat mengakses Panel Admin (/admin), tidak dapat mengakses SAKTI Mobile.');
+        }
+
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', $user->getAuthPassword());
@@ -83,6 +87,10 @@ class MobileLoginController extends Controller
         $user = User::find((int) $data['uid']);
         if (! $user || ! $user->aktif) {
             return $this->failed('Akun tidak ditemukan atau nonaktif.');
+        }
+
+        if ($user->isAkunOrganisasiHibah()) {
+            return $this->failed('Akun organisasi hibah hanya dapat mengakses Panel Admin (/admin), tidak dapat mengakses SAKTI Mobile.');
         }
 
         $expected = self::signBioPayload((int) $data['uid'], (int) $data['exp'], $user->email);

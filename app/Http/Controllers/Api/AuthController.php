@@ -39,6 +39,13 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if ($user->isAkunOrganisasiHibah()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun organisasi hibah hanya dapat mengakses Panel Admin (/admin), tidak dapat mengakses aplikasi mobile.',
+            ], 403);
+        }
+
         $deviceId = trim((string) ($request->input('device_id') ?? $request->header('X-Device-Id', '')));
         $deviceName = trim((string) ($request->input('device_name') ?? $request->header('X-Device-Name', '')));
 

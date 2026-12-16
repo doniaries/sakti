@@ -25,6 +25,10 @@ class MobileLoginService
             return ['field' => 'email', 'message' => 'Akun pegawai Anda sedang dinonaktifkan. Silakan hubungi Administrator Kepegawaian.'];
         }
 
+        if ($user->isAkunOrganisasiHibah()) {
+            return ['field' => 'email', 'message' => 'Akun organisasi hibah hanya dapat mengakses Panel Admin (/admin), tidak dapat mengakses SAKTI Mobile.'];
+        }
+
         if (! Auth::attempt(['email' => $user->email, 'password' => $password], $remember)) {
             return ['field' => 'password', 'message' => 'Kata sandi yang Anda masukkan salah. Silakan periksa kembali.'];
         }

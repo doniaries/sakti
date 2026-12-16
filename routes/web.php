@@ -53,7 +53,7 @@ Route::prefix('mobile')->group(function () {
     });
 
     
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', \App\Http\Middleware\BlockOrganisasiFromMobile::class])->group(function () {
         Route::get('/dashboard', Dashboard::class)->name('mobile.dashboard');
         Route::get('/absensi', Absensi::class)->name('mobile.absensi');
         Route::get('/riwayat', Riwayat::class)->name('mobile.riwayat');
