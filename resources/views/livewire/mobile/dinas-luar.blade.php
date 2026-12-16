@@ -158,8 +158,10 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Tanggal Mulai <span class="text-rose-500">*</span>
                     </label>
-                    <input type="date" wire:model.live="tanggal_mulai"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <x-mobile.date-picker
+                        wire:model.live="tanggal_mulai"
+                        buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                    />
                     @error('tanggal_mulai')
                         <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>
                     @enderror
@@ -168,8 +170,11 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Tanggal Selesai <span class="text-rose-500">*</span>
                     </label>
-                    <input type="date" wire:model.live="tanggal_selesai" min="{{ $tanggal_mulai }}"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <x-mobile.date-picker
+                        wire:model.live="tanggal_selesai"
+                        :min="$tanggal_mulai"
+                        buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                    />
                     @error('tanggal_selesai')
                         <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>
                     @enderror
