@@ -8,6 +8,14 @@ use App\Enums\AnggaranRole;
 use App\Enums\JabatanTimKreatif;
 use App\Models\Bidang;
 
+/**
+ * @mixin \App\Models\User
+ * @property int $id
+ * @property AnggaranRole|string|null $anggaran_role
+ * @property JabatanTimKreatif|string|null $jabatan_tim_kreatif
+ * @property bool|null $is_pengelola_aset
+ * @property-read \App\Models\Jabatan|null $jabatan
+ */
 trait HasRoleCapabilities
 {
     /**
