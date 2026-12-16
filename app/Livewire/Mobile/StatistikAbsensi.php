@@ -34,6 +34,12 @@ class StatistikAbsensi extends Component
         $this->selectedUserId = null;
     }
 
+    public function selectCategory(string $category): void
+    {
+        $this->selectedUserId = null;
+        $this->sortBy = $this->sortBy === $category ? 'semua' : $category;
+    }
+
     public function resetFilter(): void
     {
         $this->mode = 'bulanan';
@@ -119,9 +125,15 @@ class StatistikAbsensi extends Component
         $rows = match ($this->sortBy) {
             'terlambat', 'tidak_hadir', 'izin', 'sakit', 'cuti', 'dinas_luar' => $rows
                 ->filter(fn ($r): bool => (int) ($r[$this->sortBy] ?? 0) > 0)
-                ->sortByDesc($this->sortBy)
+                ->sortBy([
+                    [$this->sortBy, 'desc'],
+                    ['name', 'asc'],
+                ])
                 ->values(),
-            'hadir' => $rows->sortByDesc('persen')->values(),
+            'hadir' => $rows->sortBy([
+                ['persen', 'desc'],
+                ['name', 'asc'],
+            ])->values(),
             default => $rows->values(),
         };
 

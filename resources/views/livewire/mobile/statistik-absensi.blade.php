@@ -254,8 +254,9 @@
                             ->sortByDesc($sKey)
                             ->take(3);
                     @endphp
-                    <button type="button" wire:click="$set('sortBy', '{{ $catKey }}')"
-                        class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 border-l-4 {{ $catMeta['accent'] }} p-3.5 text-left space-y-2.5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-start">
+                    <button type="button" wire:click="selectCategory('{{ $catKey }}')"
+                        @click="$nextTick(() => document.getElementById('daftar-statistik-pegawai')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
+                        class="rounded-2xl bg-white dark:bg-zinc-900 border {{ $sortBy === $catKey ? 'border-sky-500 ring-2 ring-sky-500/30 shadow-md' : 'border-slate-200/80 dark:border-zinc-800 shadow-xs hover:shadow-md' }} border-l-4 {{ $catMeta['accent'] }} p-3.5 text-left space-y-2.5 transition cursor-pointer flex flex-col justify-start">
                         <div class="flex items-center gap-2">
                             <span
                                 class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] shrink-0 {{ $catMeta['iconBg'] }}">
@@ -285,7 +286,29 @@
 
             {{-- Daftar Statistik Per Pegawai --}}
             @unless ($selectedUserId)
-                <div class="space-y-2.5">
+                <div id="daftar-statistik-pegawai" class="space-y-2.5 scroll-mt-16">
+                    @if ($sortBy !== 'semua')
+                        @php
+                            $sortLabels = [
+                                'terlambat' => 'Paling Banyak Terlambat',
+                                'izin' => 'Paling Banyak Izin',
+                                'sakit' => 'Paling Banyak Sakit',
+                                'tidak_hadir' => 'Paling Banyak Tidak Hadir',
+                                'cuti' => 'Paling Banyak Cuti',
+                                'dinas_luar' => 'Paling Banyak Dinas Luar',
+                                'hadir' => 'Persentase Hadir Tertinggi',
+                            ];
+                        @endphp
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs">
+                            <span class="font-bold text-sky-900 dark:text-sky-200">
+                                Urutan: {{ $sortLabels[$sortBy] ?? ucfirst($sortBy) }} ({{ $rows->count() }} pegawai)
+                            </span>
+                            <button type="button" wire:click="$set('sortBy', 'semua')"
+                                class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 text-sky-700 dark:text-sky-300 font-bold border border-sky-200 dark:border-zinc-700 cursor-pointer shrink-0">
+                                Tampilkan Semua
+                            </button>
+                        </div>
+                    @endif
                     @forelse ($rows as $row)
                         @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
                     @empty
