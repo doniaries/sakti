@@ -286,6 +286,51 @@
                 </span>
             </div>
 
+            <!-- Info Pegawai yang Mengambil Cuti Bersamaan pada Tanggal / Rentang Tanggal Dipilih -->
+            @if ($kategoriFilter === 'cuti' || $selectedJenis?->kategori === 'cuti')
+                <div class="rounded-2xl p-3.5 border {{ $jumlahPegawaiCutiBersamaan > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/70 border-emerald-200' }}">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 {{ $jumlahPegawaiCutiBersamaan > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
+                            <i class="fa-solid {{ $jumlahPegawaiCutiBersamaan > 0 ? 'fa-users-viewfinder text-amber-600' : 'fa-circle-check text-emerald-600' }} text-sm"></i>
+                            <span class="text-xs font-bold">
+                                @if ($jumlahPegawaiCutiBersamaan > 0)
+                                    Ada {{ $jumlahPegawaiCutiBersamaan }} pegawai lain mengambil cuti di tanggal ini
+                                @else
+                                    Belum ada pegawai lain yang cuti pada tanggal ini
+                                @endif
+                            </span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 {{ $jumlahPegawaiCutiBersamaan > 0 ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-200/70 text-emerald-900' }}">
+                            {{ $jumlahPegawaiCutiBersamaan }} Pegawai
+                        </span>
+                    </div>
+
+                    @if ($cutiBersamaan->isNotEmpty())
+                        <div class="mt-2.5 pt-2 border-t border-amber-200/70 space-y-1.5 max-h-32 overflow-y-auto">
+                            @foreach ($cutiBersamaan as $cb)
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-amber-900 bg-white/70 rounded-xl px-2.5 py-1.5">
+                                    <div class="min-w-0">
+                                        <p class="font-bold truncate">{{ $cb->user?->name ?? '-' }}</p>
+                                        <p class="text-[10px] text-amber-700">
+                                            {{ $cb->tanggal_mulai?->format('d/m/Y') }}
+                                            @if ($cb->tanggal_selesai && $cb->tanggal_selesai->ne($cb->tanggal_mulai))
+                                                - {{ $cb->tanggal_selesai->format('d/m/Y') }}
+                                            @endif
+                                            @if ($cb->user?->bidang?->nama)
+                                                • {{ $cb->user->bidang->nama }}
+                                            @endif
+                                        </p>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 {{ $cb->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                        {{ $cb->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <!-- Alasan Pengajuan -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">

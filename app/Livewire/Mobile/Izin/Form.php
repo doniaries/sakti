@@ -423,6 +423,37 @@ class Form extends Component
             ->limit(15)
             ->get();
 
+        $cutiBersamaan = collect();
+        if (($this->kategoriFilter === 'cuti' || $selectedJenis?->kategori === 'cuti') && ($this->tanggal_mulai || ! empty($this->selectedDates))) {
+            $datesToCheck = ! empty($this->selectedDates) ? $this->selectedDates : null;
+            $rangeStart = $this->tanggal_mulai ?: now()->addDay()->format('Y-m-d');
+            $rangeEnd = $this->tanggal_selesai ?: $rangeStart;
+
+            $cutiBersamaan = PengajuanIzin::query()
+                ->with(['user:id,name,bidang_id', 'user.bidang:id,nama'])
+                ->where('user_id', '!=', $user->id)
+                ->when($this->editingId, fn ($q) => $q->where('id', '!=', $this->editingId))
+                ->whereNotIn('status', ['ditolak', 'tidak_disetujui', 'dibatalkan', 'draft'])
+                ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+                ->when($datesToCheck, function ($q) use ($datesToCheck): void {
+                    $q->where(function ($sub) use ($datesToCheck): void {
+                        foreach ($datesToCheck as $tgl) {
+                            $sub->orWhere(function ($d) use ($tgl): void {
+                                $d->whereDate('tanggal_mulai', '<=', $tgl)
+                                    ->whereDate('tanggal_selesai', '>=', $tgl);
+                            });
+                        }
+                    });
+                }, function ($q) use ($rangeStart, $rangeEnd): void {
+                    $q->whereDate('tanggal_mulai', '<=', $rangeEnd)
+                        ->whereDate('tanggal_selesai', '>=', $rangeStart);
+                })
+                ->orderBy('tanggal_mulai')
+                ->get();
+        }
+
+        $jumlahPegawaiCutiBersamaan = $cutiBersamaan->pluck('user_id')->unique()->count();
+
         return view('livewire.mobile.izin.form', [
             'user' => $user,
             'jenisIzins' => $jenisIzins,
@@ -435,6 +466,8 @@ class Form extends Component
             'saldoBkn' => $saldoBkn,
             'atasanLangsung' => $atasanLangsung,
             'pybmcInfo' => $pybmcInfo,
+            'cutiBersamaan' => $cutiBersamaan,
+            'jumlahPegawaiCutiBersamaan' => $jumlahPegawaiCutiBersamaan,
         ]);
     }
 }
