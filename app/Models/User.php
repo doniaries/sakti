@@ -862,18 +862,32 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             return false;
         }
 
-        $group = strtoupper((string) $this->wfh_group);
-        $day = $tanggal->day;
-        $isEvenMonth = ($tanggal->month % 2) === 0;
+        $tanggalStr = $tanggal->toDateString();
 
-        $week2Group = $isEvenMonth ? 'A' : 'B';
-        $week3Group = $isEvenMonth ? 'B' : 'A';
+        // WFH hanya aktif jika jadwal Jumat tersebut sudah diajukan & disetujui secara eksplisit
+        $jadwalDisetujui = JadwalWfhApproval::query()
+            ->whereDate('tanggal_jumat', $tanggalStr)
+            ->where('status', 'disetujui')
+            ->first();
 
-        if ($day >= 8 && $day <= 14 && $group === $week2Group) {
-            return true;
+        if (! $jadwalDisetujui) {
+            return false;
         }
 
-        return $day >= 15 && $day <= 21 && $group === $week3Group;
+        // Pegawai yang sedang cuti tidak dihitung sebagai WFH
+        $sedangCuti = PengajuanIzin::query()
+            ->where('user_id', $this->id)
+            ->whereNotIn('status', ['ditolak', 'tidak_disetujui', 'dibatalkan', 'draft'])
+            ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+            ->whereDate('tanggal_mulai', '<=', $tanggalStr)
+            ->whereDate('tanggal_selesai', '>=', $tanggalStr)
+            ->exists();
+
+        if ($sedangCuti) {
+            return false;
+        }
+
+        return strtoupper((string) $this->wfh_group) === strtoupper((string) $jadwalDisetujui->wfh_group);
     }
 
     /**

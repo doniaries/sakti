@@ -461,7 +461,7 @@ class Persetujuan extends Component
         ]);
 
         $tanggalLabel = $approval->tanggal_jumat->translatedFormat('d F Y');
-        $targets = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais()
+        $targets = \App\Filament\Pages\JadwalWfhPage::getEligiblePegawais($approval->tanggal_jumat->toDateString())
             ->where('wfh_group', $approval->wfh_group)
             ->values();
 

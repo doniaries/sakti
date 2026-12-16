@@ -55,11 +55,13 @@ class JadwalWfhPage extends Page implements HasTable
      *
      * @return \Illuminate\Support\Collection<int, User>
      */
-    public static function getEligiblePegawais()
+    public static function getEligiblePegawais(?string $tanggal = null)
     {
-        static $cached = null;
-        if ($cached !== null) {
-            return $cached;
+        static $cachedByDate = [];
+        $targetDate = $tanggal ?: (self::getActiveFridayInfo()['tanggal_date'] ?? now('Asia/Jakarta')->toDateString());
+
+        if (isset($cachedByDate[$targetDate])) {
+            return $cachedByDate[$targetDate];
         }
 
         $kepalaBidangIds = \App\Models\Bidang::query()
@@ -67,9 +69,20 @@ class JadwalWfhPage extends Page implements HasTable
             ->pluck('kepala_id')
             ->all();
 
-        $cached = User::query()
+        $cutiUserIds = \App\Models\PengajuanIzin::query()
+            ->whereNotIn('status', ['ditolak', 'tidak_disetujui', 'dibatalkan', 'draft'])
+            ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+            ->whereDate('tanggal_mulai', '<=', $targetDate)
+            ->whereDate('tanggal_selesai', '>=', $targetDate)
+            ->pluck('user_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->all();
+
+        $cachedByDate[$targetDate] = User::query()
             ->bukanSuperAdmin()
             ->where('aktif', true)
+            ->when(! empty($cutiUserIds), fn ($q) => $q->whereNotIn('id', $cutiUserIds))
             ->with(['jabatan:id,nama', 'bidang:id,nama', 'roles:id,name'])
             ->orderBy('bidang_id')
             ->orderBy('name')
@@ -99,7 +112,7 @@ class JadwalWfhPage extends Page implements HasTable
             })
             ->values();
 
-        return $cached;
+        return $cachedByDate[$targetDate];
     }
 
     public static function getActiveFridayInfo(): array

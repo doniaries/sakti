@@ -143,26 +143,9 @@ Artisan::command('inspire', function () {
     $this->info("Pengingat WFH dikirim ke {$targets->count()} pegawai.");
 })->purpose('Kirim notifikasi mobile ke pegawai yang dijadwalkan WFH hari ini');
 
-\Illuminate\Support\Facades\Schedule::command('wfh:pengingat')->fridays()->at('06:45')->timezone('Asia/Jakarta');
-
-\Illuminate\Support\Facades\Schedule::call(function () {
-    $now = now('Asia/Jakarta');
-    if (! $now->isThursday()) {
-        return;
-    }
-
-    $besok = $now->copy()->addDay()->toDateString();
-    $info = \App\Filament\Pages\JadwalWfhPage::getActiveFridayInfo();
-
-    if ($info['tanggal_date'] !== $besok || \App\Models\HariLibur::whereDate('tanggal', $besok)->exists()) {
-        return;
-    }
-
-    $sudahAda = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $besok)->exists();
-    if (! $sudahAda) {
-        \App\Filament\Pages\JadwalWfhPage::submitForApproval();
-    }
-})->thursdays()->at('15:00')->timezone('Asia/Jakarta');
+// Jadwal WFH otomatis dinonaktifkan sementara: pengajuan dan proses WFH dilakukan manual.
+// \Illuminate\Support\Facades\Schedule::command('wfh:pengingat')->fridays()->at('06:45')->timezone('Asia/Jakarta');
+// \Illuminate\Support\Facades\Schedule::call(function () { ... })->thursdays()->at('15:00')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
     $now = now('Asia/Jakarta');
