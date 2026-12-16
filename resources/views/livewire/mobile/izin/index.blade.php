@@ -49,7 +49,7 @@
 
     <!-- Quick Category Action Buttons (Hanya di Tab Pengajuan Saya) -->
     @if ($activeTab === 'saya')
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+        <div class="grid grid-cols-3 gap-2 mb-5">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
                 class="bg-white p-3 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 flex flex-col items-center hover:bg-sky-50/50 active:scale-95 transition-all text-center">
                 <div
@@ -78,16 +78,6 @@
                 </div>
                 <span class="text-xs font-bold text-slate-700">Cuti</span>
                 <span class="text-[11px] text-slate-400 font-medium">Tahunan/dll</span>
-            </a>
-
-            <a href="{{ route('mobile.izin.create', ['kategori' => 'dinas_luar']) }}" wire:navigate
-                class="bg-white p-3 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 flex flex-col items-center hover:bg-indigo-50/50 active:scale-95 transition-all text-center">
-                <div
-                    class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base mb-1.5 shadow-md shadow-slate-900/5">
-                    <i class="fa-solid fa-briefcase"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-700">Dinas Luar</span>
-                <span class="text-[11px] text-slate-400 font-medium">Surat Tugas</span>
             </a>
         </div>
     @endif
@@ -135,7 +125,6 @@
                     'sakit' => 'from-rose-500 to-rose-600',
                     'cuti' => 'from-amber-500 to-amber-600',
                     'wfh' => 'from-teal-500 to-teal-600',
-                    'dinas_luar' => 'from-indigo-500 to-indigo-600',
                     default => 'from-sky-500 to-sky-600',
                 };
             @endphp

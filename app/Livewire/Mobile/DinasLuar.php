@@ -1,0 +1,355 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Mobile;
+
+use App\Models\DinasLuar as DinasLuarModel;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Layout('components.layouts.mobile')]
+#[Title('Dinas Luar - SAKTI Mobile')]
+class DinasLuar extends Component
+{
+    use WithFileUploads;
+
+    public string $activeTab = 'saya';
+    public string $statusFilter = 'semua';
+
+    public bool $showForm = false;
+    public ?int $editingId = null;
+    public ?string $existingFilePath = null;
+
+    /** @var array<int, int|string> */
+    public array $pegawai_ids = [];
+    public string $searchPegawai = '';
+    public string $tujuan = '';
+    public string $kegiatan = '';
+    public string $tanggal_mulai = '';
+    public string $tanggal_selesai = '';
+    public string $nomor_surat_tugas = '';
+    public string $keterangan = '';
+
+    /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
+    public $file_surat_tugas = null;
+
+    public ?int $rejectingId = null;
+    public string $catatan_verifikasi = '';
+
+    public function mount(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user) {
+            return;
+        }
+
+        if (DinasLuarModel::canVerify($user) && request()->query('tab') === 'verifikasi') {
+            $this->activeTab = 'verifikasi';
+        }
+
+        $today = now()->toDateString();
+        $this->tanggal_mulai = $today;
+        $this->tanggal_selesai = $today;
+        $this->pegawai_ids = [(int) $user->id];
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->activeTab = $tab;
+    }
+
+    public function setFilter(string $status): void
+    {
+        $this->statusFilter = $status;
+    }
+
+    public function bukaForm(?int $id = null): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $this->resetValidation();
+        $this->file_surat_tugas = null;
+        $this->searchPegawai = '';
+
+        if ($id) {
+            $record = DinasLuarModel::findOrFail($id);
+            $canEdit = ((int) $record->created_by === (int) $user->id && $record->status === 'menunggu')
+                || DinasLuarModel::canVerify($user);
+
+            if (! $canEdit) {
+                $this->dispatch('notify', [
+                    'type' => 'error',
+                    'title' => 'Tidak Diizinkan',
+                    'message' => 'Data dinas luar yang sudah diverifikasi tidak dapat diubah.',
+                ]);
+                return;
+            }
+
+            $this->editingId = $record->id;
+            $this->existingFilePath = $record->file_surat_tugas;
+            $this->pegawai_ids = array_map('intval', $record->pegawai_ids ?? []);
+            $this->tujuan = (string) $record->tujuan;
+            $this->kegiatan = (string) ($record->kegiatan ?? '');
+            $this->tanggal_mulai = $record->tanggal_mulai?->toDateString() ?? now()->toDateString();
+            $this->tanggal_selesai = $record->tanggal_selesai?->toDateString() ?? $this->tanggal_mulai;
+            $this->nomor_surat_tugas = (string) ($record->nomor_surat_tugas ?? '');
+            $this->keterangan = (string) ($record->keterangan ?? '');
+        } else {
+            $today = now()->toDateString();
+            $this->editingId = null;
+            $this->existingFilePath = null;
+            $this->pegawai_ids = [(int) $user->id];
+            $this->tujuan = '';
+            $this->kegiatan = '';
+            $this->tanggal_mulai = $today;
+            $this->tanggal_selesai = $today;
+            $this->nomor_surat_tugas = '';
+            $this->keterangan = '';
+        }
+
+        $this->showForm = true;
+    }
+
+    public function tutupForm(): void
+    {
+        $this->showForm = false;
+        $this->resetValidation();
+    }
+
+    public function updatedTanggalMulai(): void
+    {
+        if ($this->tanggal_mulai && (! $this->tanggal_selesai || $this->tanggal_selesai < $this->tanggal_mulai)) {
+            $this->tanggal_selesai = $this->tanggal_mulai;
+        }
+    }
+
+    public function simpan(): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $fileRule = ($this->editingId && $this->existingFilePath)
+            ? ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']
+            : ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'];
+
+        $validated = $this->validate([
+            'pegawai_ids' => ['required', 'array', 'min:1'],
+            'pegawai_ids.*' => ['integer', 'exists:users,id'],
+            'tujuan' => ['required', 'string', 'max:255'],
+            'kegiatan' => ['nullable', 'string', 'max:255'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'nomor_surat_tugas' => ['nullable', 'string', 'max:120'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
+            'file_surat_tugas' => $fileRule,
+        ], [
+            'pegawai_ids.required' => 'Pilih minimal satu pegawai yang berangkat dinas luar.',
+            'pegawai_ids.min' => 'Pilih minimal satu pegawai yang berangkat dinas luar.',
+            'tujuan.required' => 'Tujuan dinas luar wajib diisi.',
+            'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            'file_surat_tugas.required' => 'File Surat Tugas wajib diunggah.',
+            'file_surat_tugas.mimes' => 'Format Surat Tugas harus PDF, JPG, atau PNG.',
+            'file_surat_tugas.max' => 'Ukuran file Surat Tugas maksimal 5MB.',
+        ]);
+
+        $filePath = $this->existingFilePath;
+        if ($this->file_surat_tugas) {
+            if ($this->existingFilePath && Storage::disk('public')->exists($this->existingFilePath)) {
+                Storage::disk('public')->delete($this->existingFilePath);
+            }
+            $filePath = $this->file_surat_tugas->store('dinas-luar/surat-tugas', 'public');
+        }
+
+        $pegawaiIds = array_values(array_unique(array_map('intval', $validated['pegawai_ids'])));
+
+        if ($this->editingId) {
+            $record = DinasLuarModel::findOrFail($this->editingId);
+            $record->update([
+                'pegawai_ids' => $pegawaiIds,
+                'tujuan' => trim($validated['tujuan']),
+                'kegiatan' => filled($validated['kegiatan']) ? trim($validated['kegiatan']) : null,
+                'tanggal_mulai' => $validated['tanggal_mulai'],
+                'tanggal_selesai' => $validated['tanggal_selesai'],
+                'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
+                'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
+                'file_surat_tugas' => $filePath,
+            ]);
+
+            if ($record->status === 'disetujui') {
+                $record->sinkronkanKeAbsensiHarian();
+            }
+
+            $pesan = 'Data dinas luar berhasil diperbarui.';
+        } else {
+            $record = DinasLuarModel::create([
+                'created_by' => $user->id,
+                'pegawai_ids' => $pegawaiIds,
+                'tujuan' => trim($validated['tujuan']),
+                'kegiatan' => filled($validated['kegiatan']) ? trim($validated['kegiatan']) : null,
+                'tanggal_mulai' => $validated['tanggal_mulai'],
+                'tanggal_selesai' => $validated['tanggal_selesai'],
+                'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
+                'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
+                'file_surat_tugas' => $filePath,
+                'status' => 'menunggu',
+            ]);
+
+            $record->kirimNotifikasiBaru();
+            $pesan = 'Data dinas luar & surat tugas berhasil ditambahkan. Menunggu verifikasi pengelola absen.';
+        }
+
+        $this->showForm = false;
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Berhasil Disimpan',
+            'message' => $pesan,
+        ]);
+    }
+
+    public function setujui(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        if (! DinasLuarModel::canVerify($user)) {
+            abort(403);
+        }
+
+        $record = DinasLuarModel::findOrFail($id);
+        $record->verifikasi($user, true);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Dinas Luar Diverifikasi',
+            'message' => 'Jadwal dinas luar disetujui dan otomatis tercatat pada absensi harian pegawai.',
+        ]);
+    }
+
+    public function bukaModalTolak(int $id): void
+    {
+        $this->rejectingId = $id;
+        $this->catatan_verifikasi = '';
+        $this->resetValidation('catatan_verifikasi');
+    }
+
+    public function tutupModalTolak(): void
+    {
+        $this->rejectingId = null;
+        $this->catatan_verifikasi = '';
+    }
+
+    public function tolak(): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        if (! DinasLuarModel::canVerify($user) || ! $this->rejectingId) {
+            abort(403);
+        }
+
+        $this->validate([
+            'catatan_verifikasi' => ['required', 'string', 'min:3', 'max:500'],
+        ], [
+            'catatan_verifikasi.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $record = DinasLuarModel::findOrFail($this->rejectingId);
+        $record->verifikasi($user, false, $this->catatan_verifikasi);
+
+        $this->tutupModalTolak();
+        $this->dispatch('notify', [
+            'type' => 'warning',
+            'title' => 'Dinas Luar Ditolak',
+            'message' => 'Data dinas luar telah ditolak.',
+        ]);
+    }
+
+    public function hapus(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $record = DinasLuarModel::findOrFail($id);
+
+        $canDelete = ((int) $record->created_by === (int) $user->id && $record->status === 'menunggu')
+            || DinasLuarModel::canVerify($user);
+
+        if (! $canDelete) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'title' => 'Tidak Dapat Dihapus',
+                'message' => 'Data dinas luar yang sudah diverifikasi tidak dapat dihapus.',
+            ]);
+            return;
+        }
+
+        $record->delete();
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Berhasil Dihapus',
+            'message' => 'Data dinas luar telah dihapus.',
+        ]);
+    }
+
+    public function render(): View
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $canVerify = DinasLuarModel::canVerify($user);
+
+        $query = DinasLuarModel::with(['creator', 'verifier'])
+            ->latest('tanggal_mulai')
+            ->latest('id');
+
+        if (! $canVerify || $this->activeTab === 'saya') {
+            $userId = (int) $user->id;
+            $query->where(function ($q) use ($userId) {
+                $q->where('created_by', $userId)
+                    ->orWhereJsonContains('pegawai_ids', $userId);
+            });
+        }
+
+        if ($this->statusFilter !== 'semua') {
+            $query->where('status', $this->statusFilter);
+        }
+
+        $items = $query->limit(50)->get();
+
+        $allPegawaiIds = $items->pluck('pegawai_ids')
+            ->flatten()
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $pegawaiMap = $allPegawaiIds->isNotEmpty()
+            ? User::with('bidang')->whereIn('id', $allPegawaiIds)->get()->keyBy('id')
+            : collect();
+
+        $countMenunggu = $canVerify
+            ? DinasLuarModel::where('status', 'menunggu')->count()
+            : 0;
+
+        $daftarPegawai = $this->showForm
+            ? User::query()
+                ->where('aktif', true)
+                ->when(filled($this->searchPegawai), fn ($q) => $q->where('name', 'like', '%' . trim($this->searchPegawai) . '%'))
+                ->orderBy('name')
+                ->get(['id', 'name', 'nip', 'bidang_id'])
+            : collect();
+
+        return view('livewire.mobile.dinas-luar', [
+            'items' => $items,
+            'pegawaiMap' => $pegawaiMap,
+            'canVerify' => $canVerify,
+            'countMenunggu' => $countMenunggu,
+            'daftarPegawai' => $daftarPegawai,
+        ]);
+    }
+}

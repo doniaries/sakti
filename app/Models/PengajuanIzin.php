@@ -114,15 +114,10 @@ class PengajuanIzin extends Model
                 'sakit' => 'sakit',
                 'izin' => 'izin',
                 'wfh' => 'hadir',
-                'dinas_luar' => 'dinas_luar',
                 default => 'izin',
             };
 
-            $jenisKehadiran = match ($jenisIzin?->kategori) {
-                'wfh' => 'wfh',
-                'dinas_luar' => 'dinas_luar',
-                default => 'wfo',
-            };
+            $jenisKehadiran = ($jenisIzin?->kategori === 'wfh') ? 'wfh' : 'wfo';
 
             AbsensiHarian::upsertSafe(
                 [

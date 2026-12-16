@@ -249,6 +249,7 @@ Route::prefix('mobile')->group(function () {
         Route::get('/surat-tugas', \App\Livewire\Mobile\SuratTugas\Index::class)->name('mobile.surat-tugas.index');
         Route::get('/surat-tugas/buat', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.create');
         Route::get('/surat-tugas/{suratTugas}/edit', \App\Livewire\Mobile\SuratTugas\Form::class)->name('mobile.surat-tugas.edit');
+        Route::get('/dinas-luar', \App\Livewire\Mobile\DinasLuar::class)->name('mobile.dinas-luar');
         Route::post('/push-subscribe', function (\Illuminate\Http\Request $request) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();
