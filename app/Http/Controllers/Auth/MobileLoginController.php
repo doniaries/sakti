@@ -67,6 +67,8 @@ class MobileLoginController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', $user->getAuthPassword());
+        $request->session()->forget('impersonate_original_id');
+        cookie()->queue(cookie()->forget('sakti_impersonator_id'));
 
         return redirect()->route('mobile.dashboard');
     }
@@ -101,7 +103,8 @@ class MobileLoginController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', $user->getAuthPassword());
-        $request->session()->forget('url.intended');
+        $request->session()->forget(['url.intended', 'impersonate_original_id']);
+        cookie()->queue(cookie()->forget('sakti_impersonator_id'));
 
         return redirect()->route('mobile.dashboard');
     }
