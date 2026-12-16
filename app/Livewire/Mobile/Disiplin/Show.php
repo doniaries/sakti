@@ -102,15 +102,17 @@ class Show extends Component
     {
         /** @var User $user */
         $user = Auth::user();
-        $this->kasus->load(['pegawai.jabatan', 'atasanLangsung', 'dokumens', 'temuans.creator', 'statusLogs.aktor']);
+        $this->kasus->loadMissing(['pegawai:id,name,nip,jabatan_id', 'pegawai.jabatan:id,nama', 'atasanLangsung:id,name', 'dokumens']);
 
         $bolehInternal = $user->can('viewInternalProteksi', $this->kasus);
         $bolehProses = $user->can('processStage', $this->kasus);
-        $aturanList = DisiplinKonfigurasiAturan::query()
-            ->where('status_kepegawaian', $this->kasus->jenis_asn)
-            ->where('is_aktif', true)
-            ->orderBy('urutan')
-            ->get();
+        $aturanList = ($bolehProses && ! in_array($this->kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
+            ? DisiplinKonfigurasiAturan::query()
+                ->where('status_kepegawaian', $this->kasus->jenis_asn)
+                ->where('is_aktif', true)
+                ->orderBy('urutan')
+                ->get(['id', 'tingkat_hukuman', 'nama_hukuman'])
+            : collect();
 
         return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList'));
     }

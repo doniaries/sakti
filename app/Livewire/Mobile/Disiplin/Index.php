@@ -324,54 +324,81 @@ class Index extends Component
         /** @var User $user */
         $user = Auth::user();
 
-        $materis = PembinaanMateri::query()
-            ->where('is_aktif', true)
-            ->with(['pertanyaans', 'bacaans' => fn ($q) => $q->where('user_id', $user->id), 'kuisHasils' => fn ($q) => $q->where('user_id', $user->id)->latest('id')])
-            ->orderBy('urutan')
-            ->get();
+        $materis = collect();
+        $kegiatans = collect();
+        $historiSaya = collect();
+        $kasusList = collect();
+        $tikets = collect();
+        $daftarPegawai = collect();
 
-        $kegiatans = PembinaanKegiatan::query()
-            ->with(['pembina:id,name', 'materi:id,judul', 'pesertas.user:id,name'])
-            ->latest('tanggal')
-            ->limit(25)
-            ->get();
+        if ($this->tab === 'materi') {
+            $materis = PembinaanMateri::query()
+                ->where('is_aktif', true)
+                ->with([
+                    'pertanyaans',
+                    'bacaans' => fn ($q) => $q->where('user_id', $user->id),
+                    'kuisHasils' => fn ($q) => $q->where('user_id', $user->id)->latest('id'),
+                ])
+                ->orderBy('urutan')
+                ->get();
+        } elseif ($this->tab === 'kegiatan') {
+            $kegiatans = PembinaanKegiatan::query()
+                ->with(['pembina:id,name', 'materi:id,judul', 'pesertas.user:id,name'])
+                ->latest('tanggal')
+                ->limit(25)
+                ->get();
 
-        $historiSaya = PembinaanKegiatanPeserta::query()
-            ->with('kegiatan:id,judul,tanggal,waktu_mulai,tempat_media')
-            ->where('user_id', $user->id)
-            ->latest('waktu_absen')
-            ->limit(20)
-            ->get();
+            $historiSaya = PembinaanKegiatanPeserta::query()
+                ->with('kegiatan:id,judul,tanggal,waktu_mulai,tempat_media')
+                ->where('user_id', $user->id)
+                ->latest('waktu_absen')
+                ->limit(20)
+                ->get();
 
-        $kasusQuery = KasusDisiplin::query()->with(['pegawai:id,name,nip', 'atasanLangsung:id,name'])->latest('id');
-        if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
-            $kasusQuery->where(function ($q) use ($user): void {
-                $q->where('user_id', $user->id)
-                    ->orWhere('atasan_langsung_id', $user->id)
-                    ->orWhere('pejabat_pemeriksa_id', $user->id)
-                    ->orWhere('pejabat_penghukum_id', $user->id);
-                if ($user->isKepalaBidang() && $user->bidang_id) {
-                    $q->orWhere('bidang_id', $user->bidang_id);
-                }
-            });
-        }
-        $kasusList = $kasusQuery->limit(30)->get();
-
-        $tiketQuery = KonsultasiPengaduan::query()->with(['pelapor:id,name', 'penangan:id,name'])->latest('id');
-        $tiketQuery->where(function ($q) use ($user): void {
-            $q->whereNull('terlapor_id')->orWhere('terlapor_id', '!=', $user->id);
-        });
-        if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+            if ($this->bolehKelolaKegiatan($user)) {
+                $materis = PembinaanMateri::query()
+                    ->where('is_aktif', true)
+                    ->orderBy('urutan')
+                    ->get(['id', 'kode_modul', 'judul']);
+            }
+        } elseif ($this->tab === 'konsultasi') {
+            $tiketQuery = KonsultasiPengaduan::query()->with(['pelapor:id,name', 'penangan:id,name'])->latest('id');
             $tiketQuery->where(function ($q) use ($user): void {
-                $q->where('pelapor_id', $user->id);
-                if ($user->isKepalaBidang() && $user->bidang_id) {
-                    $q->orWhere('bidang_id', $user->bidang_id);
-                }
+                $q->whereNull('terlapor_id')->orWhere('terlapor_id', '!=', $user->id);
             });
-        }
-        $tikets = $tiketQuery->limit(25)->get();
+            if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+                $tiketQuery->where(function ($q) use ($user): void {
+                    $q->where('pelapor_id', $user->id);
+                    if ($user->isKepalaBidang() && $user->bidang_id) {
+                        $q->orWhere('bidang_id', $user->bidang_id);
+                    }
+                });
+            }
+            $tikets = $tiketQuery->limit(25)->get();
 
-        $daftarPegawai = User::query()->where('aktif', true)->where('id', '!=', $user->id)->orderBy('name')->get(['id', 'name']);
+            if ($this->jenisTiket === 'pengaduan_pelanggaran') {
+                $daftarPegawai = User::query()
+                    ->bukanSuperAdmin()
+                    ->where('aktif', true)
+                    ->where('id', '!=', $user->id)
+                    ->orderBy('name')
+                    ->get(['id', 'name']);
+            }
+        } elseif ($this->tab === 'kasus') {
+            $kasusQuery = KasusDisiplin::query()->with(['pegawai:id,name,nip', 'atasanLangsung:id,name'])->latest('id');
+            if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+                $kasusQuery->where(function ($q) use ($user): void {
+                    $q->where('user_id', $user->id)
+                        ->orWhere('atasan_langsung_id', $user->id)
+                        ->orWhere('pejabat_pemeriksa_id', $user->id)
+                        ->orWhere('pejabat_penghukum_id', $user->id);
+                    if ($user->isKepalaBidang() && $user->bidang_id) {
+                        $q->orWhere('bidang_id', $user->bidang_id);
+                    }
+                });
+            }
+            $kasusList = $kasusQuery->limit(30)->get();
+        }
 
         return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai'));
     }

@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Optimasi Kecepatan Perpindahan Tab & Detail BerAKHLAK
+- Mengubah query di `App\Livewire\Mobile\Disiplin\Index::render()` menjadi lazy per tab aktif (tidak lagi mengeksekusi query 4 tab sekaligus pada setiap klik tab).
+- Mengoptimalkan `App\Livewire\Mobile\Disiplin\Show::render()` dengan `loadMissing()` dan hanya memuat daftar aturan hukuman saat kasus masih aktif diproses.
+
 ## [2026-12-17] Fitur Edit & Hapus Kegiatan Beserta Daftar Peserta
 - Menambahkan tombol **Edit** dan **Hapus** jadwal kegiatan di tab Kegiatan `/mobile/disiplin` maupun di Filament `PembinaanKegiatanResource`.
 - Penghapusan kegiatan otomatis menghapus seluruh data kehadiran peserta (`pembinaan_kegiatan_pesertas`) dan bukti terkait.
