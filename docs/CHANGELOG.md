@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pengelompokan Pengaturan Modul & Saklar Aktif/Nonaktif BerAKHLAK
+- Mengelompokkan modal **Pengaturan Modul & Card** ([pengaturan-modul.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/profil/modals/pengaturan-modul.blade.php)) ke dalam 3 kotak fungsi (**Absensi & Kehadiran**, **Kinerja & Pembinaan ASN**, **Kepegawaian, Administrasi & Keuangan**) beserta **Card Dashboard**, serta menambahkan saklar **BerAKHLAK & Pembinaan ASN** (`pembinaan_disiplin`).
+- Menambahkan tombol **Aktifkan / Nonaktifkan** khusus Superadmin langsung di halaman `/mobile/disiplin` (`Index::toggleModulBerakhlak()`); saat nonaktif, pegawai biasa tidak melihat tombol BerAKHLAK dan dialihkan ke dashboard dengan notifikasi, sementara Superadmin tetap bisa mengakses untuk persiapan dengan penanda `OFF`.
+
 ## [2026-12-17] Sub-Tab Pelanggaran Belum Diproses & Sudah Diproses
 - Menghapus panel **Simulasi Pelanggaran Disiplin (Khusus Superadmin)** pada tab **Pelanggaran** (`/mobile/disiplin`).
 - Memisahkan tampilan tab **Pelanggaran** menjadi dua sub-tab: **Belum Diproses** (penjaringan absensi siap validasi) dan **Sudah Diproses** (daftar pelanggaran yang sedang berjalan, selesai, atau dibatalkan).

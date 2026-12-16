@@ -3,6 +3,23 @@
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
+        @if($user->hasAnyRole(['super_admin', 'superadmin']))
+            <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border {{ $modulBerakhlakAktif ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' }}">
+                <div class="min-w-0">
+                    <div class="text-xs font-extrabold {{ $modulBerakhlakAktif ? 'text-emerald-900 dark:text-emerald-200' : 'text-amber-900 dark:text-amber-200' }}">
+                        {{ $modulBerakhlakAktif ? 'Modul BerAKHLAK Aktif untuk Pegawai' : 'Mode Persiapan: Modul Dinonaktifkan untuk Pegawai' }}
+                    </div>
+                    <p class="text-[10px] {{ $modulBerakhlakAktif ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300' }}">
+                        {{ $modulBerakhlakAktif ? 'Seluruh ASN dapat mengakses BerAKHLAK.' : 'Pegawai belum dapat mengakses modul ini sampai Anda mengaktifkannya.' }}
+                    </p>
+                </div>
+                <button type="button" wire:click="toggleModulBerakhlak" wire:loading.attr="disabled"
+                    class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer {{ $modulBerakhlakAktif ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }}">
+                    {{ $modulBerakhlakAktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                </button>
+            </div>
+        @endif
+
         {{-- Banner Info Ramah (Dapat Ditutup) --}}
         <div x-data="{ open: true }" x-show="open"
             class="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/70 text-[11px] text-sky-900 dark:text-sky-200">

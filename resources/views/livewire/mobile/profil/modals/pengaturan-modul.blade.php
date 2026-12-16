@@ -17,23 +17,30 @@
             </button>
         </div>
 
-        @if (auth()->user()?->hasRole('super_admin'))
+        @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
             @php
-                $fiturItems = [
-                    'presensi' => ['Presensi', 'fa-fingerprint text-emerald-600'],
-                    'lhk' => ['Isi LHK', 'fa-file-lines text-sky-600'],
-                    'bank_aktivitas' => ['Bank Aktivitas', 'fa-box-archive text-indigo-600'],
-                    'izin' => ['Izin & Cuti', 'fa-envelope-open-text text-amber-600'],
-                    'riwayat' => ['Riwayat Absensi', 'fa-clock-rotate-left text-violet-600'],
-                    'statistik' => ['Statistik Absensi', 'fa-chart-column text-teal-600'],
-                    'hari_libur' => ['Hari Libur', 'fa-calendar-xmark text-rose-600'],
-                    'reputasi' => ['Reputasi', 'fa-award text-amber-500'],
-                    'agenda' => ['Agenda Kegiatan', 'fa-calendar-check text-cyan-600'],
-                    'pegawai' => ['Data Pegawai', 'fa-users text-teal-700'],
-                    'persetujuan' => ['Persetujuan', 'fa-check-double text-emerald-700'],
-                    'wfh' => ['WFH (Work From Home)', 'fa-house-laptop text-sky-700'],
-                    'surat_tugas' => ['Surat Tugas', 'fa-file-signature text-indigo-700'],
-                    'spj' => ['Keuangan & SPJ', 'fa-wallet text-rose-700'],
+                $fiturGroups = [
+                    'Absensi & Kehadiran' => [
+                        'presensi' => ['Presensi', 'fa-fingerprint text-emerald-600'],
+                        'riwayat' => ['Riwayat Absensi', 'fa-clock-rotate-left text-violet-600'],
+                        'statistik' => ['Statistik Absensi', 'fa-chart-column text-teal-600'],
+                        'wfh' => ['WFH (Work From Home)', 'fa-house-laptop text-sky-700'],
+                        'hari_libur' => ['Hari Libur', 'fa-calendar-xmark text-rose-600'],
+                    ],
+                    'Kinerja & Pembinaan ASN' => [
+                        'lhk' => ['Isi LHK', 'fa-file-lines text-sky-600'],
+                        'bank_aktivitas' => ['Bank Aktivitas', 'fa-box-archive text-indigo-600'],
+                        'reputasi' => ['Reputasi', 'fa-award text-amber-500'],
+                        'pembinaan_disiplin' => ['BerAKHLAK & Pembinaan ASN', 'fa-scale-balanced text-rose-600'],
+                    ],
+                    'Kepegawaian, Administrasi & Keuangan' => [
+                        'izin' => ['Izin & Cuti', 'fa-envelope-open-text text-amber-600'],
+                        'persetujuan' => ['Persetujuan', 'fa-check-double text-emerald-700'],
+                        'agenda' => ['Agenda Kegiatan', 'fa-calendar-check text-cyan-600'],
+                        'pegawai' => ['Data Pegawai', 'fa-users text-teal-700'],
+                        'surat_tugas' => ['Surat Tugas', 'fa-file-signature text-indigo-700'],
+                        'spj' => ['Keuangan & SPJ', 'fa-wallet text-rose-700'],
+                    ],
                 ];
 
                 $cardItems = [
@@ -45,25 +52,27 @@
             @endphp
 
             <div class="space-y-4">
-                <div class="space-y-1.5">
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Fitur &amp; Layanan Menu</div>
-                    <div class="space-y-1.5">
-                        @foreach ($fiturItems as $key => [$label, $icon])
-                            @php $aktif = (bool) ($modulAktif[$key] ?? true); @endphp
-                            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70">
-                                <span class="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
-                                    <i class="fa-solid {{ $icon }} w-4 text-center"></i>
-                                    {{ $label }}
-                                </span>
-                                <button type="button" wire:click="toggleModul('{{ $key }}')" wire:loading.attr="disabled"
-                                    class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer {{ $aktif ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600' }}"
-                                    aria-label="Toggle {{ $label }}">
-                                    <span class="inline-block h-4 w-4 translate-y-0.5 transform rounded-full bg-white shadow transition-transform {{ $aktif ? 'translate-x-4' : 'translate-x-0.5' }}"></span>
-                                </button>
-                            </div>
-                        @endforeach
+                @foreach ($fiturGroups as $groupTitle => $items)
+                    <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-2.5 space-y-1.5">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400 px-1">{{ $groupTitle }}</div>
+                        <div class="space-y-1.5">
+                            @foreach ($items as $key => [$label, $icon])
+                                @php $aktif = (bool) ($modulAktif[$key] ?? true); @endphp
+                                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70">
+                                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+                                        <i class="fa-solid {{ $icon }} w-4 text-center"></i>
+                                        {{ $label }}
+                                    </span>
+                                    <button type="button" wire:click="toggleModul('{{ $key }}')" wire:loading.attr="disabled"
+                                        class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer {{ $aktif ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600' }}"
+                                        aria-label="Toggle {{ $label }}">
+                                        <span class="inline-block h-4 w-4 translate-y-0.5 transform rounded-full bg-white shadow transition-transform {{ $aktif ? 'translate-x-4' : 'translate-x-0.5' }}"></span>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
+                @endforeach
 
                 <div class="space-y-1.5">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Card Dashboard</div>

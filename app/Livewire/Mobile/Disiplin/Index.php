@@ -87,10 +87,11 @@ class Index extends Component
 
     public function mount(): void
     {
-        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 404);
-
         /** @var User|null $user */
         $user = Auth::user();
+        $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
+        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin') || $isSuperAdmin, 403, 'Modul BerAKHLAK & Pembinaan ASN sedang dinonaktifkan sementara oleh Administrator.');
+
         if (! $user || ! $this->bolehAksesTabKasus($user)) {
             if ($this->tab === 'kasus') {
                 $this->tab = 'materi';
@@ -127,6 +128,23 @@ class Index extends Component
             'kabid',
             'kepala_bidang',
         ]) || $user->isKepalaBidang() || $user->isSekretaris();
+    }
+
+    public function toggleModulBerakhlak(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $current = PengaturanAplikasi::getModulAktifMap();
+        $baru = ! ($current['pembinaan_disiplin'] ?? true);
+        $current['pembinaan_disiplin'] = $baru;
+
+        PengaturanAplikasi::getPengaturan()->update(['modul_aktif' => $current]);
+        $this->pesanSukses = $baru
+            ? 'Modul BerAKHLAK & Pembinaan ASN kini AKTIF untuk seluruh pegawai.'
+            : 'Modul BerAKHLAK & Pembinaan ASN kini DINONAKTIFKAN untuk pegawai (hanya Superadmin yang dapat membuka).';
     }
 
     public function simulasiHapus(int $kasusId): void
@@ -659,6 +677,8 @@ class Index extends Component
             ? collect($rekapanBerkasus)->first(fn (array $r): bool => (int) $r['user']->id === (int) $this->batalRekapUserId)
             : null;
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap', 'batalRekap', 'bidangOptions', 'aksesSemuaBidang'));
+        $modulBerakhlakAktif = PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin');
+
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap', 'batalRekap', 'bidangOptions', 'aksesSemuaBidang', 'modulBerakhlakAktif'));
     }
 }

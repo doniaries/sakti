@@ -44,10 +44,11 @@ class Show extends Component
 
     public function mount(KasusDisiplin $kasus): void
     {
-        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 404);
-
         /** @var User|null $user */
         $user = Auth::user();
+        $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
+        abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin') || $isSuperAdmin, 403, 'Modul BerAKHLAK & Pembinaan ASN sedang dinonaktifkan sementara oleh Administrator.');
+
         abort_unless($user && $user->can('view', $kasus), 403);
 
         $this->kasus = $kasus;
