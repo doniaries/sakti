@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-16] Log Error Server (Superadmin)
+- Menambahkan halaman Filament **Log Error Server** (`App\Filament\Pages\LogErrorServer`) di grup `Pengaturan` khusus `super_admin`/`superadmin`.
+- Membaca tail 400 KB terakhir dari `storage/logs/*.log` secara cepat, mendukung filter level (`ERROR`, `CRITICAL`, `WARNING`, `INFO`, `ALL`), pencarian pesan, toggle stack trace, unduh file log, dan bersihkan log.
+
 ## [2026-12-16] Modul Pembinaan & Disiplin ASN (PNS & PPPK)
 - **Database & Seeder**:
   - 14 tabel baru pada `database/migrations/2026_12_16_150000_create_pembinaan_disiplin_tables.php` + kolom `users.status_perpanjangan_perjanjian`.
