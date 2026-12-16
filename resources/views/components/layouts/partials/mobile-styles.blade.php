@@ -513,6 +513,8 @@
         #nprogress .peg,
         #nprogress .spinner {
             display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
             opacity: 0 !important;
         }
 

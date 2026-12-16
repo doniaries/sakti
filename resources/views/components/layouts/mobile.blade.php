@@ -1029,11 +1029,7 @@
 
     <!-- Pull-to-Refresh (hanya di paling atas, butuh tarikan dalam >240px, cooldown 10 detik) -->
     <div id="sakti-ptr-backdrop"
-        class="fixed inset-0 z-[9997] hidden bg-slate-900/10 pointer-events-none">
-        <div class="fixed top-0 left-0 right-0 h-1 bg-sky-100 overflow-hidden">
-            <div class="h-full w-1/2 bg-sky-500 animate-pulse"></div>
-        </div>
-    </div>
+        class="fixed inset-0 z-[9997] hidden bg-slate-900/10 pointer-events-none"></div>
     <div id="sakti-ptr-indicator"
         class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center min-w-[44px] h-10 px-3 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg pointer-events-none transition-transform duration-150">
         <span id="sakti-ptr-spinner" class="flex items-center justify-center">
