@@ -81,39 +81,14 @@ class PengaturanNotifikasi extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        abort_unless(self::canAccess($user), 403);
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
 
-        $subscribers = User::where('id', $user->id)->whereHas('pushSubscriptions')->get();
-        $fcmUsers = User::where('id', $user->id)->whereNotNull('fcm_token')->where('fcm_token', '!=', '')->get();
-        $totalDevices = 0;
-
-        foreach ($subscribers as $subscriber) {
-            $totalDevices += $subscriber->pushSubscriptions()->count();
-            $subscriber->sendWebPush(
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Web Push berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                route('mobile.dashboard')
-            );
-        }
-
-        if ($fcmUsers->isNotEmpty()) {
-            \App\Services\PushNotificationService::sendFcmToUsers(
-                $fcmUsers,
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Push Android berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                ['url' => route('mobile.dashboard')]
-            );
-        }
-
-        $totalFcm = $fcmUsers->count();
-        $statusPush = ($subscribers->isNotEmpty() || $totalFcm > 0)
-            ? "Terkirim ke {$totalDevices} perangkat Web Push & {$totalFcm} perangkat Android FCM."
-            : 'Belum ada perangkat terdaftar Web Push / FCM (0 perangkat).';
+        $message = \App\Services\PushNotificationService::sendTestNotificationToUser($user);
 
         $this->dispatch('notify', [
             'type' => 'info',
             'title' => 'Tes Notifikasi SAKTI',
-            'message' => 'Notifikasi berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB. ' . $statusPush,
+            'message' => $message,
         ]);
     }
 

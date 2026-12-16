@@ -1022,6 +1022,21 @@ class Profil extends Component
         ]);
     }
 
+    public function tesKirimNotif(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $message = \App\Services\PushNotificationService::sendTestNotificationToUser($user);
+
+        $this->dispatch('notify', [
+            'type' => 'info',
+            'title' => 'Tes Notifikasi SAKTI',
+            'message' => $message,
+        ]);
+    }
+
     public function render()
     {
         /** @var User $user */

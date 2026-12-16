@@ -11,11 +11,13 @@
             </div>
         </div>
 
-        <button type="button" wire:click="tesKirimNotif"
-            class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>Tes Kirim Notif</span>
-        </button>
+        @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
+            <button type="button" wire:click="tesKirimNotif"
+                class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Tes Kirim Notif</span>
+            </button>
+        @endif
     </div>
 
     <div class="grid grid-cols-2 gap-2 mb-4">
