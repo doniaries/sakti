@@ -213,72 +213,79 @@
                     $jumlahBentrokBidang = $bentrokBidang->pluck('user_id')->unique()->count();
                 @endphp
                 @if ($activeTab === 'verifikasi' && $item->jenisIzin?->kategori === 'cuti')
-                    <div x-data="{ scope: 'bidang' }" @click.stop
+                    <div x-data="{ open: false, scope: 'bidang' }" @click.stop
                         class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <button type="button" @click.stop="open = !open"
+                            class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
                             <span class="flex items-center gap-1.5 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
                                 <i class="fa-solid {{ $jumlahBentrok > 0 ? 'fa-users-viewfinder text-amber-600' : 'fa-circle-check text-emerald-600' }}"></i>
-                                <span x-show="scope === 'bidang'">
-                                    {{ $jumlahBentrokBidang > 0
-                                        ? "{$jumlahBentrokBidang} pegawai bidang ini cuti bersamaan"
-                                        : 'Tidak ada pegawai bidang ini cuti bersamaan' }}
-                                </span>
-                                <span x-show="scope === 'semua'" x-cloak>
-                                    {{ $jumlahBentrok > 0
-                                        ? "{$jumlahBentrok} pegawai (semua bidang) cuti bersamaan"
-                                        : 'Tidak ada pegawai lain cuti bersamaan' }}
-                                </span>
+                                <span>Cuti Bersamaan:</span>
                             </span>
 
-                            <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 border border-amber-200/70 text-[10px] font-extrabold">
-                                <button type="button" @click.stop="scope = 'bidang'"
-                                    :class="scope === 'bidang' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
-                                    class="px-2 py-0.5 rounded-lg transition cursor-pointer">
-                                    Bidang ({{ $jumlahBentrokBidang }})
-                                </button>
-                                <button type="button" @click.stop="scope = 'semua'"
-                                    :class="scope === 'semua' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
-                                    class="px-2 py-0.5 rounded-lg transition cursor-pointer">
-                                    Semua ({{ $jumlahBentrok }})
-                                </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrokBidang > 0 ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-200/70 text-emerald-900' }}">
+                                    Bidang: {{ $jumlahBentrokBidang }}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrok > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-900 border border-emerald-200' }}">
+                                    Semua: {{ $jumlahBentrok }}
+                                </span>
+                                @if ($bentrokList->isNotEmpty())
+                                    <i class="fa-solid text-[10px] text-amber-700 transition-transform"
+                                        :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                @endif
                             </div>
-                        </div>
+                        </button>
 
                         @if ($bentrokList->isNotEmpty())
-                            <div x-show="scope === 'bidang'" class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
-                                @forelse ($bentrokBidang as $bl)
-                                    <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
-                                        <div class="min-w-0">
-                                            <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
-                                            <span class="text-[10px] text-amber-700">
-                                                {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
-                                                @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
-                                            </span>
-                                        </div>
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
-                                            {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
-                                        </span>
-                                    </div>
-                                @empty
-                                    <p class="text-[11px] text-amber-700 px-1 py-0.5">Tidak ada pegawai di bidang ini yang cuti di tanggal tersebut.</p>
-                                @endforelse
-                            </div>
+                            <div x-show="open" x-cloak class="mt-2 pt-2 border-t border-amber-200/70 space-y-2">
+                                <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 border border-amber-200/70 text-[10px] font-extrabold">
+                                    <button type="button" @click.stop="scope = 'bidang'"
+                                        :class="scope === 'bidang' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                        class="px-2 py-0.5 rounded-lg transition cursor-pointer">
+                                        Bidang ({{ $jumlahBentrokBidang }})
+                                    </button>
+                                    <button type="button" @click.stop="scope = 'semua'"
+                                        :class="scope === 'semua' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                        class="px-2 py-0.5 rounded-lg transition cursor-pointer">
+                                        Semua ({{ $jumlahBentrok }})
+                                    </button>
+                                </div>
 
-                            <div x-show="scope === 'semua'" x-cloak class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
-                                @foreach ($bentrokList as $bl)
-                                    <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
-                                        <div class="min-w-0">
-                                            <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
-                                            <span class="text-[10px] text-amber-700">
-                                                {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
-                                                @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
+                                <div x-show="scope === 'bidang'" class="space-y-1 max-h-28 overflow-y-auto">
+                                    @forelse ($bentrokBidang as $bl)
+                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                            <div class="min-w-0">
+                                                <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
+                                                <span class="text-[10px] text-amber-700">
+                                                    {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
+                                                    @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
+                                                </span>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                                {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
                                             </span>
                                         </div>
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
-                                            {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
-                                        </span>
-                                    </div>
-                                @endforeach
+                                    @empty
+                                        <p class="text-[11px] text-amber-700 px-1 py-0.5">Tidak ada pegawai di bidang ini yang cuti di tanggal tersebut.</p>
+                                    @endforelse
+                                </div>
+
+                                <div x-show="scope === 'semua'" x-cloak class="space-y-1 max-h-28 overflow-y-auto">
+                                    @foreach ($bentrokList as $bl)
+                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                            <div class="min-w-0">
+                                                <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
+                                                <span class="text-[10px] text-amber-700">
+                                                    {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
+                                                    @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
+                                                </span>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                                {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         @endif
                     </div>
@@ -329,6 +336,7 @@
 
                 <!-- Tombol Aksi Verifikasi Pimpinan (Bagian VII / VIII) -->
                 @php
+                    $isKadisActor = auth()->user()?->hasAnyRole(['pa', 'kepala_dinas']) ?? false;
                     $canPertimbanganCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvidePertimbangan(auth()->user(), $item);
                     $canPybmcCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc(auth()->user(), $item);
                     $canApproveBatalCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canApprovePembatalan(auth()->user(), $item);
@@ -353,6 +361,15 @@
                                 class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
                                 <i class="fa-solid fa-check"></i> Setujui Pembatalan
                             </button>
+                        @elseif ($canPybmcCard || ($isKadisActor && $canPertimbanganCard))
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Tolak
+                            </button>
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pybmc')"
+                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-gavel"></i> Persetujuan
+                            </button>
                         @elseif ($canPertimbanganCard)
                             <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
                                 class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
@@ -361,15 +378,6 @@
                             <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pertimbangan')"
                                 class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
                                 <i class="fa-solid fa-clipboard-check"></i> Berikan Pertimbangan
-                            </button>
-                        @elseif ($canPybmcCard)
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
-                                <i class="fa-solid fa-xmark"></i> Tolak
-                            </button>
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pybmc')"
-                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
-                                <i class="fa-solid fa-gavel"></i> Keputusan PyBMC
                             </button>
                         @endif
                     </div>

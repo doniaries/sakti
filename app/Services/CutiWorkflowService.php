@@ -174,6 +174,16 @@ class CutiWorkflowService
             return false;
         }
 
+        if ($actor->hasAnyRole(['pa', 'kepala_dinas'])) {
+            return in_array($izin->status, [
+                'diajukan',
+                'menunggu',
+                'menunggu_pertimbangan_atasan',
+                'menunggu_keputusan_pybmc',
+                'menunggu_kadis',
+            ], true);
+        }
+
         if (! in_array($izin->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true)) {
             return false;
         }
@@ -184,10 +194,6 @@ class CutiWorkflowService
 
         $pybmc = self::resolvePybmc();
         if ($pybmc['user'] && (int) $pybmc['user']->id === (int) $actor->id) {
-            return true;
-        }
-
-        if ($actor->hasRole('pa')) {
             return true;
         }
 

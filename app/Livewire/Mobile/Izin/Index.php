@@ -123,8 +123,9 @@ class Index extends Component
                 default => $this->pilihanBkn,
             };
 
-            $isPybmcStage = $this->tipeAksi === 'pybmc'
-                || in_array($pengajuan->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true);
+            $isPybmcStage = in_array($this->tipeAksi, ['pybmc', 'setujui'], true)
+                || in_array($pengajuan->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true)
+                || $currentUser->hasAnyRole(['pa', 'kepala_dinas']);
 
             if ($isPybmcStage) {
                 CutiWorkflowService::berikanKeputusanPybmc($pengajuan, $currentUser, $pilihan, $this->catatanAksi);
