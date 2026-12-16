@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pemisahan Menu Konsul & Materi dan Pembinaan ASN
+- Memisahkan menu Beranda Mobile menjadi **Konsul & Materi** (`mobile.konsultasi`, ikon `support_agent`) dan **Pembinaan ASN** (`mobile.disiplin`, ikon `verified_user` menggantikan `gavel`) serta menambahkan banner penjelas ramah yang dapat ditutup pada `/mobile/disiplin`.
+
 ## [2026-12-17] Perbaikan UI/UX Dark & Light Mode Mobile Disiplin ASN
 - Menyelaraskan header `/mobile/disiplin` dan `/mobile/disiplin/kasus/{id}` menggunakan komponen `<x-mobile.page-header>` dan segmented tab bar kontras tinggi untuk mode terang maupun mode gelap.
 - Menambahkan empty-state yang jelas pada tab Materi saat bank materi belum diisi.

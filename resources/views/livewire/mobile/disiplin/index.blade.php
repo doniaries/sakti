@@ -3,6 +3,15 @@
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
+        {{-- Banner Info Ramah (Dapat Ditutup) --}}
+        <div x-data="{ open: true }" x-show="open"
+            class="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/70 text-[11px] text-sky-900 dark:text-sky-200">
+            <p class="leading-relaxed">
+                <strong>Ruang Pembinaan &amp; Konsultasi untuk Semua ASN:</strong> baca materi BerAKHLAK, jadwalkan konsultasi aturan/kinerja ke pimpinan, atau sampaikan pengaduan secara rahasia.
+            </p>
+            <button type="button" @click="open = false" class="text-sky-600 dark:text-sky-400 font-bold px-1 cursor-pointer">✕</button>
+        </div>
+
         {{-- Segmented Tab Bar (Selaras Light & Dark Mode) --}}
         <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
             @foreach(['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi', 'kasus' => 'Kasus'] as $k => $lbl)
