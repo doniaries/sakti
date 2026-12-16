@@ -263,6 +263,26 @@ class Index extends Component
         }
     }
 
+    public function kembalikanKePertimbanganKabid(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->findOrFail($id);
+
+        try {
+            CutiWorkflowService::kembalikanKePertimbanganKabid($pengajuan, $user);
+            $this->tutupDetail();
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'title' => 'Dikembalikan ke Pertimbangan Kabid',
+                'message' => "Pengajuan {$pengajuan->user?->name} dikembalikan ke tahap pertimbangan Kabid/Atasan.",
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Tidak berwenang.';
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Gagal', 'message' => $msg]);
+        }
+    }
+
     public function render()
     {
         /** @var User $user */

@@ -862,6 +862,59 @@ class CutiWorkflowService
         }
     }
 
+    public static function canReturnToPertimbanganKabid(User $actor, PengajuanIzin $izin): bool
+    {
+        if (! $actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian'])) {
+            return false;
+        }
+
+        return ! in_array($izin->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true);
+    }
+
+    public static function kembalikanKePertimbanganKabid(PengajuanIzin $izin, User $actor, ?string $catatan = null): void
+    {
+        if (! self::canReturnToPertimbanganKabid($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'alasan' => 'Hanya Super Admin / Admin yang dapat mengembalikan pengajuan ke tahap pertimbangan Kabid.',
+            ]);
+        }
+
+        $atasan = $izin->user ? self::resolveAtasanLangsung($izin->user) : null;
+        $catatanTrim = trim((string) $catatan);
+
+        $izin->update([
+            'status' => 'menunggu_pertimbangan_atasan',
+            'atasan_langsung_id' => $atasan?->id ?? $izin->atasan_langsung_id,
+            'pertimbangan_atasan' => null,
+            'alasan_pertimbangan_atasan' => null,
+            'tanggal_pertimbangan_atasan' => null,
+            'pybmc_id' => null,
+            'keputusan_pybmc' => null,
+            'alasan_keputusan_pybmc' => null,
+            'tanggal_keputusan_pybmc' => null,
+            'disetujui_oleh' => null,
+            'disetujui_at' => null,
+            'saldo_dikurangi' => false,
+            'catatan_atasan' => $catatanTrim !== ''
+                ? "Dikembalikan ke pertimbangan Kabid ({$actor->name}): {$catatanTrim}"
+                : "Dikembalikan ke tahap pertimbangan Kabid oleh {$actor->name}",
+        ]);
+
+        self::cleanupAbsensiHarian($izin);
+
+        if ($atasan) {
+            try {
+                Notification::make()
+                    ->title('Pengajuan Dikembalikan untuk Pertimbangan')
+                    ->body("Pengajuan {$izin->jenisIzin?->nama} milik {$izin->user?->name} dikembalikan ke tahap pertimbangan Kabid/Atasan oleh {$actor->name}.")
+                    ->warning()
+                    ->sendToDatabase($atasan);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
     private static function finalizeCancellation(PengajuanIzin $izin, User $actor, ?string $catatan): void
     {
         $izin->update([
@@ -872,6 +925,11 @@ class CutiWorkflowService
             'catatan_atasan' => $catatan,
         ]);
 
+        self::cleanupAbsensiHarian($izin);
+    }
+
+    private static function cleanupAbsensiHarian(PengajuanIzin $izin): void
+    {
         AbsensiHarian::where('pengajuan_izin_id', $izin->id)
             ->whereNull('log_masuk_id')
             ->delete();
