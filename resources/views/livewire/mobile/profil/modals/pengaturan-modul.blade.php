@@ -31,7 +31,18 @@
                         'lhk' => ['Isi LHK', 'fa-file-lines text-sky-600'],
                         'bank_aktivitas' => ['Bank Aktivitas', 'fa-box-archive text-indigo-600'],
                         'reputasi' => ['Reputasi', 'fa-award text-amber-500'],
-                        'pembinaan_disiplin' => ['BerAKHLAK & Pembinaan ASN', 'fa-scale-balanced text-rose-600'],
+                        'pembinaan_disiplin' => ['BerAKHLAK & Pembinaan ASN (Semua)', 'fa-scale-balanced text-rose-600'],
+                    ],
+                    'Tab di Dalam BerAKHLAK' => [
+                        'berakhlak_tab_materi' => ['Tab Materi', 'fa-book-open text-sky-600'],
+                        'berakhlak_tab_kegiatan' => ['Tab Kegiatan', 'fa-calendar-days text-emerald-600'],
+                        'berakhlak_tab_konsultasi' => ['Tab Konsultasi', 'fa-comments text-amber-600'],
+                        'berakhlak_tab_pelanggaran' => ['Tab Pelanggaran', 'fa-triangle-exclamation text-rose-600'],
+                    ],
+                    'Tab di Dalam Izin & Cuti' => [
+                        'izin_tab_saya' => ['Tab Pengajuan Saya', 'fa-user text-sky-600'],
+                        'izin_tab_verifikasi' => ['Tab Verifikasi Bawahan', 'fa-clipboard-check text-amber-600'],
+                        'izin_tab_daftar' => ['Tab Daftar Izin', 'fa-users text-emerald-600'],
                     ],
                     'Kepegawaian, Administrasi & Keuangan' => [
                         'izin' => ['Izin & Cuti', 'fa-envelope-open-text text-amber-600'],

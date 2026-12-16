@@ -10,32 +10,47 @@
     <!-- Pimpinan Tab Navigation (Mengambang di atas lengkungan) -->
     @if ($isPimpinan)
         <div class="relative z-10 -mt-10 flex rounded-2xl bg-white p-1.5 mb-5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
-            <button type="button" wire:click="setTab('saya')"
-                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <i class="fa-solid fa-user text-[13px]"></i>
-                <span>Pengajuan Saya</span>
-            </button>
-            <button type="button" wire:click="setTab('verifikasi')"
-                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <i class="fa-solid fa-clipboard-check text-[13px]"></i>
-                <span>Verifikasi Bawahan</span>
-                @if ($countMenungguBawahan > 0)
-                    <span
-                        class="px-1.5 py-0.2 rounded-full text-xs font-extrabold {{ $activeTab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse' }}">
-                        {{ $countMenungguBawahan }}
-                    </span>
-                @endif
-            </button>
-            <button type="button" wire:click="setTab('semua_pegawai')"
-                class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <i class="fa-solid fa-users text-[13px]"></i>
-                <span>Daftar Izin</span>
-            </button>
+            @if(($izinTabStatus['saya'] ?? true) || $isSuperAdmin)
+                <button type="button" wire:click="setTab('saya')"
+                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-user text-[13px]"></i>
+                    <span>Pengajuan Saya</span>
+                    @if($isSuperAdmin && ! ($izinTabStatus['saya'] ?? true))
+                        <span class="px-1 rounded bg-amber-600 text-white text-[8px] font-extrabold">OFF</span>
+                    @endif
+                </button>
+            @endif
+            @if(($izinTabStatus['verifikasi'] ?? true) || $isSuperAdmin)
+                <button type="button" wire:click="setTab('verifikasi')"
+                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-clipboard-check text-[13px]"></i>
+                    <span>Verifikasi Bawahan</span>
+                    @if($isSuperAdmin && ! ($izinTabStatus['verifikasi'] ?? true))
+                        <span class="px-1 rounded bg-amber-600 text-white text-[8px] font-extrabold">OFF</span>
+                    @endif
+                    @if ($countMenungguBawahan > 0)
+                        <span
+                            class="px-1.5 py-0.2 rounded-full text-xs font-extrabold {{ $activeTab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse' }}">
+                            {{ $countMenungguBawahan }}
+                        </span>
+                    @endif
+                </button>
+            @endif
+            @if(($izinTabStatus['semua_pegawai'] ?? true) || $isSuperAdmin)
+                <button type="button" wire:click="setTab('semua_pegawai')"
+                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-users text-[13px]"></i>
+                    <span>Daftar Izin</span>
+                    @if($isSuperAdmin && ! ($izinTabStatus['semua_pegawai'] ?? true))
+                        <span class="px-1 rounded bg-amber-600 text-white text-[8px] font-extrabold">OFF</span>
+                    @endif
+                </button>
+            @endif
         </div>
     @endif
 
     <!-- Quick Category Action Bar (Hanya di Tab Pengajuan Saya) -->
-    @if ($activeTab === 'saya')
+    @if ($activeTab === 'saya' && (($izinTabStatus['saya'] ?? true) || $isSuperAdmin))
         <div class="grid grid-cols-3 gap-2 mb-4">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
                 class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all">

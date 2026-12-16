@@ -130,21 +130,39 @@ class Index extends Component
         ]) || $user->isKepalaBidang() || $user->isSekretaris();
     }
 
-    public function toggleModulBerakhlak(): void
+    public function toggleModulBerakhlak(string $key = 'pembinaan_disiplin'): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
         abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
 
+        $allowedKeys = [
+            'pembinaan_disiplin',
+            'berakhlak_tab_materi',
+            'berakhlak_tab_kegiatan',
+            'berakhlak_tab_konsultasi',
+            'berakhlak_tab_pelanggaran',
+        ];
+        if (! in_array($key, $allowedKeys, true)) {
+            return;
+        }
+
         $current = PengaturanAplikasi::getModulAktifMap();
-        $baru = ! ($current['pembinaan_disiplin'] ?? true);
-        $current['pembinaan_disiplin'] = $baru;
+        $baru = ! ($current[$key] ?? true);
+        $current[$key] = $baru;
 
         PengaturanAplikasi::getPengaturan()->update(['modul_aktif' => $current]);
+        $label = match ($key) {
+            'berakhlak_tab_materi' => 'Tab Materi',
+            'berakhlak_tab_kegiatan' => 'Tab Kegiatan',
+            'berakhlak_tab_konsultasi' => 'Tab Konsultasi',
+            'berakhlak_tab_pelanggaran' => 'Tab Pelanggaran',
+            default => 'Modul BerAKHLAK & Pembinaan ASN',
+        };
         $this->pesanSukses = $baru
-            ? 'Modul BerAKHLAK & Pembinaan ASN kini AKTIF untuk seluruh pegawai.'
-            : 'Modul BerAKHLAK & Pembinaan ASN kini DINONAKTIFKAN untuk pegawai (hanya Superadmin yang dapat membuka).';
+            ? "{$label} kini AKTIF untuk pegawai."
+            : "{$label} kini DINONAKTIFKAN untuk pegawai.";
     }
 
     public function simulasiHapus(int $kasusId): void
@@ -567,10 +585,24 @@ class Index extends Component
         $aksesSemuaBidang = false;
         $tikets = collect();
         $daftarPegawai = collect();
-        $bolehTabKasus = $this->bolehAksesTabKasus($user);
+        $isSuperAdmin = $user->hasAnyRole(['super_admin', 'superadmin']);
+        $tabStatus = [
+            'materi' => PengaturanAplikasi::isModuleEnabled('berakhlak_tab_materi'),
+            'kegiatan' => PengaturanAplikasi::isModuleEnabled('berakhlak_tab_kegiatan'),
+            'konsultasi' => PengaturanAplikasi::isModuleEnabled('berakhlak_tab_konsultasi'),
+            'kasus' => PengaturanAplikasi::isModuleEnabled('berakhlak_tab_pelanggaran'),
+        ];
 
-        if ($this->tab === 'kasus' && ! $bolehTabKasus) {
-            $this->tab = 'materi';
+        $bolehTabKasus = $this->bolehAksesTabKasus($user) && ($tabStatus['kasus'] || $isSuperAdmin);
+        $tabTersedia = array_filter([
+            'materi' => $tabStatus['materi'] || $isSuperAdmin,
+            'kegiatan' => $tabStatus['kegiatan'] || $isSuperAdmin,
+            'konsultasi' => $tabStatus['konsultasi'] || $isSuperAdmin,
+            'kasus' => $bolehTabKasus,
+        ]);
+
+        if (! ($tabTersedia[$this->tab] ?? false)) {
+            $this->tab = (string) (array_key_first($tabTersedia) ?? 'materi');
         }
 
         if ($this->tab === 'materi') {
@@ -679,6 +711,6 @@ class Index extends Component
 
         $modulBerakhlakAktif = PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin');
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap', 'batalRekap', 'bidangOptions', 'aksesSemuaBidang', 'modulBerakhlakAktif'));
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap', 'batalRekap', 'bidangOptions', 'aksesSemuaBidang', 'modulBerakhlakAktif', 'tabStatus', 'tabTersedia', 'isSuperAdmin'));
     }
 }

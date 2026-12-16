@@ -3,20 +3,36 @@
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
-        @if($user->hasAnyRole(['super_admin', 'superadmin']))
-            <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border {{ $modulBerakhlakAktif ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' }}">
-                <div class="min-w-0">
-                    <div class="text-xs font-extrabold {{ $modulBerakhlakAktif ? 'text-emerald-900 dark:text-emerald-200' : 'text-amber-900 dark:text-amber-200' }}">
-                        {{ $modulBerakhlakAktif ? 'Modul BerAKHLAK Aktif untuk Pegawai' : 'Mode Persiapan: Modul Dinonaktifkan untuk Pegawai' }}
+        @if($isSuperAdmin)
+            <div class="p-3 rounded-2xl border space-y-2.5 {{ $modulBerakhlakAktif ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' }}">
+                <div class="flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold {{ $modulBerakhlakAktif ? 'text-emerald-900 dark:text-emerald-200' : 'text-amber-900 dark:text-amber-200' }}">
+                            {{ $modulBerakhlakAktif ? 'Modul BerAKHLAK Aktif untuk Pegawai' : 'Mode Persiapan: Modul Dinonaktifkan untuk Pegawai' }}
+                        </div>
+                        <p class="text-[10px] {{ $modulBerakhlakAktif ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300' }}">
+                            {{ $modulBerakhlakAktif ? 'Atur aktif/nonaktif seluruh modul atau per tab di bawah.' : 'Pegawai belum dapat mengakses modul ini sampai Anda mengaktifkannya.' }}
+                        </p>
                     </div>
-                    <p class="text-[10px] {{ $modulBerakhlakAktif ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300' }}">
-                        {{ $modulBerakhlakAktif ? 'Seluruh ASN dapat mengakses BerAKHLAK.' : 'Pegawai belum dapat mengakses modul ini sampai Anda mengaktifkannya.' }}
-                    </p>
+                    <button type="button" wire:click="toggleModulBerakhlak('pembinaan_disiplin')" wire:loading.attr="disabled"
+                        class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer {{ $modulBerakhlakAktif ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }}">
+                        {{ $modulBerakhlakAktif ? 'Nonaktifkan Modul' : 'Aktifkan Modul' }}
+                    </button>
                 </div>
-                <button type="button" wire:click="toggleModulBerakhlak" wire:loading.attr="disabled"
-                    class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer {{ $modulBerakhlakAktif ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }}">
-                    {{ $modulBerakhlakAktif ? 'Nonaktifkan' : 'Aktifkan' }}
-                </button>
+
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/10 dark:border-white/10">
+                    @foreach([
+                        'berakhlak_tab_materi' => ['Materi', $tabStatus['materi']],
+                        'berakhlak_tab_kegiatan' => ['Kegiatan', $tabStatus['kegiatan']],
+                        'berakhlak_tab_konsultasi' => ['Konsultasi', $tabStatus['konsultasi']],
+                        'berakhlak_tab_pelanggaran' => ['Pelanggaran', $tabStatus['kasus']],
+                    ] as $tKey => [$tLbl, $tAktif])
+                        <button type="button" wire:click="toggleModulBerakhlak('{{ $tKey }}')" wire:loading.attr="disabled"
+                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer {{ $tAktif ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700' }}">
+                            {{ $tLbl }}: {{ $tAktif ? 'ON' : 'OFF' }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
         @endif
 
@@ -31,19 +47,33 @@
 
         {{-- Segmented Tab Bar (Selaras Light & Dark Mode) --}}
         @php
-            $tabMenu = ['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi'];
-            if ($bolehTabKasus) {
-                $tabMenu['kasus'] = 'Pelanggaran';
+            $tabLabels = ['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi', 'kasus' => 'Pelanggaran'];
+            $tabMenu = [];
+            foreach ($tabLabels as $k => $lbl) {
+                if ($tabTersedia[$k] ?? false) {
+                    $tabMenu[$k] = $lbl;
+                }
             }
+            $gridCols = match(count($tabMenu)) {
+                4 => 'grid-cols-4',
+                3 => 'grid-cols-3',
+                2 => 'grid-cols-2',
+                default => 'grid-cols-1',
+            };
         @endphp
-        <div class="grid {{ $bolehTabKasus ? 'grid-cols-4' : 'grid-cols-3' }} gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
-            @foreach($tabMenu as $k => $lbl)
-                <button type="button" wire:click="$set('tab', '{{ $k }}')"
-                    class="h-9 rounded-xl text-xs font-bold transition cursor-pointer {{ $tab === $k ? 'bg-sky-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
-                    {{ $lbl }}
-                </button>
-            @endforeach
-        </div>
+        @if(!empty($tabMenu))
+            <div class="grid {{ $gridCols }} gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+                @foreach($tabMenu as $k => $lbl)
+                    <button type="button" wire:click="$set('tab', '{{ $k }}')"
+                        class="h-9 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 {{ $tab === $k ? 'bg-sky-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
+                        <span>{{ $lbl }}</span>
+                        @if($isSuperAdmin && ! ($tabStatus[$k] ?? true))
+                            <span class="px-1 py-0.2 rounded bg-amber-500 text-white text-[8px] font-extrabold">OFF</span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+        @endif
 
         @if($pesanSukses)
             <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-medium">

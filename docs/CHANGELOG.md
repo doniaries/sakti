@@ -4,6 +4,12 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pengaturan Aktif/Nonaktif Per Tab (BerAKHLAK & Izin/Cuti)
+- Menambahkan pengaturan aktif/nonaktif per tab pada `PengaturanAplikasi::DEFAULT_MODULES` dan modal **Pengaturan Modul & Card** untuk:
+  - **Tab di Dalam BerAKHLAK**: `berakhlak_tab_materi`, `berakhlak_tab_kegiatan`, `berakhlak_tab_konsultasi`, `berakhlak_tab_pelanggaran` (juga dapat di-toggle langsung dari bar Superadmin di `/mobile/disiplin`).
+  - **Tab di Dalam Izin & Cuti**: `izin_tab_saya`, `izin_tab_verifikasi`, `izin_tab_daftar`.
+- Tab yang dinonaktifkan otomatis tersembunyi untuk pegawai biasa, sementara Superadmin tetap dapat melihatnya dengan label `OFF`.
+
 ## [2026-12-17] Pengelompokan Pengaturan Modul & Saklar Aktif/Nonaktif BerAKHLAK
 - Mengelompokkan modal **Pengaturan Modul & Card** ([pengaturan-modul.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/profil/modals/pengaturan-modul.blade.php)) ke dalam 3 kotak fungsi (**Absensi & Kehadiran**, **Kinerja & Pembinaan ASN**, **Kepegawaian, Administrasi & Keuangan**) beserta **Card Dashboard**, serta menambahkan saklar **BerAKHLAK & Pembinaan ASN** (`pembinaan_disiplin`).
 - Menambahkan tombol **Aktifkan / Nonaktifkan** khusus Superadmin langsung di halaman `/mobile/disiplin` (`Index::toggleModulBerakhlak()`); saat nonaktif, pegawai biasa tidak melihat tombol BerAKHLAK dan dialihkan ke dashboard dengan notifikasi, sementara Superadmin tetap bisa mengakses untuk persiapan dengan penanda `OFF`.

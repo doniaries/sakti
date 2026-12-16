@@ -4,6 +4,7 @@ namespace App\Livewire\Mobile\Izin;
 
 use App\Models\Bidang;
 use App\Models\PengajuanIzin;
+use App\Models\PengaturanAplikasi;
 use App\Models\User;
 use App\Services\CutiWorkflowService;
 use Filament\Notifications\Notification;
@@ -470,12 +471,25 @@ class Index extends Component
             ? ($cutiBentrokMap[$this->targetAksiId] ?? collect())
             : collect();
 
+        $isSuperAdmin = $user && $user->hasAnyRole(['super_admin', 'superadmin']);
+        $izinTabStatus = [
+            'saya' => PengaturanAplikasi::isModuleEnabled('izin_tab_saya'),
+            'verifikasi' => PengaturanAplikasi::isModuleEnabled('izin_tab_verifikasi'),
+            'semua_pegawai' => PengaturanAplikasi::isModuleEnabled('izin_tab_daftar'),
+        ];
+        if (! ($izinTabStatus[$this->activeTab] ?? false) && ! $isSuperAdmin) {
+            $firstEnabled = collect($izinTabStatus)->search(fn (bool $on): bool => $on);
+            $this->activeTab = is_string($firstEnabled) ? $firstEnabled : 'saya';
+        }
+
         return view('livewire.mobile.izin.index', [
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
             'cutiBentrokMap' => $cutiBentrokMap,
             'aksiBentrokList' => $aksiBentrokList,
+            'izinTabStatus' => $izinTabStatus,
+            'isSuperAdmin' => $isSuperAdmin,
         ]);
     }
 }
