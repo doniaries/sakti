@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\KasusDisiplin;
+use App\Models\KasusDisiplinDokumen;
+use App\Models\KonsultasiPengaduan;
+use App\Models\User;
+use Illuminate\Support\Collection;
+
+class DisiplinNotifikasiService
+{
+    public static function kirimNotifKasusBaru(KasusDisiplin $kasus): void
+    {
+        $targets = collect([$kasus->pegawai, $kasus->atasanLangsung])->filter();
+        $nama = $kasus->pegawai?->name ?? 'Pegawai';
+        $batas = $kasus->deadline_klarifikasi_at?->format('d/m/Y') ?? '-';
+
+        PushNotificationService::sendToUsers(
+            $targets,
+            'Klarifikasi Disiplin ASN',
+            "{$kasus->nomor_register} ({$nama}): Tahap klarifikasi dibuka. Batas tanggapan s.d. {$batas}.",
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin/kasus/' . $kasus->id,
+                'kasus_id' => (string) $kasus->id,
+            ],
+            'warning',
+            false,
+            'pembinaan_disiplin'
+        );
+    }
+
+    public static function kirimSuratPanggilan(KasusDisiplin $kasus, KasusDisiplinDokumen $dokumen): void
+    {
+        $pegawai = $kasus->pegawai;
+        if (! $pegawai) {
+            return;
+        }
+
+        $label = match ($dokumen->jenis_dokumen) {
+            'surat_panggilan_1' => 'Surat Panggilan Pemeriksaan I',
+            'surat_panggilan_2' => 'Surat Panggilan Pemeriksaan II',
+            default => 'Surat Panggilan Klarifikasi / Pembinaan',
+        };
+
+        $tglSurat = $dokumen->tanggal_surat?->format('d/m/Y') ?? now()->format('d/m/Y');
+
+        PushNotificationService::sendToUsers(
+            [$pegawai],
+            $label . ' — ' . $kasus->nomor_register,
+            "Anda dipanggil berdasarkan {$label} tanggal {$tglSurat} ({$dokumen->nomor_surat}). Silakan buka SAKTI untuk detail dan berkas PDF.",
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin/kasus/' . $kasus->id,
+                'kasus_id' => (string) $kasus->id,
+                'dokumen_id' => (string) $dokumen->id,
+            ],
+            'danger',
+            false,
+            'pembinaan_disiplin'
+        );
+
+        $dokumen->forceFill(['notifikasi_terkirim_at' => now()])->saveQuietly();
+    }
+
+    public static function kirimNotifDokumenTerbit(KasusDisiplin $kasus, KasusDisiplinDokumen $dokumen, string $judulDokumen): void
+    {
+        $recipients = collect([$kasus->pegawai, $kasus->atasanLangsung, $kasus->pejabatPenghukum])->filter();
+
+        if ($dokumen->jenis_dokumen === 'nota_laporan_kadis') {
+            $recipients = self::getKadisUsers()->merge([$kasus->atasanLangsung])->filter();
+        }
+
+        PushNotificationService::sendToUsers(
+            $recipients,
+            "{$judulDokumen} Terbit",
+            "{$kasus->nomor_register}: {$judulDokumen} telah diproses dan tersedia di SAKTI.",
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin/kasus/' . $kasus->id,
+                'kasus_id' => (string) $kasus->id,
+            ],
+            'info',
+            false,
+            'pembinaan_disiplin'
+        );
+    }
+
+    public static function kirimNotifKonsultasi(KonsultasiPengaduan $tiket): void
+    {
+        $penerima = self::getKadisUsers()
+            ->merge(User::query()->role(['admin_kepegawaian', 'super_admin'])->get());
+
+        if ($tiket->bidang_id) {
+            $kabid = User::query()
+                ->where('bidang_id', $tiket->bidang_id)
+                ->get()
+                ->filter(fn (User $u) => $u->isKepalaBidang());
+            $penerima = $penerima->merge($kabid);
+        }
+
+        // Lindungi kerahasiaan: terlapor tidak pernah menerima notifikasi pengaduan
+        if ($tiket->terlapor_id) {
+            $penerima = $penerima->reject(fn (User $u) => (int) $u->id === (int) $tiket->terlapor_id);
+        }
+
+        $jadwal = $tiket->jadwal_konsultasi_at
+            ? ' Jadwal: ' . $tiket->jadwal_konsultasi_at->format('d/m/Y H:i') . ' WIB.'
+            : '';
+
+        $namaPelapor = $tiket->is_rahasia && $tiket->terlapor_id
+            ? 'Pelapor Dirahasiakan'
+            : ($tiket->pelapor?->name ?? 'Pegawai');
+
+        PushNotificationService::sendToUsers(
+            $penerima,
+            'Konsultasi / Pengaduan Disiplin Baru',
+            "[{$tiket->kode_tiket}] {$tiket->judul} ({$namaPelapor}).{$jadwal}",
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin/konsultasi',
+                'tiket_id' => (string) $tiket->id,
+            ],
+            'warning',
+            false,
+            'pembinaan_disiplin'
+        );
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private static function getKadisUsers(): Collection
+    {
+        return User::query()->role(['pa'])->get();
+    }
+}

@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Livewire\Mobile\Disiplin;
+
+use App\Models\DisiplinKonfigurasiAturan;
+use App\Models\KasusDisiplin;
+use App\Models\PengaturanAplikasi;
+use App\Models\User;
+use App\Services\DisiplinWorkflowService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Throwable;
+
+#[Layout('components.layouts.mobile', ['title' => 'Detail Kasus Disiplin'])]
+class Show extends Component
+{
+    use WithFileUploads;
+
+    public KasusDisiplin $kasus;
+
+    public string $keTahap = '';
+
+    public string $catatan = '';
+
+    public string $nomorSurat = '';
+
+    public ?int $konfigurasiAturanId = null;
+
+    public string $uraianTemuan = '';
+
+    public string $kanalKontak = 'wa';
+
+    public $buktiWa = null;
+
+    public ?string $pesanSukses = null;
+
+    public ?string $pesanError = null;
+
+    public function mount(KasusDisiplin $kasus): void
+    {
+        abort_unless(PengaturanAplikasi::isModulAktif('pembinaan_disiplin'), 404);
+
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && $user->can('view', $kasus), 403);
+
+        $this->kasus = $kasus;
+    }
+
+    public function prosesTahap(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->can('processStage', $this->kasus), 403);
+
+        $this->validate([
+            'keTahap' => 'required|string',
+            'catatan' => 'required|string|min:5',
+        ]);
+
+        try {
+            $this->kasus = app(DisiplinWorkflowService::class)->transisiTahap($this->kasus, $this->keTahap, $aktor, [
+                'catatan' => $this->catatan,
+                'nomor_surat' => $this->nomorSurat ?: null,
+                'konfigurasi_aturan_id' => $this->konfigurasiAturanId,
+            ]);
+            $this->reset(['keTahap', 'catatan', 'nomorSurat', 'konfigurasiAturanId']);
+            $this->pesanSukses = 'Tahap diproses. Dokumen PDF & notifikasi otomatis terkirim.';
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
+    }
+
+    public function tambahTemuan(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->can('viewInternalProteksi', $this->kasus), 403);
+
+        $this->validate([
+            'uraianTemuan' => 'required|string|min:5',
+            'buktiWa' => 'nullable|file|max:5120',
+        ]);
+
+        $path = $this->buktiWa ? $this->buktiWa->store('disiplin/bukti', 'public') : null;
+        app(DisiplinWorkflowService::class)->catatTemuan($this->kasus, $aktor, [
+            'jenis_temuan' => 'kontak_pegawai',
+            'kanal_kontak' => $this->kanalKontak,
+            'uraian_fakta' => $this->uraianTemuan,
+            'bukti_file' => $path,
+        ]);
+
+        $this->reset(['uraianTemuan', 'buktiWa']);
+        $this->pesanSukses = 'Bukti temuan / kontak WA tersimpan permanen.';
+    }
+
+    public function render()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $this->kasus->load(['pegawai.jabatan', 'atasanLangsung', 'dokumens', 'temuans.creator', 'statusLogs.aktor']);
+
+        $bolehInternal = $user->can('viewInternalProteksi', $this->kasus);
+        $bolehProses = $user->can('processStage', $this->kasus);
+        $aturanList = DisiplinKonfigurasiAturan::query()
+            ->where('status_kepegawaian', $this->kasus->jenis_asn)
+            ->where('is_aktif', true)
+            ->orderBy('urutan')
+            ->get();
+
+        return view('livewire.mobile.disiplin.show', compact('user', 'bolehInternal', 'bolehProses', 'aturanList'));
+    }
+}

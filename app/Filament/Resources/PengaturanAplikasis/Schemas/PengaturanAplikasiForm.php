@@ -152,6 +152,11 @@ class PengaturanAplikasiForm
                                 Toggle::make('modul_aktif.agenda')
                                     ->label('Modul Agenda Kegiatan')
                                     ->default(true),
+
+                                Toggle::make('modul_aktif.pembinaan_disiplin')
+                                    ->label('Modul Pembinaan & Disiplin ASN')
+                                    ->helperText('Mengaktifkan menu Penegakan Disiplin, Bank Materi, Kegiatan Pembinaan, Konsultasi Rahasia, dan Laporan Triwulan.')
+                                    ->default(true),
                             ]),
                     ]),
 

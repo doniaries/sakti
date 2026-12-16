@@ -63,6 +63,7 @@ class PengaturanAplikasi extends Model
         'wfh' => true,
         'surat_tugas' => true,
         'spj' => true,
+        'pembinaan_disiplin' => true,
         'card_tombol_absen' => true,
         'card_ringkasan_absensi' => true,
         'card_status_presensi' => true,
@@ -79,6 +80,7 @@ class PengaturanAplikasi extends Model
         'surat_tugas' => true,
         'spj_keuangan' => true,
         'lhk_harian' => true,
+        'pembinaan_disiplin' => true,
     ];
 
     public const NOTIFIKASI_META = [
@@ -117,6 +119,10 @@ class PengaturanAplikasi extends Model
         'lhk_harian' => [
             'label' => 'LHK Harian',
             'deskripsi' => 'Notifikasi verifikasi dan catatan LHK pegawai.',
+        ],
+        'pembinaan_disiplin' => [
+            'label' => 'Pembinaan & Disiplin ASN',
+            'deskripsi' => 'Notifikasi klarifikasi, panggilan pemeriksaan, BA, SK disiplin, dan konsultasi.',
         ],
     ];
 

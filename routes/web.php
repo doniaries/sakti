@@ -58,6 +58,15 @@ Route::prefix('mobile')->group(function () {
         Route::get('/absensi', Absensi::class)->name('mobile.absensi');
         Route::get('/riwayat', Riwayat::class)->name('mobile.riwayat');
         Route::get('/statistik-absensi', \App\Livewire\Mobile\StatistikAbsensi::class)->name('mobile.statistik-absensi');
+        Route::get('/disiplin', \App\Livewire\Mobile\Disiplin\Index::class)->name('mobile.disiplin');
+        Route::get('/disiplin/kasus/{kasus}', \App\Livewire\Mobile\Disiplin\Show::class)->name('mobile.disiplin.show');
+        Route::get('/disiplin/kasus/{kasus}/linimasa-pdf', function (\App\Models\KasusDisiplin $kasus) {
+            /** @var \App\Models\User|null $user */
+            $user = \Illuminate\Support\Facades\Auth::user();
+            abort_unless($user && $user->can('viewInternalProteksi', $kasus), 403);
+
+            return app(\App\Services\DisiplinPdfService::class)->downloadLinimasa($kasus);
+        })->name('disiplin.linimasa.pdf');
         Route::get('/statistik-absensi/cetak', function (\Illuminate\Http\Request $request) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();

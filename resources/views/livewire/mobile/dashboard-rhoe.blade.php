@@ -338,6 +338,14 @@
                     'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
                 ],
                 [
+                    'route' => 'mobile.disiplin',
+                    'module' => 'pembinaan_disiplin',
+                    'icon' => 'gavel',
+                    'label' => 'Disiplin ASN',
+                    'color' => 'bg-sky-600 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%)',
+                ],
+                [
                     'route' => 'mobile.hari-libur',
                     'module' => 'hari_libur',
                     'icon' => 'event_busy',

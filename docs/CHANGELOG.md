@@ -1,0 +1,20 @@
+# Riwayat Pembaruan Fitur SAKTI (`CHANGELOG.md`)
+
+Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secara terstruktur setiap kali ada rilis atau penambahan modul.
+
+---
+
+## [2026-12-16] Modul Pembinaan & Disiplin ASN (PNS & PPPK)
+- **Database & Seeder**:
+  - 14 tabel baru pada `database/migrations/2026_12_16_150000_create_pembinaan_disiplin_tables.php` + kolom `users.status_perpanjangan_perjanjian`.
+  - Seeder `PembinaanDisiplinSeeder`: konfigurasi aturan PNS (PP 94/2021 & PerBKN 6/2022) terpisah dari PPPK/PPPK Paruh Waktu (PP 49/2018 Pasal 51–52, status lokal belum terkonfirmasi), 12 Bank Materi Pembekalan (BerAKHLAK, Kewajiban/Larangan, Jam Kerja, Penegakan, Zero Tolerance), kuis, dan contoh kasus lengkap.
+- **Alur Terkunci & Layanan (`DisiplinWorkflowService`, `DisiplinPdfService`, `DisiplinNotifikasiService`, `LaporanTriwulanService`)**:
+  - Validasi server-side 11 tahap disiplin, pengecualian `kontrak`, pemutihan otomatis hari libur/cuti/izin/dinas luar/surat tugas.
+  - Panggilan pemeriksaan minimal 7 hari kerja sebelum pemeriksaan (PerBKN 6/2022 Pasal 34); LHP otomatis dilewati bila pemeriksa = pejabat penghukum (PerBKN 6/2022 Pasal 36 ayat (7)).
+  - Penerbitan PDF otomatis per tahap (BA Pembinaan, Teguran, Panggilan, BAP, LHP, SK Hukuman, Penyampaian, Nota Kadis, Linimasa) + notifikasi otomatis via `PushNotificationService`.
+  - Gerbang kelengkapan bukti kegiatan pembinaan (tidak bisa ditutup sebelum bukti wajib lengkap).
+  - Ruang Konsultasi & Pengaduan Rahasia (identitas pelapor terlindungi dari terlapor; notifikasi otomatis ke Kepala Bidang terkait, Kepala Dinas, dan Admin Kepegawaian).
+  - Laporan Triwulan otomatis ke PPK c.q. Kepala BKPSDM (terpisah PNS & PPPK, ekspor PDF & Excel, persetujuan Kepala Dinas).
+- **Antarmuka**:
+  - 6 Filament Resource di grup `Pembinaan & Disiplin ASN` + toggle `modul_aktif.pembinaan_disiplin` & `notifikasi_aktif.pembinaan_disiplin`.
+  - Halaman Mobile `/mobile/disiplin` (Materi + PDF + Baca + Kuis, Kegiatan + Absen Digital, Konsultasi Rahasia, Kasus), `/mobile/disiplin/kasus/{kasus}`, menu Beranda, dan tombol `Klarifikasi` di Statistik Absensi.

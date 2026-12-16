@@ -215,6 +215,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'tmt_cpns_pppk',
         'tanggal_mulai_perjanjian',
         'tanggal_berakhir_perjanjian',
+        'status_perpanjangan_perjanjian',
         'pendidikan',
         'jenis_kelamin',
         'eselon',
@@ -1104,5 +1105,20 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         return str_contains($jabatan, 'kepala dinas')
             || str_contains($jabatan, 'sekretaris')
             || str_contains($jabatan, 'kepala bidang');
+    }
+
+    public function kasusDisiplins(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(KasusDisiplin::class, 'user_id');
+    }
+
+    public function pembinaanMateriBacaans(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PembinaanMateriBacaan::class, 'user_id');
+    }
+
+    public function konsultasiPengaduans(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(KonsultasiPengaduan::class, 'pelapor_id');
     }
 }

@@ -1,0 +1,236 @@
+<?php
+
+namespace App\Livewire\Mobile\Disiplin;
+
+use App\Models\KasusDisiplin;
+use App\Models\KonsultasiPengaduan;
+use App\Models\PembinaanKegiatan;
+use App\Models\PembinaanKegiatanPeserta;
+use App\Models\PembinaanKuisHasil;
+use App\Models\PembinaanMateri;
+use App\Models\PembinaanMateriBacaan;
+use App\Models\PengaturanAplikasi;
+use App\Models\User;
+use App\Services\DisiplinNotifikasiService;
+use App\Services\DisiplinWorkflowService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Throwable;
+
+#[Layout('components.layouts.mobile', ['title' => 'Pembinaan & Disiplin ASN'])]
+class Index extends Component
+{
+    #[Url]
+    public string $tab = 'materi';
+
+    public ?int $kuisMateriId = null;
+
+    /** @var array<int, string> */
+    public array $jawabanKuis = [];
+
+    // Form Konsultasi / Pengaduan Rahasia
+    public string $jenisTiket = 'konsultasi_disiplin';
+
+    public string $judulTiket = '';
+
+    public string $uraianTiket = '';
+
+    public ?int $terlaporId = null;
+
+    public string $jadwalKonsultasi = '';
+
+    public string $mediaKonsultasi = 'Tatap Muka';
+
+    public bool $isRahasia = true;
+
+    public ?string $pesanSukses = null;
+
+    public ?string $pesanError = null;
+
+    public function mount(): void
+    {
+        abort_unless(PengaturanAplikasi::isModulAktif('pembinaan_disiplin'), 404);
+
+        if (request()->boolean('buat_klarifikasi') && request()->filled('pegawai_id')) {
+            $this->tab = 'kasus';
+            $this->mulaiKlarifikasiDariStatistik((int) request('pegawai_id'));
+        }
+    }
+
+    public function mulaiKlarifikasiDariStatistik(int $pegawaiId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User|null $aktor */
+        $aktor = Auth::user();
+        $pegawai = User::find($pegawaiId);
+
+        if (! $aktor || ! $pegawai) {
+            $this->pesanError = 'Pegawai tidak ditemukan.';
+
+            return;
+        }
+
+        try {
+            $kasus = app(DisiplinWorkflowService::class)->buatKasus($pegawai, $aktor, [
+                'sumber_deteksi' => 'otomatis_presensi',
+                'dasar_pelanggaran' => 'tidak_hadir',
+                'uraian_dugaan' => 'Tindak lanjut perhatian khusus dari Statistik Absensi.',
+                'tanggal_dugaan_diketahui' => now()->toDateString(),
+                'sumber_diketahui' => 'Statistik Absensi Mobile',
+            ]);
+            $this->pesanSukses = "Kasus {$kasus->nomor_register} dibuat & notifikasi klarifikasi terkirim.";
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
+    }
+
+    public function tandaiSudahDibaca(int $materiId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        PembinaanMateriBacaan::updateOrCreate(
+            ['pembinaan_materi_id' => $materiId, 'user_id' => Auth::id()],
+            ['dibaca_at' => now(), 'durasi_detik' => 60]
+        );
+        $this->pesanSukses = 'Materi ditandai sudah dibaca dan tercatat di profil Anda.';
+    }
+
+    public function bukaKuis(int $materiId): void
+    {
+        $this->kuisMateriId = $materiId;
+        $this->jawabanKuis = [];
+    }
+
+    public function kirimKuis(): void
+    {
+        if (! $this->kuisMateriId) {
+            return;
+        }
+
+        $materi = PembinaanMateri::with('pertanyaans')->find($this->kuisMateriId);
+        if (! $materi || $materi->pertanyaans->isEmpty()) {
+            return;
+        }
+
+        $total = $materi->pertanyaans->count();
+        $benar = 0;
+        foreach ($materi->pertanyaans as $p) {
+            if (($this->jawabanKuis[$p->id] ?? null) === $p->jawaban_benar) {
+                $benar++;
+            }
+        }
+        $skor = (int) round(($benar / max(1, $total)) * 100);
+
+        PembinaanKuisHasil::create([
+            'pembinaan_materi_id' => $materi->id,
+            'user_id' => Auth::id(),
+            'jumlah_soal' => $total,
+            'jumlah_benar' => $benar,
+            'skor' => $skor,
+            'lulus' => $skor >= 70,
+            'dikerjakan_at' => now(),
+        ]);
+
+        $this->kuisMateriId = null;
+        $this->jawabanKuis = [];
+        $this->pesanSukses = "Kuis selesai! Skor Anda: {$skor}/100.";
+    }
+
+    public function absenKegiatan(int $kegiatanId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        PembinaanKegiatanPeserta::updateOrCreate(
+            ['pembinaan_kegiatan_id' => $kegiatanId, 'user_id' => Auth::id()],
+            [
+                'status_hadir' => 'hadir',
+                'waktu_absen' => now(),
+                'disetujui_peserta_at' => now(),
+            ]
+        );
+        $this->pesanSukses = 'Daftar hadir digital berhasil dicatat dengan stempel waktu.';
+    }
+
+    public function kirimKonsultasi(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        $this->validate([
+            'judulTiket' => 'required|string|max:200',
+            'uraianTiket' => 'required|string|min:10',
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        $urutan = KonsultasiPengaduan::whereYear('created_at', now()->year)->count() + 1;
+        $kode = sprintf('KNS-%s-%03d', now()->format('Ym'), $urutan);
+
+        $tiket = KonsultasiPengaduan::create([
+            'kode_tiket' => $kode,
+            'pelapor_id' => $user->id,
+            'terlapor_id' => $this->jenisTiket === 'pengaduan_pelanggaran' ? $this->terlaporId : null,
+            'bidang_id' => $user->bidang_id,
+            'jenis' => $this->jenisTiket,
+            'is_rahasia' => $this->isRahasia,
+            'judul' => $this->judulTiket,
+            'uraian' => $this->uraianTiket,
+            'jadwal_konsultasi_at' => filled($this->jadwalKonsultasi) ? $this->jadwalKonsultasi : null,
+            'media_konsultasi' => $this->mediaKonsultasi,
+            'status' => 'masuk',
+        ]);
+
+        DisiplinNotifikasiService::kirimNotifKonsultasi($tiket);
+
+        $this->reset(['judulTiket', 'uraianTiket', 'terlaporId', 'jadwalKonsultasi']);
+        $this->pesanSukses = "Tiket {$kode} berhasil dikirim dan notifikasi telah diteruskan ke Kepala Bidang/Pimpinan.";
+    }
+
+    public function render()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $materis = PembinaanMateri::query()
+            ->where('is_aktif', true)
+            ->with(['pertanyaans', 'bacaans' => fn ($q) => $q->where('user_id', $user->id), 'kuisHasils' => fn ($q) => $q->where('user_id', $user->id)->latest('id')])
+            ->orderBy('urutan')
+            ->get();
+
+        $kegiatans = PembinaanKegiatan::query()
+            ->with(['pembina:id,name', 'materi:id,judul', 'pesertas' => fn ($q) => $q->where('user_id', $user->id)])
+            ->latest('tanggal')
+            ->limit(20)
+            ->get();
+
+        $kasusQuery = KasusDisiplin::query()->with(['pegawai:id,name,nip', 'atasanLangsung:id,name'])->latest('id');
+        if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+            $kasusQuery->where(function ($q) use ($user): void {
+                $q->where('user_id', $user->id)
+                    ->orWhere('atasan_langsung_id', $user->id)
+                    ->orWhere('pejabat_pemeriksa_id', $user->id)
+                    ->orWhere('pejabat_penghukum_id', $user->id);
+                if ($user->isKepalaBidang() && $user->bidang_id) {
+                    $q->orWhere('bidang_id', $user->bidang_id);
+                }
+            });
+        }
+        $kasusList = $kasusQuery->limit(30)->get();
+
+        $tiketQuery = KonsultasiPengaduan::query()->with(['pelapor:id,name', 'penangan:id,name'])->latest('id');
+        $tiketQuery->where(function ($q) use ($user): void {
+            $q->whereNull('terlapor_id')->orWhere('terlapor_id', '!=', $user->id);
+        });
+        if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+            $tiketQuery->where(function ($q) use ($user): void {
+                $q->where('pelapor_id', $user->id);
+                if ($user->isKepalaBidang() && $user->bidang_id) {
+                    $q->orWhere('bidang_id', $user->bidang_id);
+                }
+            });
+        }
+        $tikets = $tiketQuery->limit(25)->get();
+
+        $daftarPegawai = User::query()->where('aktif', true)->where('id', '!=', $user->id)->orderBy('name')->get(['id', 'name']);
+
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'kasusList', 'tikets', 'daftarPegawai'));
+    }
+}
