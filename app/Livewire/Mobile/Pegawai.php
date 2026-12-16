@@ -266,6 +266,8 @@ class Pegawai extends Component
         }
 
         Cache::forget('mobile.agenda.pegawais_aktif');
+        Cache::forget('mobile_pegawai_bidang_counts');
+        Cache::forget('mobile_pegawai_total_aktif');
         $this->showFormModal = false;
         $this->dispatch('notify', type: 'success', title: $title, message: $message);
     }
@@ -337,7 +339,23 @@ class Pegawai extends Component
             'canManage' => $canManage,
             'canQuickAbsen' => $canQuickAbsen,
             'canChangeRole' => $canChangeRole = ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false),
-            'roles' => (($canManage && $this->showFormModal) || $canChangeRole) ? \Spatie\Permission\Models\Role::query()->whereIn('name', ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'])->orderBy('name')->pluck('name', 'name')->all() : [],
+            'roles' => (($canManage && $this->showFormModal) || $canChangeRole)
+                ? \Spatie\Permission\Models\Role::query()
+                    ->whereIn('name', ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'])
+                    ->orderBy('name')
+                    ->pluck('name')
+                    ->mapWithKeys(fn (string $r): array => [$r => match ($r) {
+                        'super_admin' => 'Super Admin',
+                        'admin' => 'Admin',
+                        'pa' => 'Kepala Dinas (PA)',
+                        'kepala_dinas' => 'Kepala Dinas',
+                        'sekretaris' => 'Sekretaris',
+                        'kabid' => 'Kepala Bidang',
+                        'pegawai' => 'Pegawai',
+                        default => ucwords(str_replace('_', ' ', $r)),
+                    }])
+                    ->all()
+                : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
             'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
         ]);

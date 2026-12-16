@@ -157,41 +157,8 @@
                                     <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Nonaktif</span>
                                 @endif
                             </div>
-                            @if ($canChangeRole && ! empty($roles))
-                                <div class="pt-1.5 flex items-center gap-2" @click.stop>
-                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">Role:</span>
-                                    <select wire:change="updateQuickRole({{ $item->id }}, $event.target.value)"
-                                        class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-sky-500 cursor-pointer">
-                                        @php $currentRole = $item->roles->first()?->name ?? ''; @endphp
-                                        @foreach ($roles as $roleName)
-                                            <option value="{{ $roleName }}" @selected($currentRole === $roleName)>{{ $roleName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
-                            @if ($canSeeSensitive && ($item->email || $item->no_hp))
-                                <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-zinc-400">
-                                    @if ($item->email)
-                                        <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->email)); $el.dataset.copied='1'; setTimeout(() => delete $el.dataset.copied, 1500)"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:border-sky-300 cursor-pointer">
-                                            <i class="fa-regular fa-envelope text-sky-600 text-[10px]"></i>
-                                            <span class="truncate max-w-[140px]">{{ $item->email }}</span>
-                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
-                                        </button>
-                                    @endif
-                                    @if ($item->no_hp)
-                                        <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->no_hp)); $el.dataset.copied='1'; setTimeout(() => delete $el.dataset.copied, 1500)"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:border-emerald-300 cursor-pointer">
-                                            <i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i>
-                                            <span class="font-mono">{{ $item->no_hp }}</span>
-                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
-                                        </button>
-                                    @endif
-                                </div>
-                            @endif
-
                             @if ($canSeeSensitive)
-                            <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-xs space-y-1 text-slate-700 dark:text-zinc-300">
+                            <div x-show="openDetail" x-collapse @click.stop class="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-xs space-y-2 text-slate-700 dark:text-zinc-300">
                                 <div class="flex justify-between gap-2">
                                     <span class="text-slate-500 dark:text-zinc-400">Status Kerja:</span>
                                     <span class="font-semibold uppercase">{{ $item->status_kerja ?: 'wfo' }}</span>
@@ -200,10 +167,38 @@
                                     <span class="text-slate-500 dark:text-zinc-400">Status Akun:</span>
                                     <span class="font-semibold {{ $item->aktif ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $item->aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                 </div>
-                                <div class="flex justify-between gap-2">
-                                    <span class="text-slate-500 dark:text-zinc-400">Email:</span>
-                                    <span class="font-medium truncate">{{ $item->email ?: '-' }}</span>
-                                </div>
+                                @if ($item->email || $item->no_hp)
+                                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                        @if ($item->email)
+                                            <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->email)); $dispatch('notify', { type: 'success', title: 'Email Disalin', message: @js($item->email) })"
+                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 hover:border-sky-300 text-[11px] cursor-pointer">
+                                                <i class="fa-regular fa-envelope text-sky-600 text-[10px]"></i>
+                                                <span class="truncate max-w-[160px]">{{ $item->email }}</span>
+                                                <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                            </button>
+                                        @endif
+                                        @if ($item->no_hp)
+                                            <button type="button" @click.stop="navigator.clipboard?.writeText(@js($item->no_hp)); $dispatch('notify', { type: 'success', title: 'No. HP Disalin', message: @js($item->no_hp) })"
+                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 hover:border-emerald-300 text-[11px] cursor-pointer">
+                                                <i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i>
+                                                <span class="font-mono">{{ $item->no_hp }}</span>
+                                                <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endif
+                                @if ($canChangeRole && ! empty($roles))
+                                    <div class="pt-1 space-y-1">
+                                        <span class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Ubah Role Akses:</span>
+                                        <select wire:change="updateQuickRole({{ $item->id }}, $event.target.value)"
+                                            class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-sky-500 cursor-pointer">
+                                            @php $currentRole = $item->roles->first()?->name ?? ''; @endphp
+                                            @foreach ($roles as $roleName => $roleLabel)
+                                                <option value="{{ $roleName }}" @selected($currentRole === $roleName)>{{ $roleLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
                                 <div class="flex justify-between gap-2">
                                     <span class="text-slate-500 dark:text-zinc-400">Tugas Tambahan:</span>
                                     <span class="font-semibold text-sky-700 dark:text-sky-300">{{ $item->jabatan_tim_kreatif ? $item->jabatan_tim_kreatif->getLabel() . ' (Tim Kreatif)' : '-' }}</span>

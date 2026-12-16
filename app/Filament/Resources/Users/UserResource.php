@@ -47,7 +47,9 @@ class UserResource extends Resource
 
     public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
     {
-        $query = parent::getEloquentQuery()->bukanSuperAdmin();
+        $query = parent::getEloquentQuery()
+            ->bukanSuperAdmin()
+            ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name']);
 
         /** @var \App\Models\User|null $user */
         $user = \Illuminate\Support\Facades\Auth::user();
