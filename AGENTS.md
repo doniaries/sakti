@@ -23,6 +23,7 @@ Dokumentasi proyek **SAKTI (Sistem Administrasi Kinerja Terintegrasi)** tersusun
 - **Best Practice Kode**: Tulis kode bersih dan mudah dirawat (DRY, fungsi ringkas satu tanggung jawab, *early return*, hindari duplikasi logika maupun N+1 query).
 - **Sinkronisasi Lintas Platform (Web ↔ Flutter/Capacitor)**: Jika perubahan di SAKTI Web membutuhkan penyesuaian di **SAKTI Flutter** (`c:\laragon\www\sakti_mobile`) atau **Capacitor**, langsung kerjakan sekalian agar tetap sinkron.
 - **Verifikasi & Respon**: Jalankan `php -l` dan `php artisan optimize:clear`, cek commit yang belum ter-push, commit perubahan baru lalu push (`git push`), dan jawab ringkas (Ringkasan Poin Perubahan, File yang Diubah, Command, serta **Git Commit & Push** dalam blok kode yang siap di-copy).
+- **Kebersihan Background Task & Log**: Hindari menjalankan perintah *verbose* berulang di background, gunakan `--quiet` / `-q` jika output tidak diperlukan, jalankan perintah pendek secara sinkron (`WaitMsBeforeAsync` cukup), dan hentikan daemon/dev server segera setelah verifikasi selesai agar log tidak membengkak.
 
 ---
 
