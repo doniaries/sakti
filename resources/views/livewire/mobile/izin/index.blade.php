@@ -131,8 +131,8 @@
             <div wire:click="bukaDetail({{ $item->id }})"
                 class="bg-white rounded-3xl p-4 border border-slate-100 shadow-md shadow-slate-900/5 hover:border-sky-300 active:scale-[0.99] cursor-pointer transition-all">
                 <!-- Header Card: Pegawai (jika Verifikasi) atau Jenis Izin -->
-                <div class="flex items-start justify-between mb-2">
-                    <div class="flex items-center space-x-2.5 min-w-0 pr-2">
+                <div class="space-y-2 mb-2.5">
+                    <div class="flex items-start space-x-2.5 min-w-0">
                         <div
                             class="w-9 h-9 rounded-xl bg-gradient-to-tr {{ $kategoriColor }} text-white flex items-center justify-center text-sm shadow-md shadow-slate-900/5 shrink-0">
                             @if ($item->jenisIzin?->kategori === 'sakit')
@@ -145,17 +145,17 @@
                                 <i class="fa-solid fa-envelope-open-text"></i>
                             @endif
                         </div>
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             @if (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true))
-                                <h3 class="text-xs font-extrabold text-slate-800 truncate">
+                                <h3 class="text-xs font-extrabold text-slate-800 leading-snug">
                                     {{ $item->user->name ?? 'Pegawai' }}</h3>
-                                <p class="text-xs text-slate-400 font-semibold truncate">
+                                <p class="text-[11px] text-slate-500 font-semibold leading-snug mt-0.5">
                                     {{ $item->jenisIzin->nama ?? 'Izin' }} •
                                     {{ $item->user->jabatan->nama ?? 'Staf' }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</p>
                             @else
-                                <h3 class="text-xs font-bold text-slate-800">{{ $item->jenisIzin->nama ?? 'Izin' }}
+                                <h3 class="text-xs font-bold text-slate-800 leading-snug">{{ $item->jenisIzin->nama ?? 'Izin' }}
                                 </h3>
-                                <span class="text-xs text-slate-400 font-medium">Diajukan:
+                                <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Diajukan:
                                     {{ $item->created_at->format('d/m/Y H:i') }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</span>
                             @endif
                         </div>
@@ -172,11 +172,13 @@
                             default => \App\Services\CutiWorkflowService::STATUS_LABELS[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)),
                         };
                     @endphp
-                    <span
-                        class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1 shrink-0 max-w-[260px] text-right leading-tight">
-                        <i class="fa-solid {{ $statusIcon }} shrink-0"></i>
-                        <span class="truncate">{{ $statusBadgeText }}</span>
-                    </span>
+                    <div>
+                        <span
+                            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1.5 max-w-full leading-tight">
+                            <i class="fa-solid {{ $statusIcon }} shrink-0"></i>
+                            <span class="truncate">{{ $statusBadgeText }}</span>
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Rentang Tanggal & Durasi -->
@@ -252,11 +254,19 @@
                             </button>
                         @endif
                         @if ($canPertimbanganCard)
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Tolak
+                            </button>
                             <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pertimbangan')"
                                 class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
                                 <i class="fa-solid fa-clipboard-check"></i> Berikan Pertimbangan
                             </button>
                         @elseif ($canPybmcCard)
+                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Tolak
+                            </button>
                             <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pybmc')"
                                 class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
                                 <i class="fa-solid fa-gavel"></i> Keputusan PyBMC
@@ -467,32 +477,48 @@
             <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200/90 space-y-4">
                 <div class="flex items-center space-x-3">
                     <div
-                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600' }} flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid {{ $tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check' }}"></i>
+                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'tolak' ? 'bg-rose-100 text-rose-600' : ($tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600') }} flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid {{ $tipeAksi === 'tolak' ? 'fa-ban' : ($tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check') }}"></i>
                     </div>
                     <div>
                         <h3 class="font-extrabold text-slate-800 text-sm">
-                            {{ $tipeAksi === 'pybmc' ? 'Keputusan PyBMC (Bagian VIII)' : 'Pertimbangan Atasan (Bagian VII)' }}
+                            {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'pybmc' ? 'Keputusan PyBMC (Bagian VIII)' : 'Pertimbangan Atasan (Bagian VII)') }}
                         </h3>
                         <p class="text-[12px] text-slate-500">
-                            {{ $tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke PyBMC untuk keputusan final.' }}
+                            {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke PyBMC untuk keputusan final.') }}
                         </p>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
-                    <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-                        @foreach (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN as $kVal => $kLbl)
-                            <option value="{{ $kVal }}">{{ $kLbl }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @if ($tipeAksi !== 'tolak')
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
+                        <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                            @foreach (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN as $kVal => $kLbl)
+                                <option value="{{ $kVal }}">{{ $kLbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">
-                        Alasan / Catatan {{ $pilihanBkn !== 'disetujui' ? '(Wajib diisi)' : '(Opsional)' }}
+                        Alasan / Catatan {{ ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui') ? '(Wajib diisi)' : '(Opsional)' }}
                     </label>
+                    @if ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui')
+                        <div class="flex flex-wrap gap-1.5 mb-2">
+                            @foreach ([
+                                'Tanggal cuti banyak pegawai yang mengambil',
+                                'Beban kerja / agenda dinas sedang padat',
+                                'Jadwal cuti perlu disesuaikan ulang',
+                            ] as $presetAlasan)
+                                <button type="button" wire:click="$set('catatanAksi', '{{ $presetAlasan }}')"
+                                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer">
+                                    {{ $presetAlasan }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                     <textarea wire:model="catatanAksi" rows="2" placeholder="Tuliskan alasan atau pertimbangan dinas..."
                         class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-sky-500/30"></textarea>
                     @error('catatanAksi') <span class="text-xs font-semibold text-rose-600 mt-1 block">{{ $message }}</span> @enderror
@@ -504,8 +530,8 @@
                         Batal
                     </button>
                     <button type="button" wire:click="eksekusiAksi"
-                        class="py-2.5 rounded-xl {{ $tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700' }} text-white font-extrabold text-xs shadow-md transition">
-                        Simpan
+                        class="py-2.5 rounded-xl {{ $tipeAksi === 'tolak' ? 'bg-rose-600 hover:bg-rose-700' : ($tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700') }} text-white font-extrabold text-xs shadow-md transition">
+                        {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : 'Simpan' }}
                     </button>
                 </div>
             </div>
