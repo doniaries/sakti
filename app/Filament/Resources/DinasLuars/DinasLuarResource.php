@@ -46,6 +46,30 @@ class DinasLuarResource extends Resource
         /** @var User|null $user */
         $user = Auth::user();
 
+        return DinasLuar::canViewAll($user);
+    }
+
+    public static function canCreate(): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return DinasLuar::canVerify($user);
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return DinasLuar::canVerify($user);
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
         return DinasLuar::canVerify($user);
     }
 
@@ -173,7 +197,12 @@ class DinasLuarResource extends Resource
                     ->requiresConfirmation()
                     ->modalHeading('Verifikasi Dinas Luar')
                     ->modalDescription('Jadwal absensi pegawai yang tercantum akan otomatis tercatat sebagai Dinas Luar.')
-                    ->visible(fn (DinasLuar $record): bool => $record->status === 'menunggu')
+                    ->visible(function (DinasLuar $record): bool {
+                        /** @var User|null $user */
+                        $user = Auth::user();
+
+                        return $record->status === 'menunggu' && DinasLuar::canVerify($user);
+                    })
                     ->action(function (DinasLuar $record): void {
                         /** @var User|null $user */
                         $user = Auth::user();
@@ -186,7 +215,12 @@ class DinasLuarResource extends Resource
                     ->label('Tolak')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->visible(fn (DinasLuar $record): bool => $record->status === 'menunggu')
+                    ->visible(function (DinasLuar $record): bool {
+                        /** @var User|null $user */
+                        $user = Auth::user();
+
+                        return $record->status === 'menunggu' && DinasLuar::canVerify($user);
+                    })
                     ->schema([
                         Textarea::make('catatan_verifikasi')
                             ->label('Alasan Penolakan')

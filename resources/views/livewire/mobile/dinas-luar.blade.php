@@ -19,8 +19,8 @@
         </button>
     </div>
 
-    <!-- Tab Switcher (Khusus Pengelola Absen / Admin / Superadmin) -->
-    @if ($canVerify)
+    <!-- Tab Switcher (Khusus Pimpinan, Pengelola Absen, Admin, Superadmin) -->
+    @if ($canViewAll)
         <div class="grid grid-cols-2 gap-1.5 p-1 mb-4 bg-slate-100 rounded-2xl border border-slate-200/70">
             <button type="button" wire:click="setTab('saya')"
                 class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer {{ $activeTab === 'saya' ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-500 hover:text-slate-700' }}">
@@ -30,8 +30,8 @@
             <button type="button" wire:click="setTab('verifikasi')"
                 class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer {{ $activeTab === 'verifikasi' ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-500 hover:text-slate-700' }}">
                 <i class="fa-solid fa-shield-check text-indigo-600"></i>
-                <span>Verifikasi Admin</span>
-                @if ($countMenunggu > 0)
+                <span>{{ $canVerify ? 'Verifikasi Admin' : 'Semua Dinas Luar' }}</span>
+                @if ($canVerify && $countMenunggu > 0)
                     <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-rose-500 text-white font-extrabold">
                         {{ $countMenunggu }}
                     </span>

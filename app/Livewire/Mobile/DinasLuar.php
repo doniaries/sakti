@@ -51,7 +51,7 @@ class DinasLuar extends Component
             return;
         }
 
-        if (DinasLuarModel::canVerify($user) && request()->query('tab') === 'verifikasi') {
+        if (DinasLuarModel::canViewAll($user) && request()->query('tab') === 'verifikasi') {
             $this->activeTab = 'verifikasi';
         }
 
@@ -302,12 +302,13 @@ class DinasLuar extends Component
         /** @var User $user */
         $user = Auth::user();
         $canVerify = DinasLuarModel::canVerify($user);
+        $canViewAll = DinasLuarModel::canViewAll($user);
 
         $query = DinasLuarModel::with(['creator', 'verifier'])
             ->latest('tanggal_mulai')
             ->latest('id');
 
-        if (! $canVerify || $this->activeTab === 'saya') {
+        if (! $canViewAll || $this->activeTab === 'saya') {
             $userId = (int) $user->id;
             $query->where(function ($q) use ($userId) {
                 $q->where('created_by', $userId)
@@ -348,6 +349,7 @@ class DinasLuar extends Component
             'items' => $items,
             'pegawaiMap' => $pegawaiMap,
             'canVerify' => $canVerify,
+            'canViewAll' => $canViewAll,
             'countMenunggu' => $countMenunggu,
             'daftarPegawai' => $daftarPegawai,
         ]);

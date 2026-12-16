@@ -53,9 +53,42 @@ class DinasLuar extends Model
         'pengelola_absensi',
     ];
 
+    public const VIEW_ALL_ROLES = [
+        'super_admin',
+        'superadmin',
+        'admin',
+        'admin_kepegawaian',
+        'pengelola_absensi',
+        'pa',
+        'kepala_dinas',
+        'sekretaris',
+        'kabid',
+    ];
+
     public static function canVerify(?User $user): bool
     {
         return $user !== null && $user->hasAnyRole(self::VERIFIER_ROLES);
+    }
+
+    public static function canViewAll(?User $user): bool
+    {
+        return $user !== null
+            && ($user->hasAnyRole(self::VIEW_ALL_ROLES) || $user->isKepalaBidang());
+    }
+
+    public function isInvolved(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ((int) $this->created_by === (int) $user->id) {
+            return true;
+        }
+
+        $ids = array_map('intval', $this->pegawai_ids ?? []);
+
+        return in_array((int) $user->id, $ids, true);
     }
 
     public function creator(): BelongsTo
