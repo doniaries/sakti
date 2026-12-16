@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\DisiplinWorkflowService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -143,6 +144,11 @@ class PembinaanKegiatanResource extends Resource
                         }
                     }),
                 EditAction::make()->visible(fn (PembinaanKegiatan $record) => $record->status !== 'selesai'),
+                DeleteAction::make()
+                    ->before(function (PembinaanKegiatan $record): void {
+                        $record->pesertas()->delete();
+                        $record->buktis()->delete();
+                    }),
             ]);
     }
 

@@ -45,7 +45,9 @@ class Index extends Component
 
     public bool $isRahasia = true;
 
-    // Form Buat Kegiatan Pembinaan (untuk Pimpinan/Admin)
+    // Form Buat / Edit Kegiatan Pembinaan (untuk Pimpinan/Admin)
+    public ?int $editingKegiatanId = null;
+
     public string $judulKegiatan = '';
 
     public string $jenisKegiatan = 'briefing_pembekalan';
@@ -180,39 +182,107 @@ class Index extends Component
         $this->pesanSukses = 'Tanda tangan kehadiran berhasil dicatat dengan stempel waktu.';
     }
 
+    public function editKegiatan(int $kegiatanId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_unless($this->bolehKelolaKegiatan($user), 403);
+
+        $kg = PembinaanKegiatan::find($kegiatanId);
+        if (! $kg) {
+            return;
+        }
+
+        $this->editingKegiatanId = $kg->id;
+        $this->judulKegiatan = $kg->judul;
+        $this->jenisKegiatan = $kg->jenis;
+        $this->tanggalKegiatan = $kg->tanggal?->toDateString() ?? '';
+        $this->waktuMulaiKegiatan = $kg->waktu_mulai ? substr((string) $kg->waktu_mulai, 0, 5) : '08:00';
+        $this->waktuSelesaiKegiatan = $kg->waktu_selesai ? substr((string) $kg->waktu_selesai, 0, 5) : '09:30';
+        $this->tempatKegiatan = (string) ($kg->tempat_media ?? '');
+        $this->materiKegiatanId = $kg->pembinaan_materi_id;
+    }
+
+    public function batalEditKegiatan(): void
+    {
+        $this->reset(['editingKegiatanId', 'judulKegiatan', 'tempatKegiatan', 'materiKegiatanId', 'tanggalKegiatan']);
+        $this->jenisKegiatan = 'briefing_pembekalan';
+        $this->waktuMulaiKegiatan = '08:00';
+        $this->waktuSelesaiKegiatan = '09:30';
+    }
+
+    public function hapusKegiatan(int $kegiatanId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_unless($this->bolehKelolaKegiatan($user), 403);
+
+        $kg = PembinaanKegiatan::find($kegiatanId);
+        if (! $kg) {
+            return;
+        }
+
+        $kg->pesertas()->delete();
+        $kg->buktis()->delete();
+        $kg->delete();
+
+        if ($this->editingKegiatanId === $kegiatanId) {
+            $this->batalEditKegiatan();
+        }
+
+        $this->pesanSukses = 'Kegiatan beserta seluruh data kehadiran peserta berhasil dihapus.';
+    }
+
     public function buatKegiatan(): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $user */
         $user = Auth::user();
-        abort_unless(
-            $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris(),
-            403
-        );
+        abort_unless($this->bolehKelolaKegiatan($user), 403);
 
         $this->validate([
             'judulKegiatan' => 'required|string|max:200',
             'tanggalKegiatan' => 'required|date',
         ]);
 
-        $kegiatan = PembinaanKegiatan::create([
+        $payload = [
             'judul' => $this->judulKegiatan,
             'jenis' => $this->jenisKegiatan,
             'tanggal' => $this->tanggalKegiatan,
             'waktu_mulai' => $this->waktuMulaiKegiatan ?: null,
             'waktu_selesai' => $this->waktuSelesaiKegiatan ?: null,
             'tempat_media' => $this->tempatKegiatan ?: 'Kantor Dinas',
+            'pembinaan_materi_id' => $this->materiKegiatanId,
+        ];
+
+        if ($this->editingKegiatanId) {
+            PembinaanKegiatan::whereKey($this->editingKegiatanId)->update($payload);
+            $this->batalEditKegiatan();
+            $this->pesanSukses = 'Jadwal kegiatan berhasil diperbarui.';
+
+            return;
+        }
+
+        $kegiatan = PembinaanKegiatan::create(array_merge($payload, [
             'bidang_id' => $user->bidang_id,
             'pembina_id' => $user->id,
-            'pembinaan_materi_id' => $this->materiKegiatanId,
             'status' => 'terjadwal',
             'created_by' => $user->id,
-        ]);
+        ]));
 
         DisiplinNotifikasiService::kirimNotifJadwalKegiatan($kegiatan);
 
-        $this->reset(['judulKegiatan', 'tempatKegiatan', 'materiKegiatanId']);
+        $this->batalEditKegiatan();
         $this->pesanSukses = 'Jadwal kegiatan disimpan & notifikasi dikirim ke seluruh ASN.';
+    }
+
+    private function bolehKelolaKegiatan(User $user): bool
+    {
+        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa'])
+            || $user->isKepalaBidang()
+            || $user->isSekretaris();
     }
 
     public function kirimKonsultasi(): void

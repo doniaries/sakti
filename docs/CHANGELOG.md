@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Fitur Edit & Hapus Kegiatan Beserta Daftar Peserta
+- Menambahkan tombol **Edit** dan **Hapus** jadwal kegiatan di tab Kegiatan `/mobile/disiplin` maupun di Filament `PembinaanKegiatanResource`.
+- Penghapusan kegiatan otomatis menghapus seluruh data kehadiran peserta (`pembinaan_kegiatan_pesertas`) dan bukti terkait.
+
 ## [2026-12-17] Jadwal Kegiatan, Notifikasi Massal, TTD Saat Dimulai & Cetak Daftar Hadir PDF
 - Menyederhanakan pembuatan kegiatan menjadi **Buat Jadwal Kegiatan** (dengan jam mulai & selesai) yang otomatis mengirim notifikasi ke seluruh ASN (`DisiplinNotifikasiService::kirimNotifJadwalKegiatan`).
 - Membuka tombol **Tanda Tangan Kehadiran** hanya saat jadwal dimulai, menampilkan daftar nama pegawai yang hadir di kartu kegiatan & histori kehadiran pribadi user, serta menyediakan cetak PDF Daftar Hadir & Kegiatan (`/pembinaan/kegiatan/{kegiatan}/pdf`).

@@ -101,9 +101,10 @@
             @endforelse
         @elseif($tab === 'kegiatan')
             @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
-                <div x-data="{ openBuat: false }" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
+                <div x-data="{ openBuat: @js((bool) $editingKegiatanId) }" x-effect="if ($wire.editingKegiatanId) openBuat = true"
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
                     <button type="button" @click="openBuat = !openBuat" class="w-full flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300 cursor-pointer">
-                        <span>+ Buat Jadwal Kegiatan</span>
+                        <span>{{ $editingKegiatanId ? 'Edit Jadwal Kegiatan' : '+ Buat Jadwal Kegiatan' }}</span>
                         <span x-text="openBuat ? 'Tutup' : 'Buka'"></span>
                     </button>
                     <div x-show="openBuat" x-cloak class="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
@@ -127,7 +128,14 @@
                                 <option value="{{ $mt->id }}">{{ $mt->kode_modul }} - {{ $mt->judul }}</option>
                             @endforeach
                         </select>
-                        <button type="button" wire:click="buatKegiatan" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Simpan Jadwal &amp; Kirim Notif</button>
+                        <div class="flex gap-2">
+                            <button type="button" wire:click="buatKegiatan" class="flex-1 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">
+                                {{ $editingKegiatanId ? 'Simpan Perubahan' : 'Simpan Jadwal & Kirim Notif' }}
+                            </button>
+                            @if($editingKegiatanId)
+                                <button type="button" wire:click="batalEditKegiatan" class="px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">Batal</button>
+                            @endif
+                        </div>
                     </div>
                 </div>
             @endif
@@ -159,6 +167,11 @@
                         @endif
 
                         <a href="{{ route('pembinaan.kegiatan.pdf', $kg) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Cetak Daftar Hadir (PDF)</a>
+
+                        @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
+                            <button type="button" wire:click="editKegiatan({{ $kg->id }})" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold cursor-pointer">Edit</button>
+                            <button type="button" wire:click="hapusKegiatan({{ $kg->id }})" wire:confirm="Hapus jadwal kegiatan ini beserta seluruh data peserta yang hadir?" class="px-2.5 py-1.5 rounded-xl bg-red-600 text-white text-[11px] font-semibold cursor-pointer">Hapus</button>
+                        @endif
                     </div>
 
                     @if($kg->pesertas->isNotEmpty())
