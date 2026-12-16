@@ -59,8 +59,29 @@
             class="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-12 text-white shadow-lg shadow-sky-950/20">
             @if ($isDaytime)
                 <div aria-hidden="true"
-                    style="left: {{ $sunLeftPct }}%; top: {{ $sunTopPx }}px; background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);"
-                    class="absolute z-0 -translate-x-1/2 w-6 h-6 rounded-full opacity-90 ring-4 ring-amber-300/20 pointer-events-none">
+                    style="left: {{ $sunLeftPct }}%; top: {{ $sunTopPx }}px;"
+                    class="absolute z-0 -translate-x-1/2 -translate-y-1/4 w-14 h-14 flex items-center justify-center pointer-events-none">
+                    <div style="background: radial-gradient(circle, rgba(253,224,71,0.42) 0%, rgba(251,191,36,0.16) 45%, rgba(251,191,36,0) 72%);"
+                        class="absolute inset-0 rounded-full"></div>
+                    <svg class="w-11 h-11 text-amber-200/75" viewBox="0 0 48 48" fill="none">
+                        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                            <line x1="24" y1="3" x2="24" y2="8" />
+                            <line x1="24" y1="40" x2="24" y2="45" />
+                            <line x1="3" y1="24" x2="8" y2="24" />
+                            <line x1="40" y1="24" x2="45" y2="24" />
+                            <line x1="9.2" y1="9.2" x2="12.8" y2="12.8" />
+                            <line x1="35.2" y1="35.2" x2="38.8" y2="38.8" />
+                            <line x1="38.8" y1="9.2" x2="35.2" y2="12.8" />
+                            <line x1="12.8" y1="35.2" x2="9.2" y2="38.8" />
+                        </g>
+                        <defs>
+                            <linearGradient id="saktiSunGrad" x1="14" y1="14" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FEF08A" />
+                                <stop offset="1" stop-color="#F59E0B" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="24" cy="24" r="10.5" fill="url(#saktiSunGrad)" />
+                    </svg>
                 </div>
             @else
                 <div aria-hidden="true"
