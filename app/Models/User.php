@@ -473,10 +473,14 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
     {
         return $query->where(function ($q) {
             $q->where('status_kepegawaian', 'Penerima Hibah')
+                ->orWhereHas('roles', fn ($sub) => $sub->whereIn('name', ['penerima_hibah', 'ketua_hibah', 'bendahara_hibah']))
                 ->orWhere(function ($sub) {
                     $sub->whereNull('jabatan_id')
                         ->whereNull('bidang_id')
-                        ->where('name', 'like', 'Bendahara %');
+                        ->where(function ($nameQ) {
+                            $nameQ->where('name', 'like', 'Bendahara %')
+                                ->orWhere('name', 'like', 'Ketua %');
+                        });
                 });
         });
     }
@@ -488,10 +492,14 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
                 $q->whereNull('status_kepegawaian')
                     ->orWhere('status_kepegawaian', '!=', 'Penerima Hibah');
             })
+            ->whereDoesntHave('roles', fn ($sub) => $sub->whereIn('name', ['penerima_hibah', 'ketua_hibah', 'bendahara_hibah']))
             ->where(function ($q) {
                 $q->whereNotNull('jabatan_id')
                     ->orWhereNotNull('bidang_id')
-                    ->orWhere('name', 'not like', 'Bendahara %');
+                    ->orWhere(function ($nameQ) {
+                        $nameQ->where('name', 'not like', 'Bendahara %')
+                            ->where('name', 'not like', 'Ketua %');
+                    });
             })
             ->where(function ($q) {
                 $q->whereDoesntHave('roles', function ($sub) {

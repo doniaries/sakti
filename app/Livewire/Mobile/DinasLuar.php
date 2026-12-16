@@ -339,6 +339,7 @@ class DinasLuar extends Component
 
         $daftarPegawai = $this->showForm
             ? User::query()
+                ->bukanSuperAdmin()
                 ->where('aktif', true)
                 ->when(filled($this->searchPegawai), fn ($q) => $q->where('name', 'like', '%' . trim($this->searchPegawai) . '%'))
                 ->orderBy('name')

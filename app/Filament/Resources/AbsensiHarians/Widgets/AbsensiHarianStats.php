@@ -27,9 +27,9 @@ class AbsensiHarianStats extends BaseWidget
         $query = clone $this->getPageTableQuery();
 
         // Total pegawai aktif di instansi
-        $totalPegawaiInstansi = User::query()->where('aktif', true)->count();
+        $totalPegawaiInstansi = User::query()->bukanSuperAdmin()->where('aktif', true)->count();
         if ($totalPegawaiInstansi === 0) {
-            $totalPegawaiInstansi = User::query()->count();
+            $totalPegawaiInstansi = User::query()->bukanSuperAdmin()->count();
         }
 
         // Ambil filter tanggal atau bulan aktif jika diset oleh pengguna

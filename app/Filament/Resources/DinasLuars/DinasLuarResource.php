@@ -95,7 +95,12 @@ class DinasLuarResource extends Resource
                         ->label('Pegawai yang Berangkat')
                         ->multiple()
                         ->searchable()
-                        ->options(fn () => User::where('aktif', true)->orderBy('name')->pluck('name', 'id')->all())
+                        ->options(fn () => User::query()
+                            ->bukanSuperAdmin()
+                            ->where('aktif', true)
+                            ->orderBy('name')
+                            ->pluck('name', 'id')
+                            ->all())
                         ->required()
                         ->columnSpanFull(),
                     TextInput::make('tujuan')
