@@ -198,8 +198,8 @@ class Index extends Component
                 $pesan = 'Cuti berhasil dibatalkan. Saldo cuti & jadwal absensi pegawai telah dipulihkan.';
             } else {
                 CutiWorkflowService::ajukanPembatalan($pengajuan, $user, $this->alasanBatal);
-                $judul = 'Pembatalan Diajukan';
-                $pesan = 'Permohonan pembatalan dikirim ke Kabid / Sekretaris / Kepala Dinas.';
+                $judul = 'Cuti Dibatalkan';
+                $pesan = 'Cuti Anda berhasil dibatalkan. Saldo cuti & jadwal absensi telah dipulihkan.';
             }
 
             $this->tutupModalBatal();

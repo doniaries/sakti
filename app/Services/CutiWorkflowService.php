@@ -491,11 +491,30 @@ class CutiWorkflowService
             || $actor->isKepalaBidang();
     }
 
+    public static function canSelfCancelApproved(User $actor, PengajuanIzin $izin): bool
+    {
+        if ((int) $izin->user_id !== (int) $actor->id || $izin->status !== 'disetujui') {
+            return false;
+        }
+
+        if (! $izin->tanggal_mulai) {
+            return false;
+        }
+
+        return Carbon::parse($izin->tanggal_mulai)->startOfDay()->gt(now()->startOfDay());
+    }
+
     public static function ajukanPembatalan(PengajuanIzin $izin, User $pemohon, string $alasan): void
     {
         if ((int) $izin->user_id !== (int) $pemohon->id || $izin->status !== 'disetujui') {
             throw ValidationException::withMessages([
-                'alasanBatal' => 'Hanya pengajuan yang sudah disetujui milik Anda yang dapat diajukan pembatalan.',
+                'alasanBatal' => 'Hanya pengajuan yang sudah disetujui milik Anda yang dapat dibatalkan.',
+            ]);
+        }
+
+        if (! self::canSelfCancelApproved($pemohon, $izin)) {
+            throw ValidationException::withMessages([
+                'alasanBatal' => 'Cuti yang sudah masuk tanggal mulai atau sudah lewat hanya dapat dibatalkan oleh Kabid, Sekretaris, atau Kepala Dinas.',
             ]);
         }
 
@@ -506,10 +525,7 @@ class CutiWorkflowService
             ]);
         }
 
-        $izin->update([
-            'status' => 'menunggu_pembatalan',
-            'catatan_atasan' => 'Alasan Pembatalan: ' . $alasanTrim,
-        ]);
+        self::finalizeCancellation($izin, $pemohon, 'Dibatalkan oleh pegawai: ' . $alasanTrim);
 
         try {
             $approvers = User::query()
@@ -528,9 +544,9 @@ class CutiWorkflowService
 
             if ($approvers->isNotEmpty()) {
                 Notification::make()
-                    ->title('Permohonan Pembatalan Cuti')
-                    ->body("{$pemohon->name} mengajukan pembatalan {$izin->jenisIzin?->nama} ({$izin->tanggal_mulai?->format('d/m/Y')}). Alasan: {$alasanTrim}")
-                    ->warning()
+                    ->title('Pemberitahuan Pembatalan Cuti')
+                    ->body("{$pemohon->name} membatalkan {$izin->jenisIzin?->nama} ({$izin->tanggal_mulai?->format('d/m/Y')}). Alasan: {$alasanTrim}")
+                    ->info()
                     ->sendToDatabase($approvers);
             }
         } catch (\Throwable $e) {

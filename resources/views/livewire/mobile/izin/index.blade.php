@@ -289,12 +289,12 @@
                     </div>
                 @endif
 
-                <!-- Tombol Ajukan Pembatalan (Jika sudah disetujui) -->
-                @if ($activeTab === 'saya' && $item->status === 'disetujui')
+                <!-- Tombol Batalkan Cuti (Pegawai sebelum tanggal mulai, atau Pimpinan kapan saja) -->
+                @if ($activeTab === 'saya' && auth()->user() && \App\Services\CutiWorkflowService::canSelfCancelApproved(auth()->user(), $item))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
                         <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
                             class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                            <i class="fa-solid fa-ban text-xs"></i> Ajukan Pembatalan
+                            <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
                         </button>
                     </div>
                 @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
@@ -512,12 +512,12 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-slate-800 text-sm">
-                            {{ $isDirectLeaderCancel ? 'Batalkan Cuti Pegawai' : 'Ajukan Pembatalan' }}
+                            {{ $isDirectLeaderCancel ? 'Batalkan Cuti Pegawai' : 'Batalkan Cuti' }}
                         </h3>
                         <p class="text-[12px] text-slate-500">
                             {{ $isDirectLeaderCancel
                                 ? 'Pembatalan langsung oleh Kabid / Sekretaris / Kepala Dinas akan memulihkan saldo cuti & jadwal absensi pegawai.'
-                                : 'Persetujuan pembatalan diproses oleh Kabid, Sekretaris, atau Kepala Dinas.' }}
+                                : 'Cuti akan langsung dibatalkan (sebelum tanggal mulai) dan saldo cuti serta jadwal absensi Anda otomatis dipulihkan.' }}
                         </p>
                     </div>
                 </div>
@@ -534,7 +534,7 @@
                     </button>
                     <button type="button" wire:click="ajukanPembatalanCuti"
                         class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md transition cursor-pointer">
-                        Kirim Pembatalan
+                        Batalkan Cuti
                     </button>
                 </div>
             </div>
