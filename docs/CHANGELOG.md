@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Prioritas Notifikasi & Banner Utama Kasus Disiplin Eksklusif
+- Membatasi notifikasi kasus disiplin (`DisiplinNotifikasiService`) hanya kepada pegawai yang bersangkutan dan pejabat pembinanya (atasan langsung, pejabat pemeriksa, pejabat penghukum); user lain tidak menerima notifikasi.
+- Menampilkan banner peringatan utama di Beranda Mobile (`Dashboard.php` & `dashboard-rhoe.blade.php`) secara eksklusif hanya untuk pegawai yang bersangkutan dan pejabat pembinanya.
+
 ## [2026-12-17] Standardisasi Icon Button Android pada Seluruh Halaman Mobile
 - Mengubah tombol aksi Print/PDF, Download, Edit, dan Hapus menjadi tombol ikon bulat ala Android (`material-symbols-rounded`) pada [surat-tugas/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/surat-tugas/index.blade.php), [izin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/izin/index.blade.php), [disiplin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php), dan [disiplin/show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).
 

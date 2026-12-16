@@ -669,7 +669,23 @@ class Dashboard extends Component
             ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
             ->keyBy('user_id');
 
+        $kasusDisiplinAktif = \App\Models\PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin')
+            ? \App\Models\KasusDisiplin::query()
+                ->with(['pegawai:id,name', 'atasanLangsung:id,name'])
+                ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
+                ->where(function ($q) use ($user): void {
+                    $q->where('user_id', $user->id)
+                        ->orWhere('atasan_langsung_id', $user->id)
+                        ->orWhere('pejabat_pemeriksa_id', $user->id)
+                        ->orWhere('pejabat_penghukum_id', $user->id);
+                })
+                ->latest('id')
+                ->limit(3)
+                ->get()
+            : collect();
+
         return view('livewire.mobile.dashboard-rhoe', [
+            'kasusDisiplinAktif' => $kasusDisiplinAktif,
             'riwayatSemuaTanggal' => $tanggalRiwayatSemua,
             'todaySnap' => $todaySnap,
             'canCetakRekap' => $canCetakRekap,

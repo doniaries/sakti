@@ -294,6 +294,27 @@
         </div>
 
         <!-- Overlapping White Quick Action Card (Semua Layanan) -->
+        @if (!empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty())
+            <div class="relative z-10 -mt-8 mx-4 mb-10 space-y-2">
+                @foreach ($kasusDisiplinAktif as $ksAktif)
+                    <a href="{{ route('mobile.disiplin.show', $ksAktif) }}" wire:navigate
+                        class="flex items-center gap-3 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 shadow-lg active:scale-[0.99] transition">
+                        <div class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-[22px]">notification_important</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-extrabold text-rose-800 dark:text-rose-200 uppercase tracking-wide">
+                                {{ (int) $ksAktif->user_id === (int) $user->id ? 'Pemberitahuan Pembinaan & Disiplin Anda' : 'Tindak Lanjut Pembinaan Bawahan' }}
+                            </p>
+                            <p class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                                {{ $ksAktif->nomor_register }} • {{ $ksAktif->pegawai?->name }} ({{ $ksAktif->status_label }})
+                            </p>
+                        </div>
+                        <span class="material-symbols-rounded text-rose-600 dark:text-rose-300">chevron_right</span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
         @php
             $layanan = [
                 [

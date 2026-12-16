@@ -47,10 +47,12 @@ class DisiplinNotifikasiService
 
         $tglSurat = $dokumen->tanggal_surat?->format('d/m/Y') ?? now()->format('d/m/Y');
 
+        $recipients = collect([$pegawai, $kasus->pejabatPemeriksa ?? $kasus->atasanLangsung])->filter();
+
         PushNotificationService::sendToUsers(
-            [$pegawai],
+            $recipients,
             $label . ' — ' . $kasus->nomor_register,
-            "Anda dipanggil berdasarkan {$label} tanggal {$tglSurat} ({$dokumen->nomor_surat}). Silakan buka SAKTI untuk detail dan berkas PDF.",
+            "Panggilan {$label} tanggal {$tglSurat} ({$dokumen->nomor_surat}) untuk {$pegawai->name}. Silakan buka SAKTI untuk detail dan berkas PDF.",
             [
                 'type' => 'pembinaan_disiplin',
                 'url' => '/mobile/disiplin/kasus/' . $kasus->id,
@@ -67,7 +69,12 @@ class DisiplinNotifikasiService
 
     public static function kirimNotifDokumenTerbit(KasusDisiplin $kasus, KasusDisiplinDokumen $dokumen, string $judulDokumen): void
     {
-        $recipients = collect([$kasus->pegawai, $kasus->atasanLangsung, $kasus->pejabatPenghukum])->filter();
+        $recipients = collect([
+            $kasus->pegawai,
+            $kasus->atasanLangsung,
+            $kasus->pejabatPemeriksa,
+            $kasus->pejabatPenghukum,
+        ])->filter();
 
         if ($dokumen->jenis_dokumen === 'nota_laporan_kadis') {
             $recipients = self::getKadisUsers()->merge([$kasus->atasanLangsung])->filter();
@@ -91,7 +98,7 @@ class DisiplinNotifikasiService
     public static function kirimNotifKonsultasi(KonsultasiPengaduan $tiket): void
     {
         $penerima = self::getKadisUsers()
-            ->merge(User::query()->role(['admin_kepegawaian', 'super_admin'])->get());
+            ->merge(User::query()->role(['admin_kepegawaian'])->get());
 
         if ($tiket->bidang_id) {
             $kabid = User::query()
