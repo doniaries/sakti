@@ -1034,6 +1034,7 @@ class Profil extends Component
             'type' => 'info',
             'title' => 'Tes Notifikasi SAKTI',
             'message' => $message,
+            'forceWebAudio' => true,
         ]);
     }
 

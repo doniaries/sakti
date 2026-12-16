@@ -155,6 +155,14 @@ class PushNotificationService
      */
     public static function sendTestNotificationToUser(User $user): string
     {
+        if (! $user->hasAnyRole(['super_admin', 'superadmin'])) {
+            return 'Hanya Superadmin yang dapat menjalankan tes notifikasi.';
+        }
+
+        if (! app()->isProduction()) {
+            return 'Simulasi lokal berhasil pada ' . now()->format('H:i:s') . ' WIB (Web Push/FCM eksternal dinonaktifkan di local agar tidak masuk ke perangkat online).';
+        }
+
         $subscribers = User::where('id', $user->id)->whereHas('pushSubscriptions')->get();
         $fcmUsers = User::where('id', $user->id)->whereNotNull('fcm_token')->where('fcm_token', '!=', '')->get();
         $totalDevices = 0;

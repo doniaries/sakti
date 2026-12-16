@@ -92,77 +92,41 @@
 
         // Native Android/PWA Status Bar Notification + Web Push (VAPID) Bridge
         (function() {
-                if (!('Notification' in window)) return;
-
-                const vapidPublicKey = @js(config('webpush.vapid.public_key'));
-                const subscribeWebPush = async () => {
-                    if (!vapidPublicKey || Notification.permission !== 'granted' || !('serviceWorker' in
-                        navigator) || !('PushManager' in window)) return;
-                    try {
-                        const reg = await navigator.serviceWorker.ready;
-                        let sub = await reg.pushManager.getSubscription();
-                        if (!sub) {
-                            const padding = '='.repeat((4 - vapidPublicKey.length % 4) % 4);
-                            const base64 = (vapidPublicKey + padding).replace(/-/g, '+').replace(/_/g, '/');
-                            const rawData = window.atob(base64);
-                            const outputArray = new Uint8Array(rawData.length);
-                            for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
-                            sub = await reg.pushManager.subscribe({
-                                userVisibleOnly: true,
-                                applicationServerKey: outputArray
-                            });
-                        }
-                        @auth
-                        await fetch(@js(route('mobile.push-subscribe')), {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': @js(csrf_token()),
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify(sub.toJSON())
-                        });
-                    @endauth
-                } catch (e) {}
-            };
-
-            const requestNotifPermission = () => {
-                if (Notification.permission === 'default') {
-                    Notification.requestPermission().then((perm) => {
-                        if (perm === 'granted') subscribeWebPush();
-                    }).catch(() => {});
-                } else if (Notification.permission === 'granted') {
-                    subscribeWebPush();
-                }
-            };
-            if (Notification.permission === 'granted') {
-                subscribeWebPush();
-            }
-            window.addEventListener('click', requestNotifPermission, {
-                once: true,
-                passive: true
-            }); window.addEventListener('touchstart', requestNotifPermission, {
-                once: true,
-                passive: true
-            });
-
             const saktiNotifAudio = new Audio('/sounds/sakti-notif.mp3');
             saktiNotifAudio.preload = 'auto';
             let lastSoundPlayedAt = 0;
+            let audioUnlocked = false;
 
             const unlockNotifAudio = () => {
+                if (audioUnlocked) return;
+                audioUnlocked = true;
                 try {
-                    saktiNotifAudio.load();
-                } catch (e) {}
+                    saktiNotifAudio.muted = true;
+                    const p = saktiNotifAudio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            saktiNotifAudio.pause();
+                            saktiNotifAudio.currentTime = 0;
+                            saktiNotifAudio.muted = false;
+                        }).catch(() => {
+                            saktiNotifAudio.muted = false;
+                        });
+                    } else {
+                        saktiNotifAudio.muted = false;
+                    }
+                } catch (e) {
+                    saktiNotifAudio.muted = false;
+                }
             };
-            window.addEventListener('click', unlockNotifAudio, { once: true, passive: true });
-            window.addEventListener('touchstart', unlockNotifAudio, { once: true, passive: true });
+            window.addEventListener('pointerdown', unlockNotifAudio, { once: true, passive: true });
+            window.addEventListener('keydown', unlockNotifAudio, { once: true, passive: true });
 
             const playSaktiNotifSound = () => {
                 const now = Date.now();
                 if (now - lastSoundPlayedAt < 1200) return;
                 lastSoundPlayedAt = now;
                 try {
+                    saktiNotifAudio.muted = false;
                     saktiNotifAudio.currentTime = 0;
                     saktiNotifAudio.play().catch(() => {});
                 } catch (e) {}
@@ -177,7 +141,7 @@
                 window.Capacitor?.Plugins?.Toast?.show({ text: body, duration: 'short' });
 
                 const hasNativeBridge = window.SaktiNative && typeof window.SaktiNative.postMessage === 'function';
-                if (hasNativeBridge) {
+                if (hasNativeBridge && !detail.forceWebAudio) {
                     try {
                         window.SaktiNative.postMessage(JSON.stringify({
                             action: 'notify',
@@ -189,7 +153,7 @@
                     playSaktiNotifSound();
                 }
 
-                if (detail.fromSw || Notification.permission !== 'granted') return;
+                if (!('Notification' in window) || detail.fromSw || Notification.permission !== 'granted') return;
 
                 const options = {
                     body: body,
@@ -219,6 +183,61 @@
                         new Notification(title, options);
                     } catch (e) {}
                 }
+            });
+
+            if (!('Notification' in window)) return;
+
+            const vapidPublicKey = @js(config('webpush.vapid.public_key'));
+            const subscribeWebPush = async () => {
+                if (!vapidPublicKey || Notification.permission !== 'granted' || !('serviceWorker' in
+                    navigator) || !('PushManager' in window)) return;
+                try {
+                    const reg = await navigator.serviceWorker.ready;
+                    let sub = await reg.pushManager.getSubscription();
+                    if (!sub) {
+                        const padding = '='.repeat((4 - vapidPublicKey.length % 4) % 4);
+                        const base64 = (vapidPublicKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+                        const rawData = window.atob(base64);
+                        const outputArray = new Uint8Array(rawData.length);
+                        for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+                        sub = await reg.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: outputArray
+                        });
+                    }
+                    @auth
+                    await fetch(@js(route('mobile.push-subscribe')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': @js(csrf_token()),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(sub.toJSON())
+                    });
+                    @endauth
+                } catch (e) {}
+            };
+
+            const requestNotifPermission = () => {
+                if (Notification.permission === 'default') {
+                    Notification.requestPermission().then((perm) => {
+                        if (perm === 'granted') subscribeWebPush();
+                    }).catch(() => {});
+                } else if (Notification.permission === 'granted') {
+                    subscribeWebPush();
+                }
+            };
+            if (Notification.permission === 'granted') {
+                subscribeWebPush();
+            }
+            window.addEventListener('click', requestNotifPermission, {
+                once: true,
+                passive: true
+            });
+            window.addEventListener('touchstart', requestNotifPermission, {
+                once: true,
+                passive: true
             });
         })();
     </script>

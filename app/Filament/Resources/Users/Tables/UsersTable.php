@@ -916,7 +916,7 @@ class UsersTable
                         ->visible(function (): bool {
                             /** @var \App\Models\User|null $user */
                             $user = Auth::user();
-                            return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false;
+                            return $user?->hasAnyRole(['super_admin', 'superadmin']) ?? false;
                         })
                         ->action(function (Collection $records): void {
                             $totalDeleted = 0;
@@ -1592,7 +1592,7 @@ class UsersTable
                     ->visible(function (): bool {
                         /** @var \App\Models\User|null $user */
                         $user = Auth::user();
-                        return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false;
+                        return $user?->hasAnyRole(['super_admin', 'superadmin']) ?? false;
                     })
                     ->action(function (): void {
                         $deleted = \App\Services\PushNotificationService::deleteTestNotifications();
