@@ -299,18 +299,6 @@
 
                                 <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
                                     <div>
-                                        <div class="text-xs font-bold text-slate-800">Mode Tema</div>
-                                        <div class="text-xs text-slate-400"
-                                            x-text="isDark ? 'Mode Gelap aktif' : 'Mode Terang aktif'"></div>
-                                    </div>
-                                    <button type="button" @click="toggleTheme()"
-                                        class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold cursor-pointer">
-                                        <span x-text="isDark ? 'Ubah ke Terang' : 'Ubah ke Gelap'"></span>
-                                    </button>
-                                </div>
-
-                                <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
-                                    <div>
                                         <div class="text-xs font-bold text-slate-800">Izin Notifikasi Perangkat</div>
                                         <div class="text-xs"
                                             :class="notifOk ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'"

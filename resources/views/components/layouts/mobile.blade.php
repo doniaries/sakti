@@ -464,10 +464,33 @@
                         <i class="fa-solid fa-user-secret text-sky-400 shrink-0"></i>
                         <span class="truncate font-bold">{{ auth()->user()?->name }}</span>
                     </div>
-                    <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
-                        class="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-extrabold shrink-0 transition">
-                        Pindah Akun
-                    </a>
+                    <div class="flex items-center gap-2 shrink-0"
+                        x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                        @mobile-theme-changed.window="isDark = $event.detail.dark">
+                        <button type="button"
+                            @click="window.toggleMobileTheme && window.toggleMobileTheme(); isDark = document.documentElement.classList.contains('dark')"
+                            title="Ubah Tema Terang / Gelap" aria-label="Ubah Tema Terang / Gelap"
+                            class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center active:scale-90 transition cursor-pointer">
+                            <span x-show="!isDark" class="material-symbols-rounded text-[16px]">dark_mode</span>
+                            <span x-show="isDark" x-cloak class="material-symbols-rounded text-[16px] text-amber-300">light_mode</span>
+                        </button>
+                        <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
+                            class="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-extrabold transition">
+                            Pindah Akun
+                        </a>
+                    </div>
+                </div>
+            @else
+                <div class="sticky top-2.5 z-[70] h-0 flex justify-end px-3 pointer-events-none"
+                    x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                    @mobile-theme-changed.window="isDark = $event.detail.dark">
+                    <button type="button"
+                        @click="window.toggleMobileTheme && window.toggleMobileTheme(); isDark = document.documentElement.classList.contains('dark')"
+                        title="Ubah Tema Terang / Gelap" aria-label="Ubah Tema Terang / Gelap"
+                        class="pointer-events-auto w-9 h-9 rounded-full bg-slate-900/75 dark:bg-zinc-800/90 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+                        <span x-show="!isDark" class="material-symbols-rounded text-[18px]">dark_mode</span>
+                        <span x-show="isDark" x-cloak class="material-symbols-rounded text-[18px] text-amber-300">light_mode</span>
+                    </button>
                 </div>
             @endif
         @endauth

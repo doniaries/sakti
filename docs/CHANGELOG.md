@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tombol Icon Ubah Tema Sticky di Header Global Mobile
+- Memindahkan tombol **Ubah Tema (Dark/Light)** keluar dari modal Pengaturan Aplikasi menjadi tombol ikon bulat sticky (`dark_mode`/`light_mode`) di header global [mobile.blade.php](file:///c:/laragon/www/sakti/resources/views/components/layouts/mobile.blade.php) agar selalu mudah diakses di seluruh halaman.
+
 ## [2026-12-17] Pembatasan Penerima Notifikasi Konsultasi
 - Menghapus `super_admin`, `admin`, dan `admin_kepegawaian` dari penerima notifikasi konsultasi di `DisiplinNotifikasiService::kirimNotifKonsultasi()` sehingga hanya dikirim ke **Kepala Bidang terkait** dan **Kepala Dinas** (`pa`).
 
