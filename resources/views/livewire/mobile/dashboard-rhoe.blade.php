@@ -9,8 +9,8 @@
     konfirmasiSuccessModal: false,
     logoutConfirmModal: false,
     remindConfirmModal: false,
-    jam: '--:--',
-    detik: '--',
+    jam: '{{ now('Asia/Jakarta')->format('H:i') }}',
+    detik: '{{ now('Asia/Jakarta')->format('s') }}',
     punching: false,
     init() {
         const tick = () => {
@@ -95,10 +95,9 @@
                             class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0"
                             :title="(isNative && !perms.notification) ?
                             'Izin Notifikasi belum aktif — ketuk untuk mengaktifkan' : 'Notifikasi'">
-                            <span class="material-symbols-rounded text-[20px]"
-                                :class="(isNative && !perms.notification) ? 'text-rose-300' :
-                                '{{ $unreadNotifCount > 0 ? 'text-amber-300 notif-bell-ring' : '' }}'"
-                                x-text="(isNative && !perms.notification) ? 'notifications_off' : 'notifications'"></span>
+                            <i class="fa-solid text-base"
+                                :class="(isNative && !perms.notification) ? 'fa-bell-slash text-rose-300' :
+                                'fa-bell {{ $unreadNotifCount > 0 ? 'text-amber-300' : 'text-white' }}'"></i>
                             @if ($unreadNotifCount > 0)
                                 <span x-show="!isNative || perms.notification"
                                     class="absolute top-0.5 right-0.5 flex h-2.5 w-2.5 notif-dot-move">

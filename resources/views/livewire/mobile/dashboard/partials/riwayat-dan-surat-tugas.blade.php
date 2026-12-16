@@ -1,25 +1,25 @@
     <!-- 5. RIWAYAT ABSEN -->
     <section x-data="{ riwayatTab: 'semua' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
-        <div class="flex items-center justify-between gap-2 mb-2">
-            <h2 class="text-xs font-extrabold text-zinc-900 dark:text-white">Riwayat Absen</h2>
-            <div class="flex items-center gap-2">
-                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-zinc-800 p-0.5 text-[11px] font-bold">
-                    <button type="button" @click="riwayatTab = 'saya'"
-                        :class="riwayatTab === 'saya' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
-                        class="px-2 py-0.5 rounded-md transition cursor-pointer">
-                        Saya
-                    </button>
-                    <button type="button" @click="riwayatTab = 'semua'"
-                        :class="riwayatTab === 'semua' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
-                        class="px-2 py-0.5 rounded-md transition cursor-pointer">
-                        Semua Pegawai
-                    </button>
-                </div>
+        <div class="space-y-2.5 mb-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xs font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">Riwayat Absen</h2>
                 <a href="{{ route('mobile.riwayat') }}" wire:navigate
-                    class="text-[13px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                    class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline whitespace-nowrap shrink-0">
                     Lihat Semua &rarr;
                 </a>
+            </div>
+            <div class="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 text-xs font-bold">
+                <button type="button" @click="riwayatTab = 'saya'"
+                    :class="riwayatTab === 'saya' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                    class="py-1.5 rounded-lg transition cursor-pointer text-center">
+                    Saya
+                </button>
+                <button type="button" @click="riwayatTab = 'semua'"
+                    :class="riwayatTab === 'semua' ? 'bg-white dark:bg-zinc-700 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-500'"
+                    class="py-1.5 rounded-lg transition cursor-pointer text-center">
+                    Semua Pegawai
+                </button>
             </div>
         </div>
         <div x-show="riwayatTab === 'saya'">
