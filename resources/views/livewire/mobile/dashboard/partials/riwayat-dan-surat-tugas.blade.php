@@ -1,15 +1,4 @@
     <!-- 5. RIWAYAT ABSEN -->
-    @php
-        /** @var \App\Models\User|null $authUserRiwayat */
-        $authUserRiwayat = auth()->user();
-        $canCetakRekap = $authUserRiwayat !== null && (
-            $authUserRiwayat->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
-            || $authUserRiwayat->isKepalaBidang()
-        );
-        $daftarBidangRekap = $canCetakRekap
-            ? \Illuminate\Support\Facades\Cache::remember('rekap_absensi_bidang_list', 300, fn () => \App\Models\Bidang::orderBy('nama')->get(['id', 'nama']))
-            : collect();
-    @endphp
     <section x-data="{ riwayatTab: 'semua' }"
         class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-4 shadow-md shadow-slate-900/5">
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -85,21 +74,8 @@
             $isAjudan = $authUser?->isAjudan() ?? false;
 
             $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
-            $allPegawaiToday = \App\Models\User::query()
-                ->bukanSuperAdmin()
-                ->where('aktif', true)
-                ->with(['jabatan:id,nama', 'roles:id,name'])
-                ->orderBy('name')
-                ->get(['id', 'name', 'jabatan_id', 'eselon']);
-
-            $kepalaBidangUserIds = \App\Models\Bidang::whereNotNull('kepala_id')->pluck('kepala_id')->flip();
             $pejabatMap = [];
             $sumPejabat = 0;
-
-            $absenTodayMap = \App\Models\AbsensiHarian::query()
-                ->whereDate('tanggal', $selectedTanggal)
-                ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
-                ->keyBy('user_id');
 
             $sumHadir = 0;
             $sumTelat = 0;

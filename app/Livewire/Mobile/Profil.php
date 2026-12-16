@@ -18,6 +18,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Livewire\Mobile\Concerns\ManagesRiwayatProfil;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -27,6 +28,8 @@ use Livewire\WithFileUploads;
 #[Title('Profil Pegawai - Absensi LHK Mobile')]
 class Profil extends Component
 {
+    use ManagesRiwayatProfil;
+
     public bool $isKepegawaianPage = false;
     use WithFileUploads;
 
@@ -287,69 +290,6 @@ class Profil extends Component
         $this->pend_is_terakhir = $item ? (bool) $item->is_pendidikan_terakhir : false;
     }
 
-    public function newGolongan(): void
-    {
-        $this->fillGolonganForm(null);
-        $this->dispatch('open-gol-modal');
-    }
-
-    public function editGolongan(int $id): void
-    {
-        $item = RiwayatGolongan::where('user_id', Auth::id())->find($id);
-        if ($item) {
-            $this->fillGolonganForm($item);
-            $this->dispatch('open-gol-modal');
-        }
-    }
-
-    public function deleteGolongan(int $id, \App\Services\Mobile\ProfilService $service): void
-    {
-        $service->deleteRiwayat(RiwayatGolongan::class, (int) Auth::id(), $id);
-        $this->dispatch('toast', message: 'Riwayat pangkat/golongan berhasil dihapus.');
-    }
-
-    public function newJabatan(): void
-    {
-        $this->fillJabatanForm(null);
-        $this->dispatch('open-jabatan-modal');
-    }
-
-    public function editJabatan(int $id): void
-    {
-        $item = RiwayatJabatan::where('user_id', Auth::id())->find($id);
-        if ($item) {
-            $this->fillJabatanForm($item);
-            $this->dispatch('open-jabatan-modal');
-        }
-    }
-
-    public function deleteJabatan(int $id, \App\Services\Mobile\ProfilService $service): void
-    {
-        $service->deleteRiwayat(RiwayatJabatan::class, (int) Auth::id(), $id);
-        $this->dispatch('toast', message: 'Riwayat jabatan berhasil dihapus.');
-    }
-
-    public function newPendidikan(): void
-    {
-        $this->fillPendidikanForm(null);
-        $this->dispatch('open-pendidikan-modal');
-    }
-
-    public function editPendidikan(int $id): void
-    {
-        $item = RiwayatPendidikan::where('user_id', Auth::id())->find($id);
-        if ($item) {
-            $this->fillPendidikanForm($item);
-            $this->dispatch('open-pendidikan-modal');
-        }
-    }
-
-    public function deletePendidikan(int $id, \App\Services\Mobile\ProfilService $service): void
-    {
-        $service->deleteRiwayat(RiwayatPendidikan::class, (int) Auth::id(), $id);
-        $this->dispatch('toast', message: 'Riwayat pendidikan berhasil dihapus.');
-    }
-
     public function setTab(string $tab, bool $openMenu = false): void
     {
         $this->activeTab = $tab;
@@ -592,37 +532,6 @@ class Profil extends Component
         } else {
             $this->new_avatar = null;
             $this->loadUserData(); // Cancel & reset
-        }
-    }
-
-    public function updatedGolFileSk(): void
-    {
-        $this->validatePdfUpload('gol_file_sk');
-    }
-
-    public function updatedJabFileSk(): void
-    {
-        $this->validatePdfUpload('jab_file_sk');
-    }
-
-    public function updatedPendFileIjazah(): void
-    {
-        $this->validatePdfUpload('pend_file_ijazah');
-    }
-
-    private function validatePdfUpload(string $field): void
-    {
-        try {
-            $this->validateOnly($field, [
-                $field => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
-            ], [
-                "{$field}.max" => 'Ukuran file melebihi batas maksimal 2 MB. Silakan kompres file PDF terlebih dahulu sebelum mengunggah.',
-                "{$field}.mimes" => 'Format file harus berupa PDF.',
-                "{$field}.uploaded" => 'File gagal diunggah. Pastikan ukuran file maksimal 2 MB (kompres terlebih dahulu jika lebih besar).',
-            ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            $this->{$field} = null;
-            throw $e;
         }
     }
 

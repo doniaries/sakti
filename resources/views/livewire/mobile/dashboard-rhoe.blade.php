@@ -564,26 +564,7 @@
         }
     @endphp
     @php
-        $todaySnap = \Illuminate\Support\Facades\Cache::remember(
-            'dashboard_absensi_hari_ini_v3_' . today()->format('Y-m-d'),
-            60,
-            static function (): array {
-                $pegawai = \App\Models\User::query()
-                    ->bukanSuperAdmin()
-                    ->where('aktif', true)
-                    ->where('name', 'not like', '%Afrineldi%')
-                    ->whereDoesntHave('jabatan', fn($q) => $q->where('nama', 'like', '%Kepala Dinas%'))
-                    ->whereDoesntHave('roles', fn($q) => $q->where('name', 'pa'))
-                    ->orderBy('name')
-                    ->get(['id', 'name', 'status_kerja']);
-                $absen = \App\Models\AbsensiHarian::query()
-                    ->whereDate('tanggal', today())
-                    ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
-                    ->keyBy('user_id');
-                return ['pegawai' => $pegawai, 'absen' => $absen];
-            },
-        );
-        $pegawaiTickerAll = $todaySnap['pegawai'];
+        $pegawaiTickerAll = $todaySnap['pegawai'] ?? collect();
         $absenTickerAll = $todaySnap['absen'];
         $tickerPegawai = [];
         $sudahJamMasuk = now()->format('H:i') >= ($hariIni['buka_masuk'] ?? '06:30');

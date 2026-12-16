@@ -619,8 +619,64 @@ class Dashboard extends Component
             ? $this->riwayatSemuaTanggal
             : now()->toDateString();
 
+        $todaySnap = \Illuminate\Support\Facades\Cache::remember(
+            'dashboard_absensi_hari_ini_v3_' . today()->format('Y-m-d'),
+            60,
+            static function (): array {
+                $pegawai = User::query()
+                    ->bukanSuperAdmin()
+                    ->where('aktif', true)
+                    ->where('name', 'not like', '%Afrineldi%')
+                    ->whereDoesntHave('jabatan', fn ($q) => $q->where('nama', 'like', '%Kepala Dinas%'))
+                    ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'pa'))
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'status_kerja']);
+                $absen = AbsensiHarian::query()
+                    ->whereDate('tanggal', today())
+                    ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
+                    ->keyBy('user_id');
+
+                return ['pegawai' => $pegawai, 'absen' => $absen];
+            },
+        );
+
+        $canCetakRekap = $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pimpinan', 'pa', 'pptk', 'ppk'])
+            || $user->isKepalaBidang();
+
+        $daftarBidangRekap = $canCetakRekap
+            ? \Illuminate\Support\Facades\Cache::remember('rekap_absensi_bidang_list', 300, fn () => \App\Models\Bidang::orderBy('nama')->get(['id', 'nama']))
+            : collect();
+
+        $allPegawaiToday = \Illuminate\Support\Facades\Cache::remember(
+            'dashboard_all_pegawai_aktif_v1',
+            120,
+            static fn () => User::query()
+                ->bukanSuperAdmin()
+                ->where('aktif', true)
+                ->with(['jabatan:id,nama', 'roles:id,name'])
+                ->orderBy('name')
+                ->get(['id', 'name', 'jabatan_id', 'eselon'])
+        );
+
+        $kepalaBidangUserIds = \Illuminate\Support\Facades\Cache::remember(
+            'dashboard_kepala_bidang_ids_v1',
+            300,
+            static fn () => \App\Models\Bidang::whereNotNull('kepala_id')->pluck('kepala_id')->flip()
+        );
+
+        $absenTodayMap = AbsensiHarian::query()
+            ->whereDate('tanggal', $tanggalRiwayatSemua)
+            ->get(['user_id', 'status', 'jam_masuk', 'jam_pulang'])
+            ->keyBy('user_id');
+
         return view('livewire.mobile.dashboard-rhoe', [
             'riwayatSemuaTanggal' => $tanggalRiwayatSemua,
+            'todaySnap' => $todaySnap,
+            'canCetakRekap' => $canCetakRekap,
+            'daftarBidangRekap' => $daftarBidangRekap,
+            'allPegawaiToday' => $allPegawaiToday,
+            'kepalaBidangUserIds' => $kepalaBidangUserIds,
+            'absenTodayMap' => $absenTodayMap,
             'kadisAbsenInfo' => $kadisAbsenInfo,
             'user' => $user,
             'modeSimulasi' => $modeSimulasi,
