@@ -100,14 +100,18 @@ class DisiplinWorkflowService
             ->get(['tanggal_mulai', 'tanggal_selesai', 'status']);
 
         $dinasLuars = DinasLuar::query()
-            ->where('user_id', $pegawai->id)
+            ->where(function ($q) use ($pegawai): void {
+                $q->whereJsonContains('pegawai_ids', $pegawai->id)
+                    ->orWhereJsonContains('pegawai_ids', (string) $pegawai->id)
+                    ->orWhere('created_by', $pegawai->id);
+            })
             ->whereIn('status', ['disetujui', 'terverifikasi'])
             ->whereDate('tanggal_mulai', '<=', $selesai->toDateString())
             ->whereDate('tanggal_selesai', '>=', $mulai->toDateString())
             ->get(['tanggal_mulai', 'tanggal_selesai']);
 
         $suratTugas = SuratTugas::query()
-            ->whereHas('pesertas', fn ($q) => $q->where('users.id', $pegawai->id))
+            ->whereHas('pegawais', fn ($q) => $q->where('users.id', $pegawai->id))
             ->whereIn('status', ['disetujui', 'ditandatangani', 'selesai'])
             ->whereDate('tanggal_mulai', '<=', $selesai->toDateString())
             ->whereDate('tanggal_selesai', '>=', $mulai->toDateString())

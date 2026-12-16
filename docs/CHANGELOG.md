@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Perbaikan Pemutihan Dinas Luar & Surat Tugas pada DisiplinWorkflowService
+- Memperbaiki query pemutihan di `DisiplinWorkflowService::evaluasiPemutihanTanggal()` agar membaca `dinas_luars.pegawai_ids` (JSON) & `created_by`, serta relasi `SuratTugas::pegawais()` sesuai skema database SAKTI.
+
 ## [2026-12-17] Optimasi Kecepatan Perpindahan Tab & Detail BerAKHLAK
 - Mengubah query di `App\Livewire\Mobile\Disiplin\Index::render()` menjadi lazy per tab aktif (tidak lagi mengeksekusi query 4 tab sekaligus pada setiap klik tab).
 - Mengoptimalkan `App\Livewire\Mobile\Disiplin\Show::render()` dengan `loadMissing()` dan hanya memuat daftar aturan hukuman saat kasus masih aktif diproses.
