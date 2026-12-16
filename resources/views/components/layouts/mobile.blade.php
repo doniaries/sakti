@@ -450,13 +450,13 @@
 
         @auth
             @php
-                $impersonatorCookieId = (int) request()->cookie('sakti_impersonator_id');
-                $isImpersonatingFromSuperAdmin = session()->has('impersonate_original_id')
-                    || ($impersonatorCookieId > 0 && \Illuminate\Support\Facades\Cache::remember(
-                        "sakti_impersonator_is_sa:{$impersonatorCookieId}",
+                $origSuperAdminId = (int) session('impersonate_original_id');
+                $isImpersonatingFromSuperAdmin = $origSuperAdminId > 0
+                    && \Illuminate\Support\Facades\Cache::remember(
+                        "sakti_impersonator_is_sa:{$origSuperAdminId}",
                         now()->addMinutes(10),
-                        fn () => \App\Models\User::whereKey($impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists()
-                    ));
+                        fn () => \App\Models\User::whereKey($origSuperAdminId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists()
+                    );
             @endphp
             @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
                 <div class="sticky top-0 z-[70] bg-slate-900 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] border-b border-white/10">
