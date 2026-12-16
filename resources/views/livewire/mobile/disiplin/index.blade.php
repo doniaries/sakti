@@ -326,22 +326,33 @@
                 </div>
             @endforeach
         @elseif($tab === 'kasus' && $bolehTabKasus)
+            @php
+                $rekapanBelum = collect($rekapanBerkasus)->where('status_tindak_lanjut', 'belum_diproses')->values();
+            @endphp
+            {{-- Sub-tab Pelanggaran: Belum Diproses vs Sudah Diproses --}}
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+                <button type="button" wire:click="$set('subTabPelanggaran', 'belum')"
+                    class="h-9 rounded-xl text-xs font-bold transition cursor-pointer {{ $subTabPelanggaran === 'belum' ? 'bg-rose-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
+                    Belum Diproses ({{ $rekapanBelum->count() }})
+                </button>
+                <button type="button" wire:click="$set('subTabPelanggaran', 'sudah')"
+                    class="h-9 rounded-xl text-xs font-bold transition cursor-pointer {{ $subTabPelanggaran === 'sudah' ? 'bg-emerald-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
+                    Sudah Diproses ({{ $kasusList->count() }})
+                </button>
+            </div>
+
+            @if($subTabPelanggaran === 'belum')
             {{-- Penjaringan Otomatis Data Absensi Semua Bulan (Per Bulan, Risiko, & Filter) --}}
-            <div x-data="{ openJaring: true }"
-                class="rounded-2xl bg-white dark:bg-zinc-900 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-xs space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" @click="openJaring = !openJaring" class="flex-1 text-left cursor-pointer">
-                        <h3 class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
-                            Penjaringan Absensi {{ now()->year }} ({{ count($rekapanBerkasus) }} Pegawai)
-                        </h3>
-                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Urutan risiko tertinggi • Draf diproses per pegawai setelah validasi atasan</p>
-                    </button>
-                    <button type="button" @click="openJaring = !openJaring" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 px-1 cursor-pointer"
-                        x-text="openJaring ? 'Tutup' : 'Buka'"></button>
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-xs space-y-2.5">
+                <div>
+                    <h3 class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                        Penjaringan Absensi {{ now()->year }} ({{ $rekapanBelum->count() }} Pegawai Belum Diproses)
+                    </h3>
+                    <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Urutan risiko tertinggi • Draf diproses per pegawai setelah validasi atasan</p>
                 </div>
 
-                {{-- Filter Penjaringan (Bidang, Jenis Pegawai, Ambang, Status) --}}
-                <div x-show="openJaring" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {{-- Filter Penjaringan (Bidang, Jenis Pegawai, Ambang) --}}
+                <div class="grid {{ $aksesSemuaBidang && $bidangOptions->isNotEmpty() ? 'grid-cols-3' : 'grid-cols-2' }} gap-1.5">
                     @if($aksesSemuaBidang && $bidangOptions->isNotEmpty())
                         <select wire:model.live="filterBidangId" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
                             <option value="">Semua Bidang</option>
@@ -364,17 +375,10 @@
                         <option value="paruh_waktu">PPPK Paruh Waktu</option>
                         <option value="perlu_verifikasi">Perlu Verifikasi Data</option>
                     </select>
-                    <select wire:model.live="filterStatusTindakLanjut" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
-                        <option value="">Semua Status</option>
-                        <option value="belum_diproses">Belum Diproses</option>
-                        <option value="dalam_pembinaan">Dalam Pembinaan</option>
-                        <option value="dalam_pemeriksaan">Dalam Pemeriksaan</option>
-                        <option value="sudah_diputus">Sudah Diputus</option>
-                    </select>
                 </div>
 
-                <div x-show="openJaring" class="space-y-2.5 max-h-[30rem] overflow-y-auto pr-0.5">
-                    @forelse($rekapanBerkasus as $row)
+                <div class="space-y-2.5">
+                    @forelse($rekapanBelum as $row)
                         @php
                             $pg = $row['user'];
                             $kasusAktif = $row['kasus_aktif'];
@@ -479,36 +483,11 @@
                             @endif
                         </div>
                     @empty
-                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-2 text-center">Tidak ada pegawai yang sesuai filter pada tahun berjalan.</p>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-4 text-center">Semua pelanggaran sudah diproses atau tidak ada yang sesuai filter.</p>
                     @endforelse
                 </div>
             </div>
-
-            @if($user->hasAnyRole(['super_admin', 'superadmin']))
-                <div x-data="{ openSim: false }" class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 p-3.5 space-y-2">
-                    <button type="button" @click="openSim = !openSim" class="w-full flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">
-                        <span>Simulasi Pelanggaran Disiplin (Khusus Superadmin)</span>
-                        <span x-text="openSim ? 'Tutup' : 'Buka'"></span>
-                    </button>
-                    <div x-show="openSim" x-cloak class="space-y-2 pt-1.5 border-t border-amber-200/70 dark:border-amber-800/60">
-                        <select wire:model="simulasiUserId" class="w-full rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
-                            <option value="">-- Pilih Pegawai ASN (PNS / PPPK) --</option>
-                            @foreach($daftarPegawai as $pg)
-                                <option value="{{ $pg->id }}">{{ $pg->name }} ({{ strtoupper($pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian) }})</option>
-                            @endforeach
-                        </select>
-                        <div class="flex items-center gap-2">
-                            <input type="number" min="1" max="60" wire:model="simulasiHariAlpa" placeholder="Hari alpa"
-                                class="w-28 rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
-                            <button type="button" wire:click="simulasiBuatKasus"
-                                class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
-                                Buat Simulasi Pelanggaran
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
+            @else
             @forelse($kasusList as $ks)
                 <div wire:key="kasus-{{ $ks->id }}-{{ $ks->status_alur }}" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
                     <div class="flex items-center justify-between gap-2">
@@ -533,8 +512,9 @@
                     </a>
                 </div>
             @empty
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada pelanggaran disiplin aktif.</div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Belum ada pelanggaran yang sudah diproses.</div>
             @endforelse
+            @endif
 
             {{-- Modal Detail Penjaringan Absensi & Pembatalan Pelanggaran --}}
             @if($detailRekap)

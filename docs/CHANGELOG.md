@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Sub-Tab Pelanggaran Belum Diproses & Sudah Diproses
+- Menghapus panel **Simulasi Pelanggaran Disiplin (Khusus Superadmin)** pada tab **Pelanggaran** (`/mobile/disiplin`).
+- Memisahkan tampilan tab **Pelanggaran** menjadi dua sub-tab: **Belum Diproses** (penjaringan absensi siap validasi) dan **Sudah Diproses** (daftar pelanggaran yang sedang berjalan, selesai, atau dibatalkan).
+
 ## [2026-12-17] Pengalihan Global Akses Terbatas (403) ke Halaman yang Dapat Diakses
 - Memperbarui exception handler global di [bootstrap/app.php](file:///c:/laragon/www/sakti/bootstrap/app.php) agar setiap `AuthorizationException` atau HTTP `403` pada request web (termasuk navigasi `wire:navigate`) otomatis mengalihkan user ke halaman yang dapat diakses (`/admin` untuk pengelola panel atau `mobile.dashboard` untuk pegawai) disertai notifikasi informasi bahwa halaman sebelumnya tidak tersedia untuk diakses.
 

@@ -62,10 +62,8 @@ class Index extends Component
 
     public ?int $materiKegiatanId = null;
 
-    // Form Simulasi Superadmin (Tab Kasus)
-    public ?int $simulasiUserId = null;
-
-    public int $simulasiHariAlpa = 3;
+    // Sub-tab & Filter Penjaringan Pelanggaran
+    public string $subTabPelanggaran = 'belum';
 
     // Detail & Pembatalan Penjaringan Absensi
     public ?int $detailRekapUserId = null;
@@ -131,43 +129,6 @@ class Index extends Component
         ]) || $user->isKepalaBidang() || $user->isSekretaris();
     }
 
-    public function simulasiBuatKasus(): void
-    {
-        $this->reset(['pesanSukses', 'pesanError']);
-        /** @var User $aktor */
-        $aktor = Auth::user();
-        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
-
-        $pegawai = $this->simulasiUserId
-            ? User::find($this->simulasiUserId)
-            : User::whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])->where('aktif', true)->first();
-
-        if (! $pegawai) {
-            $this->pesanError = 'Pegawai ASN (PNS/PPPK) tidak ditemukan.';
-
-            return;
-        }
-
-        try {
-            $hari = max(1, (int) $this->simulasiHariAlpa);
-            $kasus = app(DisiplinWorkflowService::class)->buatKasus($pegawai, $aktor, [
-                'status_awal' => 'deteksi',
-                'sumber_deteksi' => 'otomatis_presensi',
-                'dasar_pelanggaran' => 'tidak_hadir',
-                'kategori_dugaan' => $hari >= 11 ? 'sedang' : 'ringan',
-                'tanggal_mulai_pelanggaran' => now()->subDays($hari)->toDateString(),
-                'tanggal_akhir_pelanggaran' => now()->subDay()->toDateString(),
-                'jumlah_hari_pelanggaran' => $hari,
-                'tanggal_dugaan_diketahui' => now()->toDateString(),
-                'sumber_diketahui' => 'Simulasi Superadmin',
-                'uraian_dugaan' => "[SIMULASI] Tidak masuk kerja tanpa alasan yang sah kumulatif {$hari} hari kerja.",
-            ]);
-            $this->pesanSukses = "Simulasi pelanggaran {$kasus->nomor_register} ({$pegawai->name}) dibuat pada tahap Deteksi.";
-        } catch (Throwable $e) {
-            $this->pesanError = $e->getMessage();
-        }
-    }
-
     public function simulasiHapus(int $kasusId): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
@@ -187,7 +148,9 @@ class Index extends Component
             $kasus->delete();
         });
 
-        $this->pesanSukses = 'Data pelanggaran simulasi berhasil dihapus bersih untuk uji ulang.';
+        DisiplinWorkflowService::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
+
+        $this->pesanSukses = 'Data pelanggaran berhasil dihapus.';
     }
 
     public function bukaDetailRekap(int $userId): void
