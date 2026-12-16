@@ -128,6 +128,11 @@ class DinasLuarResource extends Resource
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                         ->maxSize(5120)
                         ->required(),
+                    Textarea::make('laporan_hasil')
+                        ->label('Laporan Hasil Perjalanan Dinas')
+                        ->placeholder("1. ...\n2. ...")
+                        ->rows(4)
+                        ->columnSpanFull(),
                     Textarea::make('keterangan')
                         ->label('Catatan Tambahan')
                         ->columnSpanFull(),
@@ -163,6 +168,11 @@ class DinasLuarResource extends Resource
                         return User::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ');
                     })
                     ->wrap(),
+                TextColumn::make('laporan_hasil')
+                    ->label('Laporan Hasil')
+                    ->limit(80)
+                    ->wrap()
+                    ->toggleable(),
                 TextColumn::make('creator.name')
                     ->label('Ditambahkan Oleh')
                     ->searchable()

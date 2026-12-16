@@ -226,6 +226,38 @@
                 @enderror
             </div>
 
+            <!-- Laporan Hasil Perjalanan Dinas (Berurutan dengan Angka) -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold text-slate-700">
+                        Laporan Hasil Perjalanan Dinas
+                    </label>
+                    <button type="button" wire:click="tambahPoinLaporan"
+                        class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Poin</span>
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    @foreach ($laporan_poin as $idx => $poin)
+                        <div wire:key="form-laporan-{{ $idx }}" class="flex items-start gap-2">
+                            <span class="w-6 h-8 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 border border-indigo-100">
+                                {{ $idx + 1 }}.
+                            </span>
+                            <input type="text" wire:model="laporan_poin.{{ $idx }}"
+                                placeholder="Tuliskan poin hasil perjalanan dinas ke-{{ $idx + 1 }}..."
+                                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            @if (count($laporan_poin) > 1)
+                                <button type="button" wire:click="hapusPoinLaporan({{ $idx }})"
+                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center shrink-0 cursor-pointer">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <!-- Keterangan -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan</label>
@@ -310,6 +342,13 @@
                     </div>
                 </div>
 
+                @if ($item->laporan_hasil)
+                    <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 text-xs text-slate-700 space-y-1">
+                        <p class="text-[11px] font-extrabold text-indigo-800">Laporan Hasil Perjalanan Dinas:</p>
+                        <div class="whitespace-pre-line leading-relaxed">{{ $item->laporan_hasil }}</div>
+                    </div>
+                @endif
+
                 @if ($item->catatan_verifikasi)
                     <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
                         <strong>Catatan Verifikator:</strong> {{ $item->catatan_verifikasi }}
@@ -318,11 +357,21 @@
 
                 <!-- Footer Actions -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-                    <a href="{{ asset('storage/' . $item->file_surat_tugas) }}" target="_blank"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span>Lihat Surat Tugas</span>
-                    </a>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <a href="{{ asset('storage/' . $item->file_surat_tugas) }}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>Lihat Surat Tugas</span>
+                        </a>
+
+                        @if ($item->isInvolved(auth()->user()) || $canVerify)
+                            <button type="button" wire:click="bukaModalLaporan({{ $item->id }})"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 cursor-pointer">
+                                <i class="fa-solid fa-list-ol"></i>
+                                <span>{{ $item->laporan_hasil ? 'Edit Laporan' : 'Isi Laporan Hasil' }}</span>
+                            </button>
+                        @endif
+                    </div>
 
                     <div class="flex items-center gap-1.5">
                         @if ($canVerify && $item->status === 'menunggu')
@@ -361,6 +410,49 @@
             </div>
         @endforelse
     </div>
+
+    <!-- Modal Laporan Hasil Perjalanan Dinas -->
+    @if ($laporanTargetId)
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-slate-800">Laporan Hasil Perjalanan Dinas</h3>
+                    <button type="button" wire:click="tambahPoinLaporan(true)"
+                        class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Poin</span>
+                    </button>
+                </div>
+                <div class="max-h-64 overflow-y-auto space-y-2 pr-0.5">
+                    @foreach ($modal_laporan_poin as $idx => $poin)
+                        <div wire:key="modal-laporan-{{ $idx }}" class="flex items-start gap-2">
+                            <span class="w-6 h-8 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 border border-indigo-100">
+                                {{ $idx + 1 }}.
+                            </span>
+                            <input type="text" wire:model="modal_laporan_poin.{{ $idx }}"
+                                placeholder="Tuliskan poin hasil perjalanan dinas ke-{{ $idx + 1 }}..."
+                                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            @if (count($modal_laporan_poin) > 1)
+                                <button type="button" wire:click="hapusPoinLaporan({{ $idx }}, true)"
+                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center shrink-0 cursor-pointer">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+                @error('modal_laporan_poin')
+                    <span class="text-xs text-rose-500 block">{{ $message }}</span>
+                @enderror
+                <div class="flex gap-2 pt-1">
+                    <button type="button" wire:click="tutupModalLaporan"
+                        class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="button" wire:click="simpanLaporanHasil"
+                        class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">Simpan Laporan</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Modal Tolak Verifikasi -->
     @if ($rejectingId)

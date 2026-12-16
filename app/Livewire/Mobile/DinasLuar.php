@@ -36,12 +36,18 @@ class DinasLuar extends Component
     public string $tanggal_selesai = '';
     public string $nomor_surat_tugas = '';
     public string $keterangan = '';
+    /** @var array<int, string> */
+    public array $laporan_poin = [''];
 
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $file_surat_tugas = null;
 
     public ?int $rejectingId = null;
     public string $catatan_verifikasi = '';
+
+    public ?int $laporanTargetId = null;
+    /** @var array<int, string> */
+    public array $modal_laporan_poin = [''];
 
     public function mount(): void
     {
@@ -102,6 +108,7 @@ class DinasLuar extends Component
             $this->tanggal_selesai = $record->tanggal_selesai?->toDateString() ?? $this->tanggal_mulai;
             $this->nomor_surat_tugas = (string) ($record->nomor_surat_tugas ?? '');
             $this->keterangan = (string) ($record->keterangan ?? '');
+            $this->laporan_poin = $this->parseLaporanPoin($record->laporan_hasil);
         } else {
             $today = now()->toDateString();
             $this->editingId = null;
@@ -113,6 +120,7 @@ class DinasLuar extends Component
             $this->tanggal_selesai = $today;
             $this->nomor_surat_tugas = '';
             $this->keterangan = '';
+            $this->laporan_poin = [''];
         }
 
         $this->showForm = true;
@@ -183,6 +191,7 @@ class DinasLuar extends Component
         }
 
         $pegawaiIds = array_values(array_unique(array_map('intval', $validated['pegawai_ids'])));
+        $laporanHasil = $this->formatLaporanHasil($this->laporan_poin);
 
         if ($this->editingId) {
             $record = DinasLuarModel::findOrFail($this->editingId);
@@ -194,6 +203,7 @@ class DinasLuar extends Component
                 'tanggal_selesai' => $validated['tanggal_selesai'],
                 'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
                 'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
+                'laporan_hasil' => $laporanHasil,
                 'file_surat_tugas' => $filePath,
             ]);
 
@@ -212,6 +222,7 @@ class DinasLuar extends Component
                 'tanggal_selesai' => $validated['tanggal_selesai'],
                 'nomor_surat_tugas' => filled($validated['nomor_surat_tugas']) ? trim($validated['nomor_surat_tugas']) : null,
                 'keterangan' => filled($validated['keterangan']) ? trim($validated['keterangan']) : null,
+                'laporan_hasil' => $laporanHasil,
                 'file_surat_tugas' => $filePath,
                 'status' => 'menunggu',
             ]);
@@ -226,6 +237,121 @@ class DinasLuar extends Component
             'title' => 'Berhasil Disimpan',
             'message' => $pesan,
         ]);
+    }
+
+    public function tambahPoinLaporan(bool $modal = false): void
+    {
+        if ($modal) {
+            $this->modal_laporan_poin[] = '';
+        } else {
+            $this->laporan_poin[] = '';
+        }
+    }
+
+    public function hapusPoinLaporan(int $index, bool $modal = false): void
+    {
+        $target = $modal ? $this->modal_laporan_poin : $this->laporan_poin;
+        unset($target[$index]);
+        $target = array_values($target);
+
+        if (empty($target)) {
+            $target = [''];
+        }
+
+        if ($modal) {
+            $this->modal_laporan_poin = $target;
+        } else {
+            $this->laporan_poin = $target;
+        }
+    }
+
+    public function bukaModalLaporan(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $record = DinasLuarModel::findOrFail($id);
+
+        if (! $record->isInvolved($user) && ! DinasLuarModel::canVerify($user)) {
+            abort(403);
+        }
+
+        $this->laporanTargetId = $record->id;
+        $this->modal_laporan_poin = $this->parseLaporanPoin($record->laporan_hasil);
+    }
+
+    public function tutupModalLaporan(): void
+    {
+        $this->laporanTargetId = null;
+        $this->modal_laporan_poin = [''];
+    }
+
+    public function simpanLaporanHasil(): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        if (! $this->laporanTargetId) {
+            return;
+        }
+
+        $record = DinasLuarModel::findOrFail($this->laporanTargetId);
+        if (! $record->isInvolved($user) && ! DinasLuarModel::canVerify($user)) {
+            abort(403);
+        }
+
+        $formatted = $this->formatLaporanHasil($this->modal_laporan_poin);
+        if (blank($formatted)) {
+            $this->addError('modal_laporan_poin', 'Isi minimal satu poin laporan hasil perjalanan dinas.');
+            return;
+        }
+
+        $record->update(['laporan_hasil' => $formatted]);
+        $this->tutupModalLaporan();
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Laporan Disimpan',
+            'message' => 'Laporan hasil perjalanan dinas berhasil disimpan.',
+        ]);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function parseLaporanPoin(?string $text): array
+    {
+        if (blank($text)) {
+            return [''];
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', trim($text)) ?: [];
+        $cleaned = array_values(array_filter(array_map(
+            fn (string $line): string => trim((string) preg_replace('/^\d+[\.\)]\s*/', '', trim($line))),
+            $lines
+        ), fn (string $line): bool => $line !== ''));
+
+        return ! empty($cleaned) ? $cleaned : [''];
+    }
+
+    /**
+     * @param  array<int, string>  $poins
+     */
+    private function formatLaporanHasil(array $poins): ?string
+    {
+        $items = array_values(array_filter(array_map(
+            fn ($item): string => trim((string) preg_replace('/^\d+[\.\)]\s*/', '', trim((string) $item))),
+            $poins
+        ), fn (string $item): bool => $item !== ''));
+
+        if (empty($items)) {
+            return null;
+        }
+
+        $numbered = [];
+        foreach ($items as $idx => $line) {
+            $numbered[] = ($idx + 1) . '. ' . $line;
+        }
+
+        return implode("\n", $numbered);
     }
 
     public function setujui(int $id): void

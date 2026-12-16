@@ -29,6 +29,7 @@ class DinasLuar extends Model
         'nomor_surat_tugas',
         'file_surat_tugas',
         'keterangan',
+        'laporan_hasil',
         'status',
         'diverifikasi_oleh',
         'diverifikasi_at',
