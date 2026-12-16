@@ -35,8 +35,8 @@ class CutiWorkflowService
         'diajukan' => 'Diajukan',
         'menunggu' => 'Menunggu Pertimbangan Atasan',
         'menunggu_pertimbangan_atasan' => 'Menunggu Pertimbangan Atasan',
-        'menunggu_kadis' => 'Menunggu Keputusan PyBMC',
-        'menunggu_keputusan_pybmc' => 'Menunggu Keputusan PyBMC',
+        'menunggu_kadis' => 'Menunggu Persetujuan Kepala Dinas',
+        'menunggu_keputusan_pybmc' => 'Menunggu Persetujuan Kepala Dinas',
         'disetujui' => 'Disetujui',
         'perubahan' => 'Perubahan',
         'ditangguhkan' => 'Ditangguhkan',
@@ -604,7 +604,7 @@ class CutiWorkflowService
         if ($pybmc['user']) {
             try {
                 Notification::make()
-                    ->title('Menunggu Keputusan PyBMC')
+                    ->title('Menunggu Persetujuan Cuti/Izin')
                     ->body("{$izin->user?->name} ({$izin->jenisIzin?->nama}) telah diberi pertimbangan '{$pilihan}' oleh {$actor->name}.")
                     ->warning()
                     ->sendToDatabase($pybmc['user']);
@@ -626,12 +626,12 @@ class CutiWorkflowService
     ): void {
         if (! self::canProvideKeputusanPybmc($actor, $izin)) {
             throw ValidationException::withMessages([
-                'pilihan' => 'Anda tidak berwenang menetapkan keputusan final PyBMC.',
+                'pilihan' => 'Anda tidak berwenang menetapkan keputusan final.',
             ]);
         }
 
         if (! array_key_exists($pilihan, self::PILIHAN_PERTIMBANGAN)) {
-            throw ValidationException::withMessages(['pilihan' => 'Pilihan keputusan PyBMC tidak valid.']);
+            throw ValidationException::withMessages(['pilihan' => 'Pilihan keputusan tidak valid.']);
         }
 
         $alasanTrim = trim((string) $alasan);

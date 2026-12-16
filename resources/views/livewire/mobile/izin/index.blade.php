@@ -727,10 +727,10 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="font-extrabold text-slate-800 text-sm">
-                            {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'pybmc' ? 'Keputusan PyBMC (Bagian VIII)' : 'Pertimbangan Atasan (Bagian VII)') }}
+                            {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'pybmc' ? 'Persetujuan Kepala Dinas' : 'Pertimbangan Atasan') }}
                         </h3>
                         <p class="text-[12px] text-slate-500 leading-snug">
-                            {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke PyBMC untuk keputusan final.') }}
+                            {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke pimpinan untuk keputusan final.') }}
                         </p>
                     </div>
                 </div>

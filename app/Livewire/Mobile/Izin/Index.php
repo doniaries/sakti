@@ -129,10 +129,14 @@ class Index extends Component
 
             if ($isPybmcStage) {
                 CutiWorkflowService::berikanKeputusanPybmc($pengajuan, $currentUser, $pilihan, $this->catatanAksi);
-                $judul = 'Keputusan PyBMC Disimpan';
+                $judul = ($this->tipeAksi === 'tolak' || $pilihan === 'tidak_disetujui')
+                    ? 'Pengajuan Ditolak'
+                    : 'Persetujuan Disimpan';
             } else {
                 CutiWorkflowService::berikanPertimbanganAtasan($pengajuan, $currentUser, $pilihan, $this->catatanAksi);
-                $judul = 'Pertimbangan Atasan Disimpan';
+                $judul = ($this->tipeAksi === 'tolak' || $pilihan === 'tidak_disetujui')
+                    ? 'Pengajuan Ditolak'
+                    : 'Pertimbangan Disimpan';
             }
 
             $this->tutupModalAksi();
