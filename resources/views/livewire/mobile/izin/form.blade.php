@@ -17,7 +17,7 @@
         @php
             $countByKat = fn (string $kat) => $riwayatPengajuan->filter(fn ($p) => ($p->jenisIzin?->kategori?->value ?? $p->jenisIzin?->kategori) === $kat)->count();
         @endphp
-        <div class="grid grid-cols-3 gap-2 w-full">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
             <button type="button" wire:click="setKategori('izin')"
                 class="relative py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center shadow-xs {{ $kategoriFilter === 'izin' ? 'bg-sky-100/90 border-sky-500 text-sky-800 ring-2 ring-sky-500/20' : 'bg-sky-50/60 border-sky-200/70 text-sky-700' }}">
                 <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-sky-600 text-white text-[11px] font-extrabold">{{ $countByKat('izin') }}</span>
@@ -35,6 +35,12 @@
                 <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[11px] font-extrabold">{{ $countByKat('cuti') }}</span>
                 <i class="fa-solid fa-umbrella-beach mb-1 text-sm text-amber-600"></i>
                 <span>Cuti</span>
+            </button>
+            <button type="button" wire:click="setKategori('dinas_luar')"
+                class="relative py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center shadow-xs {{ $kategoriFilter === 'dinas_luar' ? 'bg-indigo-100/90 border-indigo-500 text-indigo-800 ring-2 ring-indigo-500/20' : 'bg-indigo-50/60 border-indigo-200/70 text-indigo-700' }}">
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">{{ $countByKat('dinas_luar') }}</span>
+                <i class="fa-solid fa-briefcase mb-1 text-sm text-indigo-600"></i>
+                <span>Dinas Luar</span>
             </button>
         </div>
     </div>
@@ -71,6 +77,7 @@
                 $katBadge = match ($kat) {
                     'cuti' => 'bg-amber-50 text-amber-700 border-amber-200',
                     'sakit' => 'bg-rose-50 text-rose-700 border-rose-200',
+                    'dinas_luar' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     default => 'bg-sky-50 text-sky-700 border-sky-200',
                 };
                 $statusBadge = match ($item->status) {
@@ -85,7 +92,7 @@
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span
                                 class="px-2 py-0.5 rounded-md text-xs font-bold uppercase border {{ $katBadge }}">
-                                {{ strtoupper($kat) }}
+                                {{ str_replace('_', ' ', strtoupper($kat)) }}
                             </span>
                             <span class="text-xs font-bold text-slate-800">
                                 {{ $item->jenisIzin?->nama ?? 'Pengajuan' }}
@@ -246,6 +253,12 @@
                 </div>
             @endif
 
+            @php
+                $minTanggalPengajuan = $kategoriFilter === 'dinas_luar'
+                    ? now()->format('Y-m-d')
+                    : now()->addDay()->format('Y-m-d');
+            @endphp
+
             <!-- Tanggal Mulai & Tanggal Selesai Grid -->
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -254,7 +267,7 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_mulai"
-                        :min="now()->addDay()->format('Y-m-d')"
+                        :min="$minTanggalPengajuan"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
@@ -265,14 +278,18 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_selesai"
-                        :min="$tanggal_mulai && $tanggal_mulai >= now()->addDay()->format('Y-m-d') ? $tanggal_mulai : now()->addDay()->format('Y-m-d')"
+                        :min="$tanggal_mulai && $tanggal_mulai >= $minTanggalPengajuan ? $tanggal_mulai : $minTanggalPengajuan"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
             </div>
             <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
                 <i class="fa-solid fa-circle-info text-amber-500 shrink-0"></i>
-                <span>Pengajuan hanya dapat memilih tanggal mulai <strong>besok (H+1)</strong>. Hari ini dan tanggal sebelumnya tidak dapat dipilih.</span>
+                @if ($kategoriFilter === 'dinas_luar')
+                    <span>Pengajuan <strong>Dinas Luar</strong> dapat memilih tanggal mulai <strong>hari ini</strong> atau tanggal berikutnya.</span>
+                @else
+                    <span>Pengajuan hanya dapat memilih tanggal mulai <strong>besok (H+1)</strong>. Hari ini dan tanggal sebelumnya tidak dapat dipilih.</span>
+                @endif
             </p>
 
             <!-- Summary Hari Kerja Badge -->
@@ -318,7 +335,7 @@
             @elseif($kategoriFilter !== 'cuti' && ($selectedJenis?->butuh_lampiran || $kategoriFilter === 'sakit'))
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                        Surat Keterangan Dokter / Bukti Pendukung <span class="text-rose-500">* (Wajib)</span>
+                        {{ $kategoriFilter === 'dinas_luar' ? 'Surat Tugas / Undangan Dinas Luar' : 'Surat Keterangan Dokter / Bukti Pendukung' }} <span class="text-rose-500">* (Wajib)</span>
                     </label>
 
                     <div
@@ -330,8 +347,9 @@
                                 class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-2 text-base">
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
-                            <span class="text-xs font-bold text-slate-700 block">Pilih Berkas / Foto Surat
-                                Dokter</span>
+                            <span class="text-xs font-bold text-slate-700 block">
+                                {{ $kategoriFilter === 'dinas_luar' ? 'Pilih Berkas / Foto Surat Tugas atau Undangan' : 'Pilih Berkas / Foto Surat Dokter' }}
+                            </span>
                             <span class="text-xs text-slate-400 block mt-0.5">Format PDF, JPG, PNG (Maks.
                                 2MB)</span>
                         </label>

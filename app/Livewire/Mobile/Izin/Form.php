@@ -67,7 +67,7 @@ class Form extends Component
         $this->telepon_cuti = (string) (Auth::user()?->no_hp ?? '');
 
         $kategoriParam = request()->query('kategori');
-        if ($kategoriParam && in_array($kategoriParam, ['izin', 'sakit', 'cuti'])) {
+        if ($kategoriParam && in_array($kategoriParam, ['izin', 'sakit', 'cuti', 'dinas_luar'], true)) {
             $this->kategoriFilter = $kategoriParam;
         }
 
@@ -184,7 +184,8 @@ class Form extends Component
         /** @var \App\Models\User $user */
         $user = Auth::user();
         $selectedJenis = JenisIzin::find($this->jenis_izin_id);
-        $wajibLampiran = ($selectedJenis?->kategori === 'sakit' && ($selectedJenis?->butuh_lampiran ?? false));
+        $wajibLampiran = in_array($selectedJenis?->kategori, ['sakit', 'dinas_luar'], true)
+            && ($selectedJenis?->butuh_lampiran ?? false);
 
         // Validasi pembatasan kuota cuti pegawai sesuai jenis cuti yang dipilih
         if ($selectedJenis?->kategori === 'cuti' && $selectedJenis->kuota_hari) {
@@ -218,7 +219,9 @@ class Form extends Component
             'tanggal_mulai.after' => 'Tanggal mulai minimal besok (tidak boleh hari ini atau hari kemarin).',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'alasan.required' => 'Alasan / keterangan permohonan wajib diisi.',
-            'lampiran.required' => 'Wajib mengunggah Surat Keterangan Sakit dari Dokter.',
+            'lampiran.required' => $selectedJenis?->kategori === 'dinas_luar'
+                ? 'Wajib mengunggah Surat Tugas / Undangan Dinas Luar.'
+                : 'Wajib mengunggah Surat Keterangan Sakit dari Dokter.',
             'lampiran.max' => 'Ukuran berkas lampiran maksimal 2MB.',
         ]);
 

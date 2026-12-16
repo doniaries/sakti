@@ -41,6 +41,15 @@ class JenisIzinSeeder extends Seeder
                 'keterangan' => 'Izin sakit tanpa melampirkan surat keterangan dokter.',
             ],
             [
+                'nama' => 'Dinas Luar',
+                'kode' => 'dinas_luar',
+                'kategori' => 'dinas_luar',
+                'kuota_hari' => null,
+                'butuh_lampiran' => true,
+                'aktif' => true,
+                'keterangan' => 'Perjalanan dinas luar / penugasan resmi di luar kantor (wajib melampirkan Surat Tugas / Undangan).',
+            ],
+            [
                 'nama' => 'Cuti Tahunan',
                 'kode' => 'cuti_tahunan',
                 'kategori' => 'cuti',
