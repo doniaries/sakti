@@ -81,7 +81,8 @@
                             detail: {
                                 type: 'info',
                                 title: event.data.title || 'Notifikasi Baru',
-                                message: event.data.body || ''
+                                message: event.data.body || '',
+                                fromSw: true
                             }
                         }));
                     }
@@ -188,14 +189,14 @@
                     playSaktiNotifSound();
                 }
 
-                if (Notification.permission !== 'granted') return;
+                if (detail.fromSw || Notification.permission !== 'granted') return;
 
                 const options = {
                     body: body,
                     icon: '/icons/icon-192x192.png?v=2',
                     badge: '/icons/icon-192x192.png?v=2',
                     vibrate: [200, 100, 200],
-                    silent: false,
+                    silent: true,
                     tag: 'sakti-notif-' + Date.now(),
                     renotify: true
                 };

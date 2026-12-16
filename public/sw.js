@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sakti-pwa-v14';
+const CACHE_NAME = 'sakti-pwa-v15';
 const urlsToCache = [
   '/offline.html',
   '/manifest.json',
@@ -111,19 +111,9 @@ self.addEventListener('push', function(event) {
   const targetUrl = (data.data && data.data.url) || data.url || '/mobile/dashboard';
 
   event.waitUntil(
-    Promise.all([
-      self.registration.showNotification(data.title, {
-        body: data.body,
-        icon: data.icon || '/icons/icon-192x192.png?v=2',
-        badge: data.badge || '/icons/icon-192x192.png?v=2',
-        vibrate: [200, 100, 200],
-        sound: '/sounds/sakti-notif.mp3',
-        silent: false,
-        data: { url: targetUrl },
-        tag: 'sakti-push-' + Date.now(),
-        renotify: true
-      }),
-      clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+      const hasOpenClient = clientList.length > 0;
+      if (hasOpenClient) {
         clientList.forEach(function(client) {
           client.postMessage({
             type: 'sakti-push-toast',
@@ -132,8 +122,20 @@ self.addEventListener('push', function(event) {
             url: targetUrl
           });
         });
-      })
-    ])
+      }
+
+      return self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: data.icon || '/icons/icon-192x192.png?v=2',
+        badge: data.badge || '/icons/icon-192x192.png?v=2',
+        vibrate: [200, 100, 200],
+        sound: '/sounds/sakti-notif.mp3',
+        silent: hasOpenClient,
+        data: { url: targetUrl },
+        tag: 'sakti-push-' + Date.now(),
+        renotify: true
+      });
+    })
   );
 });
 
