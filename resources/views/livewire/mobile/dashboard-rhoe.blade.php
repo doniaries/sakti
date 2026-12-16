@@ -113,73 +113,6 @@
                         </button>
                     </div>
                     @if ($unreadNotifCount > 0)
-                        <style>
-                            @keyframes notifBellRing {
-
-                                0%,
-                                100% {
-                                    transform: rotate(0deg);
-                                }
-
-                                15% {
-                                    transform: rotate(16deg);
-                                }
-
-                                30% {
-                                    transform: rotate(-14deg);
-                                }
-
-                                45% {
-                                    transform: rotate(10deg);
-                                }
-
-                                60% {
-                                    transform: rotate(-8deg);
-                                }
-
-                                75% {
-                                    transform: rotate(4deg);
-                                }
-                            }
-
-                            @keyframes notifDotMove {
-
-                                0%,
-                                100% {
-                                    transform: translateY(0) scale(1);
-                                }
-
-                                50% {
-                                    transform: translateY(-2px) scale(1.18);
-                                }
-                            }
-
-                            @keyframes notifDotPing {
-                                0% {
-                                    transform: scale(1);
-                                    opacity: 0.8;
-                                }
-
-                                75%,
-                                100% {
-                                    transform: scale(2.2);
-                                    opacity: 0;
-                                }
-                            }
-
-                            .notif-bell-ring {
-                                transform-origin: top center;
-                                animation: notifBellRing 1.6s ease-in-out infinite;
-                            }
-
-                            .notif-dot-move {
-                                animation: notifDotMove 1.1s ease-in-out infinite;
-                            }
-
-                            .notif-dot-ping {
-                                animation: notifDotPing 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-                            }
-                        </style>
                     @endif
                 </div>
             </div>
@@ -571,48 +504,6 @@
     @endif
 
     @if (\App\Models\PengaturanAplikasi::isModuleEnabled('card_tombol_absen') && ($bisaAbsenMasuk || $bisaAbsenPulang))
-        <style>
-            @keyframes absen-shimmer {
-                0% { transform: translateX(-120%) skewX(-20deg); }
-                35%, 100% { transform: translateX(220%) skewX(-20deg); }
-            }
-            .absen-shimmer {
-                position: relative;
-                overflow: hidden;
-            }
-            .absen-shimmer::after {
-                content: '';
-                position: absolute;
-                inset: 0;
-                width: 45%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-                animation: absen-shimmer 3.5s ease-in-out infinite;
-                pointer-events: none;
-            }
-            @keyframes absen-icon-bounce {
-                0%, 100% { transform: translateY(0); }
-                50% { transform: translateY(-3px); }
-            }
-            .absen-icon-bounce {
-                animation: absen-icon-bounce 1.6s ease-in-out infinite;
-            }
-            @keyframes absen-nudge {
-                0%, 78%, 100% { transform: translateX(0); }
-                81% { transform: translateX(-4px); }
-                84% { transform: translateX(4px); }
-                87% { transform: translateX(-3px); }
-                90% { transform: translateX(3px); }
-                93% { transform: translateX(-2px); }
-                96% { transform: translateX(0); }
-            }
-            .absen-nudge {
-                animation: absen-nudge 3s ease-in-out infinite;
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .absen-shimmer::after { animation: none; display: none; }
-                .absen-icon-bounce, .absen-nudge { animation: none; }
-            }
-        </style>
         <div class="grid {{ $bisaAbsenMasuk && $bisaAbsenPulang ? 'grid-cols-2' : 'grid-cols-1' }} gap-2.5">
             @if ($bisaAbsenMasuk)
                 <a href="{{ route('mobile.absensi') }}" wire:navigate
