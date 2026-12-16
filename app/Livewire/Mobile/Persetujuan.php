@@ -518,24 +518,22 @@ class Persetujuan extends Component
             ? \App\Models\JadwalWfhApproval::with('pengaju:id,name')->where('status', 'menunggu')->latest()->get()
             : collect();
 
-        $izinList = $izinEnabled
-            ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
+        $izinQuery = $izinEnabled
+            ? PengajuanIzin::query()
                 ->where('status', 'menunggu')
                 ->when(! $isGlobalApprover && $user, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
-                ->latest()
-                ->limit(25)
-                ->get()
-            : collect();
+            : null;
 
-        $hasStatusVerifikasi = $lhkEnabled && Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi');
-        $lhkList = $hasStatusVerifikasi
-            ? LhkPekerjaan::with(['lhk.user', 'aktivitas'])
+        $hasStatusVerifikasi = $lhkEnabled && \Illuminate\Support\Facades\Cache::remember(
+            'schema_has_lhk_status_verifikasi',
+            3600,
+            static fn (): bool => Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi')
+        );
+        $lhkQuery = $hasStatusVerifikasi
+            ? LhkPekerjaan::query()
                 ->where('status_verifikasi', 'menunggu')
                 ->when(! $isGlobalApprover && $user, fn ($q) => $q->whereHas('lhk.user', fn ($u) => $u->where('atasan_id', $user->id)))
-                ->latest()
-                ->limit(25)
-                ->get()
-            : collect();
+            : null;
 
         $spjStatuses = [];
         if ($user?->hasRole('super_admin')) {
@@ -555,17 +553,13 @@ class Persetujuan extends Component
             }
         }
 
-        $spjList = (! $spjEnabled || empty($spjStatuses))
-            ? collect()
-            : PengajuanSpj::with(['user', 'bidang'])
-                ->whereIn('status', array_unique($spjStatuses))
-                ->latest()
-                ->limit(25)
-                ->get();
+        $spjQuery = ($spjEnabled && ! empty($spjStatuses))
+            ? PengajuanSpj::query()->whereIn('status', array_unique($spjStatuses))
+            : null;
 
         $canSeeSuratTugas = $stEnabled && $user !== null && ($user->canSignSuratTugas() || $user->isKepalaBidang());
-        $suratTugasList = ($stEnabled && ($canSeeSuratTugas || $user))
-            ? SuratTugas::with(['creator', 'penandatangan', 'pegawais'])
+        $stQuery = ($stEnabled && ($canSeeSuratTugas || $user))
+            ? SuratTugas::query()
                 ->whereIn('status', ['diajukan', 'menunggu'])
                 ->when(
                     ! ($user?->hasAnyRole(['super_admin', 'admin', 'pa']) ?? false) && $user,
@@ -576,54 +570,63 @@ class Persetujuan extends Component
                         }
                     })
                 )
-                ->latest()
-                ->limit(25)
-                ->get()
-            : collect();
+            : null;
 
-        if (! $this->hasExplicitTab && $this->tab === 'izin' && $izinList->isEmpty()) {
-            if ($lhkList->isNotEmpty()) {
+        $izinCount = $izinQuery ? (clone $izinQuery)->count() : 0;
+        $lhkCount = $lhkQuery ? (clone $lhkQuery)->count() : 0;
+        $spjCount = $spjQuery ? (clone $spjQuery)->count() : 0;
+        $stCount = $stQuery ? (clone $stQuery)->count() : 0;
+
+        if (! $this->hasExplicitTab && ! request()->query('tab') && $this->tab === 'izin' && $izinCount === 0) {
+            if ($lhkCount > 0) {
                 $this->tab = 'lhk';
-            } elseif ($spjList->isNotEmpty()) {
+            } elseif ($spjCount > 0) {
                 $this->tab = 'spj';
-            } elseif ($suratTugasList->isNotEmpty()) {
+            } elseif ($stCount > 0) {
                 $this->tab = 'surat_tugas';
             }
         }
 
-        if (! request()->query('tab')) {
-            if ($this->tab === 'izin' && $izinList->isEmpty()) {
-                if ($suratTugasList->isNotEmpty()) {
-                    $this->tab = 'surat_tugas';
-                } elseif ($lhkList->isNotEmpty()) {
-                    $this->tab = 'lhk';
-                } elseif ($spjList->isNotEmpty()) {
-                    $this->tab = 'spj';
-                }
-            }
-        }
+        $izinList = ($this->tab === 'izin' && $izinQuery)
+            ? $izinQuery->with(['user.bidang:id,nama', 'jenisIzin'])->latest()->limit(25)->get()
+            : collect();
+
+        $lhkList = ($this->tab === 'lhk' && $lhkQuery)
+            ? $lhkQuery->with(['lhk.user', 'aktivitas'])->latest()->limit(25)->get()
+            : collect();
+
+        $spjList = ($this->tab === 'spj' && $spjQuery)
+            ? $spjQuery->with(['user', 'bidang'])->latest()->limit(25)->get()
+            : collect();
+
+        $suratTugasList = ($this->tab === 'surat_tugas' && $stQuery)
+            ? $stQuery->with(['creator', 'penandatangan', 'pegawais'])->latest()->limit(25)->get()
+            : collect();
 
         return view('livewire.mobile.persetujuan', [
             'izinList' => $izinList,
-            'recentIzinList' => $izinEnabled
+            'izinCount' => $izinCount,
+            'recentIzinList' => ($this->tab === 'izin' && $izinEnabled)
                 ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
                     ->whereIn('status', ['disetujui', 'ditolak'])
-                    ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user->bidang_id, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
+                    ->when(! $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user?->bidang_id, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
                     ->latest('updated_at')
                     ->limit(20)
                     ->get()
                 : collect(),
             'lhkList' => $lhkList,
-            'recentLhkList' => $lhkEnabled
+            'lhkCount' => $lhkCount,
+            'recentLhkList' => ($this->tab === 'lhk' && $lhkEnabled)
                 ? LhkPekerjaan::with('lhk.user.bidang:id,nama')
                     ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
-                    ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user->bidang_id, fn ($q) => $q->whereHas('lhk.user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
+                    ->when(! $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user?->bidang_id, fn ($q) => $q->whereHas('lhk.user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
                     ->latest('updated_at')
                     ->limit(20)
                     ->get()
                 : collect(),
             'spjList' => $spjList,
-            'recentSpjList' => $spjEnabled
+            'spjCount' => $spjCount,
+            'recentSpjList' => ($this->tab === 'spj' && $spjEnabled)
                 ? PengajuanSpj::with('user:id,name')
                     ->whereIn('status', ['disetujui', 'revisi', 'ditolak'])
                     ->whereDate('updated_at', today())
@@ -632,7 +635,8 @@ class Persetujuan extends Component
                     ->get()
                 : collect(),
             'suratTugasList' => $suratTugasList,
-            'recentSuratTugasList' => $stEnabled
+            'stCount' => $stCount,
+            'recentSuratTugasList' => ($this->tab === 'surat_tugas' && $stEnabled)
                 ? SuratTugas::whereIn('status', ['terbit', 'koreksi'])
                     ->whereDate('updated_at', today())
                     ->latest('updated_at')

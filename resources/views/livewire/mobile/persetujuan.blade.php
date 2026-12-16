@@ -90,8 +90,8 @@
         <button type="button" wire:click="setTab('izin')"
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'izin' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-sky-700' }}">
             <span>Izin</span>
-            @if ($izinList->count() > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+            @if (($izinCount ?? $izinList->count()) > 0)
+                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
             @endif
         </button>
         @endif
@@ -99,8 +99,8 @@
         <button type="button" wire:click="setTab('lhk')"
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'lhk' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700' }}">
             <span>LHK</span>
-            @if ($lhkList->count() > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+            @if (($lhkCount ?? $lhkList->count()) > 0)
+                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
             @endif
         </button>
         @endif
@@ -108,8 +108,8 @@
         <button type="button" wire:click="setTab('spj')"
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'spj' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-amber-700' }}">
             <span>SPJ</span>
-            @if ($spjList->count() > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+            @if (($spjCount ?? $spjList->count()) > 0)
+                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
             @endif
         </button>
         @endif
@@ -117,8 +117,8 @@
         <button type="button" wire:click="setTab('surat_tugas')"
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700' }}">
             <span>Tugas</span>
-            @if ($suratTugasList->count() > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+            @if (($stCount ?? $suratTugasList->count()) > 0)
+                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
             @endif
         </button>
         @endif
