@@ -33,7 +33,7 @@ class PengaturanModul extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        if (! $user?->hasRole('super_admin')) {
+        if (! $user?->hasAnyRole(['super_admin', 'superadmin'])) {
             abort(403);
         }
 
@@ -46,12 +46,6 @@ class PengaturanModul extends Component
 
         PengaturanAplikasi::getPengaturan()->update(['modul_aktif' => $current]);
         $this->modulAktif = PengaturanAplikasi::getModulAktifMap();
-
-        $this->dispatch('notify', [
-            'type' => 'success',
-            'title' => 'Pengaturan Modul Diperbarui',
-            'message' => 'Perubahan status modul langsung diterapkan di Web Admin, Mobile Livewire & Android.',
-        ]);
     }
 
     public function render()

@@ -161,7 +161,7 @@ class Profil extends Component
     {
         /** @var User|null $user */
         $user = Auth::user();
-        if (! $user?->hasRole('super_admin')) {
+        if (! $user?->hasAnyRole(['super_admin', 'superadmin'])) {
             $this->dispatch('notify', [
                 'type' => 'error',
                 'title' => 'Akses Ditolak',
@@ -180,12 +180,6 @@ class Profil extends Component
         $pengaturan = PengaturanAplikasi::getPengaturan();
         $pengaturan->update(['modul_aktif' => $current]);
         $this->modulAktif = PengaturanAplikasi::getModulAktifMap();
-
-        $this->dispatch('notify', [
-            'type' => 'success',
-            'title' => 'Pengaturan Modul Diperbarui',
-            'message' => 'Perubahan status modul langsung diterapkan di Web Admin & Mobile.',
-        ]);
     }
 
     public function prevMonth()
