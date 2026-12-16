@@ -421,20 +421,13 @@
                             <span>Sudah memasuki/melewati tanggal cuti — pembatalan hanya oleh Kabid, Sekretaris, atau Kepala Dinas.</span>
                         </div>
                     @endif
-                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item) || \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user())))
+                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item) || \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user())))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
                         @if (\App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item))
                             <button type="button" wire:click.stop="kembalikanKePegawai({{ $item->id }})"
                                 wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
                                 class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                                 <i class="fa-solid fa-reply text-xs"></i> Kembalikan ke Pegawai
-                            </button>
-                        @endif
-                        @if (\App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $item))
-                            <button type="button" wire:click.stop="kembalikanKePertimbanganKabid({{ $item->id }})"
-                                wire:confirm="Kembalikan pengajuan ini ke posisi Pertimbangan Kabid? Keputusan Kadis sebelumnya akan direset."
-                                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-rotate-left text-xs"></i> Kembalikan ke Kabid
                             </button>
                         @endif
                         @if (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
@@ -661,15 +654,6 @@
                             class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-gavel"></i>
                             <span>Tetapkan Keputusan PyBMC (Bagian VIII)</span>
-                        </button>
-                    @endif
-
-                    @if (auth()->user() && \App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $selectedPengajuan))
-                        <button type="button" wire:click="kembalikanKePertimbanganKabid({{ $selectedPengajuan->id }})"
-                            wire:confirm="Kembalikan pengajuan ini ke posisi Pertimbangan Kabid? Keputusan Kadis sebelumnya akan direset."
-                            class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-rotate-left"></i>
-                            <span>Kembalikan ke Pertimbangan Kabid</span>
                         </button>
                     @endif
 
