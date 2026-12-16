@@ -34,71 +34,119 @@
         @endif
 
         @if($tab === 'materi')
+            @php
+                $totalMateri = $materis->count();
+                $totalDibaca = $materis->filter(fn ($item) => $item->bacaans->isNotEmpty())->count();
+                $persenBaca = $totalMateri > 0 ? (int) round(($totalDibaca / $totalMateri) * 100) : 0;
+            @endphp
+            @if($totalMateri > 0)
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 shadow-xs space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold">
+                        <span class="text-zinc-700 dark:text-zinc-200">Progres Pembekalan Anda</span>
+                        <span class="text-sky-600 dark:text-sky-400">{{ $totalDibaca }}/{{ $totalMateri }} Materi ({{ $persenBaca }}%)</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: {{ $persenBaca }}%"></div>
+                    </div>
+                </div>
+            @endif
+
             @forelse($materis as $m)
                 @php
                     $sudahBaca = $m->bacaans->isNotEmpty();
                     $hasilTerakhir = $m->kuisHasils->first();
                 @endphp
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-[10px] font-bold">{{ $m->kode_modul }}</span>
-                            <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-1">{{ $m->judul }}</h3>
-                        </div>
-                        @if($sudahBaca)
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">Sudah Dibaca</span>
-                        @endif
-                    </div>
-
-                    @if($m->file_gambar)
-                        <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="block overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-                            <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->judul }}" loading="lazy" class="w-full max-h-64 object-contain mx-auto">
-                        </a>
-                    @endif
-
-                    @if($m->ringkasan)
-                        <p class="text-[11px] text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed">{{ $m->ringkasan }}</p>
-                    @endif
-
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                        @if($m->file_pdf)
-                            <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" title="Buka PDF" aria-label="Buka PDF"
-                                class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition">
-                                <span class="material-symbols-rounded text-[18px]">picture_as_pdf</span>
-                            </a>
-                        @endif
+                <div x-data="{ open: @js($kuisMateriId === $m->id) }"
+                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden">
+                    <button type="button" @click="open = !open"
+                        class="w-full p-3 flex items-center gap-3 text-left active:bg-zinc-50 dark:active:bg-zinc-800/60 transition cursor-pointer">
                         @if($m->file_gambar)
-                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" title="Buka Gambar Penuh" aria-label="Buka Gambar Penuh"
-                                class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 active:scale-90 transition">
-                                <span class="material-symbols-rounded text-[18px]">open_in_new</span>
+                            <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->kode_modul }}" loading="lazy"
+                                class="w-12 h-12 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700 shrink-0 bg-zinc-100 dark:bg-zinc-800">
+                        @else
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-center text-xs font-extrabold shrink-0">
+                                {{ $m->kode_modul }}
+                            </div>
+                        @endif
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-extrabold text-sky-600 dark:text-sky-400">{{ $m->kode_modul }}</span>
+                                @if($sudahBaca)
+                                    <span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                        <span class="material-symbols-rounded text-[13px]">check_circle</span> Dibaca
+                                    </span>
+                                @endif
+                                @if($hasilTerakhir)
+                                    <span class="text-[10px] font-bold text-amber-600 dark:text-amber-300">• Skor {{ $hasilTerakhir->skor }}</span>
+                                @endif
+                            </div>
+                            <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug mt-0.5">{{ $m->judul }}</h3>
+                        </div>
+
+                        <span class="material-symbols-rounded text-zinc-400 text-[20px] shrink-0 transition-transform"
+                            :class="open ? 'rotate-180' : ''">expand_more</span>
+                    </button>
+
+                    <div x-show="open" x-cloak class="px-3.5 pb-3.5 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+                        @if($m->file_gambar)
+                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="block overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+                                <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->judul }}" loading="lazy" class="w-full max-h-72 object-contain mx-auto">
                             </a>
                         @endif
-                        @if(! $sudahBaca)
-                            <button type="button" wire:click="tandaiSudahDibaca({{ $m->id }})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">Tandai Sudah Dibaca</button>
+
+                        @if($m->ringkasan)
+                            <p class="text-[11px] text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed">{{ $m->ringkasan }}</p>
                         @endif
-                        @if($m->pertanyaans->isNotEmpty())
-                            <button type="button" wire:click="bukaKuis({{ $m->id }})" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-semibold cursor-pointer">
-                                {{ $hasilTerakhir ? "Kuis (Skor: {$hasilTerakhir->skor})" : 'Kerjakan Kuis' }}
-                            </button>
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <div class="flex items-center gap-1.5">
+                                @if($m->file_pdf)
+                                    <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" title="Buka PDF" aria-label="Buka PDF"
+                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition">
+                                        <span class="material-symbols-rounded text-[19px]">picture_as_pdf</span>
+                                    </a>
+                                @endif
+                                @if($m->file_gambar)
+                                    <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" title="Buka Gambar Penuh" aria-label="Buka Gambar Penuh"
+                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 active:scale-90 transition">
+                                        <span class="material-symbols-rounded text-[19px]">open_in_new</span>
+                                    </a>
+                                @endif
+                                @if($m->pertanyaans->isNotEmpty())
+                                    <button type="button" wire:click="bukaKuis({{ $m->id }})" title="Kuis Materi" aria-label="Kuis Materi"
+                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-300 active:scale-90 transition cursor-pointer">
+                                        <span class="material-symbols-rounded text-[19px]">quiz</span>
+                                    </button>
+                                @endif
+                            </div>
+
+                            @if(! $sudahBaca)
+                                <button type="button" wire:click="tandaiSudahDibaca({{ $m->id }})"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition cursor-pointer">
+                                    <span class="material-symbols-rounded text-[15px]">check</span>
+                                    <span>Tandai Dibaca</span>
+                                </button>
+                            @endif
+                        </div>
+
+                        @if($kuisMateriId === $m->id)
+                            <div class="mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                                @foreach($m->pertanyaans as $idx => $q)
+                                    <div class="space-y-1">
+                                        <p class="text-[11px] font-bold text-zinc-800 dark:text-zinc-100">{{ $idx + 1 }}. {{ $q->pertanyaan }}</p>
+                                        @foreach(['a', 'b', 'c', 'd'] as $opt)
+                                            <label class="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300">
+                                                <input type="radio" wire:model="jawabanKuis.{{ $q->id }}" value="{{ $opt }}">
+                                                <span>{{ strtoupper($opt) }}. {{ $q->{'opsi_' . $opt} }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                                <button type="button" wire:click="kirimKuis" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Kirim Jawaban Kuis</button>
+                            </div>
                         @endif
                     </div>
-
-                    @if($kuisMateriId === $m->id)
-                        <div class="mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                            @foreach($m->pertanyaans as $idx => $q)
-                                <div class="space-y-1">
-                                    <p class="text-[11px] font-bold text-zinc-800 dark:text-zinc-100">{{ $idx + 1 }}. {{ $q->pertanyaan }}</p>
-                                    @foreach(['a', 'b', 'c', 'd'] as $opt)
-                                        <label class="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300">
-                                            <input type="radio" wire:model="jawabanKuis.{{ $q->id }}" value="{{ $opt }}">
-                                            <span>{{ strtoupper($opt) }}. {{ $q->{'opsi_' . $opt} }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            @endforeach
-                            <button type="button" wire:click="kirimKuis" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Kirim Jawaban Kuis</button>
-                        </div>
-                    @endif
                 </div>
             @empty
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
