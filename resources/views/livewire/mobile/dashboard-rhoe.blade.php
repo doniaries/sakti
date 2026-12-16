@@ -44,9 +44,11 @@
         $hour = (int) $nowWib->format('H');
         $hourFloat = $hour + ((int) $nowWib->format('i')) / 60;
         $isDaytime = $hourFloat >= 6 && $hourFloat <= 18;
-        $sunProgress = $isDaytime ? ($hourFloat - 6) / 12 : 0;
-        $sunLeftPct = round(68 + ($sunProgress * 22), 1);
-        $sunTopPx = round(38 - (sin($sunProgress * M_PI) * 26), 1);
+        $skyProgress = $isDaytime
+            ? ($hourFloat - 6) / 12
+            : (($hourFloat >= 18 ? $hourFloat - 18 : $hourFloat + 6) / 12);
+        $skyLeftPct = round(68 + ($skyProgress * 22), 1);
+        $skyTopPx = round(38 - (sin($skyProgress * M_PI) * 26), 1);
         $sapaan = match (true) {
             $hour >= 4 && $hour < 11 => 'Selamat pagi',
             $hour >= 11 && $hour < 15 => 'Selamat siang',
@@ -59,7 +61,7 @@
             class="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-12 text-white shadow-lg shadow-sky-950/20">
             @if ($isDaytime)
                 <div aria-hidden="true"
-                    style="left: {{ $sunLeftPct }}%; top: {{ $sunTopPx }}px;"
+                    style="left: {{ $skyLeftPct }}%; top: {{ $skyTopPx }}px;"
                     class="absolute z-0 -translate-x-1/2 -translate-y-1/4 w-14 h-14 flex items-center justify-center pointer-events-none">
                     <div style="background: radial-gradient(circle, rgba(253,224,71,0.42) 0%, rgba(251,191,36,0.16) 45%, rgba(251,191,36,0) 72%);"
                         class="absolute inset-0 rounded-full"></div>
@@ -85,8 +87,23 @@
                 </div>
             @else
                 <div aria-hidden="true"
-                    class="absolute right-6 top-4 text-sky-100/60 text-xl pointer-events-none">
-                    <i class="fa-solid fa-moon"></i>
+                    style="left: {{ $skyLeftPct }}%; top: {{ $skyTopPx }}px;"
+                    class="absolute z-0 -translate-x-1/2 -translate-y-1/4 w-14 h-14 flex items-center justify-center pointer-events-none">
+                    <div style="background: radial-gradient(circle, rgba(224,242,254,0.34) 0%, rgba(186,230,253,0.12) 48%, rgba(186,230,253,0) 74%);"
+                        class="absolute inset-0 rounded-full"></div>
+                    <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none">
+                        <defs>
+                            <linearGradient id="saktiMoonGrad" x1="14" y1="12" x2="34" y2="36" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#F8FAFC" />
+                                <stop offset="1" stop-color="#BAE6FD" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="11" cy="14" r="1.2" fill="#E0F2FE" opacity="0.85" />
+                        <circle cx="38" cy="11" r="1.5" fill="#FEF08A" opacity="0.85" />
+                        <circle cx="40" cy="30" r="1" fill="#E0F2FE" opacity="0.7" />
+                        <path d="M28.5 13.2A11.5 11.5 0 1 0 36.8 31.8A9.2 9.2 0 0 1 28.5 13.2Z"
+                            fill="url(#saktiMoonGrad)" />
+                    </svg>
                 </div>
             @endif
 
