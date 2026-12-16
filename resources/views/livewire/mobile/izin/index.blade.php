@@ -598,18 +598,25 @@
                                     @if ($selectedPengajuan->alasan_pertimbangan_atasan)
                                         <br><span class="italic text-slate-500">"{{ $selectedPengajuan->alasan_pertimbangan_atasan }}"</span>
                                     @endif
+                                @elseif (in_array($selectedPengajuan->status, ['disetujui', 'ditolak', 'tidak_disetujui', 'dibatalkan'], true))
+                                    — <span class="text-slate-500">Belum melalui tahap pertimbangan (persetujuan langsung/lama)</span>
                                 @else
                                     — <span class="text-amber-600">Menunggu</span>
                                 @endif
                             </p>
                             <p class="text-slate-700">
                                 3. Keputusan PyBMC (Bag. VIII):
-                                <strong>{{ $selectedPengajuan->pybmc->name ?? \App\Services\CutiWorkflowService::resolvePybmc()['jabatan'] }}</strong>
+                                <strong>{{ $selectedPengajuan->pybmc->name ?? $selectedPengajuan->approver->name ?? \App\Services\CutiWorkflowService::resolvePybmc()['jabatan'] }}</strong>
                                 @if ($selectedPengajuan->keputusan_pybmc)
                                     — <span class="font-bold uppercase">{{ \App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$selectedPengajuan->keputusan_pybmc] ?? $selectedPengajuan->keputusan_pybmc }}</span>
                                     ({{ $selectedPengajuan->tanggal_keputusan_pybmc?->format('d/m/Y H:i') }})
                                     @if ($selectedPengajuan->alasan_keputusan_pybmc)
                                         <br><span class="italic text-slate-500">"{{ $selectedPengajuan->alasan_keputusan_pybmc }}"</span>
+                                    @endif
+                                @elseif ($selectedPengajuan->disetujui_oleh && $selectedPengajuan->status === 'disetujui')
+                                    — <span class="font-bold uppercase text-emerald-700">Disetujui</span>
+                                    @if ($selectedPengajuan->disetujui_at)
+                                        ({{ $selectedPengajuan->disetujui_at->format('d/m/Y H:i') }})
                                     @endif
                                 @else
                                     — <span class="text-slate-400">Belum diputuskan</span>
