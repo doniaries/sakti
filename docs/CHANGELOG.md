@@ -4,6 +4,11 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penomoran Surat Otomatis Per Bidang, Deteksi Alpa Kumulatif, & Bahasa Resmi PDF
+- Menambahkan penomoran surat dinas otomatis per bidang (`800.1.6.2/{URUT}/{KODE}/{BIDANG}/{TAHUN}`) pada `DisiplinWorkflowService::generateNomorSurat()`.
+- Menambahkan `DisiplinWorkflowService::deteksiOtomatisPresensiTahunBerjalan()` dan tombol **Deteksi Presensi Tahun Berjalan** di Filament untuk membuat draf temuan (`deteksi`) beserta pemutihan dan notifikasi saran ke atasan langsung tanpa menjatuhkan hukuman otomatis.
+- Memperbarui seluruh template cetak PDF (`disiplin-dokumen`, `disiplin-linimasa`, `disiplin-laporan-triwulan`, `pembinaan-kegiatan-daftar-hadir`) agar memakai bahasa Indonesia resmi kedinasan (EYD, hitam-putih, struktur Menimbang/Mengingat/Memutuskan/Menetapkan, bebas frasa klise AI).
+
 ## [2026-12-17] Warna Teks Kuning/Amber Mode Gelap Diubah ke Putih
 - Menambahkan aturan CSS pada [mobile-styles.blade.php](file:///c:/laragon/www/sakti/resources/views/components/layouts/partials/mobile-styles.blade.php) agar seluruh teks kuning/amber (`text-amber-*`, `text-yellow-*`) di dalam `.content-area` saat mode gelap (`html.dark`) tampil putih (`#FFFFFF`) sehingga kontras terbaca jelas.
 

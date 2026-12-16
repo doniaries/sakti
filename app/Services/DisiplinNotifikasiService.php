@@ -11,6 +11,29 @@ use Illuminate\Support\Collection;
 
 class DisiplinNotifikasiService
 {
+    public static function kirimNotifDeteksiAtasan(KasusDisiplin $kasus, string $saranTahap): void
+    {
+        if (! $kasus->atasanLangsung) {
+            return;
+        }
+
+        $nama = $kasus->pegawai?->name ?? 'Pegawai';
+
+        PushNotificationService::sendToUsers(
+            [$kasus->atasanLangsung],
+            "Draf Temuan Disiplin: {$nama}",
+            "{$kasus->nomor_register} ({$kasus->jumlah_hari_pelanggaran} hari). {$saranTahap} Batas pengingat 30 hari: " . ($kasus->deadline_perbup_30_hari_at?->format('d/m/Y') ?? '-'),
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin/kasus/' . $kasus->id,
+                'kasus_id' => (string) $kasus->id,
+            ],
+            'warning',
+            false,
+            'pembinaan_disiplin'
+        );
+    }
+
     public static function kirimNotifKasusBaru(KasusDisiplin $kasus): void
     {
         $targets = collect([$kasus->pegawai, $kasus->atasanLangsung])->filter();

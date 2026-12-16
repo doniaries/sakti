@@ -321,7 +321,9 @@ class DisiplinWorkflowService
                 'kasus_disiplin_id' => $kasus->id,
                 'tahap' => $keTahap,
                 'jenis_dokumen' => $jenisDoc,
-                'nomor_surat' => $payload['nomor_surat'] ?? ('800/' . strtoupper($jenisDoc) . '/' . $kasus->id . '/' . now()->format('Y')),
+                'nomor_surat' => ! empty($payload['nomor_surat'])
+                ? $payload['nomor_surat']
+                : $this->generateNomorSurat($kasus, $jenisDoc),
                 'tanggal_surat' => $payload['tanggal_surat'] ?? now()->toDateString(),
                 'isi_ringkas' => $payload['isi_ringkas'] ?? $payload['catatan'] ?? $judulDoc,
                 'disetujui_pejabat_id' => $aktor->id,
@@ -360,6 +362,131 @@ class DisiplinWorkflowService
         ]);
 
         return $kegiatan->fresh();
+    }
+
+    /**
+     * Penomoran surat/dokumen dinas otomatis per bidang dan tahun berjalan.
+     */
+    public function generateNomorSurat(KasusDisiplin $kasus, string $jenisDoc): string
+    {
+        $kasus->loadMissing('bidang:id,singkatan');
+        $kodeBidang = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($kasus->bidang?->singkatan ?? 'UMUM')) ?: 'UMUM');
+
+        $kodeDocMap = [
+            'ba_pembinaan' => 'BAPEM',
+            'teguran_tertulis' => 'STG',
+            'pernyataan_kesanggupan' => 'SPK',
+            'surat_panggilan_1' => 'SP1',
+            'surat_panggilan_2' => 'SP2',
+            'bap_pemeriksaan' => 'BAP',
+            'lhp' => 'LHP',
+            'keputusan_hukuman' => 'SK',
+            'ba_penyampaian_sk' => 'BASK',
+            'nota_laporan_kadis' => 'NL',
+            'catatan_arahan_lisan' => 'CD',
+        ];
+        $kodeDoc = $kodeDocMap[$jenisDoc] ?? 'DIS';
+        $tahun = now()->year;
+
+        $urut = KasusDisiplinDokumen::query()
+            ->whereYear('created_at', $tahun)
+            ->whereHas('kasus', fn ($q) => $q->where('bidang_id', $kasus->bidang_id))
+            ->count() + 1;
+
+        return sprintf('800.1.6.2/%03d/%s/%s/%d', $urut, $kodeDoc, $kodeBidang, $tahun);
+    }
+
+    /**
+     * Deteksi otomatis alpa kumulatif tahun berjalan dari presensi dengan pemutihan.
+     * Hanya membuat draf temuan ('deteksi') + notifikasi saran ke atasan langsung.
+     * Tidak menyatakan bersalah, tidak menjatuhkan hukuman, dan tidak menutup kasus.
+     *
+     * @return array{dibuat: int, dilewati: int, daftar: array<int, string>}
+     */
+    public function deteksiOtomatisPresensiTahunBerjalan(User $aktor, ?int $tahun = null): array
+    {
+        $tahun = $tahun ?? (int) now()->year;
+        $awalTahun = Carbon::create($tahun, 1, 1)->startOfDay();
+        $akhir = $tahun === (int) now()->year ? now()->startOfDay() : Carbon::create($tahun, 12, 31)->startOfDay();
+
+        $pegawais = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])
+            ->with('atasan:id,name')
+            ->get();
+
+        $dibuat = 0;
+        $dilewati = 0;
+        $daftar = [];
+
+        foreach ($pegawais as $pegawai) {
+            $sudahAdaAktif = KasusDisiplin::query()
+                ->where('user_id', $pegawai->id)
+                ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
+                ->exists();
+
+            if ($sudahAdaAktif) {
+                $dilewati++;
+                continue;
+            }
+
+            $alpaDates = AbsensiHarian::query()
+                ->where('user_id', $pegawai->id)
+                ->whereBetween('tanggal', [$awalTahun->toDateString(), $akhir->toDateString()])
+                ->where('status', 'tidak_hadir')
+                ->pluck('tanggal')
+                ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                ->all();
+
+            $telatBulanIni = AbsensiHarian::query()
+                ->where('user_id', $pegawai->id)
+                ->whereYear('tanggal', $akhir->year)
+                ->whereMonth('tanggal', $akhir->month)
+                ->where('status', 'terlambat')
+                ->count();
+
+            if (empty($alpaDates) && $telatBulanIni <= 3) {
+                continue;
+            }
+
+            $alpaBersih = [];
+            if (! empty($alpaDates)) {
+                $eval = $this->evaluasiPemutihanTanggal($pegawai, Carbon::parse(min($alpaDates)), Carbon::parse(max($alpaDates)));
+                $alpaBersih = array_values(array_intersect($alpaDates, $eval['tanggal_bersih']));
+            }
+
+            $jumlahAlpa = count($alpaBersih);
+            if ($jumlahAlpa < 3 && $telatBulanIni <= 3) {
+                continue;
+            }
+
+            $dasar = $jumlahAlpa >= 3 ? 'tidak_hadir' : 'terlambat';
+            $saran = $jumlahAlpa >= 3
+                ? "Saran: Validasi temuan ({$jumlahAlpa} hari alpa kumulatif) lalu teruskan ke Klarifikasi (3 hari kerja) / Pembinaan Awal."
+                : "Saran: Validasi keterlambatan ({$telatBulanIni}x bulan ini) lalu buka Klarifikasi (3 hari kerja).";
+
+            $kasus = $this->buatKasus($pegawai, $aktor, [
+                'status_awal' => 'deteksi',
+                'sumber_deteksi' => 'otomatis_presensi',
+                'dasar_pelanggaran' => $dasar,
+                'kategori_dugaan' => $jumlahAlpa >= 11 ? 'sedang' : 'ringan',
+                'tanggal_mulai_pelanggaran' => $alpaBersih[0] ?? $akhir->copy()->startOfMonth()->toDateString(),
+                'tanggal_akhir_pelanggaran' => ! empty($alpaBersih) ? end($alpaBersih) : $akhir->toDateString(),
+                'jumlah_hari_pelanggaran' => $jumlahAlpa > 0 ? $jumlahAlpa : $telatBulanIni,
+                'tanggal_dugaan_diketahui' => now()->toDateString(),
+                'sumber_diketahui' => "Deteksi Presensi Tahun {$tahun} (Dengan Pemutihan)",
+                'uraian_dugaan' => $jumlahAlpa >= 3
+                    ? "Draf temuan otomatis: tercatat {$jumlahAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} setelah pemutihan cuti, izin, dinas luar, surat tugas, dan hari libur."
+                    : "Draf temuan otomatis: tercatat {$telatBulanIni} kali keterlambatan pada bulan berjalan.",
+            ]);
+
+            DisiplinNotifikasiService::kirimNotifDeteksiAtasan($kasus, $saran);
+            $dibuat++;
+            $daftar[] = "{$kasus->nomor_register} ({$pegawai->name})";
+        }
+
+        return ['dibuat' => $dibuat, 'dilewati' => $dilewati, 'daftar' => $daftar];
     }
 
     /**

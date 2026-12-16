@@ -134,7 +134,9 @@ class ViewKasusDisiplin extends ViewRecord
 
                     return [
                         Select::make('ke_tahap')->label('Tahap Berikutnya')->options($opsiNext)->required(),
-                        TextInput::make('nomor_surat')->label('Nomor Surat / BA / SK (opsional)'),
+                        TextInput::make('nomor_surat')
+                            ->label('Nomor Surat / BA / SK')
+                            ->placeholder('Otomatis per bidang jika dikosongkan'),
                         DatePicker::make('tanggal_surat')->label('Tanggal Surat')->displayFormat('d/m/Y')->default(now()),
                         DatePicker::make('tanggal_panggilan_1')->label('Tanggal Panggilan (Khusus Tahap Panggilan)')->displayFormat('d/m/Y'),
                         DatePicker::make('tanggal_pemeriksaan_1')->label('Tanggal Pemeriksaan (Min +7 Hari Kerja)')->displayFormat('d/m/Y'),
@@ -208,7 +210,7 @@ class ViewKasusDisiplin extends ViewRecord
                         'kasus_disiplin_id' => $kasus->id,
                         'tahap' => $kasus->status_alur,
                         'jenis_dokumen' => 'nota_laporan_kadis',
-                        'nomor_surat' => '800/NOTA/' . $kasus->id . '/' . now()->format('Y'),
+                        'nomor_surat' => app(DisiplinWorkflowService::class)->generateNomorSurat($kasus, 'nota_laporan_kadis'),
                         'tanggal_surat' => now()->toDateString(),
                         'isi_ringkas' => $data['isi_ringkas'],
                         'disetujui_pejabat_id' => $aktor->id,

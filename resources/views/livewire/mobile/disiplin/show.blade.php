@@ -55,7 +55,7 @@
                         <option value="{{ $kode }}">{{ $lbl }}</option>
                     @endforeach
                 </select>
-                <input type="text" wire:model="nomorSurat" placeholder="Nomor Surat / BA (opsional)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                <input type="text" wire:model="nomorSurat" placeholder="Nomor Surat / BA (otomatis per bidang jika dikosongkan)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                 <select wire:model="konfigurasiAturanId" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                     <option value="">-- Pilih Hukuman (khusus tahap Keputusan) --</option>
                     @foreach($aturanList as $at)
