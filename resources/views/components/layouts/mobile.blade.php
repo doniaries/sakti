@@ -474,6 +474,13 @@
                             <span x-show="!isDark" class="material-symbols-rounded text-[16px]">dark_mode</span>
                             <span x-show="isDark" x-cloak class="material-symbols-rounded text-[16px] text-amber-300">light_mode</span>
                         </button>
+                        <form method="POST" action="{{ route('portal.logout') }}" onsubmit="return confirm('Keluar dari akun SAKTI?')" class="inline">
+                            @csrf
+                            <button type="submit" title="Keluar" aria-label="Keluar"
+                                class="w-7 h-7 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 flex items-center justify-center active:scale-90 transition cursor-pointer">
+                                <span class="material-symbols-rounded text-[16px]">logout</span>
+                            </button>
+                        </form>
                         <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
                             class="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-extrabold transition">
                             Pindah Akun
@@ -481,7 +488,7 @@
                     </div>
                 </div>
             @else
-                <div class="sticky top-2.5 z-[70] h-0 flex justify-end px-3 pointer-events-none"
+                <div class="sticky top-2.5 z-[70] h-0 flex justify-end gap-1.5 px-3 pointer-events-none"
                     x-data="{ isDark: document.documentElement.classList.contains('dark') }"
                     @mobile-theme-changed.window="isDark = $event.detail.dark">
                     <button type="button"
@@ -491,6 +498,13 @@
                         <span x-show="!isDark" class="material-symbols-rounded text-[18px]">dark_mode</span>
                         <span x-show="isDark" x-cloak class="material-symbols-rounded text-[18px] text-amber-300">light_mode</span>
                     </button>
+                    <form method="POST" action="{{ route('portal.logout') }}" onsubmit="return confirm('Keluar dari akun SAKTI?')" class="pointer-events-auto">
+                        @csrf
+                        <button type="submit" title="Keluar" aria-label="Keluar"
+                            class="w-9 h-9 rounded-full bg-rose-600/85 hover:bg-rose-700 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[18px]">logout</span>
+                        </button>
+                    </form>
                 </div>
             @endif
         @endauth
