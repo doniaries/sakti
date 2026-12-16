@@ -103,7 +103,9 @@
 
                 <div class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
                     @forelse ($daftarPegawai as $pg)
-                        @php($isSelected = in_array((int) $pg->id, $selectedIds, true))
+                        @php
+                            $isSelected = in_array((int) $pg->id, $selectedIds, true);
+                        @endphp
                         <label wire:key="opt-pegawai-{{ $pg->id }}"
                             class="flex items-center gap-2.5 px-3 py-2 cursor-pointer transition-colors {{ $isSelected ? 'bg-indigo-50/80 hover:bg-indigo-100/70' : 'hover:bg-slate-100/70' }}">
                             <input type="checkbox" wire:model.live="pegawai_ids" value="{{ $pg->id }}"
