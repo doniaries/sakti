@@ -719,100 +719,119 @@
     @if ($showKonfirmasiModal)
         <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" x-data
             @keydown.escape.window="$wire.tutupModalAksi()">
-            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200/90 space-y-4">
-                <div class="flex items-center space-x-3">
+            <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/90 max-h-[88dvh] flex flex-col overflow-hidden">
+                <div class="px-5 pt-5 pb-3.5 border-b border-slate-100 flex items-center space-x-3 shrink-0">
                     <div
                         class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'tolak' ? 'bg-rose-100 text-rose-600' : ($tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600') }} flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid {{ $tipeAksi === 'tolak' ? 'fa-ban' : ($tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check') }}"></i>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="font-extrabold text-slate-800 text-sm">
                             {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'pybmc' ? 'Keputusan PyBMC (Bagian VIII)' : 'Pertimbangan Atasan (Bagian VII)') }}
                         </h3>
-                        <p class="text-[12px] text-slate-500">
+                        <p class="text-[12px] text-slate-500 leading-snug">
                             {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke PyBMC untuk keputusan final.') }}
                         </p>
                     </div>
                 </div>
 
-                @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
-                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-                        <div class="leading-snug">
-                            <p class="font-extrabold">Peringatan: Anda login sebagai Superadmin</p>
-                            <p class="text-[11px] text-amber-800 mt-0.5">Gunakan akun <strong>Kepala Bidang / Kepala Dinas</strong> lewat Pindah Akun saat memberikan pertimbangan atau persetujuan resmi.</p>
-                        </div>
-                    </div>
-                @endif
-
-                @if ($aksiBentrokList->isNotEmpty())
-                    <div class="rounded-2xl p-3 bg-amber-50 border border-amber-200 space-y-1.5">
-                        <div class="flex items-center justify-between text-xs font-extrabold text-amber-900">
-                            <span>Pegawai Lain Cuti Bersamaan</span>
-                            <span class="px-2 py-0.5 rounded-full bg-amber-200 text-[11px]">
-                                {{ $aksiBentrokList->pluck('user_id')->unique()->count() }} Pegawai
-                            </span>
-                        </div>
-                        <div class="max-h-28 overflow-y-auto space-y-1">
-                            @foreach ($aksiBentrokList as $ab)
-                                <div class="flex items-center justify-between gap-2 text-[11px] bg-white rounded-lg px-2 py-1 text-slate-800">
-                                    <div class="min-w-0">
-                                        <p class="font-bold truncate">{{ $ab->user?->name ?? '-' }}</p>
-                                        <p class="text-[10px] text-slate-500">
-                                            {{ $ab->tanggal_mulai?->format('d/m/Y') }}@if ($ab->tanggal_selesai && $ab->tanggal_selesai->ne($ab->tanggal_mulai)) - {{ $ab->tanggal_selesai->format('d/m/Y') }}@endif
-                                            @if ($ab->user?->bidang?->nama) • {{ $ab->user->bidang->nama }}@endif
-                                        </p>
-                                    </div>
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $ab->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
-                                        {{ $ab->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if ($tipeAksi !== 'tolak')
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
-                        <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-                            @foreach (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN as $kVal => $kLbl)
-                                <option value="{{ $kVal }}">{{ $kLbl }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">
-                        Alasan / Catatan {{ ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui') ? '(Wajib diisi)' : '(Opsional)' }}
-                    </label>
-                    @if ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui')
-                        <div class="flex flex-wrap gap-1.5 mb-2">
-                            @foreach ([
-                                'Tanggal cuti banyak pegawai yang mengambil',
-                                'Beban kerja / agenda dinas sedang padat',
-                                'Jadwal cuti perlu disesuaikan ulang',
-                            ] as $presetAlasan)
-                                <button type="button" wire:click="$set('catatanAksi', '{{ $presetAlasan }}')"
-                                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer">
-                                    {{ $presetAlasan }}
-                                </button>
-                            @endforeach
+                <div class="px-5 py-4 overflow-y-auto space-y-3.5 flex-1 min-h-0">
+                    @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
+                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                            <div class="leading-snug">
+                                <p class="font-extrabold">Peringatan: Anda login sebagai Superadmin</p>
+                                <p class="text-[11px] text-amber-800 mt-0.5">Gunakan akun <strong>Kepala Bidang / Kepala Dinas</strong> lewat Pindah Akun saat memberikan pertimbangan atau persetujuan resmi.</p>
+                            </div>
                         </div>
                     @endif
-                    <textarea wire:model="catatanAksi" rows="2" placeholder="Tuliskan alasan atau pertimbangan dinas..."
-                        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-sky-500/30"></textarea>
-                    @error('catatanAksi') <span class="text-xs font-semibold text-rose-600 mt-1 block">{{ $message }}</span> @enderror
+
+                    @if ($aksiBentrokList->isNotEmpty())
+                        @php
+                            $bentrokTotal = $aksiBentrokList->pluck('user_id')->unique()->count();
+                            $bentrokDisetujui = $aksiBentrokList->where('status', 'disetujui')->pluck('user_id')->unique()->count();
+                            $bentrokProses = max(0, $bentrokTotal - $bentrokDisetujui);
+                        @endphp
+                        <div x-data="{ openBentrok: false }" class="rounded-2xl bg-amber-50 border border-amber-200 overflow-hidden">
+                            <button type="button" @click="openBentrok = !openBentrok"
+                                class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-amber-100/50 transition">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-amber-900">Pegawai Lain Cuti Bersamaan</p>
+                                    <p class="text-[11px] text-amber-800 mt-0.5">
+                                        {{ $bentrokDisetujui }} Disetujui &bull; {{ $bentrokProses }} Proses
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[11px] font-extrabold">
+                                        {{ $bentrokTotal }} Pegawai
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-amber-800 transition-transform duration-200"
+                                        :class="{ 'rotate-180': openBentrok }"></i>
+                                </div>
+                            </button>
+                            <div x-show="openBentrok" x-cloak class="px-3 pb-3 pt-1 border-t border-amber-200/70">
+                                <div class="max-h-36 overflow-y-auto space-y-1 pr-0.5">
+                                    @foreach ($aksiBentrokList as $ab)
+                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white rounded-lg px-2 py-1.5 text-slate-800">
+                                            <div class="min-w-0">
+                                                <p class="font-bold truncate">{{ $ab->user?->name ?? '-' }}</p>
+                                                <p class="text-[10px] text-slate-500">
+                                                    {{ $ab->tanggal_mulai?->format('d/m/Y') }}@if ($ab->tanggal_selesai && $ab->tanggal_selesai->ne($ab->tanggal_mulai)) - {{ $ab->tanggal_selesai->format('d/m/Y') }}@endif
+                                                    @if ($ab->user?->bidang?->nama) • {{ $ab->user->bidang->nama }}@endif
+                                                </p>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $ab->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                                {{ $ab->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($tipeAksi !== 'tolak')
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
+                            <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                                @foreach (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN as $kVal => $kLbl)
+                                    <option value="{{ $kVal }}">{{ $kLbl }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                            Alasan / Catatan {{ ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui') ? '(Wajib diisi)' : '(Opsional)' }}
+                        </label>
+                        @if ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui')
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                @foreach ([
+                                    'Tanggal cuti banyak pegawai yang mengambil',
+                                    'Beban kerja / agenda dinas sedang padat',
+                                    'Jadwal cuti perlu disesuaikan ulang',
+                                ] as $presetAlasan)
+                                    <button type="button" wire:click="$set('catatanAksi', '{{ $presetAlasan }}')"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer text-left">
+                                        {{ $presetAlasan }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                        <textarea wire:model="catatanAksi" rows="3" placeholder="Tuliskan alasan atau pertimbangan dinas..."
+                            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-sky-500/30"></textarea>
+                        @error('catatanAksi') <span class="text-xs font-semibold text-rose-600 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-2">
+                <div class="px-5 py-3.5 border-t border-slate-100 bg-white grid grid-cols-2 gap-2 shrink-0">
                     <button type="button" wire:click="tutupModalAksi"
-                        class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                        class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
                         Batal
                     </button>
                     <button type="button" wire:click="eksekusiAksi"
-                        class="py-2.5 rounded-xl {{ $tipeAksi === 'tolak' ? 'bg-rose-600 hover:bg-rose-700' : ($tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700') }} text-white font-extrabold text-xs shadow-md transition">
+                        class="py-2.5 rounded-xl {{ $tipeAksi === 'tolak' ? 'bg-rose-600 hover:bg-rose-700' : ($tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700') }} text-white font-extrabold text-xs shadow-md transition cursor-pointer">
                         {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : 'Simpan' }}
                     </button>
                 </div>
