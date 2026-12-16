@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tombol Tunggal BerAKHLAK dengan Logo Resmi
+- Menggabungkan kembali tombol menu Beranda menjadi satu tombol **BerAKHLAK** menggunakan logo resmi (`public/images/berakhlak-logo.png`).
+
 ## [2026-12-17] Form Buat Kegiatan Pembinaan di Mobile
 - Menambahkan tombol/form lipat `+ Catat Kegiatan Pembinaan / Pembekalan` langsung di tab **Kegiatan** pada `/mobile/disiplin` untuk Pimpinan/Kabid/Sekretaris/Admin (selain dari panel Admin Filament `/admin/pembinaan-kegiatans`).
 - Memperbaiki tampilan `&amp;` menjadi `&` pada judul `<x-mobile.page-header>` di `index.blade.php`.

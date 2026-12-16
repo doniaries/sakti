@@ -1,5 +1,5 @@
 <div class="pb-24">
-    <x-mobile.page-header title="Pembinaan & Disiplin ASN" subtitle="Pembekalan, Konsultasi Rahasia & Penegakan Disiplin"
+    <x-mobile.page-header title="BerAKHLAK & Pembinaan ASN" subtitle="Materi Nilai Dasar, Konsultasi & Penegakan Disiplin"
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">

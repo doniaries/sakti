@@ -338,20 +338,13 @@
                     'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
                 ],
                 [
-                    'route' => 'mobile.konsultasi',
-                    'module' => 'pembinaan_disiplin',
-                    'icon' => 'support_agent',
-                    'label' => 'Konsul & Materi',
-                    'color' => 'bg-emerald-500 text-white shadow-md',
-                    'gradient' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                ],
-                [
                     'route' => 'mobile.disiplin',
                     'module' => 'pembinaan_disiplin',
                     'icon' => 'verified_user',
-                    'label' => 'Pembinaan ASN',
-                    'color' => 'bg-sky-600 text-white shadow-md',
-                    'gradient' => 'linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%)',
+                    'image' => asset('images/berakhlak-logo.png'),
+                    'label' => 'BerAKHLAK',
+                    'color' => 'bg-white text-rose-700 shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
                 ],
                 [
                     'route' => 'mobile.hari-libur',
@@ -493,9 +486,13 @@
                                 @click="markSeen()"
                                 class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
                                 <div style="background: {{ $item['gradient'] ?? 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)' }}; color: #ffffff; border-radius: 16px;"
-                                    class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
-                                    <span class="material-symbols-rounded text-[28px] md:text-[32px]"
-                                        style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
+                                    class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform {{ !empty($item['image']) ? 'border border-zinc-200/80 p-1.5' : '' }}">
+                                    @if (!empty($item['image']))
+                                        <img src="{{ $item['image'] }}" alt="{{ $item['label'] }}" class="w-full h-full object-contain">
+                                    @else
+                                        <span class="material-symbols-rounded text-[28px] md:text-[32px]"
+                                            style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
+                                    @endif
                                 </div>
                                 <span
                                     class="text-xs md:text-sm font-bold text-slate-700 dark:text-zinc-200 text-center leading-tight">{{ $item['label'] }}</span>
