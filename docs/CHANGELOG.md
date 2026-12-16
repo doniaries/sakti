@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Warna Teks Kuning/Amber Mode Gelap Diubah ke Putih
+- Menambahkan aturan CSS pada [mobile-styles.blade.php](file:///c:/laragon/www/sakti/resources/views/components/layouts/partials/mobile-styles.blade.php) agar seluruh teks kuning/amber (`text-amber-*`, `text-yellow-*`) di dalam `.content-area` saat mode gelap (`html.dark`) tampil putih (`#FFFFFF`) sehingga kontras terbaca jelas.
+
 ## [2026-12-17] Badge Notifikasi Kasus Disiplin Langsung di Tombol BerAKHLAK
 - Menghapus banner atas Beranda dan memindahkan notifikasi kasus disiplin aktif menjadi badge angka merah langsung di tombol **BerAKHLAK** (eksklusif untuk pegawai ybs & pejabat pembinanya, langsung menuju tab Kasus).
 

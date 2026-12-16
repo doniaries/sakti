@@ -388,6 +388,11 @@
             color: #FDBA74 !important;
         }
 
+        html.dark .content-area [class*="text-amber-"],
+        html.dark .content-area [class*="text-yellow-"] {
+            color: #FFFFFF !important;
+        }
+
         html.dark .content-area .text-amber-900,
         html.dark .content-area .text-amber-800,
         html.dark .content-area .text-amber-700 {
