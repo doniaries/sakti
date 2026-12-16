@@ -1108,12 +1108,13 @@ class DisiplinWorkflowService
 
             KasusDisiplinStatusLog::create([
                 'kasus_disiplin_id' => $kasus->id,
-                'dari_tahap' => $dari,
-                'ke_tahap' => 'dibatalkan',
+                'dari_status' => $dari,
+                'ke_status' => 'dibatalkan',
+                'aksi' => 'batalkan_pelanggaran',
+                'aktor_id' => $aktor->id,
                 'catatan' => $alasan,
-                'alasan_koreksi' => $alasan,
-                'oleh_user_id' => $aktor->id,
-                'created_at' => now(),
+                'ip_address' => request()?->ip(),
+                'user_agent' => substr((string) request()?->userAgent(), 0, 250),
             ]);
 
             self::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
@@ -1123,7 +1124,7 @@ class DisiplinWorkflowService
     }
 
     /**
-     * Batalkan hasil penjaringan absensi sebelum dibuat menjadi kasus aktif.
+     * Batalkan hasil penjaringan absensi sebelum dibuat menjadi kasus aktif (cepat, tanpa notifikasi push).
      */
     public function batalkanPenjaringan(User $pegawai, User $aktor, string $alasan, array $rekap = []): KasusDisiplin
     {
@@ -1132,23 +1133,58 @@ class DisiplinWorkflowService
             throw new InvalidArgumentException('Alasan pembatalan wajib diisi minimal 5 karakter.');
         }
 
+        $statusKepegawaian = $pegawai->status_kepegawaian?->value ?? (string) $pegawai->status_kepegawaian;
+        if (! in_array($statusKepegawaian, ['pns', 'pppk', 'pppk_paruh_waktu'], true)) {
+            $statusKepegawaian = 'pns';
+        }
+
+        $isPppk = in_array($statusKepegawaian, ['pppk', 'pppk_paruh_waktu'], true);
         $totalAlpa = (int) ($rekap['total_alpa'] ?? 0);
-        $telatBulanIni = (int) ($rekap['terlambat_bulan_ini'] ?? 0);
         $tahun = (int) ($rekap['tahun'] ?? now()->year);
 
-        return DB::transaction(function () use ($pegawai, $aktor, $alasan, $totalAlpa, $telatBulanIni, $tahun): KasusDisiplin {
-            $kasus = $this->buatKasus($pegawai, $aktor, [
-                'status_awal' => 'deteksi',
+        return DB::transaction(function () use ($pegawai, $aktor, $alasan, $statusKepegawaian, $isPppk, $totalAlpa, $tahun): KasusDisiplin {
+            $urutan = KasusDisiplin::whereYear('created_at', now()->year)->count() + 1;
+            $nomorRegister = sprintf('DIS/%s/%03d', now()->format('Y'), $urutan);
+
+            $kasus = KasusDisiplin::create([
+                'nomor_register' => $nomorRegister,
+                'user_id' => $pegawai->id,
+                'atasan_langsung_id' => $pegawai->atasan_id,
+                'pejabat_pemeriksa_id' => $pegawai->atasan_id,
+                'pejabat_penghukum_id' => $pegawai->atasan_id,
+                'bidang_id' => $pegawai->bidang_id,
+                'jenis_asn' => $statusKepegawaian,
+                'dasar_hukum_kasus' => $isPppk
+                    ? 'PP Nomor 49 Tahun 2018 Pasal 51–52 tentang Manajemen PPPK'
+                    : 'PP Nomor 94 Tahun 2021 tentang Disiplin PNS',
+                'status_aturan_lokal' => 'Dibatalkan saat validasi penjaringan',
                 'sumber_deteksi' => 'otomatis_presensi',
-                'dasar_pelanggaran' => $totalAlpa >= 3 ? 'tidak_hadir' : 'terlambat',
-                'kategori_dugaan' => 'ringan',
-                'jumlah_hari_pelanggaran' => $totalAlpa > 0 ? $totalAlpa : $telatBulanIni,
+                'dasar_pelanggaran' => 'tidak_hadir',
+                'uraian_dugaan' => "Hasil penjaringan absensi tahun {$tahun} dibatalkan oleh {$aktor->name}. Alasan: {$alasan}",
+                'jumlah_hari_pelanggaran' => $totalAlpa,
                 'tanggal_dugaan_diketahui' => now()->toDateString(),
                 'sumber_diketahui' => "Penjaringan Absensi {$tahun} (Dibatalkan)",
-                'uraian_dugaan' => "Hasil penjaringan absensi tahun {$tahun} dibatalkan oleh {$aktor->name}. Alasan: {$alasan}",
+                'kategori_dugaan' => 'ringan',
+                'status_alur' => 'dibatalkan',
+                'catatan_keputusan' => 'Dibatalkan: ' . $alasan,
+                'hash_dokumen' => hash('sha256', $nomorRegister . '|' . $pegawai->id . '|' . now()->timestamp),
+                'created_by' => $aktor->id,
             ]);
 
-            return $this->batalkanPelanggaran($kasus, $aktor, $alasan);
+            KasusDisiplinStatusLog::create([
+                'kasus_disiplin_id' => $kasus->id,
+                'dari_status' => 'deteksi',
+                'ke_status' => 'dibatalkan',
+                'aksi' => 'batalkan_penjaringan',
+                'aktor_id' => $aktor->id,
+                'catatan' => $alasan,
+                'ip_address' => request()?->ip(),
+                'user_agent' => substr((string) request()?->userAgent(), 0, 250),
+            ]);
+
+            self::lupakanCacheJaring($tahun, $pegawai->bidang_id);
+
+            return $kasus;
         });
     }
 

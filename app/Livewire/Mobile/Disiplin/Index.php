@@ -212,19 +212,19 @@ class Index extends Component
         $this->reset(['batalRekapUserId', 'alasanBatal']);
     }
 
-    public function batalkanDariRekap(int $userId, int $totalAlpa = 0): void
+    public function batalkanDariRekap(int $userId, string $alasan = '', int $totalAlpa = 0): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
         abort_unless($this->bolehAksesTabKasus($aktor), 403);
 
-        $this->validate([
-            'alasanBatal' => 'required|string|min:5|max:500',
-        ], [
-            'alasanBatal.required' => 'Alasan pembatalan wajib diisi.',
-            'alasanBatal.min' => 'Alasan pembatalan minimal 5 karakter.',
-        ]);
+        $alasanFix = trim($alasan !== '' ? $alasan : $this->alasanBatal);
+        if (mb_strlen($alasanFix) < 5) {
+            $this->pesanError = 'Alasan pembatalan minimal 5 karakter.';
+
+            return;
+        }
 
         $pegawai = User::find($userId);
         if (! $pegawai) {
@@ -234,14 +234,13 @@ class Index extends Component
         }
 
         try {
-            $kasus = app(DisiplinWorkflowService::class)->batalkanPenjaringan($pegawai, $aktor, $this->alasanBatal, [
+            $kasus = app(DisiplinWorkflowService::class)->batalkanPenjaringan($pegawai, $aktor, $alasanFix, [
                 'total_alpa' => $totalAlpa,
                 'tahun' => (int) now()->year,
             ]);
             $this->tutupBatalRekap();
             $this->tutupDetailRekap();
             $this->pesanSukses = "Pelanggaran {$pegawai->name} ({$kasus->nomor_register}) dibatalkan.";
-            $this->dispatch('batal-rekap-selesai');
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }

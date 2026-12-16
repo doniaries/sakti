@@ -327,8 +327,7 @@
             @endforeach
         @elseif($tab === 'kasus' && $bolehTabKasus)
             {{-- Penjaringan Otomatis Data Absensi Semua Bulan (Per Bulan, Risiko, & Filter) --}}
-            <div x-data="{ openJaring: true, batalOpen: false, batalUserId: null, batalUserName: '', batalTotalAlpa: 0 }"
-                @batal-rekap-selesai.window="batalOpen = false"
+            <div x-data="{ openJaring: true }"
                 class="rounded-2xl bg-white dark:bg-zinc-900 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" @click="openJaring = !openJaring" class="flex-1 text-left cursor-pointer">
@@ -428,7 +427,7 @@
                                             class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
                                             Validasi &amp; Proses
                                         </button>
-                                        <button type="button" @click.stop="batalUserId = {{ $pg->id }}; batalUserName = @js($pg->name); batalTotalAlpa = {{ (int) $row['total_alpa'] }}; $wire.set('alasanBatal', '', false); batalOpen = true"
+                                        <button type="button" @click.stop="$dispatch('open-batal-pelanggaran-modal', { id: {{ $pg->id }}, name: @js($pg->name), total: {{ (int) $row['total_alpa'] }} })"
                                             title="Batalkan Pelanggaran"
                                             class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[10px] font-bold cursor-pointer">
                                             Batalkan
@@ -482,40 +481,6 @@
                     @empty
                         <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-2 text-center">Tidak ada pegawai yang sesuai filter pada tahun berjalan.</p>
                     @endforelse
-                </div>
-
-                {{-- Modal Pembatalan Pelanggaran (Instan Client-Side Alpine) --}}
-                <div x-show="batalOpen" x-cloak @keydown.escape.window="batalOpen = false"
-                    class="fixed inset-0 z-[126] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-                    <div @click.away="batalOpen = false"
-                        class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-3 shadow-2xl">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h4 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">Batalkan Pelanggaran</h4>
-                                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
-                                    <span x-text="batalUserName"></span> • Total Alpa: <span x-text="batalTotalAlpa"></span> hr
-                                </p>
-                            </div>
-                            <button type="button" @click="batalOpen = false" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
-                                <span class="material-symbols-rounded text-[18px]">close</span>
-                            </button>
-                        </div>
-                        <textarea wire:model="alasanBatal" rows="3" placeholder="Tuliskan alasan pembatalan (misal: data AMOB belum sinkron, penugasan lapangan, mutasi, atau izin khusus)..."
-                            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
-                        @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
-                        <div class="flex items-center gap-2">
-                            <button type="button" @click="batalOpen = false"
-                                class="flex-1 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
-                                Batal
-                            </button>
-                            <button type="button" @click="$wire.batalkanDariRekap(batalUserId, batalTotalAlpa)"
-                                wire:loading.attr="disabled" wire:target="batalkanDariRekap"
-                                class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer">
-                                <span wire:loading.remove wire:target="batalkanDariRekap">Simpan Pembatalan</span>
-                                <span wire:loading wire:target="batalkanDariRekap">Menyimpan...</span>
-                            </button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -659,6 +624,36 @@
             <template x-if="previewType === 'pdf'">
                 <iframe :src="previewUrl" class="w-full h-full rounded-xl bg-white"></iframe>
             </template>
+        </div>
+    </div>
+
+    {{-- Modal Pembatalan Pelanggaran (Konsisten dengan Modal Koreksi di Persetujuan) --}}
+    <div x-data="{ open: false, itemId: null, itemName: '', totalAlpa: 0, alasan: '' }"
+        @open-batal-pelanggaran-modal.window="itemId = $event.detail.id; itemName = $event.detail.name || ''; totalAlpa = $event.detail.total || 0; alasan = ''; open = true"
+        @keydown.escape.window="open = false"
+        x-show="open" x-cloak wire:ignore.self
+        class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+        <div @click.outside="open = false"
+            class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+            <div>
+                <h3 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">Batalkan Pelanggaran</h3>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span x-text="itemName"></span> • Total Alpa: <span x-text="totalAlpa"></span> hr
+                </p>
+            </div>
+            <textarea x-model="alasan" rows="3" placeholder="Tuliskan alasan pembatalan (min. 5 karakter)..."
+                class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-rose-500"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" @click="open = false"
+                    class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                    @click="if (alasan.trim().length < 5) { alert('Alasan pembatalan wajib diisi minimal 5 karakter.'); return; } $wire.batalkanDariRekap(itemId, alasan.trim(), totalAlpa); open = false"
+                    class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                    Simpan Pembatalan
+                </button>
+            </div>
         </div>
     </div>
 </div>
