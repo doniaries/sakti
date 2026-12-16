@@ -139,6 +139,9 @@ class CetakLaporanController extends Controller
     public function cetakIzinCuti(Request $request, \App\Models\PengajuanIzin $pengajuanIzin)
     {
         $pengajuanIzin->load(['user.jabatan', 'user.bidang', 'user.atasan', 'jenisIzin', 'approver', 'atasanLangsung', 'pybmc']);
+        if (! \App\Services\CutiWorkflowService::canPrintSuratCuti($pengajuanIzin, $request->user())) {
+            abort(403, 'Surat cuti baru dapat dicetak setelah atasan langsung memberikan pertimbangan.');
+        }
         $instansi = \App\Models\Instansi::first();
         $pengaturan = PengaturanAplikasi::getPengaturan();
 

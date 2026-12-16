@@ -110,12 +110,19 @@
                 @endif
 
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px]">
-                    <a href="{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}"
-                        target="_blank"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
-                    </a>
+                    @if (\App\Services\CutiWorkflowService::canPrintSuratCuti($item, auth()->user()))
+                        <a href="{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}"
+                            target="_blank"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Cetak tersedia setelah pertimbangan atasan</span>
+                        </span>
+                    @endif
 
                     @if ($item->lampiran)
                         <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank"
@@ -329,6 +336,39 @@
                         </div>
                     @endif
                 </div>
+
+                @if ($kuotaBidangStatus['penuh'] ?? false)
+                    <div class="rounded-2xl p-3.5 border border-rose-300 bg-rose-50/90 space-y-2.5">
+                        <div class="flex items-start gap-2 text-rose-800">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+                            <div class="text-xs leading-relaxed">
+                                <p class="font-extrabold">Kuota Cuti Bersamaan Bidang {{ $kuotaBidangStatus['bidang_nama'] }} Penuh</p>
+                                <p class="text-[11px] text-rose-700 mt-0.5">
+                                    Pada tanggal <strong>{{ $kuotaBidangStatus['tanggal_penuh'] }}</strong> sudah ada
+                                    <strong>{{ $kuotaBidangStatus['jumlah_pada_tanggal'] }}/{{ $kuotaBidangStatus['max'] }} pegawai</strong> yang mengambil cuti.
+                                    Silakan pilih tanggal lain, atau centang opsi di bawah jika memiliki alasan mendesak/penting untuk pertimbangan atasan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 text-xs font-bold text-rose-900 cursor-pointer">
+                            <input type="checkbox" wire:model.live="alasanMendesak"
+                                class="rounded border-rose-300 text-rose-600 focus:ring-rose-500">
+                            <span>Ada Alasan Mendesak / Penting (tetap ajukan untuk pertimbangan atasan)</span>
+                        </label>
+
+                        @if ($alasanMendesak)
+                            <div>
+                                <textarea wire:model="alasanMendesakDetail" rows="2"
+                                    placeholder="Jelaskan alasan mendesak/penting Anda (min. 10 karakter)..."
+                                    class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-rose-500/20"></textarea>
+                                @error('alasanMendesakDetail')
+                                    <span class="text-xs text-rose-600 font-semibold mt-1 block">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        @endif
+                    </div>
+                @endif
             @endif
 
             <!-- Alasan Pengajuan -->

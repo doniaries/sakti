@@ -7,17 +7,21 @@ namespace App\Services;
 use App\Enums\JenisKelamin;
 use App\Enums\StatusKepegawaian;
 use App\Models\AbsensiHarian;
+use App\Models\HariLibur;
 use App\Models\JenisIzin;
 use App\Models\PengajuanIzin;
 use App\Models\PengaturanAplikasi;
 use App\Models\User;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class CutiWorkflowService
 {
+    public const DEFAULT_MAKS_PERSEN_CUTI_BIDANG = 20;
+
     public const PILIHAN_PERTIMBANGAN = [
         'disetujui' => 'Disetujui',
         'perubahan' => 'Perubahan',
@@ -360,7 +364,150 @@ class CutiWorkflowService
                     'tanggal_selesai' => "Jumlah hari ({$jumlahHari} hari kerja) melebihi sisa hak cuti tahunan Anda ({$saldo['sisa']} hari kerja).",
                 ]);
             }
+
+            $datesForCheck = $data['dates'] ?? [];
+            if (! empty($datesForCheck)) {
+                $kuotaBidang = self::cekKuotaCutiBersamaanBidang(
+                    $user,
+                    $jenis,
+                    $datesForCheck,
+                    $data['exclude_izin_id'] ?? null
+                );
+                if ($kuotaBidang['penuh']) {
+                    $pakaiMendesak = (bool) ($data['alasan_mendesak'] ?? false);
+                    $detailMendesak = trim((string) ($data['alasan_mendesak_detail'] ?? ''));
+                    if (! $pakaiMendesak) {
+                        throw ValidationException::withMessages([
+                            'tanggal_mulai' => "Kuota cuti bersamaan Bidang {$kuotaBidang['bidang_nama']} pada tanggal {$kuotaBidang['tanggal_penuh']} sudah penuh ({$kuotaBidang['jumlah_pada_tanggal']}/{$kuotaBidang['max']} pegawai). Jika ada alasan mendesak, centang opsi Alasan Mendesak untuk pertimbangan atasan.",
+                        ]);
+                    }
+                    if (mb_strlen($detailMendesak) < 10) {
+                        throw ValidationException::withMessages([
+                            'alasanMendesakDetail' => 'Tuliskan alasan mendesak/penting minimal 10 karakter untuk pertimbangan atasan.',
+                        ]);
+                    }
+                }
+            }
         }
+    }
+
+    /**
+     * Cek batas kuota cuti tahunan bersamaan per Bidang (default maks 20% pegawai aktif bidang, min 1).
+     *
+     * @param  array<int, string>  $dates
+     * @return array{penuh: bool, max: int, total_bidang: int, tanggal_penuh: ?string, jumlah_pada_tanggal: int, bidang_nama: string}
+     */
+    public static function cekKuotaCutiBersamaanBidang(
+        User $user,
+        ?JenisIzin $jenis,
+        array $dates,
+        ?int $excludeIzinId = null
+    ): array {
+        $bidangNama = $user->bidang?->nama ?? 'Unit Kerja';
+        if (! $jenis || $jenis->kode !== 'cuti_tahunan' || ! $user->bidang_id || empty($dates)) {
+            return [
+                'penuh' => false,
+                'max' => 0,
+                'total_bidang' => 0,
+                'tanggal_penuh' => null,
+                'jumlah_pada_tanggal' => 0,
+                'bidang_nama' => $bidangNama,
+            ];
+        }
+
+        $totalBidang = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->where('bidang_id', $user->bidang_id)
+            ->count();
+
+        $maxPerBidang = max(1, (int) floor($totalBidang * self::DEFAULT_MAKS_PERSEN_CUTI_BIDANG / 100));
+
+        $normalizedDates = collect($dates)
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($normalizedDates->isEmpty()) {
+            return [
+                'penuh' => false,
+                'max' => $maxPerBidang,
+                'total_bidang' => $totalBidang,
+                'tanggal_penuh' => null,
+                'jumlah_pada_tanggal' => 0,
+                'bidang_nama' => $bidangNama,
+            ];
+        }
+
+        $minDate = $normalizedDates->first();
+        $maxDate = $normalizedDates->last();
+
+        $existing = PengajuanIzin::query()
+            ->where('user_id', '!=', $user->id)
+            ->when($excludeIzinId, fn ($q) => $q->where('id', '!=', $excludeIzinId))
+            ->whereNotIn('status', ['ditolak', 'tidak_disetujui', 'dibatalkan', 'draft'])
+            ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+            ->whereHas('user', fn ($q) => $q->where('bidang_id', $user->bidang_id))
+            ->whereDate('tanggal_mulai', '<=', $maxDate)
+            ->whereDate('tanggal_selesai', '>=', $minDate)
+            ->get(['user_id', 'tanggal_mulai', 'tanggal_selesai']);
+
+        foreach ($normalizedDates as $tgl) {
+            if (HariLibur::isHariLibur(Carbon::parse($tgl))) {
+                continue;
+            }
+
+            $countOnDate = $existing->filter(function (PengajuanIzin $item) use ($tgl): bool {
+                $start = Carbon::parse($item->tanggal_mulai)->toDateString();
+                $end = Carbon::parse($item->tanggal_selesai)->toDateString();
+
+                return $tgl >= $start && $tgl <= $end;
+            })->pluck('user_id')->unique()->count();
+
+            if ($countOnDate >= $maxPerBidang) {
+                return [
+                    'penuh' => true,
+                    'max' => $maxPerBidang,
+                    'total_bidang' => $totalBidang,
+                    'tanggal_penuh' => Carbon::parse($tgl)->format('d/m/Y'),
+                    'jumlah_pada_tanggal' => $countOnDate,
+                    'bidang_nama' => $bidangNama,
+                ];
+            }
+        }
+
+        return [
+            'penuh' => false,
+            'max' => $maxPerBidang,
+            'total_bidang' => $totalBidang,
+            'tanggal_penuh' => null,
+            'jumlah_pada_tanggal' => 0,
+            'bidang_nama' => $bidangNama,
+        ];
+    }
+
+    /**
+     * Surat cuti baru dapat dicetak oleh pemohon setelah atasan langsung memberikan pertimbangan.
+     */
+    public static function canPrintSuratCuti(PengajuanIzin $izin, ?User $viewer = null): bool
+    {
+        if ($izin->jenisIzin?->kategori !== 'cuti') {
+            return true;
+        }
+
+        $sudahPertimbangan = filled($izin->pertimbangan_atasan)
+            || ! in_array($izin->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true);
+
+        if ($sudahPertimbangan) {
+            return true;
+        }
+
+        if ($viewer && (self::canProvidePertimbangan($viewer, $izin) || self::canProvideKeputusanPybmc($viewer, $izin) || $viewer->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']))) {
+            return true;
+        }
+
+        return false;
     }
 
     /**

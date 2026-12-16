@@ -895,8 +895,8 @@ class Profil extends Component
         }
 
         $this->showImpersonateModal = false;
-        Auth::login($target);
-        session()->put('password_hash_' . Auth::getDefaultDriver(), $target->getAuthPassword());
+        Auth::guard('web')->login($target, true);
+        session()->put('password_hash_web', $target->getAuthPassword());
         session()->save();
         $this->redirect(route('mobile.dashboard'), navigate: false);
     }
@@ -905,8 +905,8 @@ class Profil extends Component
     {
         $originalId = session()->pull('impersonate_original_id');
         if ($originalId && ($original = User::find($originalId))) {
-            Auth::login($original);
-            session()->put('password_hash_' . Auth::getDefaultDriver(), $original->getAuthPassword());
+            Auth::guard('web')->login($original, true);
+            session()->put('password_hash_web', $original->getAuthPassword());
             session()->save();
         }
 

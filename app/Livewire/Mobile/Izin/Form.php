@@ -346,14 +346,37 @@ class Form extends Component
         }
 
         session()->flash('success', $isUpdate
-            ? 'Permohonan berhasil diperbarui dan notifikasi ke atasan telah diperbarui.'
-            : 'Permohonan berhasil dikirim dan menunggu persetujuan atasan.');
-
-        if ($selectedJenis?->kategori === 'cuti') {
-            return redirect()->route('pengajuan-izin.cetak-pdf', $pengajuan);
-        }
+            ? 'Pengajuan izin berhasil diperbarui.'
+            : 'Permohonan berhasil dikirim dan menunggu pertimbangan atasan.');
 
         return redirect()->route('mobile.izin.index');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function getSelectedDatesForCheck(): array
+    {
+        if (! empty($this->selectedDates)) {
+            return $this->selectedDates;
+        }
+
+        if (! $this->tanggal_mulai) {
+            return [];
+        }
+
+        $start = Carbon::parse($this->tanggal_mulai);
+        $end = $this->tanggal_selesai ? Carbon::parse($this->tanggal_selesai) : $start->copy();
+        if ($end->lt($start)) {
+            $end = $start->copy();
+        }
+
+        $dates = [];
+        foreach (CarbonPeriod::create($start, $end) as $d) {
+            $dates[] = $d->toDateString();
+        }
+
+        return $dates;
     }
 
     protected function hitungKuotaJenis(?\App\Models\User $user, ?JenisIzin $jenis): array
@@ -453,6 +476,9 @@ class Form extends Component
         }
 
         $jumlahPegawaiCutiBersamaan = $cutiBersamaan->pluck('user_id')->unique()->count();
+        $kuotaBidangStatus = ($this->kategoriFilter === 'cuti' || $selectedJenis?->kategori === 'cuti')
+            ? CutiWorkflowService::cekKuotaCutiBersamaanBidang($user, $selectedJenis, $this->getSelectedDatesForCheck(), $this->editingId)
+            : ['penuh' => false, 'max' => 0, 'total_bidang' => 0, 'tanggal_penuh' => null, 'jumlah_pada_tanggal' => 0, 'bidang_nama' => ''];
 
         return view('livewire.mobile.izin.form', [
             'user' => $user,
@@ -468,6 +494,7 @@ class Form extends Component
             'pybmcInfo' => $pybmcInfo,
             'cutiBersamaan' => $cutiBersamaan,
             'jumlahPegawaiCutiBersamaan' => $jumlahPegawaiCutiBersamaan,
+            'kuotaBidangStatus' => $kuotaBidangStatus,
         ]);
     }
 }

@@ -194,12 +194,19 @@
 
                 <!-- Lampiran & Detail Status -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px]">
-                    <button type="button"
-                        @click.stop="window.dispatchEvent(new CustomEvent('buka-preview-cuti', { detail: { id: {{ $item->id }}, url: '{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}' } }))"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors cursor-pointer">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
-                    </button>
+                    @if (\App\Services\CutiWorkflowService::canPrintSuratCuti($item, auth()->user()))
+                        <button type="button"
+                            @click.stop="window.dispatchEvent(new CustomEvent('buka-preview-cuti', { detail: { id: {{ $item->id }}, url: '{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}' } }))"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
+                        </button>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Belum dapat dicetak</span>
+                        </span>
+                    @endif
                     <div>
                         @if ($item->lampiran)
                             <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank"
