@@ -45,8 +45,8 @@
         $hourFloat = $hour + ((int) $nowWib->format('i')) / 60;
         $isDaytime = $hourFloat >= 6 && $hourFloat <= 18;
         $sunProgress = $isDaytime ? ($hourFloat - 6) / 12 : 0;
-        $sunLeftPct = round(14 + ($sunProgress * 72), 1);
-        $sunTopPx = round(58 - (sin($sunProgress * M_PI) * 46), 1);
+        $sunLeftPct = round(68 + ($sunProgress * 22), 1);
+        $sunTopPx = round(38 - (sin($sunProgress * M_PI) * 26), 1);
         $sapaan = match (true) {
             $hour >= 4 && $hour < 11 => 'Selamat pagi',
             $hour >= 11 && $hour < 15 => 'Selamat siang',
@@ -60,7 +60,7 @@
             @if ($isDaytime)
                 <div aria-hidden="true"
                     style="left: {{ $sunLeftPct }}%; top: {{ $sunTopPx }}px; background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);"
-                    class="absolute -translate-x-1/2 w-7 h-7 rounded-full opacity-90 ring-4 ring-amber-300/25 pointer-events-none">
+                    class="absolute z-0 -translate-x-1/2 w-6 h-6 rounded-full opacity-90 ring-4 ring-amber-300/20 pointer-events-none">
                 </div>
             @else
                 <div aria-hidden="true"
