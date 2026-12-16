@@ -141,42 +141,57 @@ class JadwalWfhPage extends Page implements HasTable
         ];
     }
 
-    public static function submitForApproval(?int $userId = null): \App\Models\JadwalWfhApproval
-    {
+    public static function submitForApproval(
+        ?int $userId = null,
+        ?string $tanggalJumat = null,
+        ?int $mingguKe = null,
+        ?string $wfhGroup = null,
+    ): \App\Models\JadwalWfhApproval {
         $info = self::getActiveFridayInfo();
-        $existing = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->first();
+        $targetDate = $tanggalJumat ?: $info['tanggal_date'];
+        $targetMinggu = $mingguKe ?? (int) $info['minggu_ke'];
+        $targetGroup = strtoupper((string) ($wfhGroup ?: $info['wfh_group']));
+
+        $existing = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $targetDate)->first();
         if ($existing && in_array($existing->status, ['menunggu', 'disetujui'], true)) {
             return $existing;
         }
 
         $approval = \App\Models\JadwalWfhApproval::updateOrCreate(
-            ['tanggal_jumat' => $info['tanggal_date']],
+            ['tanggal_jumat' => $targetDate],
             [
-                'minggu_ke' => $info['minggu_ke'],
-                'wfh_group' => $info['wfh_group'],
+                'minggu_ke' => $targetMinggu,
+                'wfh_group' => $targetGroup,
                 'status' => 'menunggu',
                 'diajukan_oleh' => $userId ?? Auth::id(),
                 'disetujui_oleh' => null,
                 'disetujui_at' => null,
+                'catatan' => null,
             ]
         );
 
+        self::notifyKadis($approval);
+
+        return $approval;
+    }
+
+    public static function notifyKadis(\App\Models\JadwalWfhApproval $approval): void
+    {
         $instansi = \App\Models\Instansi::first();
         $kadis = $instansi?->kepala_id
             ? User::whereKey($instansi->kepala_id)->get()
             : User::whereHas('roles', fn ($q) => $q->whereIn('name', ['pa', 'kadis']))->get();
 
         if ($kadis->isNotEmpty()) {
+            $tanggalLabel = $approval->tanggal_jumat->translatedFormat('d F Y');
             \App\Services\PushNotificationService::sendToUsers(
                 $kadis,
                 'Persetujuan Jadwal WFH Jumat',
-                "Jadwal WFH Jumat, {$info['tanggal_label']} (Grup {$info['wfh_group']}) menunggu persetujuan Anda.",
+                "Jadwal WFH Jumat, {$tanggalLabel} (Grup {$approval->wfh_group}) menunggu persetujuan Anda.",
                 ['url' => route('mobile.persetujuan')],
                 'warning'
             );
         }
-
-        return $approval;
     }
 
     public static function rotateGroups(): int

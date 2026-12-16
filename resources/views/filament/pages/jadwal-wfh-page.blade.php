@@ -7,6 +7,8 @@
         $grupACount = $eligible->where('wfh_group', 'A')->count();
         $grupBCount = $eligible->where('wfh_group', 'B')->count();
         $kosongCount = $eligible->whereNull('wfh_group')->count();
+        $pengajuanCount = \App\Models\JadwalWfhApproval::count();
+        $activeApproval = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->first();
 
         $tabs = [
             'semua' => ['label' => "Semua ({$eligible->count()})", 'bg' => '#1f2937'],
@@ -15,6 +17,7 @@
             'A' => ['label' => "Grup A ({$grupACount})", 'bg' => '#4f46e5'],
             'B' => ['label' => "Grup B ({$grupBCount})", 'bg' => '#d97706'],
             'kosong' => ['label' => "Belum Diatur ({$kosongCount})", 'bg' => '#e11d48'],
+            'pengajuan' => ['label' => "Daftar Pengajuan ({$pengajuanCount})", 'bg' => '#0f766e'],
         ];
     @endphp
     <div class="space-y-4">
@@ -23,6 +26,15 @@
             WFH: <strong>Grup {{ $info['wfh_group'] }}</strong> &bull; WFO: <strong>Grup {{ $info['wfo_group'] }}</strong>
             <span class="ml-1">(rotasi otomatis tiap bulan ganjil/genap)</span>
         </div>
+
+        @if ($activeApproval && $activeApproval->status === 'ditolak')
+            <div class="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-800 dark:text-rose-200">
+                <strong>Pengajuan Jadwal Aktif Ditolak Kadis</strong>
+                @if ($activeApproval->catatan)
+                    &mdash; Catatan: <em>{{ $activeApproval->catatan }}</em>
+                @endif
+            </div>
+        @endif
 
         <div class="flex flex-wrap items-center gap-2">
             @foreach ($tabs as $key => $tab)
@@ -43,6 +55,10 @@
             @endforeach
         </div>
 
-        {{ $this->table }}
+        @if ($activeTab === 'pengajuan')
+            @livewire('filament.jadwal-wfh-approval-table')
+        @else
+            {{ $this->table }}
+        @endif
     </div>
 </x-filament-panels::page>

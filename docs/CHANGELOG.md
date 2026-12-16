@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tab Daftar Pengajuan pada Jadwal WFH Jumat (Filament)
+- Memisahkan tabel daftar pegawai (`JadwalWfhPage`) dan tabel daftar pengajuan (`App\Livewire\Filament\JadwalWfhApprovalTable`) menggunakan komponen Livewire Table Filament 5 terpisah agar state tabel tidak bentrok.
+- Menambahkan tab **Daftar Pengajuan** di [JadwalWfhPage](file:///c:/laragon/www/sakti/app/Filament/Pages/JadwalWfhPage.php) & [jadwal-wfh-page.blade.php](file:///c:/laragon/www/sakti/resources/views/filament/pages/jadwal-wfh-page.blade.php) lengkap dengan kolom status (`Menunggu Persetujuan`, `Disetujui`, `Ditolak`), pengaju, pemroses, catatan Kadis, aksi **Buat Pengajuan Manual**, **Ajukan Ulang**, dan **Hapus**.
+
 ## [2026-12-17] Fitur Simulasi Kasus Disiplin Khusus Superadmin
 - Menambahkan panel **Simulasi Kasus Disiplin (Khusus Superadmin)** pada tab Kasus `/mobile/disiplin` untuk membuat kasus simulasi PNS/PPPK (beserta jumlah hari alpa) dan menghapus ulang kasus simulasi dengan tombol ikon `delete`.
 
