@@ -397,7 +397,7 @@
                                 default => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300',
                             };
                         @endphp
-                        <div wire:click="bukaDetailRekap({{ $pg->id }})"
+                        <div wire:key="rekap-{{ $pg->id }}-{{ $row['status_tindak_lanjut'] }}" wire:click="bukaDetailRekap({{ $pg->id }})"
                             class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 hover:border-sky-300 dark:hover:border-sky-700 p-3 space-y-2 cursor-pointer transition">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 space-y-0.5">
@@ -510,7 +510,7 @@
             @endif
 
             @forelse($kasusList as $ks)
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
+                <div wire:key="kasus-{{ $ks->id }}-{{ $ks->status_alur }}" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
                     <div class="flex items-center justify-between gap-2">
                         <a href="{{ route('mobile.disiplin.show', $ks) }}" class="text-[10px] font-bold text-sky-700 dark:text-sky-300">{{ $ks->nomor_register }} • {{ strtoupper(str_replace('_', ' ', $ks->jenis_asn)) }}</a>
                         <div class="flex items-center gap-1">
@@ -526,6 +526,9 @@
                     <a href="{{ route('mobile.disiplin.show', $ks) }}" class="block space-y-1">
                         <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $ks->pegawai?->name }}</h3>
                         <p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">{{ $ks->uraian_dugaan }}</p>
+                        @if($ks->status_alur === 'dibatalkan' && $ks->catatan_keputusan)
+                            <p class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{{ $ks->catatan_keputusan }}</p>
+                        @endif
                         <p class="text-[10px] text-zinc-400 dark:text-zinc-500">Diketahui: {{ $ks->tanggal_dugaan_diketahui?->format('d/m/Y') }} | Batas 30 Hr: {{ $ks->deadline_perbup_30_hari_at?->format('d/m/Y') ?? '-' }}</p>
                     </a>
                 </div>
@@ -649,9 +652,11 @@
                     Batal
                 </button>
                 <button type="button"
-                    @click="if (alasan.trim().length < 5) { alert('Alasan pembatalan wajib diisi minimal 5 karakter.'); return; } $wire.batalkanDariRekap(itemId, alasan.trim(), totalAlpa); open = false"
-                    class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
-                    Simpan Pembatalan
+                    @click="if (alasan.trim().length < 5) { alert('Alasan pembatalan wajib diisi minimal 5 karakter.'); return; } $wire.batalkanDariRekap(itemId, alasan.trim(), totalAlpa).then(() => { open = false; })"
+                    wire:loading.attr="disabled" wire:target="batalkanDariRekap"
+                    class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer">
+                    <span wire:loading.remove wire:target="batalkanDariRekap">Simpan Pembatalan</span>
+                    <span wire:loading wire:target="batalkanDariRekap">Menyimpan...</span>
                 </button>
             </div>
         </div>

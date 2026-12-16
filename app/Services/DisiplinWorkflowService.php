@@ -1099,7 +1099,7 @@ class DisiplinWorkflowService
             throw new InvalidArgumentException('Pelanggaran sudah selesai atau sudah dibatalkan sebelumnya.');
         }
 
-        return DB::transaction(function () use ($kasus, $aktor, $alasan): KasusDisiplin {
+        $updated = DB::transaction(function () use ($kasus, $aktor, $alasan): KasusDisiplin {
             $dari = $kasus->status_alur;
             $kasus->status_alur = 'dibatalkan';
             $kasus->catatan_keputusan = 'Dibatalkan: ' . $alasan;
@@ -1117,10 +1117,12 @@ class DisiplinWorkflowService
                 'user_agent' => substr((string) request()?->userAgent(), 0, 250),
             ]);
 
-            self::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
-
             return $kasus->fresh();
         });
+
+        self::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
+
+        return $updated;
     }
 
     /**
@@ -1142,7 +1144,7 @@ class DisiplinWorkflowService
         $totalAlpa = (int) ($rekap['total_alpa'] ?? 0);
         $tahun = (int) ($rekap['tahun'] ?? now()->year);
 
-        return DB::transaction(function () use ($pegawai, $aktor, $alasan, $statusKepegawaian, $isPppk, $totalAlpa, $tahun): KasusDisiplin {
+        $kasus = DB::transaction(function () use ($pegawai, $aktor, $alasan, $statusKepegawaian, $isPppk, $totalAlpa, $tahun): KasusDisiplin {
             $urutan = KasusDisiplin::whereYear('created_at', now()->year)->count() + 1;
             $nomorRegister = sprintf('DIS/%s/%03d', now()->format('Y'), $urutan);
 
@@ -1182,10 +1184,12 @@ class DisiplinWorkflowService
                 'user_agent' => substr((string) request()?->userAgent(), 0, 250),
             ]);
 
-            self::lupakanCacheJaring($tahun, $pegawai->bidang_id);
-
             return $kasus;
         });
+
+        self::lupakanCacheJaring($tahun, $pegawai->bidang_id);
+
+        return $kasus;
     }
 
     /**
