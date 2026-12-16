@@ -303,7 +303,9 @@
         html.dark .content-area .bg-slate-50,
         html.dark .content-area .bg-slate-50\/80,
         html.dark .content-area .bg-gray-50,
+        html.dark .content-area .bg-zinc-50,
         html.dark .content-area .bg-sky-50,
+        html.dark .content-area .bg-sky-50\/70,
         html.dark .content-area .bg-sky-50\/80,
         html.dark .content-area .bg-blue-50,
         html.dark .content-area [class*="from-sky-50"],
@@ -312,8 +314,33 @@
             background: rgba(15, 28, 46, 0.88) !important;
         }
 
+        html.dark .content-area .bg-orange-50 {
+            background-color: rgba(234, 88, 12, 0.16) !important;
+        }
+
+        html.dark .content-area .bg-amber-50,
+        html.dark .content-area .bg-amber-50\/90 {
+            background-color: rgba(217, 119, 6, 0.16) !important;
+        }
+
+        html.dark .content-area .bg-rose-50,
+        html.dark .content-area .bg-rose-50\/70 {
+            background-color: rgba(225, 29, 72, 0.16) !important;
+        }
+
+        html.dark .content-area .bg-emerald-50,
+        html.dark .content-area .bg-teal-50 {
+            background-color: rgba(16, 185, 129, 0.16) !important;
+        }
+
+        html.dark .content-area .bg-indigo-50,
+        html.dark .content-area .bg-violet-50 {
+            background-color: rgba(99, 102, 241, 0.16) !important;
+        }
+
         html.dark .content-area .bg-slate-100,
         html.dark .content-area .bg-gray-100,
+        html.dark .content-area .bg-zinc-100,
         html.dark .content-area .bg-slate-200,
         html.dark .content-area .bg-slate-200\/80,
         html.dark .content-area .bg-slate-200\/70,
@@ -326,14 +353,70 @@
         html.dark .content-area .border-slate-300,
         html.dark .content-area .border-gray-100,
         html.dark .content-area .border-gray-200,
+        html.dark .content-area .border-zinc-200,
         html.dark .content-area .border-sky-100,
         html.dark .content-area .border-sky-200 {
             border-color: rgba(51, 65, 85, 0.65) !important;
         }
 
+        html.dark .content-area .border-orange-200,
+        html.dark .content-area .border-amber-200,
+        html.dark .content-area .border-amber-300 {
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+
+        html.dark .content-area .border-rose-200 {
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+
+        html.dark .content-area .border-emerald-200,
+        html.dark .content-area .border-teal-200 {
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+
+        html.dark .content-area .border-indigo-100,
+        html.dark .content-area .border-indigo-200 {
+            border-color: rgba(99, 102, 241, 0.35) !important;
+        }
+
         html.dark .content-area .text-sky-700,
         html.dark .content-area .text-sky-600,
         html.dark .content-area .text-blue-700,
+        html.dark .content-area .text-blue-600 {
+            color: #38BDF8 !important;
+        }
+
+        html.dark .content-area .text-orange-800,
+        html.dark .content-area .text-orange-700 {
+            color: #FDBA74 !important;
+        }
+
+        html.dark .content-area .text-amber-900,
+        html.dark .content-area .text-amber-800,
+        html.dark .content-area .text-amber-700 {
+            color: #FCD34D !important;
+        }
+
+        html.dark .content-area .text-rose-800,
+        html.dark .content-area .text-rose-700 {
+            color: #FDA4AF !important;
+        }
+
+        html.dark .content-area .text-emerald-800,
+        html.dark .content-area .text-emerald-700 {
+            color: #6EE7B7 !important;
+        }
+
+        html.dark .content-area .text-teal-800,
+        html.dark .content-area .text-teal-700 {
+            color: #5EEAD4 !important;
+        }
+
+        html.dark .content-area .text-indigo-800,
+        html.dark .content-area .text-indigo-700 {
+            color: #A5B4FC !important;
+        }
+
         @keyframes rhoePageEnter {
             from {
                 opacity: 0;
@@ -351,29 +434,30 @@
             animation: rhoePageEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        html.dark .content-area .text-blue-600 {
-            color: #38BDF8 !important;
-        }
-
         html.dark .content-area .text-slate-900,
         html.dark .content-area .text-slate-800,
         html.dark .content-area .text-gray-900,
-        html.dark .content-area .text-gray-800 {
+        html.dark .content-area .text-gray-800,
+        html.dark .content-area .text-zinc-900,
+        html.dark .content-area .text-zinc-800 {
             color: #F8FAFC !important;
         }
 
         html.dark .content-area .text-slate-700,
-        html.dark .content-area .text-gray-700 {
+        html.dark .content-area .text-gray-700,
+        html.dark .content-area .text-zinc-700 {
             color: #E2E8F0 !important;
         }
 
         html.dark .content-area .text-slate-600,
-        html.dark .content-area .text-gray-600 {
+        html.dark .content-area .text-gray-600,
+        html.dark .content-area .text-zinc-600 {
             color: #CBD5E1 !important;
         }
 
         html.dark .content-area .text-slate-500,
-        html.dark .content-area .text-gray-500 {
+        html.dark .content-area .text-gray-500,
+        html.dark .content-area .text-zinc-500 {
             color: #94A3B8 !important;
         }
 
