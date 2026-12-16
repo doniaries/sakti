@@ -155,6 +155,7 @@ class Index extends Component
     {
         $this->reset(['pesanSukses', 'pesanError']);
         $this->validate([
+            'jenisTiket' => 'required|in:konsultasi_disiplin,pengaduan_pelanggaran',
             'judulTiket' => 'required|string|max:200',
             'uraianTiket' => 'required|string|min:10',
         ]);

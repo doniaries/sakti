@@ -122,9 +122,8 @@
             <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2.5 shadow-xs">
                 <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Buat Jadwal Konsultasi / Pengaduan Rahasia</h3>
                 <select wire:model.live="jenisTiket" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
-                    <option value="konsultasi_disiplin">Konsultasi Disiplin (Notif ke Kabid &amp; Pimpinan)</option>
+                    <option value="konsultasi_disiplin">Konsultasi Disiplin &amp; Aturan (Notif ke Kabid &amp; Pimpinan)</option>
                     <option value="pengaduan_pelanggaran">Pengaduan Rahasia Pelanggaran</option>
-                    <option value="keberatan_penugasan">Keberatan / Klarifikasi Penugasan</option>
                 </select>
                 @if($jenisTiket === 'pengaduan_pelanggaran')
                     <select wire:model="terlaporId" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">

@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penyesuaian Opsi Jenis Tiket Konsultasi
+- Menghapus opsi `Keberatan / Klarifikasi Penugasan` pada form Konsultasi & Pengaduan di [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php) & [Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Disiplin/Index.php) agar sesuai kewajiban ASN menaati perintah kedinasan yang sah.
+
 ## [2026-12-17] Sinkronisasi Otomatis 12 Infografis PNG Bank Materi
 - Menyambungkan 12 file PNG dari `docs/png/` ke `pembinaan_materis.file_gambar` melalui `PembinaanDisiplinSeeder` dan migration `2026_12_17_002800_sync_bank_materi_png.php` agar langsung tampil di lokal maupun server online.
 - Menampilkan pratinjau infografis PNG langsung di kartu Materi pada `/mobile/disiplin`.
