@@ -1,4 +1,4 @@
-<div class="pb-24">
+<div class="pb-24" x-data="{ previewOpen: false, previewType: 'image', previewUrl: '', previewTitle: '' }">
     <x-mobile.page-header title="BerAKHLAK & Pembinaan ASN" subtitle="Materi Nilai Dasar, Konsultasi & Penegakan Disiplin"
         :backUrl="route('mobile.dashboard')" />
 
@@ -90,9 +90,11 @@
 
                     <div x-show="open" x-cloak class="px-3.5 pb-3.5 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
                         @if($m->file_gambar)
-                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="block overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+                            <button type="button"
+                                @click="previewOpen = true; previewType = 'image'; previewUrl = @js(asset('storage/' . $m->file_gambar)); previewTitle = @js($m->judul)"
+                                class="w-full block overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 cursor-pointer">
                                 <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->judul }}" loading="lazy" class="w-full max-h-72 object-contain mx-auto">
-                            </a>
+                            </button>
                         @endif
 
                         @if($m->ringkasan)
@@ -102,16 +104,18 @@
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <div class="flex items-center gap-1.5">
                                 @if($m->file_pdf)
-                                    <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" title="Buka PDF" aria-label="Buka PDF"
-                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition">
+                                    <button type="button" title="Buka PDF" aria-label="Buka PDF"
+                                        @click="previewOpen = true; previewType = 'pdf'; previewUrl = @js(asset('storage/' . $m->file_pdf)); previewTitle = @js($m->judul)"
+                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 active:scale-90 transition cursor-pointer">
                                         <span class="material-symbols-rounded text-[19px]">picture_as_pdf</span>
-                                    </a>
+                                    </button>
                                 @endif
                                 @if($m->file_gambar)
-                                    <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" title="Buka Gambar Penuh" aria-label="Buka Gambar Penuh"
-                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 active:scale-90 transition">
-                                        <span class="material-symbols-rounded text-[19px]">open_in_new</span>
-                                    </a>
+                                    <button type="button" title="Lihat Infografis Penuh" aria-label="Lihat Infografis Penuh"
+                                        @click="previewOpen = true; previewType = 'image'; previewUrl = @js(asset('storage/' . $m->file_gambar)); previewTitle = @js($m->judul)"
+                                        class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 active:scale-90 transition cursor-pointer">
+                                        <span class="material-symbols-rounded text-[19px]">fullscreen</span>
+                                    </button>
                                 @endif
                                 @if($m->pertanyaans->isNotEmpty())
                                     <button type="button" wire:click="bukaKuis({{ $m->id }})" title="Kuis Materi" aria-label="Kuis Materi"
@@ -329,5 +333,26 @@
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada kasus disiplin aktif.</div>
             @endforelse
         @endif
+    </div>
+
+    {{-- Modal Viewer Materi In-App (Tanpa Buka Tab Baru) --}}
+    <div x-show="previewOpen" x-cloak x-transition.opacity
+        class="fixed inset-0 z-[120] bg-slate-950/85 backdrop-blur-xs flex flex-col p-3"
+        @keydown.escape.window="previewOpen = false">
+        <div class="flex items-center justify-between gap-2 text-white pb-2">
+            <p class="text-xs font-bold truncate" x-text="previewTitle"></p>
+            <button type="button" @click="previewOpen = false" title="Tutup" aria-label="Tutup"
+                class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-rounded text-[20px]">close</span>
+            </button>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center overflow-auto rounded-2xl bg-zinc-900/60 p-2" @click.self="previewOpen = false">
+            <template x-if="previewType === 'image'">
+                <img :src="previewUrl" :alt="previewTitle" class="max-w-full max-h-full object-contain rounded-xl">
+            </template>
+            <template x-if="previewType === 'pdf'">
+                <iframe :src="previewUrl" class="w-full h-full rounded-xl bg-white"></iframe>
+            </template>
+        </div>
     </div>
 </div>
