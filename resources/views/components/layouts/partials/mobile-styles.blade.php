@@ -502,6 +502,65 @@
             animation: androidWaveDot 1.1s ease-in-out infinite;
         }
 
+        /* Hilangkan progress bar SPA default Livewire (#nprogress) di atas layar */
+        #nprogress,
+        #nprogress .bar,
+        #nprogress .peg,
+        #nprogress .spinner {
+            display: none !important;
+            opacity: 0 !important;
+        }
+
+        /* Bouncing Elastic Dots Spinner (.sp-15) */
+        .sp-15 {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 2px;
+        }
+        .sp-15__row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 6px;
+            height: 22px;
+        }
+        .sp-15__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #0284C7;
+            transform-origin: center bottom;
+            animation: sp15ElasticBounce 0.72s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+        }
+        html.dark .sp-15__dot {
+            background: #38BDF8;
+        }
+        .sp-15__dot:nth-child(2) {
+            animation-delay: 0.12s;
+        }
+        .sp-15__dot:nth-child(3) {
+            animation-delay: 0.24s;
+        }
+        @keyframes sp15ElasticBounce {
+            0%, 100% {
+                transform: translateY(0) scaleX(1.18) scaleY(0.78);
+                opacity: 0.7;
+            }
+            18% {
+                transform: translateY(0) scaleX(0.92) scaleY(1.14);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-11px) scaleX(0.96) scaleY(1.06);
+                opacity: 1;
+            }
+            85% {
+                transform: translateY(0) scaleX(1.2) scaleY(0.76);
+                opacity: 0.75;
+            }
+        }
+
         .android-modal-anim {
             animation: androidPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
         }

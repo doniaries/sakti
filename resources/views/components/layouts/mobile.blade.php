@@ -315,27 +315,48 @@
         </div>
 
 
-        <!-- Indikator Loading Titik Bergelombang ala Android saat navigasi > 180ms -->
+        <!-- Global Loading Bouncing Elastic Dots Spinner (.sp-15) untuk navigasi & request Livewire -->
         <div x-data="{
-            navigating: false,
+            loading: false,
             timer: null,
             failSafeTimer: null,
-            startNav() {
+            startLoad(delay = 220) {
                 clearTimeout(this.timer);
                 clearTimeout(this.failSafeTimer);
-                this.timer = setTimeout(() => { this.navigating = true; }, 350);
-                this.failSafeTimer = setTimeout(() => { this.endNav(); }, 3000);
+                this.timer = setTimeout(() => { this.loading = true; }, delay);
+                this.failSafeTimer = setTimeout(() => { this.endLoad(); }, 4500);
             },
-            endNav() {
+            endLoad() {
                 clearTimeout(this.timer);
                 clearTimeout(this.failSafeTimer);
-                this.navigating = false;
+                this.loading = false;
             }
-        }" x-init="document.addEventListener('livewire:navigate', () => startNav());
-        document.addEventListener('livewire:navigated', () => endNav());
-        document.addEventListener('livewire:navigate-failed', () => endNav());" x-show="navigating" x-cloak
+        }" x-init="
+            document.addEventListener('livewire:navigate', () => startLoad(220));
+            document.addEventListener('livewire:navigated', () => endLoad());
+            document.addEventListener('livewire:navigate-failed', () => endLoad());
+            document.addEventListener('livewire:init', () => {
+                if (window.Livewire?.hook) {
+                    Livewire.hook('commit', ({ succeed, fail }) => {
+                        startLoad(260);
+                        succeed(() => endLoad());
+                        fail(() => endLoad());
+                    });
+                }
+            });
+        " x-show="loading" x-cloak
             x-transition.opacity.duration.100ms
-            class="fixed top-0 inset-x-0 z-50 h-1 bg-sky-500/90 animate-pulse pointer-events-none">
+            class="fixed inset-x-0 top-14 z-[130] flex justify-center pointer-events-none">
+            <div class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg flex items-center gap-2.5">
+                <div class="sp-15">
+                    <div class="sp-15__row">
+                        <div class="sp-15__dot"></div>
+                        <div class="sp-15__dot"></div>
+                        <div class="sp-15__dot"></div>
+                    </div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 dark:text-zinc-200">Memuat...</span>
+            </div>
         </div>
 
         <!-- Indikator Status Koneksi Offline / Sinyal Lemah / Kuota Habis -->
@@ -987,10 +1008,17 @@
         </div>
     </div>
     <div id="sakti-ptr-indicator"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg pointer-events-none transition-transform duration-150">
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[9998] hidden items-center justify-center min-w-[44px] h-10 px-3 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg pointer-events-none transition-transform duration-150">
         <span id="sakti-ptr-spinner" class="flex items-center justify-center">
             <i class="fa-solid fa-arrow-down text-sky-600 text-sm transition-transform duration-150"
                 id="sakti-ptr-icon"></i>
+            <span id="sakti-ptr-dots" class="hidden sp-15">
+                <span class="sp-15__row">
+                    <span class="sp-15__dot"></span>
+                    <span class="sp-15__dot"></span>
+                    <span class="sp-15__dot"></span>
+                </span>
+            </span>
         </span>
     </div>
     <script>
@@ -1115,8 +1143,8 @@
                     refreshing = true;
                     lastRefreshAt = now;
                     indicator.style.transform = 'translate(-50%, 20px)';
-                    icon.className = 'fa-solid fa-spinner fa-spin text-sky-600 text-sm';
-                    icon.style.transform = 'rotate(0deg)';
+                    icon.classList.add('hidden');
+                    document.getElementById('sakti-ptr-dots')?.classList.remove('hidden');
                     indicator.classList.remove('hidden');
                     indicator.classList.add('flex');
                     backdrop.classList.remove('hidden');
