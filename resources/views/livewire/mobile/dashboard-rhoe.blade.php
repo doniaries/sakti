@@ -40,7 +40,13 @@
 
     <!-- 1. HERO HIJAU EMERALD + KARTU AKSI MENGAMBANG (Referensi) -->
     @php
-        $hour = (int) now()->format('H');
+        $nowWib = now('Asia/Jakarta');
+        $hour = (int) $nowWib->format('H');
+        $hourFloat = $hour + ((int) $nowWib->format('i')) / 60;
+        $isDaytime = $hourFloat >= 6 && $hourFloat <= 18;
+        $sunProgress = $isDaytime ? ($hourFloat - 6) / 12 : 0;
+        $sunLeftPct = round(14 + ($sunProgress * 72), 1);
+        $sunTopPx = round(58 - (sin($sunProgress * M_PI) * 46), 1);
         $sapaan = match (true) {
             $hour >= 4 && $hour < 11 => 'Selamat pagi',
             $hour >= 11 && $hour < 15 => 'Selamat siang',
@@ -51,8 +57,17 @@
     <section class="-mx-4 -mt-4">
         <div
             class="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-12 text-white shadow-lg shadow-sky-950/20">
-            <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none">
-            </div>
+            @if ($isDaytime)
+                <div aria-hidden="true"
+                    style="left: {{ $sunLeftPct }}%; top: {{ $sunTopPx }}px; background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);"
+                    class="absolute -translate-x-1/2 w-7 h-7 rounded-full opacity-90 ring-4 ring-amber-300/25 pointer-events-none">
+                </div>
+            @else
+                <div aria-hidden="true"
+                    class="absolute right-6 top-4 text-sky-100/60 text-xl pointer-events-none">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+            @endif
 
             <!-- Top Brand Bar: Logo SAKTI + Kepanjangan -->
             <div class="w-full flex items-center justify-start sm:justify-center gap-2.5 mb-3 relative z-10">
