@@ -178,7 +178,7 @@ class Persetujuan extends Component
         $izin->user?->sendWebPush(
             'Pengajuan Izin Dikembalikan',
             "Pengajuan izin Anda dikembalikan: {$pesan}",
-            route('mobile.izin')
+            route('mobile.izin.index')
         );
 
         $this->dispatch('persetujuan-toast', [
