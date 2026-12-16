@@ -146,7 +146,7 @@ class Index extends Component
                 'sumber_diketahui' => 'Simulasi Superadmin',
                 'uraian_dugaan' => "[SIMULASI] Tidak masuk kerja tanpa alasan yang sah kumulatif {$hari} hari kerja.",
             ]);
-            $this->pesanSukses = "Kasus simulasi {$kasus->nomor_register} ({$pegawai->name}) dibuat pada tahap Deteksi.";
+            $this->pesanSukses = "Simulasi pelanggaran {$kasus->nomor_register} ({$pegawai->name}) dibuat pada tahap Deteksi.";
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }
@@ -171,7 +171,7 @@ class Index extends Component
             $kasus->delete();
         });
 
-        $this->pesanSukses = 'Kasus simulasi berhasil dihapus bersih untuk uji ulang.';
+        $this->pesanSukses = 'Data pelanggaran simulasi berhasil dihapus bersih untuk uji ulang.';
     }
 
     public function jalankanDeteksiOtomatis(): void
@@ -187,7 +187,7 @@ class Index extends Component
 
         try {
             $res = app(DisiplinWorkflowService::class)->deteksiOtomatisPresensiTahunBerjalan($aktor, (int) now()->year, $bidangId);
-            $this->pesanSukses = "Deteksi selesai: {$res['dibuat']} draf kasus baru dibuat, {$res['dilewati']} sudah memiliki kasus aktif.";
+            $this->pesanSukses = "Deteksi selesai: {$res['dibuat']} draf pelanggaran baru dibuat, {$res['dilewati']} sudah memiliki pelanggaran aktif.";
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }
@@ -278,7 +278,7 @@ class Index extends Component
                 'tanggal_dugaan_diketahui' => now()->toDateString(),
                 'sumber_diketahui' => 'Statistik Absensi Mobile',
             ]);
-            $this->pesanSukses = "Kasus {$kasus->nomor_register} dibuat & notifikasi klarifikasi terkirim.";
+            $this->pesanSukses = "Pelanggaran {$kasus->nomor_register} dibuat & notifikasi klarifikasi terkirim.";
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }

@@ -16,7 +16,7 @@
         @php
             $tabMenu = ['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi'];
             if ($bolehTabKasus) {
-                $tabMenu['kasus'] = 'Kasus';
+                $tabMenu['kasus'] = 'Pelanggaran';
             }
         @endphp
         <div class="grid {{ $bolehTabKasus ? 'grid-cols-4' : 'grid-cols-3' }} gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
@@ -337,7 +337,7 @@
                     </button>
                     <div class="flex items-center gap-1.5">
                         @if(collect($rekapanBerkasus)->contains(fn ($r) => $r['kasus_aktif'] === null))
-                            <button type="button" wire:click="jalankanDeteksiOtomatis" wire:confirm="Buat draf kasus deteksi untuk seluruh pegawai yang belum diproses?"
+                            <button type="button" wire:click="jalankanDeteksiOtomatis" wire:confirm="Buat draf pelanggaran untuk seluruh pegawai yang belum diproses?"
                                 class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer">
                                 Buat Draf Semua
                             </button>
@@ -370,7 +370,7 @@
                                 @else
                                     <button type="button" wire:click="bukaKasusDariRekap({{ $pg->id }})"
                                         class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
-                                        Proses Kasus
+                                        Proses Pelanggaran
                                     </button>
                                 @endif
                             </div>
@@ -407,7 +407,7 @@
             @if($user->hasAnyRole(['super_admin', 'superadmin']))
                 <div x-data="{ openSim: false }" class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 p-3.5 space-y-2">
                     <button type="button" @click="openSim = !openSim" class="w-full flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">
-                        <span>Simulasi Kasus Disiplin (Khusus Superadmin)</span>
+                        <span>Simulasi Pelanggaran Disiplin (Khusus Superadmin)</span>
                         <span x-text="openSim ? 'Tutup' : 'Buka'"></span>
                     </button>
                     <div x-show="openSim" x-cloak class="space-y-2 pt-1.5 border-t border-amber-200/70 dark:border-amber-800/60">
@@ -422,7 +422,7 @@
                                 class="w-28 rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                             <button type="button" wire:click="simulasiBuatKasus"
                                 class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
-                                Buat Kasus Simulasi
+                                Buat Simulasi Pelanggaran
                             </button>
                         </div>
                     </div>
@@ -436,7 +436,7 @@
                         <div class="flex items-center gap-1">
                             <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">{{ $ks->status_label }}</span>
                             @if($user->hasAnyRole(['super_admin', 'superadmin']))
-                                <button type="button" wire:click="simulasiHapus({{ $ks->id }})" wire:confirm="Hapus kasus simulasi ini?" title="Hapus Simulasi" aria-label="Hapus Simulasi"
+                                <button type="button" wire:click="simulasiHapus({{ $ks->id }})" wire:confirm="Hapus data pelanggaran simulasi ini?" title="Hapus Simulasi" aria-label="Hapus Simulasi"
                                     class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
                                     <span class="material-symbols-rounded text-[16px]">delete</span>
                                 </button>
@@ -450,7 +450,7 @@
                     </a>
                 </div>
             @empty
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada kasus disiplin aktif.</div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada pelanggaran disiplin aktif.</div>
             @endforelse
         @endif
     </div>

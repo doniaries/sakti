@@ -13,7 +13,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Throwable;
 
-#[Layout('components.layouts.mobile', ['title' => 'Detail Kasus Disiplin'])]
+#[Layout('components.layouts.mobile', ['title' => 'Detail Pelanggaran Disiplin'])]
 class Show extends Component
 {
     use WithFileUploads;

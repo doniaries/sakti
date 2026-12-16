@@ -1,5 +1,5 @@
 <div class="pb-24">
-    <x-mobile.page-header :title="$kasus->pegawai?->name ?? 'Detail Kasus'"
+    <x-mobile.page-header :title="$kasus->pegawai?->name ?? 'Detail Pelanggaran'"
         :subtitle="$kasus->nomor_register . ' • ' . strtoupper(str_replace('_', ' ', $kasus->jenis_asn))"
         :backUrl="route('mobile.disiplin', ['tab' => 'kasus'])" />
 
