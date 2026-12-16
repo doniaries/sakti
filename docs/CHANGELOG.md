@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penguncian Tanggal Dugaan Diketahui & Riwayat Bukti Antar Tahap
+- Mengunci `tanggal_dugaan_diketahui` dan `sumber_diketahui` pada `KasusDisiplin::booted()` agar tidak dapat diubah diam-diam.
+- Menampilkan riwayat presensi tahun berjalan serta daftar temuan dan bukti tahap sebelumnya pada halaman detail kasus [show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).
+
 ## [2026-12-17] Tampilan Read-Only Tahapan yang Sudah Dilalui
 - Menambahkan `DisiplinWorkflowService::daftarTahapDenganStatus()` dan menampilkannya sebagai jejak tahapan read-only serta opsi `disabled` bertanda `[Sudah Dilalui]` / `[Tahap Saat Ini]` / `[Dilewati]` pada dropdown proses tahap di [show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).
 

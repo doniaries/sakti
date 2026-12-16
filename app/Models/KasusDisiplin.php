@@ -104,6 +104,18 @@ class KasusDisiplin extends Model
         'disetujui_penutupan_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::updating(function (KasusDisiplin $kasus): void {
+            if ($kasus->isDirty('tanggal_dugaan_diketahui')) {
+                $kasus->tanggal_dugaan_diketahui = $kasus->getOriginal('tanggal_dugaan_diketahui');
+            }
+            if ($kasus->isDirty('sumber_diketahui')) {
+                $kasus->sumber_diketahui = $kasus->getOriginal('sumber_diketahui');
+            }
+        });
+    }
+
     public function pegawai(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -18,22 +18,35 @@
                 <div><strong>Pangkat/Gol:</strong> {{ $ringkasanSistem['pangkat_golongan'] }}</div>
                 <div><strong>Jabatan:</strong> {{ $ringkasanSistem['jabatan'] }}</div>
                 <div><strong>Bidang:</strong> {{ $ringkasanSistem['bidang'] }}</div>
-                <div><strong>Atasan:</strong> {{ $ringkasanSistem['atasan_langsung'] }}</div>
+                <div><strong>Atasan Langsung:</strong> {{ $ringkasanSistem['atasan_langsung'] }}</div>
                 <div><strong>LHK Terakhir:</strong> {{ $ringkasanSistem['lhk_terakhir'] }}</div>
                 <div><strong>Alpa Kumulatif:</strong> {{ $ringkasanSistem['alpa_kumulatif'] }} hari</div>
-                <div><strong>Temuan Tercatat:</strong> {{ $ringkasanSistem['jumlah_temuan'] }} catatan</div>
+                <div><strong>Temuan Sebelumnya:</strong> {{ $ringkasanSistem['jumlah_temuan'] }} catatan</div>
             </div>
+            @if(!empty($ringkasanSistem['rekap_presensi']))
+                <p class="text-[10px] text-zinc-500 dark:text-zinc-400">
+                    <strong>Riwayat Presensi Tahun Berjalan:</strong>
+                    Hadir {{ $ringkasanSistem['rekap_presensi']['hadir'] ?? 0 }},
+                    Terlambat {{ $ringkasanSistem['rekap_presensi']['terlambat'] ?? 0 }},
+                    Izin {{ $ringkasanSistem['rekap_presensi']['izin'] ?? 0 }},
+                    Sakit {{ $ringkasanSistem['rekap_presensi']['sakit'] ?? 0 }},
+                    Cuti {{ $ringkasanSistem['rekap_presensi']['cuti'] ?? 0 }},
+                    Dinas Luar {{ $ringkasanSistem['rekap_presensi']['dinas_luar'] ?? 0 }},
+                    Tanpa Keterangan {{ $ringkasanSistem['rekap_presensi']['tidak_hadir'] ?? 0 }}.
+                </p>
+            @endif
             @if(!empty($ringkasanSistem['tanggal_alpa']))
-                <p class="text-[10px] text-zinc-500 dark:text-zinc-400"><strong>Tanggal Alpa:</strong> {{ implode(', ', array_slice($ringkasanSistem['tanggal_alpa'], 0, 10)) }}</p>
+                <p class="text-[10px] text-zinc-500 dark:text-zinc-400"><strong>Tanggal Tidak Masuk Tanpa Keterangan:</strong> {{ implode(', ', array_slice($ringkasanSistem['tanggal_alpa'], 0, 10)) }}</p>
             @endif
             <p class="text-[11px] text-zinc-600 dark:text-zinc-300 pt-1">{{ $kasus->uraian_dugaan }}</p>
             <div class="text-[10px] text-zinc-500 dark:text-zinc-400 pt-1">
+                <strong>Tanggal Dugaan Diketahui:</strong> {{ $kasus->tanggal_dugaan_diketahui?->format('d/m/Y') }} ({{ $kasus->sumber_diketahui }})<br>
                 <strong>Dasar Hukum:</strong> {{ $kasus->dasar_hukum_kasus }}<br>
                 <strong>Status Aturan Lokal:</strong> {{ $kasus->status_aturan_lokal }}
             </div>
 
             <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1">
-                <p class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Jejak Tahapan (Read-Only)</p>
+                <p class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Tahapan Proses</p>
                 <div class="flex flex-wrap gap-1">
                     @foreach($semuaTahap as $kode => $th)
                         @php
@@ -46,7 +59,7 @@
                             };
                         @endphp
                         <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold {{ $cls }}">
-                            @if($th['status'] === 'sudah_dilalui') ✓ @endif{{ $th['label'] }}
+                            {{ $th['label'] }}@if($th['status'] === 'sudah_dilalui') [Selesai]@endif
                         </span>
                     @endforeach
                 </div>
@@ -79,6 +92,23 @@
             @endif
         </div>
 
+        @if($bolehInternal && $kasus->temuans->isNotEmpty())
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
+                <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Riwayat Temuan dan Bukti Tahap Sebelumnya</h3>
+                @foreach($kasus->temuans as $tm)
+                    <div class="py-1.5 border-b border-zinc-100 dark:border-zinc-800 last:border-0 text-[11px]">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-zinc-800 dark:text-zinc-100">{{ $tm->tanggal_kejadian?->format('d/m/Y') }} • {{ strtoupper(str_replace('_', ' ', $tm->jenis_temuan)) }}</span>
+                            @if($tm->bukti_file)
+                                <a href="{{ asset('storage/' . $tm->bukti_file) }}" target="_blank" class="text-sky-600 dark:text-sky-400 font-semibold">Lihat Bukti</a>
+                            @endif
+                        </div>
+                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5">{{ $tm->uraian_fakta }}</p>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         @if($bolehProses && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
             <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
                 <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Proses Tahap Berikutnya</h3>
@@ -106,7 +136,7 @@
                 </select>
                 <textarea wire:model="catatan" rows="3" placeholder="Ringkasan hasil / catatan tahap (terisi otomatis, silakan validasi)..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
                 <input type="text" wire:model="alasanKoreksi" placeholder="Alasan koreksi (isi hanya jika mengubah data otomatis sistem)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
-                <button type="button" wire:click="prosesTahap" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Proses &amp; Terbitkan PDF + Notif</button>
+                <button type="button" wire:click="prosesTahap" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Simpan Tahap dan Terbitkan Dokumen</button>
             </div>
         @endif
 
