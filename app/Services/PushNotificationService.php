@@ -195,8 +195,8 @@ class PushNotificationService
                             'android' => [
                                 'priority' => 'high',
                                 'notification' => [
-                                    'channel_id' => 'sakti_high_priority_v2',
-                                    'sound' => 'default',
+                                    'channel_id' => 'sakti_custom_notif_v3',
+                                    'sound' => 'sakti_notif',
                                     'default_vibrate_timings' => false,
                                     'vibrate_timings' => ['0s', '0.25s', '0.15s', '0.25s'],
                                     'notification_priority' => 'PRIORITY_MAX',

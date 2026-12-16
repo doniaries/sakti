@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sakti-pwa-v13';
+const CACHE_NAME = 'sakti-pwa-v14';
 const urlsToCache = [
   '/offline.html',
   '/manifest.json',
@@ -7,7 +7,8 @@ const urlsToCache = [
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/pwa-192x192.png',
-  '/icons/pwa-512x512.png'
+  '/icons/pwa-512x512.png',
+  '/sounds/sakti-notif.mp3'
 ];
 
 self.addEventListener('install', function(event) {
@@ -68,6 +69,7 @@ self.addEventListener('fetch', function(event) {
       url.pathname.startsWith('/build/') ||
       url.pathname.startsWith('/images/') ||
       url.pathname.startsWith('/icons/') ||
+      url.pathname.startsWith('/sounds/') ||
       url.pathname.startsWith('/css/') ||
       url.pathname.startsWith('/js/'));
 
@@ -115,6 +117,7 @@ self.addEventListener('push', function(event) {
         icon: data.icon || '/icons/icon-192x192.png?v=2',
         badge: data.badge || '/icons/icon-192x192.png?v=2',
         vibrate: [200, 100, 200],
+        sound: '/sounds/sakti-notif.mp3',
         silent: false,
         data: { url: targetUrl },
         tag: 'sakti-push-' + Date.now(),

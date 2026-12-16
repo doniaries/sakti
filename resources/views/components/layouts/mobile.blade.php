@@ -145,6 +145,28 @@
                 passive: true
             });
 
+            const saktiNotifAudio = new Audio('/sounds/sakti-notif.mp3');
+            saktiNotifAudio.preload = 'auto';
+            let lastSoundPlayedAt = 0;
+
+            const unlockNotifAudio = () => {
+                try {
+                    saktiNotifAudio.load();
+                } catch (e) {}
+            };
+            window.addEventListener('click', unlockNotifAudio, { once: true, passive: true });
+            window.addEventListener('touchstart', unlockNotifAudio, { once: true, passive: true });
+
+            const playSaktiNotifSound = () => {
+                const now = Date.now();
+                if (now - lastSoundPlayedAt < 1200) return;
+                lastSoundPlayedAt = now;
+                try {
+                    saktiNotifAudio.currentTime = 0;
+                    saktiNotifAudio.play().catch(() => {});
+                } catch (e) {}
+            };
+
             window.addEventListener('notify', (event) => {
                 const raw = event.detail;
                 const detail = Array.isArray(raw) ? (raw[0] || {}) : (raw || {});
@@ -153,7 +175,8 @@
                 if (!body) return;
                 window.Capacitor?.Plugins?.Toast?.show({ text: body, duration: 'short' });
 
-                if (window.SaktiNative && typeof window.SaktiNative.postMessage === 'function') {
+                const hasNativeBridge = window.SaktiNative && typeof window.SaktiNative.postMessage === 'function';
+                if (hasNativeBridge) {
                     try {
                         window.SaktiNative.postMessage(JSON.stringify({
                             action: 'notify',
@@ -161,6 +184,8 @@
                             body
                         }));
                     } catch (e) {}
+                } else {
+                    playSaktiNotifSound();
                 }
 
                 if (Notification.permission !== 'granted') return;
