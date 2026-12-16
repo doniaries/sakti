@@ -42,13 +42,17 @@ class Index extends Component
 
     private function isPimpinanUser(User $user): bool
     {
-        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris'])
-            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id
+        return $user->bawahan()->exists()
+            || $this->canSeeAllBidang($user)
+            || $user->hasAnyRole(['kabid', 'sekretaris'])
+            || $user->isKepalaBidang()
             || CutiWorkflowService::isKabidMemilikiDelegasiPybmc($user);
-        $isPembatalanApprover = $user->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
-            || $user->isKepalaBidang();
+    }
 
-        return $user->bawahan()->exists() || $isPybmc || $isPembatalanApprover;
+    private function canSeeAllBidang(User $user): bool
+    {
+        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa', 'kepala_dinas'])
+            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id;
     }
 
     public function setFilter(string $status): void
@@ -255,15 +259,25 @@ class Index extends Component
         $user = Auth::user();
 
         // Tentukan apakah user merupakan pimpinan / atasan / PyBMC
-        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris'])
-            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id
-            || CutiWorkflowService::isKabidMemilikiDelegasiPybmc($user);
-        $isPembatalanApprover = $user->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
-            || $user->isKepalaBidang();
-        $isPimpinan = $user->bawahan()->exists() || $isPybmc || $isPembatalanApprover;
+        $canSeeAllBidang = $this->canSeeAllBidang($user);
+        $isPimpinan = $this->isPimpinanUser($user);
 
         // Hitung pengajuan bawahan yang menunggu
         $bawahanIds = $user->bawahan()->pluck('id')->toArray();
+        $scopeBidangAtauBawahan = function ($q) use ($user, $bawahanIds): void {
+            $q->where(function ($sub) use ($user, $bawahanIds): void {
+                if (! empty($bawahanIds)) {
+                    $sub->whereIn('user_id', $bawahanIds);
+                }
+                if ($user->bidang_id) {
+                    $sub->orWhereHas('user', fn ($uq) => $uq->where('bidang_id', $user->bidang_id));
+                }
+                if (empty($bawahanIds) && ! $user->bidang_id) {
+                    $sub->whereRaw('1 = 0');
+                }
+            });
+        };
+
         $queryMenungguBawahan = PengajuanIzin::whereIn('status', [
             'menunggu',
             'menunggu_pertimbangan_atasan',
@@ -272,9 +286,8 @@ class Index extends Component
             'menunggu_pembatalan',
         ]);
 
-        if (! $isPybmc && ! $isPembatalanApprover) {
-            $queryMenungguBawahan->whereIn('user_id', $bawahanIds)
-                ->whereIn('status', ['menunggu', 'menunggu_pertimbangan_atasan']);
+        if (! $canSeeAllBidang) {
+            $scopeBidangAtauBawahan($queryMenungguBawahan);
         }
         $countMenungguBawahan = $queryMenungguBawahan->count();
 
@@ -283,13 +296,17 @@ class Index extends Component
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->latest('created_at');
 
-            if (! $isPybmc && ! $isPembatalanApprover) {
-                $query->whereIn('user_id', $bawahanIds);
+            if (! $canSeeAllBidang) {
+                $scopeBidangAtauBawahan($query);
             }
         } elseif ($this->activeTab === 'semua_pegawai' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('status', 'disetujui')
                 ->latest('tanggal_mulai');
+
+            if (! $canSeeAllBidang) {
+                $scopeBidangAtauBawahan($query);
+            }
         } else {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('user_id', $user->id)

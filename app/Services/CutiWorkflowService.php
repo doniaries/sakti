@@ -674,8 +674,15 @@ class CutiWorkflowService
             return false;
         }
 
-        return $actor->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
-            || $actor->isKepalaBidang();
+        if ($actor->hasAnyRole(['pa', 'kepala_dinas', 'super_admin'])) {
+            return true;
+        }
+
+        if ($actor->hasAnyRole(['kabid', 'sekretaris']) || $actor->isKepalaBidang()) {
+            return self::isSameBidangOrAtasan($actor, $izin);
+        }
+
+        return false;
     }
 
     public static function canSelfCancelApproved(User $actor, PengajuanIzin $izin): bool
@@ -751,8 +758,29 @@ class CutiWorkflowService
             return false;
         }
 
-        return $actor->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
-            || $actor->isKepalaBidang();
+        if ($actor->hasAnyRole(['pa', 'kepala_dinas', 'super_admin'])) {
+            return true;
+        }
+
+        if ($actor->hasAnyRole(['kabid', 'sekretaris']) || $actor->isKepalaBidang()) {
+            return self::isSameBidangOrAtasan($actor, $izin);
+        }
+
+        return false;
+    }
+
+    private static function isSameBidangOrAtasan(User $actor, PengajuanIzin $izin): bool
+    {
+        $pemohon = $izin->user;
+        if (! $pemohon) {
+            return false;
+        }
+
+        if ((int) $pemohon->atasan_id === (int) $actor->id || (int) $izin->atasan_langsung_id === (int) $actor->id) {
+            return true;
+        }
+
+        return $actor->bidang_id && (int) $pemohon->bidang_id === (int) $actor->bidang_id;
     }
 
     public static function batalkanOlehPimpinan(PengajuanIzin $izin, User $actor, string $alasan): void
