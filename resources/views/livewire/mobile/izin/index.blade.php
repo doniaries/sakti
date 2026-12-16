@@ -192,6 +192,47 @@
                     <span class="text-slate-400 font-medium">Keterangan:</span> {{ $item->alasan }}
                 </div>
 
+                <!-- Info Pegawai Cuti Bersamaan (Khusus Tab Verifikasi Pimpinan) -->
+                @php
+                    $bentrokList = $cutiBentrokMap[$item->id] ?? collect();
+                    $jumlahBentrok = $bentrokList->pluck('user_id')->unique()->count();
+                @endphp
+                @if ($activeTab === 'verifikasi' && $item->jenisIzin?->kategori === 'cuti')
+                    <div class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid {{ $jumlahBentrok > 0 ? 'fa-users-viewfinder text-amber-600' : 'fa-circle-check text-emerald-600' }}"></i>
+                                <span>
+                                    {{ $jumlahBentrok > 0
+                                        ? "Ada {$jumlahBentrok} pegawai lain cuti di tanggal ini"
+                                        : 'Tidak ada pegawai lain cuti di tanggal ini' }}
+                                </span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrok > 0 ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-200/70 text-emerald-900' }}">
+                                {{ $jumlahBentrok }} Pegawai
+                            </span>
+                        </div>
+                        @if ($bentrokList->isNotEmpty())
+                            <div class="mt-2 pt-1.5 border-t border-amber-200/70 space-y-1 max-h-28 overflow-y-auto">
+                                @foreach ($bentrokList as $bl)
+                                    <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                        <div class="min-w-0">
+                                            <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
+                                            <span class="text-[10px] text-amber-700">
+                                                {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
+                                                @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
+                                            </span>
+                                        </div>
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                            {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 <!-- Lampiran & Detail Status -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px]">
                     @if (\App\Services\CutiWorkflowService::canPrintSuratCuti($item, auth()->user()))
@@ -566,6 +607,33 @@
                         </p>
                     </div>
                 </div>
+
+                @if ($aksiBentrokList->isNotEmpty())
+                    <div class="rounded-2xl p-3 bg-amber-50 border border-amber-200 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-extrabold text-amber-900">
+                            <span>Pegawai Lain Cuti Bersamaan</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-200 text-[11px]">
+                                {{ $aksiBentrokList->pluck('user_id')->unique()->count() }} Pegawai
+                            </span>
+                        </div>
+                        <div class="max-h-28 overflow-y-auto space-y-1">
+                            @foreach ($aksiBentrokList as $ab)
+                                <div class="flex items-center justify-between gap-2 text-[11px] bg-white rounded-lg px-2 py-1 text-slate-800">
+                                    <div class="min-w-0">
+                                        <p class="font-bold truncate">{{ $ab->user?->name ?? '-' }}</p>
+                                        <p class="text-[10px] text-slate-500">
+                                            {{ $ab->tanggal_mulai?->format('d/m/Y') }}@if ($ab->tanggal_selesai && $ab->tanggal_selesai->ne($ab->tanggal_mulai)) - {{ $ab->tanggal_selesai->format('d/m/Y') }}@endif
+                                            @if ($ab->user?->bidang?->nama) • {{ $ab->user->bidang->nama }}@endif
+                                        </p>
+                                    </div>
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $ab->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                        {{ $ab->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 @if ($tipeAksi !== 'tolak')
                     <div>

@@ -313,10 +313,53 @@ class Index extends Component
 
         $pengajuans = $query->get();
 
+        $cutiBentrokMap = [];
+        if ($this->activeTab === 'verifikasi' && $isPimpinan) {
+            $cutiItems = $pengajuans->filter(fn (PengajuanIzin $p): bool => $p->jenisIzin?->kategori === 'cuti' && $p->tanggal_mulai && $p->tanggal_selesai);
+            if ($cutiItems->isNotEmpty()) {
+                $minStart = $cutiItems->min('tanggal_mulai');
+                $maxEnd = $cutiItems->max('tanggal_selesai');
+
+                $allCutiPool = PengajuanIzin::query()
+                    ->with(['user:id,name,bidang_id', 'user.bidang:id,nama'])
+                    ->whereNotIn('status', ['ditolak', 'tidak_disetujui', 'dibatalkan', 'draft'])
+                    ->whereHas('jenisIzin', fn ($q) => $q->where('kategori', 'cuti'))
+                    ->whereDate('tanggal_mulai', '<=', $maxEnd)
+                    ->whereDate('tanggal_selesai', '>=', $minStart)
+                    ->orderBy('tanggal_mulai')
+                    ->get(['id', 'user_id', 'tanggal_mulai', 'tanggal_selesai', 'status']);
+
+                foreach ($cutiItems as $ci) {
+                    $cStart = $ci->tanggal_mulai->toDateString();
+                    $cEnd = $ci->tanggal_selesai->toDateString();
+                    $bidangId = $ci->user?->bidang_id;
+
+                    $cutiBentrokMap[$ci->id] = $allCutiPool
+                        ->filter(function (PengajuanIzin $other) use ($ci, $cStart, $cEnd): bool {
+                            if ((int) $other->user_id === (int) $ci->user_id) {
+                                return false;
+                            }
+                            $oStart = $other->tanggal_mulai->toDateString();
+                            $oEnd = $other->tanggal_selesai->toDateString();
+
+                            return $oStart <= $cEnd && $oEnd >= $cStart;
+                        })
+                        ->sortByDesc(fn (PengajuanIzin $other): int => $bidangId && (int) $other->user?->bidang_id === (int) $bidangId ? 1 : 0)
+                        ->values();
+                }
+            }
+        }
+
+        $aksiBentrokList = $this->targetAksiId
+            ? ($cutiBentrokMap[$this->targetAksiId] ?? collect())
+            : collect();
+
         return view('livewire.mobile.izin.index', [
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
+            'cutiBentrokMap' => $cutiBentrokMap,
+            'aksiBentrokList' => $aksiBentrokList,
         ]);
     }
 }
