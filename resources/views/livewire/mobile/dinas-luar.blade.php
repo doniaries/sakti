@@ -271,13 +271,13 @@
 
                 @if ((count($existingFotos) + count($foto_kegiatan_uploads)) < 5)
                     <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-3 text-xs font-bold text-indigo-600 bg-slate-50/40 hover:border-indigo-400 cursor-pointer">
-                        <input type="file" wire:model="foto_kegiatan_uploads" multiple accept="image/*" class="hidden">
+                        <input type="file" wire:model="foto_baru" multiple accept="image/*" class="hidden">
                         <i class="fa-solid fa-camera"></i>
                         <span>Pilih Foto Kegiatan (Maks. 5)</span>
                     </label>
                 @endif
 
-                <div wire:loading wire:target="foto_kegiatan_uploads" class="mt-1.5 text-xs font-bold text-indigo-600">
+                <div wire:loading wire:target="foto_baru" class="mt-1.5 text-xs font-bold text-indigo-600">
                     <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat foto...
                 </div>
 
@@ -287,7 +287,7 @@
                             <div wire:key="form-ex-foto-{{ $fIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                                 <img src="{{ asset('storage/' . $fPath) }}" alt="Foto kegiatan" class="w-full h-full object-cover">
                                 <button type="button" wire:click="hapusFoto({{ $fIdx }})"
-                                    class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                    class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
@@ -296,7 +296,7 @@
                             <div wire:key="form-up-foto-{{ $uIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-indigo-200 bg-indigo-50">
                                 <img src="{{ $uFile->temporaryUrl() }}" alt="Preview foto" class="w-full h-full object-cover">
                                 <button type="button" wire:click="hapusUploadFoto({{ $uIdx }})"
-                                    class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                    class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
@@ -523,13 +523,13 @@
 
                     @if ((count($modal_existing_fotos) + count($modal_foto_uploads)) < 5)
                         <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-2.5 text-xs font-bold text-indigo-600 bg-slate-50/40 hover:border-indigo-400 cursor-pointer">
-                            <input type="file" wire:model="modal_foto_uploads" multiple accept="image/*" class="hidden">
+                            <input type="file" wire:model="modal_foto_baru" multiple accept="image/*" class="hidden">
                             <i class="fa-solid fa-camera"></i>
                             <span>Pilih Foto Kegiatan (Maks. 5)</span>
                         </label>
                     @endif
 
-                    <div wire:loading wire:target="modal_foto_uploads" class="text-xs font-bold text-indigo-600">
+                    <div wire:loading wire:target="modal_foto_baru" class="text-xs font-bold text-indigo-600">
                         <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat foto...
                     </div>
 
@@ -539,7 +539,7 @@
                                 <div wire:key="modal-ex-foto-{{ $mIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                                     <img src="{{ asset('storage/' . $mPath) }}" alt="Foto kegiatan" class="w-full h-full object-cover">
                                     <button type="button" wire:click="hapusFoto({{ $mIdx }}, true)"
-                                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                        class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
@@ -548,7 +548,7 @@
                                 <div wire:key="modal-up-foto-{{ $muIdx }}" class="relative aspect-square rounded-xl overflow-hidden border border-indigo-200 bg-indigo-50">
                                     <img src="{{ $muFile->temporaryUrl() }}" alt="Preview foto" class="w-full h-full object-cover">
                                     <button type="button" wire:click="hapusUploadFoto({{ $muIdx }}, true)"
-                                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                                        class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>

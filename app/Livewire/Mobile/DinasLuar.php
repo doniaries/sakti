@@ -43,6 +43,8 @@ class DinasLuar extends Component
     public $file_surat_tugas = null;
     /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $foto_kegiatan_uploads = [];
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
+    public array $foto_baru = [];
     /** @var array<int, string> */
     public array $existingFotos = [];
 
@@ -54,6 +56,8 @@ class DinasLuar extends Component
     public array $modal_laporan_poin = [''];
     /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $modal_foto_uploads = [];
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
+    public array $modal_foto_baru = [];
     /** @var array<int, string> */
     public array $modal_existing_fotos = [];
 
@@ -92,6 +96,7 @@ class DinasLuar extends Component
         $this->resetValidation();
         $this->file_surat_tugas = null;
         $this->foto_kegiatan_uploads = [];
+        $this->foto_baru = [];
         $this->searchPegawai = '';
 
         if ($id) {
@@ -154,6 +159,42 @@ class DinasLuar extends Component
             array_map('intval', $this->pegawai_ids),
             fn (int $pid) => $pid !== $id
         ));
+    }
+
+    public function updatedFotoBaru(): void
+    {
+        $this->appendUploadedPhotos($this->foto_baru, $this->existingFotos, $this->foto_kegiatan_uploads, 'foto_kegiatan_uploads');
+        $this->foto_baru = [];
+    }
+
+    public function updatedModalFotoBaru(): void
+    {
+        $this->appendUploadedPhotos($this->modal_foto_baru, $this->modal_existing_fotos, $this->modal_foto_uploads, 'modal_foto_uploads');
+        $this->modal_foto_baru = [];
+    }
+
+    /**
+     * @param  array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile>  $incoming
+     * @param  array<int, string>  $existing
+     * @param  array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile>  $target
+     */
+    private function appendUploadedPhotos(array $incoming, array $existing, array &$target, string $errorField): void
+    {
+        $this->resetErrorBag($errorField);
+        $sisaSlot = max(0, 5 - count($existing) - count($target));
+
+        if ($sisaSlot <= 0) {
+            $this->addError($errorField, 'Maksimal 5 foto kegiatan.');
+            return;
+        }
+
+        if (count($incoming) > $sisaSlot) {
+            $this->addError($errorField, "Maksimal 5 foto kegiatan. Hanya {$sisaSlot} foto tambahan yang dapat dimasukkan.");
+        }
+
+        foreach (array_slice($incoming, 0, $sisaSlot) as $file) {
+            $target[] = $file;
+        }
     }
 
     public function updatedTanggalMulai(): void
@@ -308,6 +349,7 @@ class DinasLuar extends Component
         $this->modal_laporan_poin = $this->parseLaporanPoin($record->laporan_hasil);
         $this->modal_existing_fotos = array_values($record->foto_kegiatan ?? []);
         $this->modal_foto_uploads = [];
+        $this->modal_foto_baru = [];
         $this->resetValidation(['modal_laporan_poin', 'modal_foto_uploads']);
     }
 
@@ -317,6 +359,7 @@ class DinasLuar extends Component
         $this->modal_laporan_poin = [''];
         $this->modal_existing_fotos = [];
         $this->modal_foto_uploads = [];
+        $this->modal_foto_baru = [];
     }
 
     public function hapusFoto(int $index, bool $modal = false): void
