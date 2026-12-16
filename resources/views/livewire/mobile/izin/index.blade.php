@@ -69,6 +69,24 @@
         </div>
     @endif
 
+    @if ($activeTab === 'verifikasi' && auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
+        <div class="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                <div>
+                    <p class="font-extrabold">Peringatan Akun Superadmin</p>
+                    <p class="text-[11px] text-amber-800 mt-0.5 leading-snug">
+                        Anda sedang login sebagai <strong>Superadmin</strong>. Gunakan akun <strong>Kepala Bidang / Kepala Dinas</strong> melalui menu Pindah Akun sebelum memberikan pertimbangan atau persetujuan agar nama penandatangan di surat cuti sesuai.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
+                class="px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0">
+                Pindah Akun
+            </a>
+        </div>
+    @endif
+
     <!-- Status Tabs Filter -->
     <div class="flex space-x-2 overflow-x-auto pb-2 mb-4 no-scrollbar">
         <button wire:click="setFilter('semua')"
@@ -403,13 +421,20 @@
                             <span>Sudah memasuki/melewati tanggal cuti — pembatalan hanya oleh Kabid, Sekretaris, atau Kepala Dinas.</span>
                         </div>
                     @endif
-                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $item) || \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user())))
+                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item) || \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user())))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
+                        @if (\App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item))
+                            <button type="button" wire:click.stop="kembalikanKePegawai({{ $item->id }})"
+                                wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
+                                class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-reply text-xs"></i> Kembalikan ke Pegawai
+                            </button>
+                        @endif
                         @if (\App\Services\CutiWorkflowService::canReturnToPertimbanganKabid(auth()->user(), $item))
                             <button type="button" wire:click.stop="kembalikanKePertimbanganKabid({{ $item->id }})"
                                 wire:confirm="Kembalikan pengajuan ini ke posisi Pertimbangan Kabid? Keputusan Kadis sebelumnya akan direset."
                                 class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-rotate-left text-xs"></i> Kembalikan ke Pertimbangan Kabid
+                                <i class="fa-solid fa-rotate-left text-xs"></i> Kembalikan ke Kabid
                             </button>
                         @endif
                         @if (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
@@ -429,7 +454,7 @@
                 @endif
 
                 <!-- Tombol Batalkan Pengajuan Saya (Hanya sebelum diputuskan PyBMC) -->
-                @if ($activeTab === 'saya' && in_array($item->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true))
+                @if ($activeTab === 'saya' && in_array($item->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'dikembalikan'], true))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end gap-4">
                         <a href="{{ route('mobile.izin.create', ['edit' => $item->id]) }}"
                             @click.stop
@@ -700,6 +725,16 @@
                         </p>
                     </div>
                 </div>
+
+                @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                        <div class="leading-snug">
+                            <p class="font-extrabold">Peringatan: Anda login sebagai Superadmin</p>
+                            <p class="text-[11px] text-amber-800 mt-0.5">Gunakan akun <strong>Kepala Bidang / Kepala Dinas</strong> lewat Pindah Akun saat memberikan pertimbangan atau persetujuan resmi.</p>
+                        </div>
+                    </div>
+                @endif
 
                 @if ($aksiBentrokList->isNotEmpty())
                     <div class="rounded-2xl p-3 bg-amber-50 border border-amber-200 space-y-1.5">

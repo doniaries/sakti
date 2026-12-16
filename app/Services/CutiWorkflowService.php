@@ -42,6 +42,7 @@ class CutiWorkflowService
         'ditangguhkan' => 'Ditangguhkan',
         'tidak_disetujui' => 'Tidak Disetujui',
         'ditolak' => 'Tidak Disetujui',
+        'dikembalikan' => 'Dikembalikan ke Pegawai',
         'menunggu_pembatalan' => 'Menunggu Pembatalan',
         'dibatalkan' => 'Dibatalkan',
     ];
@@ -881,11 +882,74 @@ class CutiWorkflowService
 
     public static function canReturnToPertimbanganKabid(User $actor, PengajuanIzin $izin): bool
     {
-        if (! $actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian'])) {
+        if (! $actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kepala_dinas'])) {
             return false;
         }
 
-        return ! in_array($izin->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true);
+        return ! in_array($izin->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'dikembalikan'], true);
+    }
+
+    public static function canReturnToPegawai(User $actor, PengajuanIzin $izin): bool
+    {
+        if ((int) $izin->user_id === (int) $actor->id) {
+            return false;
+        }
+
+        if (in_array($izin->status, ['draft', 'dikembalikan', 'dibatalkan'], true)) {
+            return false;
+        }
+
+        if ($actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kepala_dinas'])) {
+            return true;
+        }
+
+        if (($actor->hasAnyRole(['kabid', 'sekretaris']) || $actor->isKepalaBidang())
+            && in_array($izin->status, ['diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true)) {
+            return self::isSameBidangOrAtasan($actor, $izin);
+        }
+
+        return false;
+    }
+
+    public static function kembalikanKePegawai(PengajuanIzin $izin, User $actor, ?string $catatan = null): void
+    {
+        if (! self::canReturnToPegawai($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'alasan' => 'Anda tidak berwenang mengembalikan pengajuan ini ke pegawai.',
+            ]);
+        }
+
+        $catatanTrim = trim((string) $catatan);
+        $izin->update([
+            'status' => 'dikembalikan',
+            'pertimbangan_atasan' => null,
+            'alasan_pertimbangan_atasan' => null,
+            'tanggal_pertimbangan_atasan' => null,
+            'pybmc_id' => null,
+            'keputusan_pybmc' => null,
+            'alasan_keputusan_pybmc' => null,
+            'tanggal_keputusan_pybmc' => null,
+            'disetujui_oleh' => null,
+            'disetujui_at' => null,
+            'saldo_dikurangi' => false,
+            'catatan_atasan' => $catatanTrim !== ''
+                ? "Dikembalikan ke pegawai ({$actor->name}): {$catatanTrim}"
+                : "Dikembalikan ke pegawai untuk diperbaiki oleh {$actor->name}",
+        ]);
+
+        self::cleanupAbsensiHarian($izin);
+
+        if ($izin->user) {
+            try {
+                Notification::make()
+                    ->title('Pengajuan Perlu Diperbaiki')
+                    ->body("Pengajuan {$izin->jenisIzin?->nama} Anda dikembalikan oleh {$actor->name}. Silakan perbaiki dan ajukan kembali.")
+                    ->warning()
+                    ->sendToDatabase($izin->user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     public static function kembalikanKePertimbanganKabid(PengajuanIzin $izin, User $actor, ?string $catatan = null): void

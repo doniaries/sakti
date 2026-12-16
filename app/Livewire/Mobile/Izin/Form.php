@@ -258,7 +258,7 @@ class Form extends Component
         $isUpdate = false;
         if ($this->editingId) {
             $pengajuan = PengajuanIzin::where('user_id', $user->id)
-                ->whereIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'])
+                ->whereIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'dikembalikan'])
                 ->findOrFail($this->editingId);
 
             $pengajuan->update([
@@ -274,6 +274,7 @@ class Form extends Component
                 'lampiran' => $pathLampiran,
                 'atasan_langsung_id' => $atasanLangsung?->id,
                 'pybmc_id' => $pybmcInfo['user']?->id,
+                'status' => 'menunggu_pertimbangan_atasan',
             ]);
             $isUpdate = true;
         } else {

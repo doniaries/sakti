@@ -157,7 +157,7 @@ class Index extends Component
         }
 
         // Aturan Keras: Data yang sudah diproses atau disetujui TIDAK BISA DIHAPUS
-        if (! in_array($pengajuan->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true)) {
+        if (! in_array($pengajuan->status, ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'dikembalikan'], true)) {
             $this->dispatch('notify', [
                 'type' => 'error',
                 'title' => 'Tidak Dapat Dihapus',
@@ -256,6 +256,26 @@ class Index extends Component
                 'message' => $setujui
                     ? 'Pembatalan cuti disetujui. Saldo & jadwal absensi dipulihkan.'
                     : 'Permohonan pembatalan ditolak. Pengajuan tetap disetujui.',
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Tidak berwenang.';
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Gagal', 'message' => $msg]);
+        }
+    }
+
+    public function kembalikanKePegawai(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->findOrFail($id);
+
+        try {
+            CutiWorkflowService::kembalikanKePegawai($pengajuan, $user);
+            $this->tutupDetail();
+            $this->dispatch('notify', [
+                'type' => 'warning',
+                'title' => 'Dikembalikan ke Pegawai',
+                'message' => "Pengajuan {$pengajuan->user?->name} dikembalikan ke pegawai untuk diperbaiki.",
             ]);
         } catch (ValidationException $e) {
             $msg = collect($e->errors())->flatten()->first() ?? 'Tidak berwenang.';
