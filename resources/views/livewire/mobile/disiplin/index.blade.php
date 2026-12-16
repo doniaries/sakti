@@ -51,14 +51,14 @@
                 </div>
             @endif
 
+            <div x-data="{ activeMateriId: @js($kuisMateriId) }" class="space-y-3">
             @forelse($materis as $m)
                 @php
                     $sudahBaca = $m->bacaans->isNotEmpty();
                     $hasilTerakhir = $m->kuisHasils->first();
                 @endphp
-                <div x-data="{ open: @js($kuisMateriId === $m->id) }"
-                    class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden">
-                    <button type="button" @click="open = !open"
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-hidden">
+                    <button type="button" @click="activeMateriId = (activeMateriId === {{ $m->id }} ? null : {{ $m->id }})"
                         class="w-full p-3 flex items-center gap-3 text-left active:bg-zinc-50 dark:active:bg-zinc-800/60 transition cursor-pointer">
                         @if($m->file_gambar)
                             <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->kode_modul }}" loading="lazy"
@@ -85,10 +85,10 @@
                         </div>
 
                         <span class="material-symbols-rounded text-zinc-400 text-[20px] shrink-0 transition-transform"
-                            :class="open ? 'rotate-180' : ''">expand_more</span>
+                            :class="activeMateriId === {{ $m->id }} ? 'rotate-180' : ''">expand_more</span>
                     </button>
 
-                    <div x-show="open" x-cloak class="px-3.5 pb-3.5 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+                    <div x-show="activeMateriId === {{ $m->id }}" x-cloak class="px-3.5 pb-3.5 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
                         @if($m->file_gambar)
                             <button type="button"
                                 @click="previewOpen = true; previewType = 'image'; previewUrl = @js(asset('storage/' . $m->file_gambar)); previewTitle = @js($m->judul)"
@@ -157,6 +157,7 @@
                     Belum ada materi pembekalan aktif. Jalankan seeder atau tambahkan materi melalui panel Admin.
                 </div>
             @endforelse
+            </div>
         @elseif($tab === 'kegiatan')
             @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
                 <div x-data="{ openBuat: @js((bool) $editingKegiatanId) }" x-effect="if ($wire.editingKegiatanId) openBuat = true"
