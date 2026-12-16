@@ -289,14 +289,26 @@
                     </div>
                 @endif
 
-                <!-- Tombol Batalkan Cuti (Pegawai sebelum tanggal mulai, atau Pimpinan kapan saja) -->
-                @if ($activeTab === 'saya' && auth()->user() && \App\Services\CutiWorkflowService::canSelfCancelApproved(auth()->user(), $item))
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
-                        <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                            <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
-                        </button>
-                    </div>
+                <!-- Tombol & Info Pembatalan Cuti (Pegawai sebelum tanggal mulai, atau Pimpinan kapan saja) -->
+                @if ($activeTab === 'saya' && $item->status === 'disetujui')
+                    @if (auth()->user() && \App\Services\CutiWorkflowService::canSelfCancelApproved(auth()->user(), $item))
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-sky-500"></i>
+                                <span>Batal ambil? Bisa dibatalkan langsung sebelum tanggal mulai.</span>
+                            </span>
+                            <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
+                                title="Batalkan langsung tanpa persetujuan sebelum tanggal mulai cuti"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
+                            </button>
+                        </div>
+                    @else
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <i class="fa-solid fa-circle-info text-slate-400"></i>
+                            <span>Sudah memasuki/melewati tanggal cuti — pembatalan hanya oleh Kabid, Sekretaris, atau Kepala Dinas.</span>
+                        </div>
+                    @endif
                 @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
                         <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
