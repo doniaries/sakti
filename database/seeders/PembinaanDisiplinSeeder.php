@@ -15,6 +15,7 @@ use App\Models\PembinaanKuisPertanyaan;
 use App\Models\PembinaanMateri;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class PembinaanDisiplinSeeder extends Seeder
 {
@@ -72,21 +73,28 @@ class PembinaanDisiplinSeeder extends Seeder
     private function seedBankMateri(): void
     {
         $materis = [
-            ['MOD-01', 'berakhlak', 'Berorientasi Pelayanan (Nilai Dasar BerAKHLAK #1)', "1. Memahami dan memenuhi kebutuhan masyarakat.\n2. Ramah, cekatan, solutif, dan dapat diandalkan.\n3. Melakukan perbaikan tiada henti.\nDasar: UU Nomor 20 Tahun 2023 Pasal 3–4 & Perbup Sijunjung 29/2022."],
-            ['MOD-02', 'berakhlak', 'Akuntabel (Nilai Dasar BerAKHLAK #2)', "1. Melaksanakan tugas dengan jujur, bertanggung jawab, cermat, disiplin, dan berintegritas tinggi.\n2. Menggunakan kekayaan dan barang milik negara secara bertanggung jawab.\n3. Tidak menyalahgunakan kewenangan jabatan."],
-            ['MOD-03', 'berakhlak', 'Kompeten (Nilai Dasar BerAKHLAK #3)', "1. Meningkatkan kompetensi diri untuk menjawab tantangan yang selalu berubah.\n2. Membantu orang lain belajar.\n3. Melaksanakan tugas dengan kualitas terbaik."],
-            ['MOD-04', 'berakhlak', 'Harmonis (Nilai Dasar BerAKHLAK #4)', "1. Menghargai setiap orang apapun latar belakangnya.\n2. Suka menolong orang lain.\n3. Membangun lingkungan kerja yang kondusif."],
-            ['MOD-05', 'berakhlak', 'Loyal (Nilai Dasar BerAKHLAK #5)', "1. Memegang teguh ideologi Pancasila, UUD 1945, NKRI, dan pemerintahan yang sah.\n2. Menjaga nama baik sesama ASN, pimpinan, instansi, dan negara.\n3. Menjaga rahasia jabatan dan negara."],
-            ['MOD-06', 'berakhlak', 'Adaptif (Nilai Dasar BerAKHLAK #6)', "1. Cepat menyesuaikan diri menghadapi perubahan.\n2. Terus berinovasi dan mengembangkan kreativitas.\n3. Bertindak proaktif."],
-            ['MOD-07', 'berakhlak', 'Kolaboratif (Nilai Dasar BerAKHLAK #7)', "1. Memberi kesempatan kepada berbagai pihak untuk berkontribusi.\n2. Terbuka dalam bekerja sama untuk menghasilkan nilai tambah.\n3. Menggerakkan pemanfaatan berbagai sumberdaya untuk tujuan bersama."],
-            ['MOD-08', 'kewajiban_larangan_pns', 'Kewajiban ASN (PNS & PPPK)', "1. Setia dan taat sepenuhnya kepada Pancasila, UUD 1945, NKRI, dan Pemerintah.\n2. Menaati ketentuan peraturan perundang-undangan.\n3. Melaksanakan tugas kedinasan dengan penuh pengabdian, kejujuran, kesadaran, dan tanggung jawab.\n4. Masuk kerja dan menaati ketentuan jam kerja (PP 94/2021 Pasal 3–4; PP 49/2018 Pasal 51–52)."],
-            ['MOD-09', 'kewajiban_larangan_pns', 'Larangan ASN & Konsekuensi Pelanggaran', "1. Menyalahgunakan wewenang.\n2. Menjadi perantara untuk mendapatkan keuntungan pribadi.\n3. Bekerja pada lembaga/negara lain tanpa izin.\n4. Melakukan pungutan di luar ketentuan dan menerima gratifikasi (PP 94/2021 Pasal 5)."],
-            ['MOD-10', 'disiplin_jam_kerja', 'Disiplin Jam Kerja, Presensi & Ambang Hukuman', "1. Rekam kehadiran 2x sehari (pagi 06.30 WIB, sore 16.00 WIB / Jumat 16.30 WIB).\n2. Ambang alpa kumulatif 1 tahun berjalan: 3 hari (teguran lisan), 4–6 hari (teguran tertulis), 7–10 hari (pernyataan tidak puas), 11–20 hari (sedang), >=21 hari atau 10 hari terus-menerus (berat/pemberhentian).\n3. Atasan langsung wajib memanggil/membina maksimal 30 hari sejak dugaan diketahui."],
-            ['MOD-11', 'penegakan_disiplin', 'Alur Penegakan Disiplin & Hak Pegawai Terperiksa', "1. Pembinaan awal (klarifikasi, BA Pembinaan, teguran atasan) bersifat manajerial.\n2. Hukuman disiplin hanya sah setelah Panggilan (>=7 hari kerja sebelum pemeriksaan) dan BAP tertutup.\n3. Pegawai berhak atas salinan BAP, penyampaian keputusan tertutup, dan mengajukan upaya administratif."],
-            ['MOD-12', 'zero_tolerance', 'Zero Tolerance Disiplin ASN & Pelaporan Triwulan', "1. Pelaksanaan SE Bupati Sijunjung 800/211/BKPSDM-2026 tentang Zero Tolerance.\n2. Pembinaan rutin, daftar hadir berbukti, dan ruang konsultasi/pengaduan rahasia.\n3. Pelaporan berkala setiap triwulan ke PPK c.q. Kepala BKPSDM."],
+            ['MOD-01', 'berakhlak', 'Berorientasi Pelayanan (Nilai Dasar BerAKHLAK #1)', "1. Memahami dan memenuhi kebutuhan masyarakat.\n2. Ramah, cekatan, solutif, dan dapat diandalkan.\n3. Melakukan perbaikan tiada henti.\nDasar: UU Nomor 20 Tahun 2023 Pasal 3–4 & Perbup Sijunjung 29/2022.", 'A-berakhlak/01-berorientasi-pelayanan.png'],
+            ['MOD-02', 'berakhlak', 'Akuntabel (Nilai Dasar BerAKHLAK #2)', "1. Melaksanakan tugas dengan jujur, bertanggung jawab, cermat, disiplin, dan berintegritas tinggi.\n2. Menggunakan kekayaan dan barang milik negara secara bertanggung jawab.\n3. Tidak menyalahgunakan kewenangan jabatan.", 'A-berakhlak/02-akuntabel.png'],
+            ['MOD-03', 'berakhlak', 'Kompeten (Nilai Dasar BerAKHLAK #3)', "1. Meningkatkan kompetensi diri untuk menjawab tantangan yang selalu berubah.\n2. Membantu orang lain belajar.\n3. Melaksanakan tugas dengan kualitas terbaik.", 'A-berakhlak/03-kompeten.png'],
+            ['MOD-04', 'berakhlak', 'Harmonis (Nilai Dasar BerAKHLAK #4)', "1. Menghargai setiap orang apapun latar belakangnya.\n2. Suka menolong orang lain.\n3. Membangun lingkungan kerja yang kondusif.", 'A-berakhlak/04-harmonis.png'],
+            ['MOD-05', 'berakhlak', 'Loyal (Nilai Dasar BerAKHLAK #5)', "1. Memegang teguh ideologi Pancasila, UUD 1945, NKRI, dan pemerintahan yang sah.\n2. Menjaga nama baik sesama ASN, pimpinan, instansi, dan negara.\n3. Menjaga rahasia jabatan dan negara.", 'A-berakhlak/05-loyal.png'],
+            ['MOD-06', 'berakhlak', 'Adaptif (Nilai Dasar BerAKHLAK #6)', "1. Cepat menyesuaikan diri menghadapi perubahan.\n2. Terus berinovasi dan mengembangkan kreativitas.\n3. Bertindak proaktif.", 'A-berakhlak/06-adaptif.png'],
+            ['MOD-07', 'berakhlak', 'Kolaboratif (Nilai Dasar BerAKHLAK #7)', "1. Memberi kesempatan kepada berbagai pihak untuk berkontribusi.\n2. Terbuka dalam bekerja sama untuk menghasilkan nilai tambah.\n3. Menggerakkan pemanfaatan berbagai sumberdaya untuk tujuan bersama.", 'A-berakhlak/07-kolaboratif.png'],
+            ['MOD-08', 'kewajiban_larangan_pns', 'Kewajiban ASN (PNS & PPPK)', "1. Setia dan taat sepenuhnya kepada Pancasila, UUD 1945, NKRI, dan Pemerintah.\n2. Menaati ketentuan peraturan perundang-undangan.\n3. Melaksanakan tugas kedinasan dengan penuh pengabdian, kejujuran, kesadaran, dan tanggung jawab.\n4. Masuk kerja dan menaati ketentuan jam kerja (PP 94/2021 Pasal 3–4; PP 49/2018 Pasal 51–52).", 'B-kewajiban-dan-larangan/08-kewajiban-pns-pp-94-2021-pasal-3-dan-pasal-4.png'],
+            ['MOD-09', 'kewajiban_larangan_pns', 'Larangan ASN & Konsekuensi Pelanggaran', "1. Menyalahgunakan wewenang.\n2. Menjadi perantara untuk mendapatkan keuntungan pribadi.\n3. Bekerja pada lembaga/negara lain tanpa izin.\n4. Melakukan pungutan di luar ketentuan dan menerima gratifikasi (PP 94/2021 Pasal 5).", 'B-kewajiban-dan-larangan/09-larangan-pns-pp-94-2021-pasal-5.png'],
+            ['MOD-10', 'disiplin_jam_kerja', 'Disiplin Jam Kerja, Presensi & Ambang Hukuman', "1. Rekam kehadiran 2x sehari (pagi 06.30 WIB, sore 16.00 WIB / Jumat 16.30 WIB).\n2. Ambang alpa kumulatif 1 tahun berjalan: 3 hari (teguran lisan), 4–6 hari (teguran tertulis), 7–10 hari (pernyataan tidak puas), 11–20 hari (sedang), >=21 hari atau 10 hari terus-menerus (berat/pemberhentian).\n3. Atasan langsung wajib memanggil/membina maksimal 30 hari sejak dugaan diketahui.", 'C-pelanggaran-dan-penegakan/10-disiplin-jam-kerja-dan-akibatnya.png'],
+            ['MOD-11', 'penegakan_disiplin', 'Alur Penegakan Disiplin & Hak Pegawai Terperiksa', "1. Pembinaan awal (klarifikasi, BA Pembinaan, teguran atasan) bersifat manajerial.\n2. Hukuman disiplin hanya sah setelah Panggilan (>=7 hari kerja sebelum pemeriksaan) dan BAP tertutup.\n3. Pegawai berhak atas salinan BAP, penyampaian keputusan tertutup, dan mengajukan upaya administratif.", 'C-pelanggaran-dan-penegakan/11-proses-penegakan-disiplin-dan-hak-pegawai.png'],
+            ['MOD-12', 'zero_tolerance', 'Zero Tolerance Disiplin ASN & Pelaporan Triwulan', "1. Pelaksanaan SE Bupati Sijunjung 800/211/BKPSDM-2026 tentang Zero Tolerance.\n2. Pembinaan rutin, daftar hadir berbukti, dan ruang konsultasi/pengaduan rahasia.\n3. Pelaporan berkala setiap triwulan ke PPK c.q. Kepala BKPSDM.", 'C-pelanggaran-dan-penegakan/12-zero-tolerance-dan-laporan-triwulan.png'],
         ];
 
-        foreach ($materis as $i => [$kode, $kategori, $judul, $ringkasan]) {
+        foreach ($materis as $i => [$kode, $kategori, $judul, $ringkasan, $pngRel]) {
+            $storageImgPath = null;
+            $sourcePng = base_path('docs/png/' . $pngRel);
+            if (is_file($sourcePng)) {
+                $storageImgPath = 'pembinaan/materi-img/' . basename($pngRel);
+                Storage::disk('public')->put($storageImgPath, file_get_contents($sourcePng));
+            }
+
             $materi = PembinaanMateri::updateOrCreate(
                 ['kode_modul' => $kode],
                 [
@@ -94,6 +102,7 @@ class PembinaanDisiplinSeeder extends Seeder
                     'kategori' => $kategori,
                     'ringkasan' => $ringkasan,
                     'teks_ringkas_wa' => "*[PEMBEKALAN DISIPLIN ASN - {$kode}]*\n*{$judul}*\n\n{$ringkasan}\n\n_Silakan tandai 'Sudah Dibaca' di aplikasi SAKTI._",
+                    'file_gambar' => $storageImgPath,
                     'urutan' => $i + 1,
                     'is_aktif' => true,
                 ]

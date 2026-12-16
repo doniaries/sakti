@@ -50,6 +50,12 @@
                         @endif
                     </div>
 
+                    @if($m->file_gambar)
+                        <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="block overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+                            <img src="{{ asset('storage/' . $m->file_gambar) }}" alt="{{ $m->judul }}" loading="lazy" class="w-full max-h-64 object-contain mx-auto">
+                        </a>
+                    @endif
+
                     @if($m->ringkasan)
                         <p class="text-[11px] text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed">{{ $m->ringkasan }}</p>
                     @endif
@@ -59,7 +65,7 @@
                             <a href="{{ asset('storage/' . $m->file_pdf) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Buka PDF</a>
                         @endif
                         @if($m->file_gambar)
-                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Lihat Infografis</a>
+                            <a href="{{ asset('storage/' . $m->file_gambar) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Buka Gambar Penuh</a>
                         @endif
                         @if(! $sudahBaca)
                             <button type="button" wire:click="tandaiSudahDibaca({{ $m->id }})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">Tandai Sudah Dibaca</button>

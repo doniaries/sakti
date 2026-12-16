@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Sinkronisasi Otomatis 12 Infografis PNG Bank Materi
+- Menyambungkan 12 file PNG dari `docs/png/` ke `pembinaan_materis.file_gambar` melalui `PembinaanDisiplinSeeder` dan migration `2026_12_17_002800_sync_bank_materi_png.php` agar langsung tampil di lokal maupun server online.
+- Menampilkan pratinjau infografis PNG langsung di kartu Materi pada `/mobile/disiplin`.
+
 ## [2026-12-17] Pemisahan Menu Konsul & Materi dan Pembinaan ASN
 - Memisahkan menu Beranda Mobile menjadi **Konsul & Materi** (`mobile.konsultasi`, ikon `support_agent`) dan **Pembinaan ASN** (`mobile.disiplin`, ikon `verified_user` menggantikan `gavel`) serta menambahkan banner penjelas ramah yang dapat ditutup pada `/mobile/disiplin`.
 
