@@ -895,7 +895,13 @@ class CutiWorkflowService
             return false;
         }
 
-        if (in_array($izin->status, ['draft', 'dikembalikan', 'dibatalkan'], true)) {
+        if (! in_array($izin->status, [
+            'diajukan',
+            'menunggu',
+            'menunggu_pertimbangan_atasan',
+            'menunggu_keputusan_pybmc',
+            'menunggu_kadis',
+        ], true)) {
             return false;
         }
 
