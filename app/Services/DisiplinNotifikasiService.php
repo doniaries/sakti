@@ -97,8 +97,7 @@ class DisiplinNotifikasiService
 
     public static function kirimNotifKonsultasi(KonsultasiPengaduan $tiket): void
     {
-        $penerima = self::getKadisUsers()
-            ->merge(User::query()->role(['admin_kepegawaian'])->get());
+        $penerima = self::getKadisUsers();
 
         if ($tiket->bidang_id) {
             $kabid = User::query()

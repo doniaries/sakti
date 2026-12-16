@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pembatasan Penerima Notifikasi Konsultasi
+- Menghapus `super_admin`, `admin`, dan `admin_kepegawaian` dari penerima notifikasi konsultasi di `DisiplinNotifikasiService::kirimNotifKonsultasi()` sehingga hanya dikirim ke **Kepala Bidang terkait** dan **Kepala Dinas** (`pa`).
+
 ## [2026-12-17] Perbaikan Kontras Dark Mode & Icon Button Android di Izin Cuti
 - Memperbaiki kontras teks & latar mode gelap pada kotak `Cuti Bersamaan` di [izin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/izin/index.blade.php) serta header `Daftar Pengajuan` & badge jumlah data pada [scroll-list.blade.php](file:///c:/laragon/www/sakti/resources/views/components/mobile/scroll-list.blade.php).
 - Mengubah tombol `Surat PDF` dan `Batalkan Cuti` menjadi icon button bulat ala Android (`print`, `block`).
