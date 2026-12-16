@@ -495,14 +495,24 @@
                                         <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                             style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
                                     @endif
-                                    @if (($item['count'] ?? 0) > 0 && ($item['module'] ?? '') === 'pembinaan_disiplin')
-                                        <span style="position: absolute; top: -6px; right: -6px;"
-                                            class="inline-flex items-center justify-center min-w-[20px] h-5">
-                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
-                                            <span class="relative inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-md ring-2 ring-white dark:ring-zinc-900">
-                                                {{ $item['count'] }}
+                                    @if (($item['count'] ?? 0) > 0)
+                                        @if (($item['module'] ?? '') === 'pembinaan_disiplin')
+                                            <span style="position: absolute; top: -6px; right: -6px;"
+                                                class="inline-flex items-center justify-center min-w-[20px] h-5">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                                                <span class="relative inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-md ring-2 ring-white dark:ring-zinc-900">
+                                                    {{ $item['count'] }}
+                                                </span>
                                             </span>
-                                        </span>
+                                        @else
+                                            <span x-show="isUnseen" x-cloak style="position: absolute; top: -6px; right: -6px;"
+                                                class="inline-flex items-center justify-center min-w-[20px] h-5">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                                                <span class="relative inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-md ring-2 ring-white dark:ring-zinc-900"
+                                                    x-text="currentCount > 99 ? '99+' : currentCount">
+                                                </span>
+                                            </span>
+                                        @endif
                                     @endif
                                 </div>
                                 <span
