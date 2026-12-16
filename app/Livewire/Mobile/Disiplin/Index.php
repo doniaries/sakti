@@ -70,7 +70,18 @@ class Index extends Component
     // Detail & Pembatalan Penjaringan Absensi
     public ?int $detailRekapUserId = null;
 
+    public ?int $batalRekapUserId = null;
+
     public string $alasanBatal = '';
+
+    // Filter Penjaringan Pelanggaran
+    public string $filterBidangId = '';
+
+    public string $filterJenisAsn = '';
+
+    public string $filterAmbang = '';
+
+    public string $filterStatusTindakLanjut = '';
 
     public ?string $pesanSukses = null;
 
@@ -187,7 +198,18 @@ class Index extends Component
 
     public function tutupDetailRekap(): void
     {
-        $this->reset(['detailRekapUserId', 'alasanBatal']);
+        $this->reset(['detailRekapUserId']);
+    }
+
+    public function bukaBatalRekap(int $userId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError', 'alasanBatal']);
+        $this->batalRekapUserId = $userId;
+    }
+
+    public function tutupBatalRekap(): void
+    {
+        $this->reset(['batalRekapUserId', 'alasanBatal']);
     }
 
     public function batalkanDariRekap(int $userId): void
@@ -217,6 +239,7 @@ class Index extends Component
 
         try {
             $kasus = $wf->batalkanPenjaringan($pegawai, $aktor, $this->alasanBatal, $rekap);
+            $this->tutupBatalRekap();
             $this->tutupDetailRekap();
             $this->pesanSukses = "Pelanggaran {$pegawai->name} ({$kasus->nomor_register}) dibatalkan.";
         } catch (Throwable $e) {
@@ -560,6 +583,8 @@ class Index extends Component
         $historiSaya = collect();
         $kasusList = collect();
         $rekapanBerkasus = [];
+        $bidangOptions = collect();
+        $aksesSemuaBidang = false;
         $tikets = collect();
         $daftarPegawai = collect();
         $bolehTabKasus = $this->bolehAksesTabKasus($user);
@@ -637,11 +662,23 @@ class Index extends Component
             }
             $kasusList = $kasusQuery->limit(30)->get();
 
-            $rekapanBerkasus = app(DisiplinWorkflowService::class)->jaringAbsensiSemuaBulan(
+            $rekapanSemua = app(DisiplinWorkflowService::class)->jaringAbsensiSemuaBulan(
                 (int) now()->year,
-                $aksesSemuaBidang ? null : $user->bidang_id,
+                $aksesSemuaBidang ? ($this->filterBidangId !== '' ? (int) $this->filterBidangId : null) : $user->bidang_id,
                 true
             );
+
+            $rekapanBerkasus = collect($rekapanSemua)
+                ->when($this->filterJenisAsn !== '', fn ($c) => $c->where('jenis_asn', $this->filterJenisAsn))
+                ->when($this->filterAmbang === 'perlu_verifikasi', fn ($c) => $c->where('perlu_verifikasi', true))
+                ->when(in_array($this->filterAmbang, ['berat', 'sedang', 'ringan', 'paruh_waktu'], true), fn ($c) => $c->where('ambang_tingkat', $this->filterAmbang))
+                ->when($this->filterStatusTindakLanjut !== '', fn ($c) => $c->where('status_tindak_lanjut', $this->filterStatusTindakLanjut))
+                ->values()
+                ->all();
+
+            if ($aksesSemuaBidang) {
+                $bidangOptions = \App\Models\Bidang::query()->orderBy('nama')->get(['id', 'nama']);
+            }
 
             if ($user->hasAnyRole(['super_admin', 'superadmin'])) {
                 $daftarPegawai = User::query()
@@ -656,7 +693,10 @@ class Index extends Component
         $detailRekap = $this->detailRekapUserId
             ? collect($rekapanBerkasus)->first(fn (array $r): bool => (int) $r['user']->id === (int) $this->detailRekapUserId)
             : null;
+        $batalRekap = $this->batalRekapUserId
+            ? collect($rekapanBerkasus)->first(fn (array $r): bool => (int) $r['user']->id === (int) $this->batalRekapUserId)
+            : null;
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap'));
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap', 'batalRekap', 'bidangOptions', 'aksesSemuaBidang'));
     }
 }

@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pengayaan Analisis Risiko Penjaringan Absensi & Tombol Batalkan di Indeks
+- Memperkaya `DisiplinWorkflowService::jaringAbsensiSemuaBulan()` dengan **Ambang & Saran Hukuman**, **Kewenangan Hierarki** (`Atasan Langsung`, `Kepala OPD`, `PPK`), **Status Tindak Lanjut** (`Belum Diproses`, `Dalam Pembinaan`, `Dalam Pemeriksaan`, `Sudah Diputus`), **Tanggal Alpa Terakhir**, **Tren 3 Bulan Terakhir** (`Memburuk`, `Membaik`, `Stabil`), **Keterangan Verifikasi Data/Pemutihan**, dan **Penanda Khusus PPPK Paruh Waktu**.
+- Menambahkan urutan prioritas risiko serta filter **Bidang**, **Jenis ASN**, **Ambang Hukuman**, dan **Status Tindak Lanjut** di tab **Pelanggaran** (`/mobile/disiplin`), menghapus tombol **Buat Draf Semua** demi keamanan validasi per pegawai, dan menempatkan tombol **Batalkan** langsung pada kartu indeks (bukan di dalam modal detail).
+
 ## [2026-12-17] Detail Penjaringan Absensi & Pembatalan Pelanggaran Dengan Alasan
 - Menjadikan setiap kartu **Penjaringan Absensi** di tab **Pelanggaran** (`/mobile/disiplin`) dapat diklik untuk membuka modal detail rincian tanggal alpa per bulan, total alpa/terlambat, dan atasan langsung.
 - Menambahkan fitur **Batalkan Pelanggaran** wajib alasan (`DisiplinWorkflowService::batalkanPenjaringan()` dan `batalkanPelanggaran()`) baik dari modal detail penjaringan maupun dari halaman detail pelanggaran (`Show.php`).

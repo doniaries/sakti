@@ -654,6 +654,14 @@ class DisiplinWorkflowService
             ->get()
             ->keyBy('user_id');
 
+        $kasusTerakhirByUser = KasusDisiplin::query()
+            ->whereIn('user_id', $userIds)
+            ->whereYear('tanggal_dugaan_diketahui', $tahun)
+            ->where('status_alur', '!=', 'dibatalkan')
+            ->latest('id')
+            ->get()
+            ->keyBy('user_id');
+
         $dibatalkanUserIds = KasusDisiplin::query()
             ->whereIn('user_id', $userIds)
             ->where('status_alur', 'dibatalkan')
@@ -745,6 +753,7 @@ class DisiplinWorkflowService
             $semuaTanggalCek = array_values(array_unique(array_merge($syncedWorkdays, array_keys($absenMap))));
             sort($semuaTanggalCek);
 
+            $jumlahDiputihkan = 0;
             foreach ($semuaTanggalCek as $tgl) {
                 if ($tgl < $mulaiHitung || $tgl > $akhir) {
                     continue;
@@ -767,6 +776,7 @@ class DisiplinWorkflowService
                 }
 
                 if (in_array($status, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true)) {
+                    $jumlahDiputihkan++;
                     continue;
                 }
 
@@ -783,7 +793,9 @@ class DisiplinWorkflowService
                     }
                 }
 
-                if (! $diputihkan) {
+                if ($diputihkan) {
+                    $jumlahDiputihkan++;
+                } else {
                     $rincian[$bulanIdx]['alpa']++;
                     $rincian[$bulanIdx]['tanggal_alpa'][] = $tgl;
                 }
@@ -798,7 +810,20 @@ class DisiplinWorkflowService
                 continue;
             }
 
-            $hasil[] = [
+            $kasusAktif = $kasusAktifByUser->get($pegawai->id);
+            $kasusTerakhir = $kasusTerakhirByUser->get($pegawai->id);
+            $meta = $this->evaluasiAmbangDanRisiko(
+                $pegawai,
+                $totalAlpa,
+                $terlambatBulanIni,
+                $rincian,
+                $bulanBerjalan,
+                $kasusAktif,
+                $kasusTerakhir,
+                $jumlahDiputihkan
+            );
+
+            $hasil[] = array_merge([
                 'user' => $pegawai,
                 'tahun' => $tahun,
                 'rincian_bulanan' => array_values($rincian),
@@ -806,13 +831,163 @@ class DisiplinWorkflowService
                 'total_terlambat' => $totalTerlambat,
                 'terlambat_bulan_ini' => $terlambatBulanIni,
                 'berkasus' => $berkasus,
-                'kasus_aktif' => $kasusAktifByUser->get($pegawai->id),
-            ];
+                'kasus_aktif' => $kasusAktif,
+                'kasus_terakhir' => $kasusTerakhir,
+                'jumlah_diputihkan' => $jumlahDiputihkan,
+            ], $meta);
         }
 
-        usort($hasil, fn (array $a, array $b): int => ($b['total_alpa'] <=> $a['total_alpa']) ?: ($b['total_terlambat'] <=> $a['total_terlambat']));
+        usort($hasil, fn (array $a, array $b): int => ($b['skor_risiko'] <=> $a['skor_risiko']) ?: ($b['total_alpa'] <=> $a['total_alpa']));
 
         return $hasil;
+    }
+
+    /**
+     * Hitung klasifikasi ambang hukuman, kewenangan hierarki, status tindak lanjut,
+     * tren 3 bulan terakhir, keterangan verifikasi, dan skor prioritas risiko.
+     *
+     * @param  array<int, array<string, mixed>>  $rincian
+     * @return array<string, mixed>
+     */
+    private function evaluasiAmbangDanRisiko(
+        User $pegawai,
+        int $totalAlpa,
+        int $terlambatBulanIni,
+        array $rincian,
+        int $bulanBerjalan,
+        ?KasusDisiplin $kasusAktif,
+        ?KasusDisiplin $kasusTerakhir,
+        int $jumlahDiputihkan
+    ): array {
+        $jenisAsn = $pegawai->status_kepegawaian instanceof \BackedEnum
+            ? (string) $pegawai->status_kepegawaian->value
+            : (string) ($pegawai->status_kepegawaian ?? 'pns');
+        $isParuhWaktu = $jenisAsn === 'pppk_paruh_waktu';
+        $isPppk = $jenisAsn === 'pppk';
+
+        if ($isParuhWaktu) {
+            $ambangTingkat = 'paruh_waktu';
+            $ambangLabel = 'PPPK Paruh Waktu — Sesuaikan Jam Kerja Kontrak';
+            $kewenangan = 'Verifikasi Atasan Langsung & Kepegawaian';
+        } elseif ($totalAlpa >= 28) {
+            $ambangTingkat = 'berat';
+            $ambangLabel = $isPppk
+                ? 'Berat — Pemutusan Hubungan Perjanjian Kerja (PP 49/2018)'
+                : 'Berat — Pemberhentian Dengan Hormat Tidak Atas Permintaan Sendiri (PP 94/2021)';
+            $kewenangan = 'PPK (Wajib Lapor Hierarki / LHP)';
+        } elseif ($totalAlpa >= 21) {
+            $ambangTingkat = 'berat';
+            $ambangLabel = $isPppk
+                ? 'Berat — Sanksi Berat / Evaluasi Pemutusan Perjanjian Kerja'
+                : ($totalAlpa >= 25
+                    ? 'Berat — Pembebasan dari Jabatan menjadi Pelaksana 12 Bln'
+                    : 'Berat — Penurunan Jabatan Setingkat Lebih Rendah 12 Bln');
+            $kewenangan = 'PPK / PyB (Wajib Lapor Hierarki / LHP)';
+        } elseif ($totalAlpa >= 11) {
+            $ambangTingkat = 'sedang';
+            if ($isPppk) {
+                $ambangLabel = 'Sedang — Pemotongan Tunjangan / Pembinaan Formal (PP 49/2018)';
+            } else {
+                $persen = $totalAlpa >= 17 ? '12 bulan' : ($totalAlpa >= 14 ? '9 bulan' : '6 bulan');
+                $ambangLabel = "Sedang — Pemotongan Tukin 25% Selama {$persen} (PP 94/2021 Pasal 10 huruf f)";
+            }
+            $kewenangan = 'Pejabat Administrator / Kepala OPD (Berjenjang)';
+        } else {
+            $ambangTingkat = 'ringan';
+            if ($totalAlpa >= 7) {
+                $ambangLabel = 'Ringan — Pernyataan Tidak Puas Secara Tertulis';
+            } elseif ($totalAlpa >= 4) {
+                $ambangLabel = 'Ringan — Teguran Tertulis';
+            } elseif ($totalAlpa >= 3) {
+                $ambangLabel = 'Ringan — Teguran Lisan';
+            } else {
+                $ambangLabel = "Pembinaan Awal — Keterlambatan {$terlambatBulanIni}x Bulan Ini";
+            }
+            $kewenangan = 'Atasan Langsung';
+        }
+
+        if ($kasusAktif) {
+            if (in_array($kasusAktif->status_alur, ['deteksi', 'klarifikasi', 'pembinaan_lisan', 'teguran_tertulis_atasan'], true)) {
+                $statusTindakLanjut = 'dalam_pembinaan';
+                $statusTindakLanjutLabel = 'Dalam Pembinaan';
+            } else {
+                $statusTindakLanjut = 'dalam_pemeriksaan';
+                $statusTindakLanjutLabel = 'Dalam Pemeriksaan';
+            }
+        } elseif ($kasusTerakhir && in_array($kasusTerakhir->status_alur, ['pemulihan', 'selesai_pembinaan'], true)) {
+            $statusTindakLanjut = 'sudah_diputus';
+            $statusTindakLanjutLabel = 'Sudah Diputus';
+        } else {
+            $statusTindakLanjut = 'belum_diproses';
+            $statusTindakLanjutLabel = 'Belum Diproses';
+        }
+
+        $semuaTglAlpa = [];
+        foreach ($rincian as $rb) {
+            foreach ($rb['tanggal_alpa'] as $t) {
+                $semuaTglAlpa[] = $t;
+            }
+        }
+        $tanggalAlpaTerakhir = ! empty($semuaTglAlpa) ? end($semuaTglAlpa) : null;
+
+        $bAwal = max(1, $bulanBerjalan - 2);
+        $alpaAwal3Bln = (int) ($rincian[$bAwal]['alpa'] ?? 0);
+        $alpaAkhir3Bln = (int) ($rincian[$bulanBerjalan]['alpa'] ?? 0);
+        if ($alpaAkhir3Bln >= $alpaAwal3Bln + 2) {
+            $tren = 'memburuk';
+            $trenLabel = "Memburuk ({$rincian[$bAwal]['nama_bulan']}: {$alpaAwal3Bln} → {$rincian[$bulanBerjalan]['nama_bulan']}: {$alpaAkhir3Bln})";
+        } elseif ($alpaAwal3Bln >= $alpaAkhir3Bln + 2) {
+            $tren = 'membaik';
+            $trenLabel = "Membaik ({$rincian[$bAwal]['nama_bulan']}: {$alpaAwal3Bln} → {$rincian[$bulanBerjalan]['nama_bulan']}: {$alpaAkhir3Bln})";
+        } else {
+            $tren = 'stabil';
+            $trenLabel = "Stabil ({$rincian[$bAwal]['nama_bulan']}: {$alpaAwal3Bln} → {$rincian[$bulanBerjalan]['nama_bulan']}: {$alpaAkhir3Bln})";
+        }
+
+        $perluVerifikasi = $isParuhWaktu || $totalAlpa >= 20;
+        if ($isParuhWaktu) {
+            $verifikasiLabel = 'Perlu Verifikasi Jam Kerja Kontrak (PPPK Paruh Waktu)';
+        } elseif ($totalAlpa >= 20) {
+            $verifikasiLabel = "Perlu Verifikasi Data ({$totalAlpa} hr alpa — cek sinkronisasi AMOB / penugasan lapangan)";
+        } elseif ($jumlahDiputihkan > 0) {
+            $verifikasiLabel = "Terverifikasi Pemutihan ({$jumlahDiputihkan} hr cuti/izin/DL/ST sudah dikecualikan)";
+        } else {
+            $verifikasiLabel = 'Terverifikasi Pemutihan (tidak ada cuti/izin/DL/ST pada tanggal alpa)';
+        }
+
+        $skorAmbang = match ($ambangTingkat) {
+            'berat' => 300,
+            'sedang' => 200,
+            'ringan' => 100,
+            default => 80,
+        };
+        $skorStatus = match ($statusTindakLanjut) {
+            'belum_diproses' => 150,
+            'dalam_pembinaan' => 80,
+            'dalam_pemeriksaan' => 40,
+            default => 0,
+        };
+        $skorTren = match ($tren) {
+            'memburuk' => 50,
+            'stabil' => 10,
+            default => 0,
+        };
+
+        return [
+            'jenis_asn' => $jenisAsn,
+            'is_paruh_waktu' => $isParuhWaktu,
+            'ambang_tingkat' => $ambangTingkat,
+            'ambang_label' => $ambangLabel,
+            'kewenangan' => $kewenangan,
+            'status_tindak_lanjut' => $statusTindakLanjut,
+            'status_tindak_lanjut_label' => $statusTindakLanjutLabel,
+            'tanggal_alpa_terakhir' => $tanggalAlpaTerakhir,
+            'tren_3_bulan' => $tren,
+            'tren_label' => $trenLabel,
+            'perlu_verifikasi' => $perluVerifikasi,
+            'verifikasi_label' => $verifikasiLabel,
+            'skor_risiko' => $skorAmbang + $skorStatus + $skorTren + min(99, $totalAlpa),
+        ];
     }
 
     /**

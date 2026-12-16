@@ -326,65 +326,142 @@
                 </div>
             @endforeach
         @elseif($tab === 'kasus' && $bolehTabKasus)
-            {{-- Penjaringan Otomatis Data Absensi Semua Bulan (Per Bulan & Total) --}}
+            {{-- Penjaringan Otomatis Data Absensi Semua Bulan (Per Bulan, Risiko, & Filter) --}}
             <div x-data="{ openJaring: true }" class="rounded-2xl bg-white dark:bg-zinc-900 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" @click="openJaring = !openJaring" class="flex-1 text-left cursor-pointer">
                         <h3 class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                             Penjaringan Absensi {{ now()->year }} ({{ count($rekapanBerkasus) }} Pegawai)
                         </h3>
-                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Rincian alpa &amp; terlambat per bulan dan total tahun berjalan</p>
+                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Urutan risiko tertinggi • Draf diproses per pegawai setelah validasi atasan</p>
                     </button>
-                    <div class="flex items-center gap-1.5">
-                        @if(collect($rekapanBerkasus)->contains(fn ($r) => $r['kasus_aktif'] === null))
-                            <button type="button" wire:click="jalankanDeteksiOtomatis" wire:confirm="Buat draf pelanggaran untuk seluruh pegawai yang belum diproses?"
-                                class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer">
-                                Buat Draf Semua
-                            </button>
-                        @endif
-                        <button type="button" @click="openJaring = !openJaring" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 px-1 cursor-pointer"
-                            x-text="openJaring ? 'Tutup' : 'Buka'"></button>
-                    </div>
+                    <button type="button" @click="openJaring = !openJaring" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 px-1 cursor-pointer"
+                        x-text="openJaring ? 'Tutup' : 'Buka'"></button>
                 </div>
 
-                <div x-show="openJaring" class="space-y-2 max-h-96 overflow-y-auto pr-0.5">
+                {{-- Filter Penjaringan (Bidang, Jenis Pegawai, Ambang, Status) --}}
+                <div x-show="openJaring" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    @if($aksesSemuaBidang && $bidangOptions->isNotEmpty())
+                        <select wire:model.live="filterBidangId" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
+                            <option value="">Semua Bidang</option>
+                            @foreach($bidangOptions as $bd)
+                                <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <select wire:model.live="filterJenisAsn" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
+                        <option value="">Semua Jenis ASN</option>
+                        <option value="pns">PNS</option>
+                        <option value="pppk">PPPK</option>
+                        <option value="pppk_paruh_waktu">PPPK Paruh Waktu</option>
+                    </select>
+                    <select wire:model.live="filterAmbang" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
+                        <option value="">Semua Ambang</option>
+                        <option value="berat">Ambang Berat</option>
+                        <option value="sedang">Ambang Sedang</option>
+                        <option value="ringan">Ambang Ringan</option>
+                        <option value="paruh_waktu">PPPK Paruh Waktu</option>
+                        <option value="perlu_verifikasi">Perlu Verifikasi Data</option>
+                    </select>
+                    <select wire:model.live="filterStatusTindakLanjut" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-[11px] text-zinc-800 dark:text-zinc-200">
+                        <option value="">Semua Status</option>
+                        <option value="belum_diproses">Belum Diproses</option>
+                        <option value="dalam_pembinaan">Dalam Pembinaan</option>
+                        <option value="dalam_pemeriksaan">Dalam Pemeriksaan</option>
+                        <option value="sudah_diputus">Sudah Diputus</option>
+                    </select>
+                </div>
+
+                <div x-show="openJaring" class="space-y-2.5 max-h-[30rem] overflow-y-auto pr-0.5">
                     @forelse($rekapanBerkasus as $row)
                         @php
                             $pg = $row['user'];
                             $kasusAktif = $row['kasus_aktif'];
                             $bulanBermasalah = collect($row['rincian_bulanan'])->filter(fn ($b) => $b['alpa'] > 0 || $b['terlambat'] > 0);
+                            $statusBadge = match($row['status_tindak_lanjut']) {
+                                'dalam_pembinaan' => 'bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200',
+                                'dalam_pemeriksaan' => 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+                                'sudah_diputus' => 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200',
+                                default => 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200',
+                            };
+                            $ambangBadge = match($row['ambang_tingkat']) {
+                                'berat' => 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800',
+                                'sedang' => 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800',
+                                'paruh_waktu' => 'bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800',
+                                default => 'bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-200 border-sky-200 dark:border-sky-800',
+                            };
+                            $trenBadge = match($row['tren_3_bulan']) {
+                                'memburuk' => 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300',
+                                'membaik' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300',
+                                default => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300',
+                            };
                         @endphp
                         <div wire:click="bukaDetailRekap({{ $pg->id }})"
-                            class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 hover:border-sky-300 dark:hover:border-sky-700 p-2.5 space-y-1.5 cursor-pointer transition">
+                            class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 hover:border-sky-300 dark:hover:border-sky-700 p-3 space-y-2 cursor-pointer transition">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $pg->name }}</div>
-                                    <div class="text-[10px] text-zinc-500 dark:text-zinc-400">
-                                        {{ $pg->bidang?->nama ?? '-' }} • {{ strtoupper(str_replace('_', ' ', $pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian)) }} • <span class="text-sky-600 dark:text-sky-400 font-semibold">Klik untuk detail</span>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $pg->name }}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold {{ $statusBadge }}">
+                                            {{ $row['status_tindak_lanjut_label'] }}
+                                        </span>
+                                        @if($row['is_paruh_waktu'])
+                                            <span class="px-1.5 py-0.5 rounded-md bg-purple-600 text-white text-[9px] font-bold">
+                                                PPPK Paruh Waktu • Cek Jam Kerja
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[10px] text-zinc-600 dark:text-zinc-300">
+                                        Bidang: <strong>{{ $pg->bidang?->nama ?? '-' }}</strong> • Atasan: <strong>{{ $pg->atasan?->name ?? 'Belum diatur' }}</strong>
                                     </div>
                                 </div>
                                 @if($kasusAktif)
                                     <a href="{{ route('mobile.disiplin.show', $kasusAktif) }}" @click.stop
-                                        class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-[10px] font-bold">
+                                        class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">
                                         {{ $kasusAktif->nomor_register }}
                                     </a>
                                 @else
-                                    <button type="button" wire:click.stop="bukaKasusDariRekap({{ $pg->id }})"
-                                        class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
-                                        Proses Pelanggaran
-                                    </button>
+                                    <div class="shrink-0 flex items-center gap-1">
+                                        <button type="button" wire:click.stop="bukaDetailRekap({{ $pg->id }})"
+                                            class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
+                                            Validasi &amp; Proses
+                                        </button>
+                                        <button type="button" wire:click.stop="bukaBatalRekap({{ $pg->id }})" title="Batalkan Pelanggaran"
+                                            class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[10px] font-bold cursor-pointer">
+                                            Batalkan
+                                        </button>
+                                    </div>
                                 @endif
                             </div>
 
+                            {{-- Ambang, Saran Hukuman & Kewenangan --}}
+                            <div class="rounded-lg border px-2.5 py-1.5 text-[10px] space-y-0.5 {{ $ambangBadge }}">
+                                <div><strong>Ambang:</strong> {{ $row['ambang_label'] }}</div>
+                                <div><strong>Kewenangan:</strong> {{ $row['kewenangan'] }}</div>
+                            </div>
+
+                            {{-- Total Alpa, Alpa Terakhir, Tren 3 Bulan & Status Verifikasi --}}
                             <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                                 <span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">
                                     Total Alpa: {{ $row['total_alpa'] }} hr
+                                </span>
+                                @if($row['tanggal_alpa_terakhir'])
+                                    <span class="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                                        Alpa Terakhir: {{ \Carbon\Carbon::parse($row['tanggal_alpa_terakhir'])->format('d/m/Y') }}
+                                    </span>
+                                @endif
+                                <span class="px-2 py-0.5 rounded-md {{ $trenBadge }}">
+                                    Tren 3 Bln: {{ $row['tren_label'] }}
                                 </span>
                                 @if($row['total_terlambat'] > 0)
                                     <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">
                                         Terlambat: {{ $row['total_terlambat'] }}x
                                     </span>
                                 @endif
+                            </div>
+
+                            <div class="text-[10px] {{ $row['perlu_verifikasi'] ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-emerald-700 dark:text-emerald-300' }}">
+                                Verifikasi: {{ $row['verifikasi_label'] }}
                             </div>
 
                             @if($bulanBermasalah->isNotEmpty())
@@ -400,7 +477,7 @@
                             @endif
                         </div>
                     @empty
-                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-2 text-center">Tidak ada pegawai yang mencapai ambang alpa/keterlambatan pada tahun berjalan.</p>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-2 text-center">Tidak ada pegawai yang sesuai filter pada tahun berjalan.</p>
                     @endforelse
                 </div>
             </div>
@@ -479,6 +556,14 @@
                         <div class="flex flex-wrap gap-2 text-[11px] font-bold">
                             <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">Total Alpa: {{ $detailRekap['total_alpa'] }} hari</span>
                             <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">Total Terlambat: {{ $detailRekap['total_terlambat'] }} kali</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200">{{ $detailRekap['status_tindak_lanjut_label'] }}</span>
+                        </div>
+
+                        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-[11px] space-y-1">
+                            <div><strong>Ambang &amp; Saran:</strong> {{ $detailRekap['ambang_label'] }}</div>
+                            <div><strong>Kewenangan:</strong> {{ $detailRekap['kewenangan'] }}</div>
+                            <div><strong>Tren 3 Bulan:</strong> {{ $detailRekap['tren_label'] }}</div>
+                            <div><strong>Verifikasi Data:</strong> {{ $detailRekap['verifikasi_label'] }}</div>
                         </div>
 
                         <div class="space-y-2">
@@ -511,23 +596,38 @@
                                     class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
                                     Proses Pelanggaran Sekarang
                                 </button>
-
-                                <div x-data="{ showBatal: false }" class="space-y-2">
-                                    <button type="button" @click="showBatal = !showBatal"
-                                        class="w-full py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
-                                        Batalkan Pelanggaran (Dengan Alasan)
-                                    </button>
-                                    <div x-show="showBatal" x-cloak class="space-y-2 pt-1">
-                                        <textarea wire:model="alasanBatal" rows="2" placeholder="Tuliskan alasan pembatalan (misal: data AMOB belum masuk, mutasi, atau izin khusus)..."
-                                            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
-                                        @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
-                                        <button type="button" wire:click="batalkanDariRekap({{ $dUser->id }})"
-                                            class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-900 dark:bg-zinc-700 text-white text-xs font-bold cursor-pointer">
-                                            Simpan Pembatalan
-                                        </button>
-                                    </div>
-                                </div>
                             @endif
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Modal Pembatalan Pelanggaran (Dipicu dari Daftar Indeks) --}}
+            @if($batalRekap)
+                @php $bUser = $batalRekap['user']; @endphp
+                <div class="fixed inset-0 z-[126] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+                    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-3 shadow-2xl">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">Batalkan Pelanggaran</h4>
+                                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">{{ $bUser->name }} • Total Alpa: {{ $batalRekap['total_alpa'] }} hr</p>
+                            </div>
+                            <button type="button" wire:click="tutupBatalRekap" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
+                                <span class="material-symbols-rounded text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <textarea wire:model="alasanBatal" rows="3" placeholder="Tuliskan alasan pembatalan (misal: data AMOB belum sinkron, penugasan lapangan, mutasi, atau izin khusus)..."
+                            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
+                        @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+                        <div class="flex items-center gap-2">
+                            <button type="button" wire:click="tutupBatalRekap"
+                                class="flex-1 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="button" wire:click="batalkanDariRekap({{ $bUser->id }})"
+                                class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                                Simpan Pembatalan
+                            </button>
                         </div>
                     </div>
                 </div>
