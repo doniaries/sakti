@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Mobile\Izin;
 
+use App\Models\Bidang;
 use App\Models\PengajuanIzin;
 use App\Models\User;
 use App\Services\CutiWorkflowService;
@@ -51,8 +52,16 @@ class Index extends Component
 
     private function canSeeAllBidang(User $user): bool
     {
-        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa', 'kepala_dinas'])
-            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id;
+        if ($user->hasAnyRole(['super_admin', 'pa', 'kepala_dinas'])
+            || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id) {
+            return true;
+        }
+
+        if ($user->hasAnyRole(['kabid', 'sekretaris']) || $user->isKepalaBidang()) {
+            return false;
+        }
+
+        return $user->hasAnyRole(['admin', 'admin_kepegawaian']);
     }
 
     public function setFilter(string $status): void
@@ -264,15 +273,20 @@ class Index extends Component
 
         // Hitung pengajuan bawahan yang menunggu
         $bawahanIds = $user->bawahan()->pluck('id')->toArray();
-        $scopeBidangAtauBawahan = function ($q) use ($user, $bawahanIds): void {
-            $q->where(function ($sub) use ($user, $bawahanIds): void {
+        $kepalaBidangIds = Bidang::where('kepala_id', $user->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $managedBidangIds = ! empty($kepalaBidangIds)
+            ? $kepalaBidangIds
+            : ($user->bidang_id ? [(int) $user->bidang_id] : []);
+
+        $scopeBidangAtauBawahan = function ($q) use ($managedBidangIds, $bawahanIds): void {
+            $q->where(function ($sub) use ($managedBidangIds, $bawahanIds): void {
                 if (! empty($bawahanIds)) {
                     $sub->whereIn('user_id', $bawahanIds);
                 }
-                if ($user->bidang_id) {
-                    $sub->orWhereHas('user', fn ($uq) => $uq->where('bidang_id', $user->bidang_id));
+                if (! empty($managedBidangIds)) {
+                    $sub->orWhereHas('user', fn ($uq) => $uq->whereIn('bidang_id', $managedBidangIds));
                 }
-                if (empty($bawahanIds) && ! $user->bidang_id) {
+                if (empty($bawahanIds) && empty($managedBidangIds)) {
                     $sub->whereRaw('1 = 0');
                 }
             });

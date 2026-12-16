@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\JenisKelamin;
 use App\Enums\StatusKepegawaian;
 use App\Models\AbsensiHarian;
+use App\Models\Bidang;
 use App\Models\HariLibur;
 use App\Models\JenisIzin;
 use App\Models\PengajuanIzin;
@@ -776,7 +777,12 @@ class CutiWorkflowService
             return true;
         }
 
-        return $actor->bidang_id && (int) $pemohon->bidang_id === (int) $actor->bidang_id;
+        $kepalaBidangIds = Bidang::where('kepala_id', $actor->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $managedBidangIds = ! empty($kepalaBidangIds)
+            ? $kepalaBidangIds
+            : ($actor->bidang_id ? [(int) $actor->bidang_id] : []);
+
+        return $pemohon->bidang_id && in_array((int) $pemohon->bidang_id, $managedBidangIds, true);
     }
 
     public static function batalkanOlehPimpinan(PengajuanIzin $izin, User $actor, string $alasan): void
