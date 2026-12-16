@@ -34,37 +34,25 @@
         </div>
     @endif
 
-    <!-- Quick Category Action Buttons (Hanya di Tab Pengajuan Saya) -->
+    <!-- Quick Category Action Bar (Hanya di Tab Pengajuan Saya) -->
     @if ($activeTab === 'saya')
-        <div class="grid grid-cols-3 gap-2 mb-5">
+        <div class="grid grid-cols-3 gap-2 mb-4">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
-                class="bg-white p-3 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 flex flex-col items-center hover:bg-sky-50/50 active:scale-95 transition-all text-center">
-                <div
-                    class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base mb-1.5 shadow-md shadow-slate-900/5">
-                    <i class="fa-solid fa-envelope-open-text"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-700">Izin</span>
-                <span class="text-[11px] text-slate-400 font-medium">Pribadi</span>
+                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all">
+                <i class="fa-solid fa-envelope-open-text text-sky-600 text-xs"></i>
+                <span class="text-xs font-extrabold text-slate-800">+ Izin</span>
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'sakit']) }}" wire:navigate
-                class="bg-white p-3 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 flex flex-col items-center hover:bg-rose-50/50 active:scale-95 transition-all text-center">
-                <div
-                    class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base mb-1.5 shadow-md shadow-slate-900/5">
-                    <i class="fa-solid fa-notes-medical"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-700">Sakit</span>
-                <span class="text-[11px] text-slate-400 font-medium">Dokter/Non</span>
+                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-rose-50/70 active:scale-95 transition-all">
+                <i class="fa-solid fa-notes-medical text-rose-600 text-xs"></i>
+                <span class="text-xs font-extrabold text-slate-800">+ Sakit</span>
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'cuti']) }}" wire:navigate
-                class="bg-white p-3 rounded-2xl border border-slate-100 shadow-md shadow-slate-900/5 flex flex-col items-center hover:bg-amber-50/50 active:scale-95 transition-all text-center">
-                <div
-                    class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base mb-1.5 shadow-md shadow-slate-900/5">
-                    <i class="fa-solid fa-umbrella-beach"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-700">Cuti</span>
-                <span class="text-[11px] text-slate-400 font-medium">Tahunan/dll</span>
+                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-amber-50/70 active:scale-95 transition-all">
+                <i class="fa-solid fa-umbrella-beach text-amber-600 text-xs"></i>
+                <span class="text-xs font-extrabold text-slate-800">+ Cuti</span>
             </a>
         </div>
     @endif
@@ -324,12 +312,12 @@
                     @if (\App\Services\CutiWorkflowService::canPrintSuratCuti($item, auth()->user()))
                         <button type="button"
                             @click.stop="window.dispatchEvent(new CustomEvent('buka-preview-cuti', { detail: { id: {{ $item->id }}, url: '{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}' } }))"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 transition-colors cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition-colors cursor-pointer">
                             <i class="fa-solid fa-file-pdf"></i>
-                            <span>{{ $item->status === 'menunggu' ? 'Draft Surat PDF' : 'Lihat Surat PDF' }}</span>
+                            <span>{{ $item->status === 'menunggu' ? 'Draft PDF' : 'Surat PDF' }}</span>
                         </button>
                     @else
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold whitespace-nowrap shrink-0">
                             <i class="fa-solid fa-lock"></i>
                             <span>Belum dapat dicetak</span>
                         </span>
@@ -431,28 +419,12 @@
                             <span>Sudah memasuki/melewati tanggal cuti — pembatalan hanya oleh Kabid, Sekretaris, atau Kepala Dinas.</span>
                         </div>
                     @endif
-                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item) || \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item) || \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user())))
+                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
-                        @if (\App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $item))
-                            <button type="button" wire:click.stop="kembalikanKePegawai({{ $item->id }})"
-                                wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
-                                class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-reply text-xs"></i> Kembalikan ke Pegawai
-                            </button>
-                        @endif
-                        @if (\App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
-                            <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
-                            </button>
-                        @endif
-                        @if (\App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user()))
-                            <button type="button" wire:click.stop="hapusOlehAdmin({{ $item->id }})"
-                                wire:confirm="Hapus permanen data pengajuan cuti/izin ini beserta jadwal absensinya?"
-                                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                                <i class="fa-solid fa-trash text-xs"></i> Hapus
-                            </button>
-                        @endif
+                        <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
+                        </button>
                     </div>
                 @endif
 
@@ -640,7 +612,7 @@
                                         ({{ $selectedPengajuan->disetujui_at->format('d/m/Y H:i') }})
                                     @endif
                                 @else
-                                    — <span class="text-slate-400">Belum diputuskan PyBMC</span>
+                                    — <span class="text-slate-400">Belum diputuskan Kepala Dinas</span>
                                 @endif
                             </p>
                         </div>
@@ -663,7 +635,16 @@
                         <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'pybmc')"
                             class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-gavel"></i>
-                            <span>Tetapkan Keputusan PyBMC (Bagian VIII)</span>
+                            <span>Persetujuan Kepala Dinas</span>
+                        </button>
+                    @endif
+
+                    @if (auth()->user() && \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $selectedPengajuan))
+                        <button type="button" wire:click="kembalikanKePegawai({{ $selectedPengajuan->id }})"
+                            wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
+                            class="w-full py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-reply"></i>
+                            <span>Kembalikan ke Pegawai</span>
                         </button>
                     @endif
 

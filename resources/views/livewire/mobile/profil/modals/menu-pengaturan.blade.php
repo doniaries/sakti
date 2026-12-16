@@ -31,6 +31,25 @@
                         <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-clipboard-list text-rose-600 mr-2"></i>Log Aktivitas &amp; Login Gagal</span>
                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                     </button>
+                    <button type="button" wire:click="$set('showKelengkapanModal', true)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-clipboard-check text-sky-600 mr-2"></i>Rekap Kelengkapan Pegawai</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </button>
+                @endif
+                @if (\App\Livewire\Mobile\PengaturanNotifikasi::canAccess(auth()->user()))
+                    <a href="{{ route('mobile.pengaturan-notifikasi') }}" wire:navigate
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left">
+                        <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-bell text-indigo-600 mr-2"></i>Pengaturan Notifikasi</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </a>
+                @endif
+                @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
+                    <button type="button" wire:click="tesKirimNotif"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 flex items-center justify-between text-left cursor-pointer border border-sky-200/70 dark:border-sky-800/60">
+                        <span class="text-xs font-bold text-sky-800 dark:text-sky-200"><i class="fa-solid fa-paper-plane text-sky-600 mr-2"></i>Tes Kirim Notif (Simulasi Superadmin)</span>
+                        <i class="fa-solid fa-bolt text-xs text-sky-500"></i>
+                    </button>
                 @endif
             </div>
         </div>
@@ -42,12 +61,7 @@
             @if (auth()->user()?->hasAnyRole(['super_admin', 'admin']))
                 <a href="{{ route('mobile.pengaturan-lokasi') }}" wire:navigate
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left">
-                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-map-location-dot text-rose-600 mr-2"></i>Pengaturan Lokasi &amp; Peta</span>
-                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-                </a>
-                <a href="{{ route('mobile.pengaturan-lokasi') }}" wire:navigate
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left">
-                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-clock text-sky-600 mr-2"></i>Pengaturan Jam Absensi</span>
+                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-map-location-dot text-rose-600 mr-2"></i>Lokasi, Peta &amp; Jam Absensi</span>
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                 </a>
             @endif

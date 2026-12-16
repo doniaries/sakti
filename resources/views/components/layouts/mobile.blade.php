@@ -386,6 +386,26 @@
             </div>
         </div>
 
+        @auth
+            @php
+                $impersonatorCookieId = request()->cookie('sakti_impersonator_id');
+                $isImpersonatingFromSuperAdmin = session()->has('impersonate_original_id')
+                    || ($impersonatorCookieId && \App\Models\User::whereKey((int) $impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists());
+            @endphp
+            @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
+                <div class="bg-slate-900 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] border-b border-white/10">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <i class="fa-solid fa-user-secret text-sky-400 shrink-0"></i>
+                        <span class="truncate font-bold">{{ auth()->user()?->name }}</span>
+                    </div>
+                    <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
+                        class="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-extrabold shrink-0 transition">
+                        Pindah Akun
+                    </a>
+                </div>
+            @endif
+        @endauth
+
         <!-- Content -->
         <div class="content-area {{ !auth()->check() ? '!pb-0 h-screen overflow-hidden' : '' }}">
             {{ $slot }}
@@ -452,21 +472,6 @@
                     </a>
                 </nav>
             </div>
-        @php
-            $impersonatorCookieId = request()->cookie('sakti_impersonator_id');
-            $isImpersonatingFromSuperAdmin = session()->has('impersonate_original_id')
-                || ($impersonatorCookieId && \App\Models\User::whereKey((int) $impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists());
-        @endphp
-        @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
-            <div class="fixed top-3 right-3 pointer-events-none z-[70]">
-                <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
-                    title="Pindah Akun Pegawai" aria-label="Pindah Akun Pegawai"
-                    class="pointer-events-auto h-8 px-2.5 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white flex items-center gap-1.5 shadow-lg border border-white/15 backdrop-blur-md active:scale-95 transition max-w-[190px]">
-                    <i class="fa-solid fa-user-secret text-sky-400 text-xs shrink-0"></i>
-                    <span class="text-[11px] font-bold truncate">{{ auth()->user()?->name }}</span>
-                </a>
-            </div>
-        @endif
         @endauth
     </div>
 

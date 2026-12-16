@@ -8,13 +8,6 @@
             <div>
                 <h1 class="text-xl font-extrabold tracking-tight">Profil Pegawai</h1>
             </div>
-            <div class="flex items-center space-x-2">
-                <button type="button" @click="confirmLogout = true"
-                    class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 transition flex items-center justify-center border border-rose-300/30 shadow-xs active:scale-95 cursor-pointer"
-                    title="Keluar dari Akun">
-                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                </button>
-            </div>
         </div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">

@@ -75,12 +75,7 @@
                             class="w-10 h-10 rounded-full object-cover ring-2 ring-white/50 group-active:scale-95 transition">
                         <span
                             class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-500 border border-white text-white flex items-center justify-center shadow-xs">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                                <path fill="#1D9BF0"
-                                    d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" />
-                                <path fill="#FFFFFF"
-                                    d="M10.5 16.5l-3.5-3.5 1.41-1.41L10.5 13.67l5.59-5.59L17.5 9.5l-7 7z" />
-                            </svg>
+                            <i class="fa-solid fa-camera text-[8px]"></i>
                         </span>
                     </button>
                     <div class="min-w-0">
@@ -116,47 +111,6 @@
                             <span x-show="isNative && !perms.notification" x-cloak
                                 class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-sky-800"></span>
                         </button>
-                        <button type="button" @click="logoutConfirmModal = true"
-                            class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-500/80 text-white flex items-center justify-center transition cursor-pointer shrink-0"
-                            title="Keluar" aria-label="Keluar">
-                            <span class="material-symbols-rounded text-[20px]">logout</span>
-                        </button>
-                        <template x-teleport="body">
-                            <div x-show="logoutConfirmModal" x-cloak @keydown.escape.window="logoutConfirmModal = false"
-                                x-transition.opacity.duration.150ms
-                                class="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-5"
-                                @click.self="logoutConfirmModal = false">
-                                <div x-show="logoutConfirmModal" x-transition:enter="transition ease-out duration-150"
-                                    x-transition:enter-start="opacity-0 scale-95"
-                                    x-transition:enter-end="opacity-100 scale-100"
-                                    class="w-full max-w-xs rounded-[28px] bg-white dark:bg-zinc-900 p-6 shadow-2xl border border-slate-200/70 dark:border-zinc-800 space-y-4">
-                                    <div
-                                        class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
-                                        <i class="fa-solid fa-right-from-bracket"></i>
-                                    </div>
-                                    <div class="text-center space-y-1.5">
-                                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Keluar dari
-                                            Aplikasi?</h3>
-                                        <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                                            Sesi Anda akan diakhiri dan Anda perlu masuk kembali untuk mengakses SAKTI.
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center justify-end gap-2 pt-2">
-                                        <button type="button" @click="logoutConfirmModal = false"
-                                            class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-                                            Batal
-                                        </button>
-                                        <form method="POST" action="{{ route('portal.logout') }}" class="inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md shadow-rose-600/25 active:scale-95 transition cursor-pointer">
-                                                Ya, Keluar
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
                     </div>
                     @if ($unreadNotifCount > 0)
                         <style>
