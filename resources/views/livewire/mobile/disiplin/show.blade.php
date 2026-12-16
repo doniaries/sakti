@@ -21,7 +21,7 @@
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
-            <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Dokumen &amp; Berita Acara Otomatis</h3>
+            <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Dokumen & Berita Acara Otomatis</h3>
             @forelse($kasus->dokumens as $doc)
                 @if(! in_array($doc->jenis_dokumen, ['nota_laporan_kadis', 'catatan_arahan_lisan'], true) || $bolehInternal)
                     <div class="flex items-center justify-between gap-2 py-1.5 border-b border-zinc-100 dark:border-zinc-800 last:border-0">

@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Form Buat Kegiatan Pembinaan di Mobile
+- Menambahkan tombol/form lipat `+ Catat Kegiatan Pembinaan / Pembekalan` langsung di tab **Kegiatan** pada `/mobile/disiplin` untuk Pimpinan/Kabid/Sekretaris/Admin (selain dari panel Admin Filament `/admin/pembinaan-kegiatans`).
+- Memperbaiki tampilan `&amp;` menjadi `&` pada judul `<x-mobile.page-header>` di `index.blade.php`.
+
 ## [2026-12-17] Penyesuaian Opsi Jenis Tiket Konsultasi
 - Menghapus opsi `Keberatan / Klarifikasi Penugasan` pada form Konsultasi & Pengaduan di [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php) & [Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Disiplin/Index.php) agar sesuai kewajiban ASN menaati perintah kedinasan yang sah.
 

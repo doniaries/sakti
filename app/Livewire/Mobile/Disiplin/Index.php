@@ -45,6 +45,17 @@ class Index extends Component
 
     public bool $isRahasia = true;
 
+    // Form Buat Kegiatan Pembinaan (untuk Pimpinan/Admin)
+    public string $judulKegiatan = '';
+
+    public string $jenisKegiatan = 'briefing_pembekalan';
+
+    public string $tanggalKegiatan = '';
+
+    public string $tempatKegiatan = '';
+
+    public ?int $materiKegiatanId = null;
+
     public ?string $pesanSukses = null;
 
     public ?string $pesanError = null;
@@ -149,6 +160,37 @@ class Index extends Component
             ]
         );
         $this->pesanSukses = 'Daftar hadir digital berhasil dicatat dengan stempel waktu.';
+    }
+
+    public function buatKegiatan(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_unless(
+            $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris(),
+            403
+        );
+
+        $this->validate([
+            'judulKegiatan' => 'required|string|max:200',
+            'tanggalKegiatan' => 'required|date',
+        ]);
+
+        PembinaanKegiatan::create([
+            'judul' => $this->judulKegiatan,
+            'jenis' => $this->jenisKegiatan,
+            'tanggal' => $this->tanggalKegiatan,
+            'tempat_media' => $this->tempatKegiatan ?: 'Kantor Dinas',
+            'bidang_id' => $user->bidang_id,
+            'pembina_id' => $user->id,
+            'pembinaan_materi_id' => $this->materiKegiatanId,
+            'status' => 'terjadwal',
+            'created_by' => $user->id,
+        ]);
+
+        $this->reset(['judulKegiatan', 'tempatKegiatan', 'materiKegiatanId']);
+        $this->pesanSukses = 'Kegiatan pembinaan berhasil dicatat. Silakan lengkapi bukti di Admin sebelum menutup kegiatan.';
     }
 
     public function kirimKonsultasi(): void

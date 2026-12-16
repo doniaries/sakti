@@ -1,5 +1,5 @@
 <div class="pb-24">
-    <x-mobile.page-header title="Pembinaan &amp; Disiplin ASN" subtitle="Pembekalan, Konsultasi Rahasia &amp; Penegakan Disiplin"
+    <x-mobile.page-header title="Pembinaan & Disiplin ASN" subtitle="Pembekalan, Konsultasi Rahasia & Penegakan Disiplin"
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
@@ -100,6 +100,34 @@
                 </div>
             @endforelse
         @elseif($tab === 'kegiatan')
+            @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
+                <div x-data="{ openBuat: false }" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
+                    <button type="button" @click="openBuat = !openBuat" class="w-full flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300 cursor-pointer">
+                        <span>+ Catat Kegiatan Pembinaan / Pembekalan</span>
+                        <span x-text="openBuat ? 'Tutup' : 'Buka'"></span>
+                    </button>
+                    <div x-show="openBuat" x-cloak class="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+                        <input type="text" wire:model="judulKegiatan" placeholder="Judul / Tema Kegiatan Pembinaan" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select wire:model="jenisKegiatan" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                                <option value="briefing_pembekalan">Briefing / Pembekalan</option>
+                                <option value="pembinaan_awal">Pembinaan Awal</option>
+                                <option value="konsultasi">Konsultasi</option>
+                            </select>
+                            <input type="date" wire:model="tanggalKegiatan" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                        </div>
+                        <input type="text" wire:model="tempatKegiatan" placeholder="Tempat / Media (mis. Aula Dinas / Zoom)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                        <select wire:model="materiKegiatanId" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                            <option value="">-- Tautkan Materi Bank Materi (Opsional) --</option>
+                            @foreach($materis as $mt)
+                                <option value="{{ $mt->id }}">{{ $mt->kode_modul }} - {{ $mt->judul }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" wire:click="buatKegiatan" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Simpan Kegiatan</button>
+                    </div>
+                </div>
+            @endif
+
             @forelse($kegiatans as $kg)
                 @php($absenSaya = $kg->pesertas->first())
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1.5">
