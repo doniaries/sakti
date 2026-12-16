@@ -344,7 +344,7 @@ class Index extends Component
 
     private function bolehKelolaKegiatan(User $user): bool
     {
-        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa'])
+        return $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris'])
             || $user->isKepalaBidang()
             || $user->isSekretaris();
     }
@@ -430,7 +430,7 @@ class Index extends Component
             $tiketQuery->where(function ($q) use ($user): void {
                 $q->whereNull('terlapor_id')->orWhere('terlapor_id', '!=', $user->id);
             });
-            if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+            if (! $user->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pa'])) {
                 $tiketQuery->where(function ($q) use ($user): void {
                     $q->where('pelapor_id', $user->id);
                     if ($user->isKepalaBidang() && $user->bidang_id) {
@@ -450,7 +450,7 @@ class Index extends Component
             }
         } elseif ($this->tab === 'kasus') {
             $kasusQuery = KasusDisiplin::query()->with(['pegawai:id,name,nip', 'atasanLangsung:id,name'])->latest('id');
-            if (! $user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+            if (! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris'])) {
                 $kasusQuery->where(function ($q) use ($user): void {
                     $q->where('user_id', $user->id)
                         ->orWhere('atasan_langsung_id', $user->id)

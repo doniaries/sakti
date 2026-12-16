@@ -144,7 +144,7 @@ class KasusDisiplinResource extends Resource
                     return $query->whereRaw('1 = 0');
                 }
 
-                if ($user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+                if ($user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris'])) {
                     return $query;
                 }
 

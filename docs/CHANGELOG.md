@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Akses Penuh Superadmin & Pimpinan pada Proses Tahap Kasus Disiplin
+- Menambahkan dukungan role `superadmin`, `admin`, `kadis`, `sekretaris`, serta `Kepala Bidang` (sesuai bidangnya) pada [KasusDisiplinPolicy.php](file:///c:/laragon/www/sakti/app/Policies/KasusDisiplinPolicy.php), [KasusDisiplinResource.php](file:///c:/laragon/www/sakti/app/Filament/Resources/KasusDisiplins/KasusDisiplinResource.php), dan [Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Disiplin/Index.php) agar Superadmin dan pimpinan terkait dapat melihat sekaligus memproses seluruh tahap kasus disiplin.
+
 ## [2026-12-17] Tab Daftar Pengajuan pada Jadwal WFH Jumat (Filament)
 - Memisahkan tabel daftar pegawai (`JadwalWfhPage`) dan tabel daftar pengajuan (`App\Livewire\Filament\JadwalWfhApprovalTable`) menggunakan komponen Livewire Table Filament 5 terpisah agar state tabel tidak bentrok.
 - Menambahkan tab **Daftar Pengajuan** di [JadwalWfhPage](file:///c:/laragon/www/sakti/app/Filament/Pages/JadwalWfhPage.php) & [jadwal-wfh-page.blade.php](file:///c:/laragon/www/sakti/resources/views/filament/pages/jadwal-wfh-page.blade.php) lengkap dengan kolom status (`Menunggu Persetujuan`, `Disetujui`, `Ditolak`), pengaju, pemroses, catatan Kadis, aksi **Buat Pengajuan Manual**, **Ajukan Ulang**, dan **Hapus**.

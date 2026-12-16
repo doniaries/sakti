@@ -7,9 +7,23 @@ use App\Models\User;
 
 class KasusDisiplinPolicy
 {
+    private function isPengelolaUtama(User $user): bool
+    {
+        return $user->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'admin',
+            'admin_kepegawaian',
+            'pa',
+            'kadis',
+            'sekretaris',
+        ]);
+    }
+
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi', 'pa'])
+        return $this->isPengelolaUtama($user)
+            || $user->hasRole('pengelola_absensi')
             || $user->isKepalaBidang()
             || $user->isSekretaris()
             || $user->bawahan()->exists();
@@ -17,7 +31,7 @@ class KasusDisiplinPolicy
 
     public function view(User $user, KasusDisiplin $kasus): bool
     {
-        if ($user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+        if ($this->isPengelolaUtama($user)) {
             return true;
         }
 
@@ -39,7 +53,7 @@ class KasusDisiplinPolicy
             return false;
         }
 
-        if ($user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+        if ($this->isPengelolaUtama($user)) {
             return true;
         }
 
@@ -47,20 +61,17 @@ class KasusDisiplinPolicy
             (int) $kasus->atasan_langsung_id,
             (int) $kasus->pejabat_pemeriksa_id,
             (int) $kasus->pejabat_penghukum_id,
-        ]), true);
+        ]), true) || ($user->isKepalaBidang() && (int) $user->bidang_id === (int) $kasus->bidang_id);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pengelola_absensi', 'pa'])
-            || $user->isKepalaBidang()
-            || $user->isSekretaris()
-            || $user->bawahan()->exists();
+        return $this->viewAny($user);
     }
 
     public function processStage(User $user, KasusDisiplin $kasus): bool
     {
-        if ($user->hasAnyRole(['super_admin', 'admin_kepegawaian', 'pa'])) {
+        if ($this->isPengelolaUtama($user)) {
             return true;
         }
 
@@ -68,6 +79,6 @@ class KasusDisiplinPolicy
             (int) $kasus->atasan_langsung_id,
             (int) $kasus->pejabat_pemeriksa_id,
             (int) $kasus->pejabat_penghukum_id,
-        ]), true);
+        ]), true) || ($user->isKepalaBidang() && (int) $user->bidang_id === (int) $kasus->bidang_id);
     }
 }
