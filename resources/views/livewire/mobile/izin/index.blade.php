@@ -261,7 +261,7 @@
                                         Bidang ({{ $jumlahBentrokBidang }})
                                     </button>
                                     <button type="button" @click.stop="scope = 'semua'"
-                                        :class="scope === 'semua' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                        :class="scope === 'semua' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/40'"
                                         class="px-2 py-0.5 rounded-lg transition cursor-pointer">
                                         Semua ({{ $jumlahBentrok }})
                                     </button>
@@ -269,34 +269,34 @@
 
                                 <div x-show="scope === 'bidang'" class="space-y-1 max-h-28 overflow-y-auto">
                                     @forelse ($bentrokBidang as $bl)
-                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-zinc-900/90 rounded-lg px-2 py-1 text-amber-950 dark:text-zinc-100">
                                             <div class="min-w-0">
                                                 <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
-                                                <span class="text-[10px] text-amber-700">
+                                                <span class="text-[10px] text-amber-700 dark:text-amber-300">
                                                     {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
                                                     @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
                                                 </span>
                                             </div>
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-200' : 'bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-200' }}">
                                                 {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
                                             </span>
                                         </div>
                                     @empty
-                                        <p class="text-[11px] text-amber-700 px-1 py-0.5">Tidak ada pegawai di bidang ini yang cuti di tanggal tersebut.</p>
+                                        <p class="text-[11px] text-amber-700 dark:text-amber-300 px-1 py-0.5">Tidak ada pegawai di bidang ini yang cuti di tanggal tersebut.</p>
                                     @endforelse
                                 </div>
 
                                 <div x-show="scope === 'semua'" x-cloak class="space-y-1 max-h-28 overflow-y-auto">
                                     @foreach ($bentrokList as $bl)
-                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 rounded-lg px-2 py-1 text-amber-950">
+                                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-zinc-900/90 rounded-lg px-2 py-1 text-amber-950 dark:text-zinc-100">
                                             <div class="min-w-0">
                                                 <span class="font-bold truncate block">{{ $bl->user?->name ?? '-' }}</span>
-                                                <span class="text-[10px] text-amber-700">
+                                                <span class="text-[10px] text-amber-700 dark:text-amber-300">
                                                     {{ $bl->tanggal_mulai?->format('d/m/Y') }}@if ($bl->tanggal_selesai && $bl->tanggal_selesai->ne($bl->tanggal_mulai)) - {{ $bl->tanggal_selesai->format('d/m/Y') }}@endif
                                                     @if ($bl->user?->bidang?->nama) • {{ $bl->user->bidang->nama }}@endif
                                                 </span>
                                             </div>
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 {{ $bl->status === 'disetujui' ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-200' : 'bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-200' }}">
                                                 {{ $bl->status === 'disetujui' ? 'Disetujui' : 'Proses' }}
                                             </span>
                                         </div>
