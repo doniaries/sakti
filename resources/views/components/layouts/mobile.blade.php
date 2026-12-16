@@ -346,7 +346,7 @@
             });
         " x-show="loading" x-cloak
             x-transition.opacity.duration.100ms
-            class="fixed inset-x-0 top-14 z-[130] flex justify-center pointer-events-none">
+            class="fixed inset-0 z-[130] flex items-center justify-center pointer-events-none">
             <div class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg flex items-center gap-2.5">
                 <div class="sp-15">
                     <div class="sp-15__row">
