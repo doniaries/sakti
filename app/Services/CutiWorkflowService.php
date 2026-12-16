@@ -862,6 +862,23 @@ class CutiWorkflowService
         }
     }
 
+    public static function canDeleteByAdmin(User $actor): bool
+    {
+        return $actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']);
+    }
+
+    public static function hapusOlehAdmin(PengajuanIzin $izin, User $actor): void
+    {
+        if (! self::canDeleteByAdmin($actor)) {
+            throw ValidationException::withMessages([
+                'alasan' => 'Hanya Super Admin / Admin yang berwenang menghapus data pengajuan ini.',
+            ]);
+        }
+
+        self::cleanupAbsensiHarian($izin);
+        $izin->delete();
+    }
+
     public static function canReturnToPertimbanganKabid(User $actor, PengajuanIzin $izin): bool
     {
         if (! $actor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian'])) {

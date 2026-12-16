@@ -327,6 +327,7 @@ Route::prefix('mobile')->group(function () {
         Route::get('/hari-libur', \App\Livewire\Mobile\HariLibur::class)->name('mobile.hari-libur');
         Route::get('/pengaturan-lokasi', \App\Livewire\Mobile\PengaturanLokasi::class)->name('mobile.pengaturan-lokasi');
         Route::get('/pengaturan-modul', \App\Livewire\Mobile\PengaturanModul::class)->name('mobile.pengaturan-modul');
+        Route::get('/pengaturan-notifikasi', \App\Livewire\Mobile\PengaturanNotifikasi::class)->name('mobile.pengaturan-notifikasi');
     });
 });
 

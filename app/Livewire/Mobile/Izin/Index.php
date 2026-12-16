@@ -283,6 +283,27 @@ class Index extends Component
         }
     }
 
+    public function hapusOlehAdmin(int $id): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $pengajuan = PengajuanIzin::with('user')->findOrFail($id);
+
+        try {
+            $nama = $pengajuan->user?->name ?? 'Pegawai';
+            CutiWorkflowService::hapusOlehAdmin($pengajuan, $user);
+            $this->tutupDetail();
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'title' => 'Pengajuan Dihapus',
+                'message' => "Data pengajuan {$nama} berhasil dihapus dan absensi terkait dibersihkan.",
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Tidak berwenang.';
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Gagal', 'message' => $msg]);
+        }
+    }
+
     public function render()
     {
         /** @var User $user */

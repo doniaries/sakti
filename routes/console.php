@@ -32,6 +32,12 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Artisan::command('presensi:pengingat {jenis=masuk}', function (string $jenis) {
     \App\Services\PushNotificationService::deleteOldPresensiReminders();
 
+    $notifKey = $jenis === 'pulang' ? 'presensi_pulang' : 'presensi_masuk';
+    if (! \App\Models\PengaturanAplikasi::isNotifikasiAktif($notifKey)) {
+        $this->info("Notifikasi {$notifKey} dinonaktifkan di Pengaturan Notifikasi.");
+        return;
+    }
+
     $now = now('Asia/Jakarta');
     $today = $now->toDateString();
 
@@ -106,6 +112,11 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushNotificationService::deleteOldPresensiReminders())->dailyAt('00:15')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('wfh:pengingat', function () {
+    if (! \App\Models\PengaturanAplikasi::isNotifikasiAktif('wfh_pengingat')) {
+        $this->info('Notifikasi wfh_pengingat dinonaktifkan di Pengaturan Notifikasi.');
+        return;
+    }
+
     $now = now('Asia/Jakarta');
     $today = $now->toDateString();
 
@@ -148,6 +159,11 @@ Artisan::command('inspire', function () {
 // \Illuminate\Support\Facades\Schedule::call(function () { ... })->thursdays()->at('15:00')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('agenda:pengingat', function () {
+    if (! \App\Models\PengaturanAplikasi::isNotifikasiAktif('agenda_pengingat')) {
+        $this->info('Notifikasi agenda_pengingat dinonaktifkan di Pengaturan Notifikasi.');
+        return;
+    }
+
     $now = now('Asia/Jakarta');
     $windowEnd = $now->copy()->addMinutes(30);
 

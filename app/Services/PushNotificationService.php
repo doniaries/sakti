@@ -18,8 +18,13 @@ class PushNotificationService
      * @param  iterable<User>  $users
      * @param  array<string, string>  $data
      */
-    public static function sendToUsers(iterable $users, string $title, string $body, array $data = [], string $status = 'info', bool $ignoreSimulasi = false): void
+    public static function sendToUsers(iterable $users, string $title, string $body, array $data = [], string $status = 'info', bool $ignoreSimulasi = false, ?string $notifKey = null): void
     {
+        $resolvedKey = self::resolveNotifikasiKey($data, $notifKey);
+        if ($resolvedKey && ! \App\Models\PengaturanAplikasi::isNotifikasiAktif($resolvedKey)) {
+            return;
+        }
+
         $recipients = collect($users)->filter(fn ($u) => $u instanceof User)->unique('id')->values();
         if (! $ignoreSimulasi && \App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi) {
             $recipients = $recipients->filter(
@@ -48,10 +53,58 @@ class PushNotificationService
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function resolveNotifikasiKey(array $data, ?string $explicitKey = null): ?string
+    {
+        if (filled($explicitKey)) {
+            return $explicitKey;
+        }
+
+        $type = strtolower((string) ($data['type'] ?? ''));
+        $url = strtolower((string) ($data['url'] ?? ''));
+
+        if ($type === 'presensi_masuk') {
+            return 'presensi_masuk';
+        }
+        if ($type === 'presensi_pulang') {
+            return 'presensi_pulang';
+        }
+        if ($type === 'wfh' || str_contains($url, 'jadwal-wfh')) {
+            return 'wfh_pengingat';
+        }
+        if ($type === 'agenda' || str_contains($url, '/mobile/agenda')) {
+            return 'agenda_pengingat';
+        }
+        if ($type === 'persetujuan' || str_contains($url, '/mobile/izin') || str_contains($url, '/mobile/persetujuan')) {
+            return 'izin_cuti';
+        }
+        if ($type === 'dinas_luar' || str_contains($url, '/mobile/dinas-luar')) {
+            return 'dinas_luar';
+        }
+        if ($type === 'surat_tugas' || str_contains($url, '/mobile/surat-tugas')) {
+            return 'surat_tugas';
+        }
+        if (str_contains($type, 'spj') || str_contains($url, 'spj')) {
+            return 'spj_keuangan';
+        }
+        if ($type === 'lhk' || str_contains($url, '/mobile/lhk')) {
+            return 'lhk_harian';
+        }
+
+        return null;
+    }
+
+    /**
      * Kirim Push Notification FCM ke perangkat Android tanpa membuat duplikasi notifikasi database.
      */
-    public static function sendFcmToUsers(iterable $users, string $title, string $body, array $data = []): void
+    public static function sendFcmToUsers(iterable $users, string $title, string $body, array $data = [], ?string $notifKey = null): void
     {
+        $resolvedKey = self::resolveNotifikasiKey($data, $notifKey);
+        if ($resolvedKey && ! \App\Models\PengaturanAplikasi::isNotifikasiAktif($resolvedKey)) {
+            return;
+        }
+
         $recipients = collect($users)->filter(fn ($u) => $u instanceof User)->unique('id')->values();
         if (\App\Models\PengaturanAplikasi::getPengaturan()->mode_simulasi) {
             $recipients = $recipients->filter(

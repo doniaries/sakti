@@ -35,6 +35,7 @@ class PengaturanAplikasi extends Model
         'kontak_bantuan',
         'deskripsi',
         'modul_aktif',
+        'notifikasi_aktif',
         'portal_theme',
         'pybmc_user_id',
         'pybmc_jabatan_label',
@@ -66,6 +67,57 @@ class PengaturanAplikasi extends Model
         'card_ringkasan_absensi' => true,
         'card_status_presensi' => true,
         'card_riwayat_absen' => true,
+    ];
+
+    public const DEFAULT_NOTIFIKASI = [
+        'presensi_masuk' => false,
+        'presensi_pulang' => false,
+        'wfh_pengingat' => false,
+        'agenda_pengingat' => true,
+        'izin_cuti' => true,
+        'dinas_luar' => true,
+        'surat_tugas' => true,
+        'spj_keuangan' => true,
+        'lhk_harian' => true,
+    ];
+
+    public const NOTIFIKASI_META = [
+        'presensi_masuk' => [
+            'label' => 'Pengingat Absen Masuk',
+            'deskripsi' => 'Notifikasi pengingat ambil absen datang pagi hari.',
+        ],
+        'presensi_pulang' => [
+            'label' => 'Pengingat Absen Pulang',
+            'deskripsi' => 'Notifikasi pengingat ambil absen pulang sore hari.',
+        ],
+        'wfh_pengingat' => [
+            'label' => 'Pengingat & Jadwal WFH',
+            'deskripsi' => 'Notifikasi jadwal dan pengingat WFH hari Jumat.',
+        ],
+        'agenda_pengingat' => [
+            'label' => 'Pengingat Agenda Kegiatan',
+            'deskripsi' => 'Notifikasi pengingat agenda/rapat sebelum dimulai.',
+        ],
+        'izin_cuti' => [
+            'label' => 'Pengajuan & Persetujuan Izin/Cuti',
+            'deskripsi' => 'Notifikasi pengajuan, pertimbangan, persetujuan, dan pembatalan cuti.',
+        ],
+        'dinas_luar' => [
+            'label' => 'Dinas Luar & Verifikasi',
+            'deskripsi' => 'Notifikasi data dinas luar baru dan hasil verifikasi admin.',
+        ],
+        'surat_tugas' => [
+            'label' => 'Surat Tugas',
+            'deskripsi' => 'Notifikasi penerbitan dan penugasan surat tugas.',
+        ],
+        'spj_keuangan' => [
+            'label' => 'SPJ & Keuangan',
+            'deskripsi' => 'Notifikasi pengajuan, verifikasi, dan persetujuan SPJ/Hibah.',
+        ],
+        'lhk_harian' => [
+            'label' => 'LHK Harian',
+            'deskripsi' => 'Notifikasi verifikasi dan catatan LHK pegawai.',
+        ],
     ];
 
     public function kepala(): \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -164,6 +216,7 @@ class PengaturanAplikasi extends Model
 
             \Illuminate\Support\Facades\Cache::forget('pengaturan_tahun_anggaran_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_modul_aktif');
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_notifikasi_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_aplikasi_singleton');
 
             if ($pengaturan->wasChanged('logo') && filled($pengaturan->logo)) {
@@ -174,6 +227,7 @@ class PengaturanAplikasi extends Model
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('pengaturan_tahun_anggaran_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_modul_aktif');
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_notifikasi_aktif');
             \Illuminate\Support\Facades\Cache::forget('pengaturan_aplikasi_singleton');
         });
     }
@@ -185,6 +239,7 @@ class PengaturanAplikasi extends Model
         'tahun_anggaran_aktif' => 'integer',
         'max_devices_per_user' => 'integer',
         'modul_aktif' => 'array',
+        'notifikasi_aktif' => 'array',
         'pybmc_kabid_delegasi_ids' => 'array',
     ];
 
@@ -225,6 +280,42 @@ class PengaturanAplikasi extends Model
         $map = static::getModulAktifMap();
 
         return (bool) ($map[$module] ?? true);
+    }
+
+    /**
+     * Peta status aktif seluruh notifikasi sistem.
+     *
+     * @return array<string, bool>
+     */
+    public static function getNotifikasiAktifMap(): array
+    {
+        return \Illuminate\Support\Facades\Cache::rememberForever('pengaturan_notifikasi_aktif', function (): array {
+            try {
+                $raw = static::query()->value('notifikasi_aktif');
+                $decoded = is_array($raw) ? $raw : (is_string($raw) ? json_decode($raw, true) : []);
+                if (! is_array($decoded)) {
+                    $decoded = [];
+                }
+
+                $result = self::DEFAULT_NOTIFIKASI;
+                foreach (self::DEFAULT_NOTIFIKASI as $key => $default) {
+                    if (array_key_exists($key, $decoded)) {
+                        $result[$key] = (bool) $decoded[$key];
+                    }
+                }
+
+                return $result;
+            } catch (\Throwable $e) {
+                return self::DEFAULT_NOTIFIKASI;
+            }
+        });
+    }
+
+    public static function isNotifikasiAktif(string $key): bool
+    {
+        $map = static::getNotifikasiAktifMap();
+
+        return (bool) ($map[$key] ?? true);
     }
 
     /**
