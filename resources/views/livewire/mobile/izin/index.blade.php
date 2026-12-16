@@ -466,6 +466,11 @@
             </div>
         @endforelse
     </x-mobile.scroll-list>
+    @if ($pengajuans->hasPages())
+        <div class="mt-4">
+            {{ $pengajuans->links() }}
+        </div>
+    @endif
     </div>
 
     <!-- MODAL DETAIL LENGKAP PENGAJUAN -->

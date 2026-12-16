@@ -388,9 +388,13 @@
 
         @auth
             @php
-                $impersonatorCookieId = request()->cookie('sakti_impersonator_id');
+                $impersonatorCookieId = (int) request()->cookie('sakti_impersonator_id');
                 $isImpersonatingFromSuperAdmin = session()->has('impersonate_original_id')
-                    || ($impersonatorCookieId && \App\Models\User::whereKey((int) $impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists());
+                    || ($impersonatorCookieId > 0 && \Illuminate\Support\Facades\Cache::remember(
+                        "sakti_impersonator_is_sa:{$impersonatorCookieId}",
+                        now()->addMinutes(10),
+                        fn () => \App\Models\User::whereKey($impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists()
+                    ));
             @endphp
             @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
                 <div class="bg-slate-900 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] border-b border-white/10">

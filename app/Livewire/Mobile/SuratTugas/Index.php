@@ -105,7 +105,7 @@ class Index extends Component
             ? $suratTugasList->firstWhere('id', $this->selectedId)
             : null;
 
-        $myTotalTerbit = SuratTugas::query()
+        $stats = SuratTugas::query()
             ->where('status', 'terbit')
             ->where(function ($q) use ($user): void {
                 $q->whereHas('pegawais', fn ($p) => $p->where('users.id', $user->id))
@@ -113,19 +113,14 @@ class Index extends Component
                     ->orWhereJsonContains('koordinator_acara_ids', $user->id)
                     ->orWhere('penanggung_jawab_id', $user->id);
             })
-            ->count();
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN MONTH(tanggal_mulai) = ? AND YEAR(tanggal_mulai) = ? THEN 1 ELSE 0 END), 0) as bulan_ini', [
+                now()->month,
+                now()->year,
+            ])
+            ->first();
 
-        $myBulanIni = SuratTugas::query()
-            ->where('status', 'terbit')
-            ->whereMonth('tanggal_mulai', now()->month)
-            ->whereYear('tanggal_mulai', now()->year)
-            ->where(function ($q) use ($user): void {
-                $q->whereHas('pegawais', fn ($p) => $p->where('users.id', $user->id))
-                    ->orWhereJsonContains('penanggung_jawab_ids', $user->id)
-                    ->orWhereJsonContains('koordinator_acara_ids', $user->id)
-                    ->orWhere('penanggung_jawab_id', $user->id);
-            })
-            ->count();
+        $myTotalTerbit = (int) ($stats->total ?? 0);
+        $myBulanIni = (int) ($stats->bulan_ini ?? 0);
 
         return view('livewire.mobile.surat-tugas.index', [
             'suratTugasList' => $suratTugasList,

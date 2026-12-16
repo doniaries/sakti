@@ -112,6 +112,11 @@ class CutiWorkflowService
             ->first();
     }
 
+    private static ?array $cachedPybmc = null;
+
+    /** @var array<int, array<int, int>> */
+    private static array $cachedKepalaBidangIds = [];
+
     /**
      * Tentukan Pejabat yang Berwenang Memberikan Cuti (PyBMC) dari konfigurasi instansi.
      *
@@ -119,6 +124,10 @@ class CutiWorkflowService
      */
     public static function resolvePybmc(): array
     {
+        if (self::$cachedPybmc !== null) {
+            return self::$cachedPybmc;
+        }
+
         $pengaturan = PengaturanAplikasi::getPengaturan();
         $pybmcUser = $pengaturan->pybmc_user_id
             ? User::query()->where('aktif', true)->find($pengaturan->pybmc_user_id)
@@ -135,7 +144,7 @@ class CutiWorkflowService
             ? (string) $pengaturan->pybmc_jabatan_label
             : ($pybmcUser?->jabatan?->nama ?: 'Kepala Dinas Pariwisata, Pemuda dan Olahraga');
 
-        return [
+        return self::$cachedPybmc = [
             'user' => $pybmcUser,
             'jabatan' => $jabatan,
             'nomor_delegasi' => $pengaturan->pybmc_nomor_delegasi ?: null,
@@ -788,7 +797,14 @@ class CutiWorkflowService
             return true;
         }
 
-        $kepalaBidangIds = Bidang::where('kepala_id', $actor->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $actorId = (int) $actor->id;
+        if (! array_key_exists($actorId, self::$cachedKepalaBidangIds)) {
+            self::$cachedKepalaBidangIds[$actorId] = Bidang::where('kepala_id', $actorId)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+        }
+        $kepalaBidangIds = self::$cachedKepalaBidangIds[$actorId];
         $managedBidangIds = ! empty($kepalaBidangIds)
             ? $kepalaBidangIds
             : ($actor->bidang_id ? [(int) $actor->bidang_id] : []);

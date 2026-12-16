@@ -12,11 +12,13 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.mobile')]
 #[Title('Pengajuan Izin & Cuti - Absensi LHK Mobile')]
 class Index extends Component
 {
+    use WithPagination;
     public string $activeTab = 'saya'; // 'saya' atau 'verifikasi'
     public string $statusFilter = 'semua'; // 'semua', 'menunggu', 'disetujui', 'ditolak'
 
@@ -39,6 +41,7 @@ class Index extends Component
         $user = Auth::user();
         $this->activeTab = ($tab !== 'saya' && $user && $this->isPimpinanUser($user)) ? $tab : 'saya';
         $this->statusFilter = 'semua';
+        $this->resetPage();
     }
 
     private function isPimpinanUser(User $user): bool
@@ -67,6 +70,7 @@ class Index extends Component
     public function setFilter(string $status): void
     {
         $this->statusFilter = $status;
+        $this->resetPage();
     }
 
     public function bukaDetail(int $id): void
@@ -423,11 +427,11 @@ class Index extends Component
             $query->where('status', $this->statusFilter);
         }
 
-        $pengajuans = $query->get();
+        $pengajuans = $query->simplePaginate(15);
 
         $cutiBentrokMap = [];
         if ($this->activeTab === 'verifikasi' && $isPimpinan) {
-            $cutiItems = $pengajuans->filter(fn (PengajuanIzin $p): bool => $p->jenisIzin?->kategori === 'cuti' && $p->tanggal_mulai && $p->tanggal_selesai);
+            $cutiItems = $pengajuans->getCollection()->filter(fn (PengajuanIzin $p): bool => $p->jenisIzin?->kategori === 'cuti' && $p->tanggal_mulai && $p->tanggal_selesai);
             if ($cutiItems->isNotEmpty()) {
                 $minStart = $cutiItems->min('tanggal_mulai');
                 $maxEnd = $cutiItems->max('tanggal_selesai');
