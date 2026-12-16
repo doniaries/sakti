@@ -146,29 +146,31 @@
                             @endif
                         </div>
                         <div class="min-w-0 flex-1">
+                            <h3 class="text-xs font-extrabold text-slate-800 leading-snug">
+                                {{ $item->user->name ?? 'Pegawai' }}</h3>
                             @if (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true))
-                                <h3 class="text-xs font-extrabold text-slate-800 leading-snug">
-                                    {{ $item->user->name ?? 'Pegawai' }}</h3>
                                 <p class="text-[11px] text-slate-500 font-semibold leading-snug mt-0.5">
                                     {{ $item->jenisIzin->nama ?? 'Izin' }} •
                                     {{ $item->user->jabatan->nama ?? 'Staf' }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</p>
                             @else
-                                <h3 class="text-xs font-bold text-slate-800 leading-snug">{{ $item->jenisIzin->nama ?? 'Izin' }}
-                                </h3>
-                                <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Diajukan:
-                                    {{ $item->created_at->format('d/m/Y H:i') }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</span>
+                                <p class="text-[11px] text-slate-500 font-semibold leading-snug mt-0.5">
+                                    {{ $item->jenisIzin->nama ?? 'Izin' }} • Diajukan:
+                                    {{ $item->created_at->format('d/m/Y H:i') }}@if ($item->user?->bidang?->nama) • {{ $item->user->bidang->nama }}@endif</p>
                             @endif
                         </div>
                     </div>
                     @php
                         $atasanTarget = $item->atasanLangsung ?? ($item->user ? \App\Services\CutiWorkflowService::resolveAtasanLangsung($item->user) : null);
                         $bidangAsal = $item->user?->bidang?->nama ?? $atasanTarget?->bidang?->nama;
+                        $approverName = $item->approver?->name ?? $item->pybmc?->name;
                         $statusBadgeText = match ($item->status) {
                             'menunggu', 'menunggu_pertimbangan_atasan', 'diajukan' => 'Menunggu Pertimbangan: '
                                 . ($atasanTarget?->name ?? 'Atasan Langsung')
                                 . ($bidangAsal ? " ({$bidangAsal})" : ''),
                             'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Keputusan PyBMC: '
                                 . (($item->pybmc ?? (\App\Services\CutiWorkflowService::resolvePybmc()['user'] ?? null))?->name ?? 'Kepala Dinas'),
+                            'disetujui' => 'Disetujui' . ($approverName ? ' oleh: ' . $approverName : ''),
+                            'ditolak', 'tidak_disetujui' => 'Ditolak' . (($approverName ?? $item->atasanLangsung?->name) ? ' oleh: ' . ($approverName ?? $item->atasanLangsung?->name) : ''),
                             default => \App\Services\CutiWorkflowService::STATUS_LABELS[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)),
                         };
                     @endphp
