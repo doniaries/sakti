@@ -22,29 +22,68 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, $request) {
-            if ($request->expectsJson()) {
+        $redirectAksesDitolak = static function (\Illuminate\Http\Request $request, ?string $customMessage = null) {
+            $pesan = $customMessage && trim($customMessage) !== ''
+                ? $customMessage
+                : 'Halaman sebelumnya tidak tersedia untuk diakses oleh akun Anda. Anda dialihkan ke halaman yang dapat diakses.';
+
+            if ($request->expectsJson() && ! $request->hasHeader('X-Livewire-Navigate')) {
                 return response()->json([
-                    'message' => 'Anda tidak memiliki hak akses untuk fitur ini.',
+                    'message' => $pesan,
                 ], 403);
             }
 
-            return response()->view('errors.403', [
-                'exception' => $e,
-            ], 403);
-        });
+            $user = $request->user();
+            if (! $user) {
+                return redirect('/portal')->with('notify', [
+                    'type' => 'warning',
+                    'title' => 'Login Diperlukan',
+                    'message' => 'Silakan login terlebih dahulu untuk mengakses halaman tersebut.',
+                ]);
+            }
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
-            if ($e->getStatusCode() === 403) {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'message' => 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.',
-                    ], 403);
+            $bolehAdmin = method_exists($user, 'hasAnyRole') && $user->hasAnyRole([
+                'super_admin',
+                'superadmin',
+                'admin',
+                'admin_kepegawaian',
+                'admin_keuangan',
+                'pengelola_absensi',
+                'pengelola_aset',
+            ]);
+
+            if (($request->is('admin') || $request->is('admin/*')) && $bolehAdmin && $request->path() !== 'admin') {
+                if (class_exists(\Filament\Notifications\Notification::class)) {
+                    \Filament\Notifications\Notification::make()
+                        ->title('Halaman Tidak Tersedia')
+                        ->body($pesan)
+                        ->warning()
+                        ->send();
                 }
 
-                return response()->view('errors.403', [
-                    'exception' => $e,
-                ], 403);
+                return redirect('/admin');
+            }
+
+            if ($request->routeIs('mobile.dashboard')) {
+                return response()->view('errors.403', [], 403);
+            }
+
+            return redirect()
+                ->route('mobile.dashboard')
+                ->with('notify', [
+                    'type' => 'warning',
+                    'title' => 'Halaman Tidak Tersedia',
+                    'message' => $pesan,
+                ]);
+        };
+
+        $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, $request) use ($redirectAksesDitolak) {
+            return $redirectAksesDitolak($request);
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) use ($redirectAksesDitolak) {
+            if ($e->getStatusCode() === 403) {
+                return $redirectAksesDitolak($request, $e->getMessage());
             }
         });
     })->create();

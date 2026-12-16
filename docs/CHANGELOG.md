@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Pengalihan Global Akses Terbatas (403) ke Halaman yang Dapat Diakses
+- Memperbarui exception handler global di [bootstrap/app.php](file:///c:/laragon/www/sakti/bootstrap/app.php) agar setiap `AuthorizationException` atau HTTP `403` pada request web (termasuk navigasi `wire:navigate`) otomatis mengalihkan user ke halaman yang dapat diakses (`/admin` untuk pengelola panel atau `mobile.dashboard` untuk pegawai) disertai notifikasi informasi bahwa halaman sebelumnya tidak tersedia untuk diakses.
+
 ## [2026-12-17] Pengayaan Analisis Risiko Penjaringan Absensi & Tombol Batalkan di Indeks
 - Memperkaya `DisiplinWorkflowService::jaringAbsensiSemuaBulan()` dengan **Ambang & Saran Hukuman**, **Kewenangan Hierarki** (`Atasan Langsung`, `Kepala OPD`, `PPK`), **Status Tindak Lanjut** (`Belum Diproses`, `Dalam Pembinaan`, `Dalam Pemeriksaan`, `Sudah Diputus`), **Tanggal Alpa Terakhir**, **Tren 3 Bulan Terakhir** (`Memburuk`, `Membaik`, `Stabil`), **Keterangan Verifikasi Data/Pemutihan**, dan **Penanda Khusus PPPK Paruh Waktu**.
 - Menambahkan urutan prioritas risiko serta filter **Bidang**, **Jenis ASN**, **Ambang Hukuman**, dan **Status Tindak Lanjut** di tab **Pelanggaran** (`/mobile/disiplin`), menghapus tombol **Buat Draf Semua** demi keamanan validasi per pegawai, dan menempatkan tombol **Batalkan** langsung pada kartu indeks (bukan di dalam modal detail).
