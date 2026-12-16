@@ -63,28 +63,66 @@
                 </button>
             </div>
 
-            <!-- Siapa yang Pergi -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">
                     Pegawai yang Berangkat <span class="text-rose-500">*</span>
-                    <span class="text-[11px] font-normal text-slate-500">({{ count($pegawai_ids) }} dipilih)</span>
+                    <span class="text-[11px] font-semibold text-indigo-600">({{ count($selectedIds) }} dipilih)</span>
                 </label>
-                <input type="text" wire:model.live.debounce.250ms="searchPegawai"
-                    placeholder="Cari nama pegawai..."
-                    class="w-full px-3 py-2 mb-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+
+                <div class="mb-2 p-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50">
+                    @if ($selectedPegawaiList->isNotEmpty())
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($selectedPegawaiList as $sel)
+                                <span wire:key="sel-pegawai-{{ $sel->id }}"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold shadow-xs">
+                                    <span>{{ $sel->name }}</span>
+                                    <button type="button" wire:click="hapusPegawaiPilihan({{ $sel->id }})"
+                                        class="w-4 h-4 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-[10px] cursor-pointer"
+                                        title="Hapus dari daftar">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </span>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-[11px] text-slate-500">Belum ada pegawai dipilih. Centang nama pegawai di bawah.</p>
+                    @endif
+                </div>
+
+                <div class="relative mb-2">
+                    <input type="text" wire:model.live.debounce.250ms="searchPegawai"
+                        placeholder="Cari nama pegawai..."
+                        class="w-full px-3 py-2 pr-8 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    @if (filled($searchPegawai))
+                        <button type="button" wire:click="$set('searchPegawai', '')"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                        </button>
+                    @endif
+                </div>
+
                 <div class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
-                    @foreach ($daftarPegawai as $pg)
-                        <label class="flex items-center gap-2.5 px-3 py-2 cursor-pointer hover:bg-indigo-50/40">
-                            <input type="checkbox" wire:model="pegawai_ids" value="{{ $pg->id }}"
+                    @forelse ($daftarPegawai as $pg)
+                        @php($isSelected = in_array((int) $pg->id, $selectedIds, true))
+                        <label wire:key="opt-pegawai-{{ $pg->id }}"
+                            class="flex items-center gap-2.5 px-3 py-2 cursor-pointer transition-colors {{ $isSelected ? 'bg-indigo-50/80 hover:bg-indigo-100/70' : 'hover:bg-slate-100/70' }}">
+                            <input type="checkbox" wire:model.live="pegawai_ids" value="{{ $pg->id }}"
                                 class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             <div class="min-w-0 flex-1">
-                                <p class="text-xs font-bold text-slate-800 truncate">{{ $pg->name }}</p>
+                                <p class="text-xs font-bold truncate {{ $isSelected ? 'text-indigo-900' : 'text-slate-800' }}">{{ $pg->name }}</p>
                                 @if ($pg->nip)
                                     <p class="text-[11px] text-slate-400">NIP. {{ $pg->nip }}</p>
                                 @endif
                             </div>
+                            @if ($isSelected)
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-extrabold shrink-0">
+                                    Dipilih
+                                </span>
+                            @endif
                         </label>
-                    @endforeach
+                    @empty
+                        <p class="p-3 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
+                    @endforelse
                 </div>
                 @error('pegawai_ids')
                     <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>

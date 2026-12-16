@@ -124,6 +124,19 @@ class DinasLuar extends Component
         $this->resetValidation();
     }
 
+    public function updatedPegawaiIds(): void
+    {
+        $this->pegawai_ids = array_values(array_unique(array_map('intval', $this->pegawai_ids)));
+    }
+
+    public function hapusPegawaiPilihan(int $id): void
+    {
+        $this->pegawai_ids = array_values(array_filter(
+            array_map('intval', $this->pegawai_ids),
+            fn (int $pid) => $pid !== $id
+        ));
+    }
+
     public function updatedTanggalMulai(): void
     {
         if ($this->tanggal_mulai && (! $this->tanggal_selesai || $this->tanggal_selesai < $this->tanggal_mulai)) {
@@ -346,6 +359,11 @@ class DinasLuar extends Component
                 ->get(['id', 'name', 'nip', 'bidang_id'])
             : collect();
 
+        $selectedIds = array_values(array_unique(array_map('intval', $this->pegawai_ids)));
+        $selectedPegawaiList = ($this->showForm && ! empty($selectedIds))
+            ? User::query()->whereIn('id', $selectedIds)->orderBy('name')->get(['id', 'name'])
+            : collect();
+
         return view('livewire.mobile.dinas-luar', [
             'items' => $items,
             'pegawaiMap' => $pegawaiMap,
@@ -353,6 +371,8 @@ class DinasLuar extends Component
             'canViewAll' => $canViewAll,
             'countMenunggu' => $countMenunggu,
             'daftarPegawai' => $daftarPegawai,
+            'selectedPegawaiList' => $selectedPegawaiList,
+            'selectedIds' => $selectedIds,
         ]);
     }
 }
