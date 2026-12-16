@@ -31,21 +31,27 @@
                         'lhk' => ['Isi LHK', 'fa-file-lines text-sky-600'],
                         'bank_aktivitas' => ['Bank Aktivitas', 'fa-box-archive text-indigo-600'],
                         'reputasi' => ['Reputasi', 'fa-award text-amber-500'],
-                        'pembinaan_disiplin' => ['BerAKHLAK & Pembinaan ASN (Semua)', 'fa-scale-balanced text-rose-600'],
-                    ],
-                    'Tab di Dalam BerAKHLAK' => [
-                        'berakhlak_tab_materi' => ['Tab Materi', 'fa-book-open text-sky-600'],
-                        'berakhlak_tab_kegiatan' => ['Tab Kegiatan', 'fa-calendar-days text-emerald-600'],
-                        'berakhlak_tab_konsultasi' => ['Tab Konsultasi', 'fa-comments text-amber-600'],
-                        'berakhlak_tab_pelanggaran' => ['Tab Pelanggaran', 'fa-triangle-exclamation text-rose-600'],
-                    ],
-                    'Tab di Dalam Izin & Cuti' => [
-                        'izin_tab_saya' => ['Tab Pengajuan Saya', 'fa-user text-sky-600'],
-                        'izin_tab_verifikasi' => ['Tab Verifikasi Bawahan', 'fa-clipboard-check text-amber-600'],
-                        'izin_tab_daftar' => ['Tab Daftar Izin', 'fa-users text-emerald-600'],
+                        'pembinaan_disiplin' => [
+                            'BerAKHLAK & Pembinaan ASN',
+                            'fa-scale-balanced text-rose-600',
+                            [
+                                'berakhlak_tab_materi' => ['Materi', 'fa-book-open text-sky-600'],
+                                'berakhlak_tab_kegiatan' => ['Kegiatan', 'fa-calendar-days text-emerald-600'],
+                                'berakhlak_tab_konsultasi' => ['Konsultasi', 'fa-comments text-amber-600'],
+                                'berakhlak_tab_pelanggaran' => ['Pelanggaran', 'fa-triangle-exclamation text-rose-600'],
+                            ],
+                        ],
                     ],
                     'Kepegawaian, Administrasi & Keuangan' => [
-                        'izin' => ['Izin & Cuti', 'fa-envelope-open-text text-amber-600'],
+                        'izin' => [
+                            'Izin & Cuti',
+                            'fa-envelope-open-text text-amber-600',
+                            [
+                                'izin_tab_saya' => ['Pengajuan Saya', 'fa-user text-sky-600'],
+                                'izin_tab_verifikasi' => ['Verifikasi Bawahan', 'fa-clipboard-check text-amber-600'],
+                                'izin_tab_daftar' => ['Daftar Izin', 'fa-users text-emerald-600'],
+                            ],
+                        ],
                         'persetujuan' => ['Persetujuan', 'fa-check-double text-emerald-700'],
                         'agenda' => ['Agenda Kegiatan', 'fa-calendar-check text-cyan-600'],
                         'pegawai' => ['Data Pegawai', 'fa-users text-teal-700'],
@@ -67,18 +73,43 @@
                     <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-2.5 space-y-1.5">
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400 px-1">{{ $groupTitle }}</div>
                         <div class="space-y-1.5">
-                            @foreach ($items as $key => [$label, $icon])
-                                @php $aktif = (bool) ($modulAktif[$key] ?? true); @endphp
-                                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70">
-                                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
-                                        <i class="fa-solid {{ $icon }} w-4 text-center"></i>
-                                        {{ $label }}
-                                    </span>
-                                    <button type="button" wire:click="toggleModul('{{ $key }}')" wire:loading.attr="disabled"
-                                        class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer {{ $aktif ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600' }}"
-                                        aria-label="Toggle {{ $label }}">
-                                        <span class="inline-block h-4 w-4 translate-y-0.5 transform rounded-full bg-white shadow transition-transform {{ $aktif ? 'translate-x-4' : 'translate-x-0.5' }}"></span>
-                                    </button>
+                            @foreach ($items as $key => $meta)
+                                @php
+                                    $label = $meta[0];
+                                    $icon = $meta[1];
+                                    $children = $meta[2] ?? [];
+                                    $aktif = (bool) ($modulAktif[$key] ?? true);
+                                @endphp
+                                <div class="rounded-xl bg-white dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 overflow-hidden">
+                                    <div class="flex items-center justify-between px-3 py-2.5">
+                                        <span class="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+                                            <i class="fa-solid {{ $icon }} w-4 text-center"></i>
+                                            {{ $label }}
+                                        </span>
+                                        <button type="button" wire:click="toggleModul('{{ $key }}')" wire:loading.attr="disabled"
+                                            class="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer {{ $aktif ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600' }}"
+                                            aria-label="Toggle {{ $label }}">
+                                            <span class="inline-block h-4 w-4 translate-y-0.5 transform rounded-full bg-white shadow transition-transform {{ $aktif ? 'translate-x-4' : 'translate-x-0.5' }}"></span>
+                                        </button>
+                                    </div>
+                                    @if(!empty($children) && $aktif)
+                                        <div class="ml-5 mr-2.5 mb-2 pl-3 border-l-2 border-slate-200 dark:border-zinc-700 space-y-1">
+                                            @foreach ($children as $subKey => [$subLabel, $subIcon])
+                                                @php $subAktif = (bool) ($modulAktif[$subKey] ?? true); @endphp
+                                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50/80 dark:bg-zinc-900/60">
+                                                    <span class="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                                                        <i class="fa-solid {{ $subIcon }} w-3.5 text-center"></i>
+                                                        {{ $subLabel }}
+                                                    </span>
+                                                    <button type="button" wire:click="toggleModul('{{ $subKey }}')" wire:loading.attr="disabled"
+                                                        class="relative inline-flex h-4 w-8 shrink-0 rounded-full transition-colors cursor-pointer {{ $subAktif ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-zinc-600' }}"
+                                                        aria-label="Toggle {{ $subLabel }}">
+                                                        <span class="inline-block h-3 w-3 translate-y-0.5 transform rounded-full bg-white shadow transition-transform {{ $subAktif ? 'translate-x-4' : 'translate-x-0.5' }}"></span>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
