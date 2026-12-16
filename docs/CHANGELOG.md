@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Badge Notifikasi Kasus Disiplin Langsung di Tombol BerAKHLAK
+- Menghapus banner atas Beranda dan memindahkan notifikasi kasus disiplin aktif menjadi badge angka merah langsung di tombol **BerAKHLAK** (eksklusif untuk pegawai ybs & pejabat pembinanya, langsung menuju tab Kasus).
+
 ## [2026-12-17] Tombol Icon Ubah Tema Sticky di Header Global Mobile
 - Memindahkan tombol **Ubah Tema (Dark/Light)** keluar dari modal Pengaturan Aplikasi menjadi tombol ikon bulat sticky (`dark_mode`/`light_mode`) di header global [mobile.blade.php](file:///c:/laragon/www/sakti/resources/views/components/layouts/mobile.blade.php) agar selalu mudah diakses di seluruh halaman.
 

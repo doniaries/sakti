@@ -294,27 +294,6 @@
         </div>
 
         <!-- Overlapping White Quick Action Card (Semua Layanan) -->
-        @if (!empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty())
-            <div class="relative z-20 -mt-8 mx-4 mb-3 space-y-2">
-                @foreach ($kasusDisiplinAktif as $ksAktif)
-                    <a href="{{ route('mobile.disiplin.show', $ksAktif) }}" wire:navigate
-                        class="flex items-center gap-3 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 shadow-lg active:scale-[0.99] transition">
-                        <div class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
-                            <span class="material-symbols-rounded text-[22px]">notification_important</span>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-extrabold text-rose-800 dark:text-rose-200 uppercase tracking-wide">
-                                {{ (int) $ksAktif->user_id === (int) $user->id ? 'Pemberitahuan Pembinaan & Disiplin Anda' : 'Tindak Lanjut Pembinaan Bawahan' }}
-                            </p>
-                            <p class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                                {{ $ksAktif->nomor_register }} • {{ $ksAktif->pegawai?->name }} ({{ $ksAktif->status_label }})
-                            </p>
-                        </div>
-                        <span class="material-symbols-rounded text-rose-600 dark:text-rose-300">chevron_right</span>
-                    </a>
-                @endforeach
-            </div>
-        @endif
         @php
             $layanan = [
                 [
@@ -360,10 +339,12 @@
                 ],
                 [
                     'route' => 'mobile.disiplin',
+                    'params' => (!empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty()) ? ['tab' => 'kasus'] : [],
                     'module' => 'pembinaan_disiplin',
                     'icon' => 'verified_user',
                     'image' => asset('images/berakhlak-logo.png'),
                     'label' => 'BerAKHLAK',
+                    'count' => !empty($kasusDisiplinAktif) ? $kasusDisiplinAktif->count() : 0,
                     'color' => 'bg-white text-rose-700 shadow-md',
                     'gradient' => 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
                 ],
@@ -440,7 +421,7 @@
             ];
         @endphp
         <div
-            class="relative z-10 {{ !empty($kasusDisiplinAktif) && $kasusDisiplinAktif->isNotEmpty() ? 'mt-0' : '-mt-8' }} mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
+            class="relative z-10 -mt-8 mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <div x-data="{
                 defaultOrder: [
                     'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
@@ -491,7 +472,7 @@
                             @endphp
                             <a x-show="!hidden.includes('{{ $item['module'] ?? '' }}')"
                                 :style="{ order: getOrder(@js($item['label'])) }"
-                                href="{{ route($item['route']) }}" wire:navigate.hover x-data="{
+                                href="{{ route($item['route'], $item['params'] ?? []) }}" wire:navigate.hover x-data="{
                                     moduleKey: @js($item['module'] ?? $item['route']),
                                     currentCount: {{ (int) ($item['count'] ?? 0) }},
                                     isUnseen: false,
@@ -513,6 +494,11 @@
                                     @else
                                         <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                             style="font-variation-settings: 'FILL' 1, 'wght' 500;">{{ $item['icon'] }}</span>
+                                    @endif
+                                    @if (($item['count'] ?? 0) > 0 && ($item['module'] ?? '') === 'pembinaan_disiplin')
+                                        <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-md ring-2 ring-white dark:ring-zinc-900">
+                                            {{ $item['count'] }}
+                                        </span>
                                     @endif
                                 </div>
                                 <span
