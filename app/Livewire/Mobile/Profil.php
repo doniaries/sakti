@@ -148,13 +148,8 @@ class Profil extends Component
         $user = Auth::user();
         if ($user?->hasRole('super_admin')) {
             $this->modulAktif = PengaturanAplikasi::getModulAktifMap();
-        }
-        $impersonatorId = session('impersonate_original_id') ?: request()->cookie('sakti_impersonator_id');
-        if ($impersonatorId && ! session()->has('impersonate_original_id')) {
-            $orig = User::find((int) $impersonatorId);
-            if ($orig && $orig->hasRole('super_admin')) {
-                session(['impersonate_original_id' => $orig->id]);
-            }
+        } elseif (! session()->has('impersonate_original_id') && request()->hasCookie('sakti_impersonator_id')) {
+            cookie()->queue(cookie()->forget('sakti_impersonator_id'));
         }
 
         if (($user?->hasRole('super_admin') || session()->has('impersonate_original_id')) && request()->boolean('pindah_akun')) {
