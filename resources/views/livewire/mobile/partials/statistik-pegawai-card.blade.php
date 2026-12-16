@@ -61,7 +61,7 @@
     <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-100 dark:border-zinc-800/80 p-3">
         <div class="flex items-center justify-between text-[11px] mb-2.5">
             <span class="font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wide">Grafik Kehadiran</span>
-            <span class="font-semibold text-zinc-500 dark:text-zinc-400">{{ $row['total'] }} hari tercatat</span>
+            <span class="font-semibold text-zinc-500 dark:text-zinc-400">{{ $row['total'] }} tercatat • {{ $chartTotal }} hari kerja</span>
         </div>
         <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-full shrink-0 shadow-inner border border-zinc-200/70 dark:border-zinc-800"

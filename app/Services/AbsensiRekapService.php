@@ -58,8 +58,8 @@ class AbsensiRekapService
                     SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END) as izin,
                     SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END) as sakit,
                     SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END) as cuti,
-                    SUM(CASE WHEN status = 'dinas_luar' THEN 1 ELSE 0 END) as dinas_luar,
-                    SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir,
+                    SUM(CASE WHEN status IN ('dinas_luar', 'dl') THEN 1 ELSE 0 END) as dinas_luar,
+                    SUM(CASE WHEN status IN ('tidak_hadir', 'alpa') THEN 1 ELSE 0 END) as tidak_hadir,
                     SUM(CASE WHEN tanggal >= '2026-12-01' AND jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND jam_pulang > jam_masuk THEN TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) ELSE 0 END) as total_menit,
                     SUM(CASE WHEN tanggal >= '2026-12-01' AND jam_masuk IS NOT NULL AND jam_pulang IS NOT NULL AND TIMESTAMPDIFF(MINUTE, jam_masuk, jam_pulang) > 450 THEN 1 ELSE 0 END) as hari_lebih_jam,
                     COUNT(*) as total
@@ -79,8 +79,11 @@ class AbsensiRekapService
             $sakit = (int) ($s->sakit ?? 0);
             $cuti = (int) ($s->cuti ?? 0);
             $dl = (int) ($s->dinas_luar ?? 0);
-            $alpa = (int) ($s->tidak_hadir ?? 0);
+            $alpaExplicit = (int) ($s->tidak_hadir ?? 0);
             $total = (int) ($s->total ?? 0);
+            $recordedNonAlpa = $hadir + $terlambat + $izin + $sakit + $cuti + $dl;
+            $unrecordedAlpa = $hariKerja > 0 ? max(0, $hariKerja - $recordedNonAlpa - $alpaExplicit) : 0;
+            $alpa = $alpaExplicit + $unrecordedAlpa;
             $masukEfektif = $hadir + $terlambat + $dl;
             $pembagi = $hariKerja > 0 ? $hariKerja : $total;
             $persen = $pembagi > 0 ? min(100, (int) round(($masukEfektif / $pembagi) * 100)) : 0;
