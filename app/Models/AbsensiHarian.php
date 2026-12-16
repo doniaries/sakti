@@ -156,10 +156,6 @@ class AbsensiHarian extends Model
             return max(0, $totalMenit - $potonganIstirahat);
         }
 
-        if (in_array($status, ['hadir', 'terlambat', 'dinas_luar'], true)) {
-            return self::TARGET_MENIT_HARIAN_ASN;
-        }
-
         return 0;
     }
 
