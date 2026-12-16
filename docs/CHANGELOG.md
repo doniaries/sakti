@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Perbaikan UI/UX Dark & Light Mode Mobile Disiplin ASN
+- Menyelaraskan header `/mobile/disiplin` dan `/mobile/disiplin/kasus/{id}` menggunakan komponen `<x-mobile.page-header>` dan segmented tab bar kontras tinggi untuk mode terang maupun mode gelap.
+- Menambahkan empty-state yang jelas pada tab Materi saat bank materi belum diisi.
+
 ## [2026-12-17] Pembebasan Akun Sistem Superadmin
 - Membebaskan `superadmin@gmail.com` dari atribut kepegawaian (`bidang_id`, `jabatan_id`, `jadwal_kerja_id`, `atasan_id`, `status_kepegawaian`, `wfh_group`, `jf_id` di-null-kan otomatis pada model `User` dan migration).
 
