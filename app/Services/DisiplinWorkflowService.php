@@ -592,68 +592,254 @@ class DisiplinWorkflowService
     }
 
     /**
+     * Menjaring data absensi pegawai di semua bulan dalam satu tahun, dirinci per bulan dan ditotalkan.
+     * Menggunakan hari kerja yang sudah memiliki sinkronisasi presensi instansi + pemutihan resmi.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function jaringAbsensiSemuaBulan(?int $tahun = null, ?int $bidangId = null, bool $hanyaBerkasus = true): array
+    {
+        $tahun = $tahun ?? (int) now()->year;
+        $awalTahun = Carbon::create($tahun, 1, 1)->toDateString();
+        $akhirCarbon = $tahun === (int) now()->year ? now()->startOfDay() : Carbon::create($tahun, 12, 31)->startOfDay();
+        $akhir = $akhirCarbon->toDateString();
+        $bulanBerjalan = $tahun === (int) now()->year ? (int) now()->month : 12;
+
+        $liburSet = HariLibur::query()
+            ->where('is_aktif', true)
+            ->whereBetween('tanggal', [$awalTahun, $akhir])
+            ->pluck('tanggal')
+            ->map(fn ($d): string => Carbon::parse($d)->toDateString())
+            ->flip();
+
+        $syncedWorkdays = AbsensiHarian::query()
+            ->whereBetween('tanggal', [$awalTahun, $akhir])
+            ->selectRaw('DATE(tanggal) as tgl')
+            ->distinct()
+            ->orderBy('tgl')
+            ->pluck('tgl')
+            ->filter(function (string $tgl) use ($liburSet): bool {
+                $c = Carbon::parse($tgl);
+
+                return ! $c->isWeekend() && ! $liburSet->has($tgl);
+            })
+            ->values()
+            ->all();
+
+        $pegawais = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])
+            ->when($bidangId, fn ($q) => $q->where('bidang_id', $bidangId))
+            ->with(['bidang:id,nama', 'atasan:id,name'])
+            ->orderBy('name')
+            ->get();
+
+        if ($pegawais->isEmpty()) {
+            return [];
+        }
+
+        $userIds = $pegawais->pluck('id')->all();
+
+        $absenByUser = AbsensiHarian::query()
+            ->whereIn('user_id', $userIds)
+            ->whereBetween('tanggal', [$awalTahun, $akhir])
+            ->get(['user_id', 'tanggal', 'status'])
+            ->groupBy('user_id');
+
+        $kasusAktifByUser = KasusDisiplin::query()
+            ->whereIn('user_id', $userIds)
+            ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
+            ->latest('id')
+            ->get()
+            ->keyBy('user_id');
+
+        $izinsByUser = PengajuanIzin::query()
+            ->whereIn('user_id', $userIds)
+            ->whereIn('status', ['disetujui', 'selesai'])
+            ->whereDate('tanggal_mulai', '<=', $akhir)
+            ->whereDate('tanggal_selesai', '>=', $awalTahun)
+            ->get(['user_id', 'tanggal_mulai', 'tanggal_selesai'])
+            ->groupBy('user_id');
+
+        $dlAll = DinasLuar::query()
+            ->whereIn('status', ['disetujui', 'terverifikasi'])
+            ->whereDate('tanggal_mulai', '<=', $akhir)
+            ->whereDate('tanggal_selesai', '>=', $awalTahun)
+            ->get(['created_by', 'pegawai_ids', 'tanggal_mulai', 'tanggal_selesai']);
+
+        $stByUser = [];
+        $suratTugasRows = SuratTugas::query()
+            ->whereIn('status', ['disetujui', 'ditandatangani', 'selesai'])
+            ->whereDate('tanggal_mulai', '<=', $akhir)
+            ->whereDate('tanggal_selesai', '>=', $awalTahun)
+            ->with(['pegawais' => fn ($q) => $q->whereIn('users.id', $userIds)->select('users.id')])
+            ->get(['id', 'tanggal_mulai', 'tanggal_selesai']);
+        foreach ($suratTugasRows as $st) {
+            foreach ($st->pegawais as $pg) {
+                $stByUser[$pg->id][] = [
+                    Carbon::parse($st->tanggal_mulai)->toDateString(),
+                    Carbon::parse($st->tanggal_selesai)->toDateString(),
+                ];
+            }
+        }
+
+        $namaBulanSingkat = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        $hasil = [];
+        foreach ($pegawais as $pegawai) {
+            $absenRows = $absenByUser->get($pegawai->id, collect());
+            $absenMap = [];
+            $firstAbsenDate = null;
+            foreach ($absenRows as $row) {
+                $tgl = Carbon::parse($row->tanggal)->toDateString();
+                $absenMap[$tgl] = $row->status instanceof \BackedEnum ? (string) $row->status->value : (string) $row->status;
+                if ($firstAbsenDate === null || $tgl < $firstAbsenDate) {
+                    $firstAbsenDate = $tgl;
+                }
+            }
+
+            $mulaiHitung = $firstAbsenDate ?? max($awalTahun, $pegawai->created_at?->toDateString() ?? $awalTahun);
+
+            $izinRanges = $izinsByUser->get($pegawai->id, collect())
+                ->map(fn ($i): array => [$i->tanggal_mulai->toDateString(), $i->tanggal_selesai->toDateString()])
+                ->all();
+
+            $dlRanges = [];
+            foreach ($dlAll as $dl) {
+                $pIds = array_map('intval', (array) ($dl->pegawai_ids ?? []));
+                if ((int) $dl->created_by === (int) $pegawai->id || in_array((int) $pegawai->id, $pIds, true)) {
+                    $dlRanges[] = [
+                        Carbon::parse($dl->tanggal_mulai)->toDateString(),
+                        Carbon::parse($dl->tanggal_selesai)->toDateString(),
+                    ];
+                }
+            }
+            $stRanges = $stByUser[$pegawai->id] ?? [];
+            $exemptRanges = array_merge($izinRanges, $dlRanges, $stRanges);
+
+            $rincian = [];
+            for ($b = 1; $b <= $bulanBerjalan; $b++) {
+                $rincian[$b] = [
+                    'bulan' => $b,
+                    'nama_bulan' => $namaBulanSingkat[$b],
+                    'hadir' => 0,
+                    'terlambat' => 0,
+                    'alpa' => 0,
+                    'tanggal_alpa' => [],
+                ];
+            }
+
+            $semuaTanggalCek = array_values(array_unique(array_merge($syncedWorkdays, array_keys($absenMap))));
+            sort($semuaTanggalCek);
+
+            foreach ($semuaTanggalCek as $tgl) {
+                if ($tgl < $mulaiHitung || $tgl > $akhir) {
+                    continue;
+                }
+
+                $bulanIdx = (int) substr($tgl, 5, 2);
+                if (! isset($rincian[$bulanIdx])) {
+                    continue;
+                }
+
+                $status = $absenMap[$tgl] ?? null;
+                if ($status === 'hadir') {
+                    $rincian[$bulanIdx]['hadir']++;
+                    continue;
+                }
+
+                if ($status === 'terlambat') {
+                    $rincian[$bulanIdx]['terlambat']++;
+                    continue;
+                }
+
+                if (in_array($status, ['izin', 'sakit', 'cuti', 'dinas_luar', 'dl'], true)) {
+                    continue;
+                }
+
+                // Pastikan hanya hari kerja tersinkronisasi (atau status alpa/tidak_hadir eksplisit) yang dihitung
+                if (! in_array($status, ['tidak_hadir', 'alpa'], true) && ! in_array($tgl, $syncedWorkdays, true)) {
+                    continue;
+                }
+
+                $diputihkan = false;
+                foreach ($exemptRanges as [$m, $s]) {
+                    if ($tgl >= $m && $tgl <= $s) {
+                        $diputihkan = true;
+                        break;
+                    }
+                }
+
+                if (! $diputihkan) {
+                    $rincian[$bulanIdx]['alpa']++;
+                    $rincian[$bulanIdx]['tanggal_alpa'][] = $tgl;
+                }
+            }
+
+            $totalAlpa = array_sum(array_column($rincian, 'alpa'));
+            $totalTerlambat = array_sum(array_column($rincian, 'terlambat'));
+            $terlambatBulanIni = $rincian[$bulanBerjalan]['terlambat'] ?? 0;
+            $berkasus = $totalAlpa >= 3 || $terlambatBulanIni > 3;
+
+            if ($hanyaBerkasus && ! $berkasus) {
+                continue;
+            }
+
+            $hasil[] = [
+                'user' => $pegawai,
+                'tahun' => $tahun,
+                'rincian_bulanan' => array_values($rincian),
+                'total_alpa' => $totalAlpa,
+                'total_terlambat' => $totalTerlambat,
+                'terlambat_bulan_ini' => $terlambatBulanIni,
+                'berkasus' => $berkasus,
+                'kasus_aktif' => $kasusAktifByUser->get($pegawai->id),
+            ];
+        }
+
+        usort($hasil, fn (array $a, array $b): int => ($b['total_alpa'] <=> $a['total_alpa']) ?: ($b['total_terlambat'] <=> $a['total_terlambat']));
+
+        return $hasil;
+    }
+
+    /**
      * Deteksi otomatis alpa kumulatif tahun berjalan dari presensi dengan pemutihan.
      * Hanya membuat draf temuan ('deteksi') + notifikasi saran ke atasan langsung.
      * Tidak menyatakan bersalah, tidak menjatuhkan hukuman, dan tidak menutup kasus.
      *
      * @return array{dibuat: int, dilewati: int, daftar: array<int, string>}
      */
-    public function deteksiOtomatisPresensiTahunBerjalan(User $aktor, ?int $tahun = null): array
+    public function deteksiOtomatisPresensiTahunBerjalan(User $aktor, ?int $tahun = null, ?int $bidangId = null): array
     {
         $tahun = $tahun ?? (int) now()->year;
-        $awalTahun = Carbon::create($tahun, 1, 1)->startOfDay();
-        $akhir = $tahun === (int) now()->year ? now()->startOfDay() : Carbon::create($tahun, 12, 31)->startOfDay();
-
-        $pegawais = User::query()
-            ->bukanSuperAdmin()
-            ->where('aktif', true)
-            ->whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])
-            ->with('atasan:id,name')
-            ->get();
+        $kandidat = $this->jaringAbsensiSemuaBulan($tahun, $bidangId, true);
 
         $dibuat = 0;
         $dilewati = 0;
         $daftar = [];
 
-        foreach ($pegawais as $pegawai) {
-            $sudahAdaAktif = KasusDisiplin::query()
-                ->where('user_id', $pegawai->id)
-                ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
-                ->exists();
-
-            if ($sudahAdaAktif) {
+        foreach ($kandidat as $row) {
+            if ($row['kasus_aktif'] !== null) {
                 $dilewati++;
                 continue;
             }
 
-            $alpaDates = AbsensiHarian::query()
-                ->where('user_id', $pegawai->id)
-                ->whereBetween('tanggal', [$awalTahun->toDateString(), $akhir->toDateString()])
-                ->where('status', 'tidak_hadir')
-                ->pluck('tanggal')
-                ->map(fn ($d) => Carbon::parse($d)->toDateString())
-                ->all();
-
-            $telatBulanIni = AbsensiHarian::query()
-                ->where('user_id', $pegawai->id)
-                ->whereYear('tanggal', $akhir->year)
-                ->whereMonth('tanggal', $akhir->month)
-                ->where('status', 'terlambat')
-                ->count();
-
-            if (empty($alpaDates) && $telatBulanIni <= 3) {
-                continue;
-            }
+            /** @var User $pegawai */
+            $pegawai = $row['user'];
+            $jumlahAlpa = (int) $row['total_alpa'];
+            $telatBulanIni = (int) $row['terlambat_bulan_ini'];
 
             $alpaBersih = [];
-            if (! empty($alpaDates)) {
-                $eval = $this->evaluasiPemutihanTanggal($pegawai, Carbon::parse(min($alpaDates)), Carbon::parse(max($alpaDates)));
-                $alpaBersih = array_values(array_intersect($alpaDates, $eval['tanggal_bersih']));
-            }
-
-            $jumlahAlpa = count($alpaBersih);
-            if ($jumlahAlpa < 3 && $telatBulanIni <= 3) {
-                continue;
+            $ringkasBulan = [];
+            foreach ($row['rincian_bulanan'] as $rb) {
+                if ($rb['alpa'] > 0) {
+                    $ringkasBulan[] = "{$rb['nama_bulan']}: {$rb['alpa']} alpa";
+                    $alpaBersih = array_merge($alpaBersih, $rb['tanggal_alpa']);
+                }
             }
 
             $dasar = $jumlahAlpa >= 3 ? 'tidak_hadir' : 'terlambat';
@@ -666,20 +852,20 @@ class DisiplinWorkflowService
                 'sumber_deteksi' => 'otomatis_presensi',
                 'dasar_pelanggaran' => $dasar,
                 'kategori_dugaan' => $jumlahAlpa >= 11 ? 'sedang' : 'ringan',
-                'tanggal_mulai_pelanggaran' => $alpaBersih[0] ?? $akhir->copy()->startOfMonth()->toDateString(),
-                'tanggal_akhir_pelanggaran' => ! empty($alpaBersih) ? end($alpaBersih) : $akhir->toDateString(),
+                'tanggal_mulai_pelanggaran' => $alpaBersih[0] ?? now()->startOfMonth()->toDateString(),
+                'tanggal_akhir_pelanggaran' => ! empty($alpaBersih) ? end($alpaBersih) : now()->toDateString(),
                 'jumlah_hari_pelanggaran' => $jumlahAlpa > 0 ? $jumlahAlpa : $telatBulanIni,
                 'tanggal_dugaan_diketahui' => now()->toDateString(),
-                'sumber_diketahui' => "Deteksi Presensi Tahun {$tahun} (Dengan Pemutihan)",
+                'sumber_diketahui' => "Deteksi Presensi Tahun {$tahun} (Semua Bulan & Pemutihan)",
                 'uraian_dugaan' => $jumlahAlpa >= 3
-                    ? "Draf temuan otomatis: tercatat {$jumlahAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} (" . implode(', ', array_slice($alpaBersih, 0, 10)) . (count($alpaBersih) > 10 ? ', ...' : '') . ') setelah pemutihan cuti, izin, dinas luar, surat tugas, dan hari libur.'
+                    ? "Draf temuan otomatis: tercatat total {$jumlahAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} (" . implode(', ', $ringkasBulan) . ') setelah pemutihan cuti, izin, dinas luar, surat tugas, dan hari libur.'
                     : "Draf temuan otomatis: tercatat {$telatBulanIni} kali keterlambatan pada bulan berjalan.",
             ]);
 
             $this->catatTemuan($kasus, $aktor, [
                 'tanggal_kejadian' => now()->toDateString(),
                 'jenis_temuan' => 'absensi',
-                'uraian_fakta' => 'Data otomatis sistem: ' . ($jumlahAlpa >= 3 ? "{$jumlahAlpa} hari alpa bersih (" . implode(', ', $alpaBersih) . ')' : "{$telatBulanIni}x terlambat bulan ini") . '.',
+                'uraian_fakta' => 'Data otomatis sistem: ' . ($jumlahAlpa >= 3 ? "{$jumlahAlpa} hari alpa bersih (" . implode(', ', $ringkasBulan) . ')' : "{$telatBulanIni}x terlambat bulan ini") . '.',
             ]);
 
             DisiplinNotifikasiService::kirimNotifDeteksiAtasan($kasus, $saran);

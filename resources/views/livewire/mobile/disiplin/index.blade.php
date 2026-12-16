@@ -13,8 +13,14 @@
         </div>
 
         {{-- Segmented Tab Bar (Selaras Light & Dark Mode) --}}
-        <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
-            @foreach(['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi', 'kasus' => 'Kasus'] as $k => $lbl)
+        @php
+            $tabMenu = ['materi' => 'Materi', 'kegiatan' => 'Kegiatan', 'konsultasi' => 'Konsultasi'];
+            if ($bolehTabKasus) {
+                $tabMenu['kasus'] = 'Kasus';
+            }
+        @endphp
+        <div class="grid {{ $bolehTabKasus ? 'grid-cols-4' : 'grid-cols-3' }} gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            @foreach($tabMenu as $k => $lbl)
                 <button type="button" wire:click="$set('tab', '{{ $k }}')"
                     class="h-9 rounded-xl text-xs font-bold transition cursor-pointer {{ $tab === $k ? 'bg-sky-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
                     {{ $lbl }}
@@ -319,7 +325,85 @@
                     @endif
                 </div>
             @endforeach
-        @else
+        @elseif($tab === 'kasus' && $bolehTabKasus)
+            {{-- Penjaringan Otomatis Data Absensi Semua Bulan (Per Bulan & Total) --}}
+            <div x-data="{ openJaring: true }" class="rounded-2xl bg-white dark:bg-zinc-900 border border-sky-200/80 dark:border-sky-800/60 p-3.5 shadow-xs space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" @click="openJaring = !openJaring" class="flex-1 text-left cursor-pointer">
+                        <h3 class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+                            Penjaringan Absensi {{ now()->year }} ({{ count($rekapanBerkasus) }} Pegawai)
+                        </h3>
+                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Rincian alpa &amp; terlambat per bulan dan total tahun berjalan</p>
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                        @if(collect($rekapanBerkasus)->contains(fn ($r) => $r['kasus_aktif'] === null))
+                            <button type="button" wire:click="jalankanDeteksiOtomatis" wire:confirm="Buat draf kasus deteksi untuk seluruh pegawai yang belum diproses?"
+                                class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold cursor-pointer">
+                                Buat Draf Semua
+                            </button>
+                        @endif
+                        <button type="button" @click="openJaring = !openJaring" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 px-1 cursor-pointer"
+                            x-text="openJaring ? 'Tutup' : 'Buka'"></button>
+                    </div>
+                </div>
+
+                <div x-show="openJaring" class="space-y-2 max-h-96 overflow-y-auto pr-0.5">
+                    @forelse($rekapanBerkasus as $row)
+                        @php
+                            $pg = $row['user'];
+                            $kasusAktif = $row['kasus_aktif'];
+                            $bulanBermasalah = collect($row['rincian_bulanan'])->filter(fn ($b) => $b['alpa'] > 0 || $b['terlambat'] > 0);
+                        @endphp
+                        <div class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 p-2.5 space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $pg->name }}</div>
+                                    <div class="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                        {{ $pg->bidang?->nama ?? '-' }} • {{ strtoupper(str_replace('_', ' ', $pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian)) }}
+                                    </div>
+                                </div>
+                                @if($kasusAktif)
+                                    <a href="{{ route('mobile.disiplin.show', $kasusAktif) }}"
+                                        class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-[10px] font-bold">
+                                        {{ $kasusAktif->nomor_register }}
+                                    </a>
+                                @else
+                                    <button type="button" wire:click="bukaKasusDariRekap({{ $pg->id }})"
+                                        class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
+                                        Proses Kasus
+                                    </button>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                                <span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">
+                                    Total Alpa: {{ $row['total_alpa'] }} hr
+                                </span>
+                                @if($row['total_terlambat'] > 0)
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">
+                                        Terlambat: {{ $row['total_terlambat'] }}x
+                                    </span>
+                                @endif
+                            </div>
+
+                            @if($bulanBermasalah->isNotEmpty())
+                                <div class="flex flex-wrap gap-1 pt-0.5">
+                                    @foreach($bulanBermasalah as $b)
+                                        <span class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300">
+                                            {{ $b['nama_bulan'] }}:
+                                            @if($b['alpa'] > 0)<strong class="text-rose-600 dark:text-rose-400">{{ $b['alpa'] }}A</strong>@endif
+                                            @if($b['terlambat'] > 0)<span class="text-amber-600 dark:text-amber-300">{{ $b['terlambat'] }}T</span>@endif
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 py-2 text-center">Tidak ada pegawai yang mencapai ambang alpa/keterlambatan pada tahun berjalan.</p>
+                    @endforelse
+                </div>
+            </div>
+
             @if($user->hasAnyRole(['super_admin', 'superadmin']))
                 <div x-data="{ openSim: false }" class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 p-3.5 space-y-2">
                     <button type="button" @click="openSim = !openSim" class="w-full flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">

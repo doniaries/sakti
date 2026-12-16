@@ -4,6 +4,11 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penjaringan Absensi Semua Bulan & Pembatasan Akses Tab Kasus
+- Menambahkan `DisiplinWorkflowService::jaringAbsensiSemuaBulan()` untuk menjaring data absensi seluruh pegawai PNS/PPPK di semua bulan tahun berjalan (Januari–Desember), merinci alpa dan keterlambatan per bulan, serta menotalkannya setelah pemutihan hari libur, izin/cuti, dinas luar, dan surat tugas.
+- Menampilkan hasil penjaringan pegawai berkasus otomatis pada tab **Kasus** (`/mobile/disiplin`) lengkap dengan rincian per bulan, total tahunan, tombol **Proses Kasus**, dan **Buat Draf Semua**.
+- Membatasi visibilitas & akses tab **Kasus** hanya untuk **Superadmin**, **Admin**, dan **Pimpinan / Pimpinan Bidang** (pegawai biasa tidak dapat melihat atau membuka tab Kasus).
+
 ## [2026-12-17] Akses Penuh Superadmin & Pimpinan pada Proses Tahap Kasus Disiplin
 - Menambahkan dukungan role `superadmin`, `admin`, `kadis`, `sekretaris`, serta `Kepala Bidang` (sesuai bidangnya) pada [KasusDisiplinPolicy.php](file:///c:/laragon/www/sakti/app/Policies/KasusDisiplinPolicy.php), [KasusDisiplinResource.php](file:///c:/laragon/www/sakti/app/Filament/Resources/KasusDisiplins/KasusDisiplinResource.php), dan [Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Disiplin/Index.php) agar Superadmin dan pimpinan terkait dapat melihat sekaligus memproses seluruh tahap kasus disiplin.
 

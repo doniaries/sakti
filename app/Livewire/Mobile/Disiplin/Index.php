@@ -75,10 +75,44 @@ class Index extends Component
     {
         abort_unless(PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin'), 404);
 
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user || ! $this->bolehAksesTabKasus($user)) {
+            if ($this->tab === 'kasus') {
+                $this->tab = 'materi';
+            }
+
+            return;
+        }
+
         if (request()->boolean('buat_klarifikasi') && request()->filled('pegawai_id')) {
             $this->tab = 'kasus';
             $this->mulaiKlarifikasiDariStatistik((int) request('pegawai_id'));
         }
+    }
+
+    public function updatedTab(string $value): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if ($value === 'kasus' && (! $user || ! $this->bolehAksesTabKasus($user))) {
+            $this->tab = 'materi';
+        }
+    }
+
+    private function bolehAksesTabKasus(User $user): bool
+    {
+        return $user->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'admin',
+            'admin_kepegawaian',
+            'pa',
+            'kadis',
+            'sekretaris',
+            'kabid',
+            'kepala_bidang',
+        ]) || $user->isKepalaBidang() || $user->isSekretaris();
     }
 
     public function simulasiBuatKasus(): void
@@ -138,6 +172,89 @@ class Index extends Component
         });
 
         $this->pesanSukses = 'Kasus simulasi berhasil dihapus bersih untuk uji ulang.';
+    }
+
+    public function jalankanDeteksiOtomatis(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($this->bolehAksesTabKasus($aktor), 403);
+
+        $bidangId = $aktor->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris']) || $aktor->isSekretaris()
+            ? null
+            : $aktor->bidang_id;
+
+        try {
+            $res = app(DisiplinWorkflowService::class)->deteksiOtomatisPresensiTahunBerjalan($aktor, (int) now()->year, $bidangId);
+            $this->pesanSukses = "Deteksi selesai: {$res['dibuat']} draf kasus baru dibuat, {$res['dilewati']} sudah memiliki kasus aktif.";
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
+    }
+
+    public function bukaKasusDariRekap(int $userId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($this->bolehAksesTabKasus($aktor), 403);
+
+        $pegawai = User::find($userId);
+        if (! $pegawai) {
+            $this->pesanError = 'Pegawai tidak ditemukan.';
+
+            return;
+        }
+
+        $wf = app(DisiplinWorkflowService::class);
+        $sudahAda = KasusDisiplin::query()
+            ->where('user_id', $pegawai->id)
+            ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
+            ->latest('id')
+            ->first();
+
+        if ($sudahAda) {
+            $this->redirectRoute('mobile.disiplin.show', $sudahAda);
+
+            return;
+        }
+
+        $tahun = (int) now()->year;
+        $rekap = collect($wf->jaringAbsensiSemuaBulan($tahun, $pegawai->bidang_id, true))
+            ->first(fn (array $r): bool => (int) $r['user']->id === (int) $pegawai->id);
+
+        $totalAlpa = (int) ($rekap['total_alpa'] ?? 0);
+        $telatBulanIni = (int) ($rekap['terlambat_bulan_ini'] ?? 0);
+        $ringkasBulan = collect($rekap['rincian_bulanan'] ?? [])
+            ->filter(fn (array $b): bool => $b['alpa'] > 0)
+            ->map(fn (array $b): string => "{$b['nama_bulan']}: {$b['alpa']} alpa")
+            ->implode(', ');
+        $alpaDates = collect($rekap['rincian_bulanan'] ?? [])
+            ->flatMap(fn (array $b): array => $b['tanggal_alpa'] ?? [])
+            ->values()
+            ->all();
+
+        try {
+            $kasus = $wf->buatKasus($pegawai, $aktor, [
+                'status_awal' => 'deteksi',
+                'sumber_deteksi' => 'otomatis_presensi',
+                'dasar_pelanggaran' => $totalAlpa >= 3 ? 'tidak_hadir' : 'terlambat',
+                'kategori_dugaan' => $totalAlpa >= 11 ? 'sedang' : 'ringan',
+                'tanggal_mulai_pelanggaran' => $alpaDates[0] ?? now()->startOfMonth()->toDateString(),
+                'tanggal_akhir_pelanggaran' => ! empty($alpaDates) ? end($alpaDates) : now()->toDateString(),
+                'jumlah_hari_pelanggaran' => $totalAlpa > 0 ? $totalAlpa : $telatBulanIni,
+                'tanggal_dugaan_diketahui' => now()->toDateString(),
+                'sumber_diketahui' => "Penjaringan Absensi Tahun {$tahun} (Per Bulan)",
+                'uraian_dugaan' => $totalAlpa >= 3
+                    ? "Draf temuan otomatis: tercatat total {$totalAlpa} hari kerja tidak masuk kerja tanpa keterangan sah pada tahun {$tahun} ({$ringkasBulan}) setelah pemutihan."
+                    : "Draf temuan otomatis: tercatat {$telatBulanIni} kali keterlambatan pada bulan berjalan.",
+            ]);
+
+            $this->redirectRoute('mobile.disiplin.show', $kasus);
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
     }
 
     public function mulaiKlarifikasiDariStatistik(int $pegawaiId): void
@@ -392,8 +509,14 @@ class Index extends Component
         $kegiatans = collect();
         $historiSaya = collect();
         $kasusList = collect();
+        $rekapanBerkasus = [];
         $tikets = collect();
         $daftarPegawai = collect();
+        $bolehTabKasus = $this->bolehAksesTabKasus($user);
+
+        if ($this->tab === 'kasus' && ! $bolehTabKasus) {
+            $this->tab = 'materi';
+        }
 
         if ($this->tab === 'materi') {
             $materis = PembinaanMateri::query()
@@ -448,9 +571,10 @@ class Index extends Component
                     ->orderBy('name')
                     ->get(['id', 'name']);
             }
-        } elseif ($this->tab === 'kasus') {
+        } elseif ($this->tab === 'kasus' && $bolehTabKasus) {
             $kasusQuery = KasusDisiplin::query()->with(['pegawai:id,name,nip', 'atasanLangsung:id,name'])->latest('id');
-            if (! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris'])) {
+            $aksesSemuaBidang = $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'sekretaris']) || $user->isSekretaris();
+            if (! $aksesSemuaBidang) {
                 $kasusQuery->where(function ($q) use ($user): void {
                     $q->where('user_id', $user->id)
                         ->orWhere('atasan_langsung_id', $user->id)
@@ -463,6 +587,12 @@ class Index extends Component
             }
             $kasusList = $kasusQuery->limit(30)->get();
 
+            $rekapanBerkasus = app(DisiplinWorkflowService::class)->jaringAbsensiSemuaBulan(
+                (int) now()->year,
+                $aksesSemuaBidang ? null : $user->bidang_id,
+                true
+            );
+
             if ($user->hasAnyRole(['super_admin', 'superadmin'])) {
                 $daftarPegawai = User::query()
                     ->bukanSuperAdmin()
@@ -473,6 +603,6 @@ class Index extends Component
             }
         }
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai'));
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus'));
     }
 }
