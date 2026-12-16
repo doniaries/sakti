@@ -170,7 +170,7 @@
                             'menunggu', 'menunggu_pertimbangan_atasan', 'diajukan' => 'Menunggu Pertimbangan: '
                                 . ($atasanTarget?->name ?? 'Atasan Langsung')
                                 . ($bidangAsal ? " ({$bidangAsal})" : ''),
-                            'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Keputusan PyBMC: '
+                            'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Persetujuan: '
                                 . (($item->pybmc ?? (\App\Services\CutiWorkflowService::resolvePybmc()['user'] ?? null))?->name ?? 'Kepala Dinas'),
                             'disetujui' => 'Disetujui' . ($approverName ? ' oleh: ' . $approverName : ''),
                             'ditolak', 'tidak_disetujui' => 'Ditolak' . (($approverName ?? $item->atasanLangsung?->name) ? ' oleh: ' . ($approverName ?? $item->atasanLangsung?->name) : ''),
@@ -583,7 +583,7 @@
                                     && ((int) $selectedPengajuan->disetujui_oleh === (int) $pybmcDetailId || ($selectedPengajuan->approver?->hasAnyRole(['pa', 'kepala_dinas']) ?? false));
                             @endphp
                             <p class="text-slate-700">
-                                2. Pertimbangan Atasan (Bag. VII):
+                                2. Pertimbangan Atasan:
                                 <strong>{{ $selectedPengajuan->atasanLangsung->name ?? ($selectedPengajuan->user->atasan->name ?? '-') }}</strong>
                                 @if ($selectedPengajuan->pertimbangan_atasan)
                                     — <span class="font-bold uppercase">{{ \App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$selectedPengajuan->pertimbangan_atasan] ?? $selectedPengajuan->pertimbangan_atasan }}</span>
@@ -603,7 +603,7 @@
                                 @endif
                             </p>
                             <p class="text-slate-700">
-                                3. Keputusan PyBMC (Bag. VIII):
+                                3. Persetujuan Kepala Dinas:
                                 <strong>{{ $selectedPengajuan->pybmc->name ?? ($isLegacyApprovedByPybmc ? $selectedPengajuan->approver?->name : null) ?? $pybmcInfoDetail['jabatan'] }}</strong>
                                 @if ($selectedPengajuan->keputusan_pybmc)
                                     — <span class="font-bold uppercase">{{ \App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$selectedPengajuan->keputusan_pybmc] ?? $selectedPengajuan->keputusan_pybmc }}</span>
@@ -634,7 +634,7 @@
                         <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'pertimbangan')"
                             class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-clipboard-check"></i>
-                            <span>Berikan Pertimbangan (Bagian VII)</span>
+                            <span>Berikan Pertimbangan</span>
                         </button>
                     @elseif ($canPybmcSelected)
                         <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'pybmc')"
@@ -647,18 +647,9 @@
                     @if (auth()->user() && \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $selectedPengajuan))
                         <button type="button" wire:click="kembalikanKePegawai({{ $selectedPengajuan->id }})"
                             wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
-                            class="w-full py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            class="w-full py-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-700/60 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-reply"></i>
                             <span>Kembalikan ke Pegawai</span>
-                        </button>
-                    @endif
-
-                    @if (auth()->user() && \App\Services\CutiWorkflowService::canDeleteByAdmin(auth()->user()))
-                        <button type="button" wire:click="hapusOlehAdmin({{ $selectedPengajuan->id }})"
-                            wire:confirm="Hapus permanen data pengajuan cuti/izin ini beserta jadwal absensinya?"
-                            class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-trash"></i>
-                            <span>Hapus Pengajuan</span>
                         </button>
                     @endif
 
