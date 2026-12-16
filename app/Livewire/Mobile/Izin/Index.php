@@ -270,6 +270,8 @@ class Index extends Component
 
         // Tentukan apakah user merupakan pimpinan / atasan / PyBMC
         $canSeeAllBidang = $this->canSeeAllBidang($user);
+        $isKadisOrPybmcOnly = ($user->hasAnyRole(['pa', 'kepala_dinas']) || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id)
+            && ! $user->hasRole('super_admin');
         $isPimpinan = $this->isPimpinanUser($user);
 
         // Hitung pengajuan bawahan yang menunggu
@@ -301,7 +303,15 @@ class Index extends Component
             'menunggu_pembatalan',
         ]);
 
-        if (! $canSeeAllBidang) {
+        if ($isKadisOrPybmcOnly) {
+            $queryMenungguBawahan->where(function ($sub) use ($user): void {
+                $sub->whereIn('status', ['menunggu_keputusan_pybmc', 'menunggu_kadis'])
+                    ->orWhere(function ($direct) use ($user): void {
+                        $direct->whereIn('status', ['diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'])
+                            ->where('atasan_langsung_id', $user->id);
+                    });
+            });
+        } elseif (! $canSeeAllBidang) {
             $scopeBidangAtauBawahan($queryMenungguBawahan);
         }
         $countMenungguBawahan = $queryMenungguBawahan->count();
@@ -311,7 +321,12 @@ class Index extends Component
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->latest('created_at');
 
-            if (! $canSeeAllBidang) {
+            if ($isKadisOrPybmcOnly) {
+                $query->where(function ($sub) use ($user): void {
+                    $sub->whereNotIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'menunggu_pembatalan'])
+                        ->orWhere('atasan_langsung_id', $user->id);
+                });
+            } elseif (! $canSeeAllBidang) {
                 $scopeBidangAtauBawahan($query);
             }
         } elseif ($this->activeTab === 'semua_pegawai' && $isPimpinan) {

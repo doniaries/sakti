@@ -175,13 +175,17 @@ class CutiWorkflowService
         }
 
         if ($actor->hasAnyRole(['pa', 'kepala_dinas'])) {
-            return in_array($izin->status, [
-                'diajukan',
-                'menunggu',
-                'menunggu_pertimbangan_atasan',
-                'menunggu_keputusan_pybmc',
-                'menunggu_kadis',
-            ], true);
+            if (in_array($izin->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true)) {
+                return true;
+            }
+
+            if (in_array($izin->status, ['diajukan', 'menunggu', 'menunggu_pertimbangan_atasan'], true)) {
+                $atasanId = $izin->atasan_langsung_id ?: self::resolveAtasanLangsung($izin->user)?->id;
+
+                return $atasanId && (int) $atasanId === (int) $actor->id;
+            }
+
+            return false;
         }
 
         if (! in_array($izin->status, ['menunggu_keputusan_pybmc', 'menunggu_kadis'], true)) {
