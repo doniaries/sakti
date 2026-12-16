@@ -230,33 +230,33 @@
                 @endphp
                 @if ($activeTab === 'verifikasi' && $item->jenisIzin?->kategori === 'cuti')
                     <div x-data="{ open: false, scope: 'bidang' }" @click.stop
-                        class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
+                        class="mb-2.5 rounded-2xl p-2.5 border {{ $jumlahBentrok > 0 ? 'bg-amber-50/80 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70' : 'bg-emerald-50/60 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/70' }}">
                         <button type="button" @click.stop="open = !open"
                             class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
-                            <span class="flex items-center gap-1.5 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800' : 'text-emerald-800' }}">
-                                <i class="fa-solid {{ $jumlahBentrok > 0 ? 'fa-users-viewfinder text-amber-600' : 'fa-circle-check text-emerald-600' }}"></i>
+                            <span class="flex items-center gap-1.5 text-[11px] font-bold {{ $jumlahBentrok > 0 ? 'text-amber-800 dark:text-amber-200' : 'text-emerald-800 dark:text-emerald-200' }}">
+                                <i class="fa-solid {{ $jumlahBentrok > 0 ? 'fa-users-viewfinder text-amber-600 dark:text-amber-400' : 'fa-circle-check text-emerald-600 dark:text-emerald-400' }}"></i>
                                 <span>Cuti Bersamaan:</span>
                             </span>
 
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrokBidang > 0 ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-200/70 text-emerald-900' }}">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrokBidang > 0 ? 'bg-amber-200/80 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100' : 'bg-emerald-200/70 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-100' }}">
                                     Bidang: {{ $jumlahBentrokBidang }}
                                 </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrok > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-900 border border-emerald-200' }}">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jumlahBentrok > 0 ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 border border-amber-200 dark:border-amber-700' : 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-100 border border-emerald-200 dark:border-emerald-700' }}">
                                     Semua: {{ $jumlahBentrok }}
                                 </span>
                                 @if ($bentrokList->isNotEmpty())
-                                    <i class="fa-solid text-[10px] text-amber-700 transition-transform"
+                                    <i class="fa-solid text-[10px] text-amber-700 dark:text-amber-300 transition-transform"
                                         :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                                 @endif
                             </div>
                         </button>
 
                         @if ($bentrokList->isNotEmpty())
-                            <div x-show="open" x-cloak class="mt-2 pt-2 border-t border-amber-200/70 space-y-2">
-                                <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 border border-amber-200/70 text-[10px] font-extrabold">
+                            <div x-show="open" x-cloak class="mt-2 pt-2 border-t border-amber-200/70 dark:border-amber-800/60 space-y-2">
+                                <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 dark:bg-zinc-900 border border-amber-200/70 dark:border-amber-800/60 text-[10px] font-extrabold">
                                     <button type="button" @click.stop="scope = 'bidang'"
-                                        :class="scope === 'bidang' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-100/70'"
+                                        :class="scope === 'bidang' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/40'"
                                         class="px-2 py-0.5 rounded-lg transition cursor-pointer">
                                         Bidang ({{ $jumlahBentrokBidang }})
                                     </button>
@@ -308,13 +308,14 @@
                 @endif
 
                 <!-- Lampiran & Detail Status -->
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[13px]">
+                <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-[13px]">
                     @if (\App\Services\CutiWorkflowService::canPrintSuratCuti($item, auth()->user()))
                         <button type="button"
+                            title="{{ $item->status === 'menunggu' ? 'Draft PDF' : 'Cetak Surat PDF' }}"
+                            aria-label="{{ $item->status === 'menunggu' ? 'Draft PDF' : 'Cetak Surat PDF' }}"
                             @click.stop="window.dispatchEvent(new CustomEvent('buka-preview-cuti', { detail: { id: {{ $item->id }}, url: '{{ route('pengajuan-izin.cetak-pdf', ['pengajuanIzin' => $item, 'preview' => 1]) }}' } }))"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs whitespace-nowrap shrink-0 hover:bg-rose-100 transition-colors cursor-pointer">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span>{{ $item->status === 'menunggu' ? 'Draft PDF' : 'Surat PDF' }}</span>
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer shrink-0">
+                            <span class="material-symbols-rounded text-[19px]">print</span>
                         </button>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold whitespace-nowrap shrink-0">
@@ -408,9 +409,9 @@
                                 <span>Batal ambil? Bisa dibatalkan langsung sebelum tanggal mulai.</span>
                             </span>
                             <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
-                                title="Batalkan langsung tanpa persetujuan sebelum tanggal mulai cuti"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0">
-                                <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
+                                title="Batalkan Cuti" aria-label="Batalkan Cuti"
+                                class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer shrink-0">
+                                <span class="material-symbols-rounded text-[19px]">block</span>
                             </button>
                         </div>
                     @else
@@ -420,10 +421,11 @@
                         </div>
                     @endif
                 @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end flex-wrap gap-2">
                         <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                            <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
+                            title="Batalkan Cuti" aria-label="Batalkan Cuti"
+                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[19px]">block</span>
                         </button>
                     </div>
                 @endif

@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Perbaikan Kontras Dark Mode & Icon Button Android di Izin Cuti
+- Memperbaiki kontras teks & latar mode gelap pada kotak `Cuti Bersamaan` di [izin/index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/izin/index.blade.php) serta header `Daftar Pengajuan` & badge jumlah data pada [scroll-list.blade.php](file:///c:/laragon/www/sakti/resources/views/components/mobile/scroll-list.blade.php).
+- Mengubah tombol `Surat PDF` dan `Batalkan Cuti` menjadi icon button bulat ala Android (`print`, `block`).
+
 ## [2026-12-17] Prioritas Notifikasi & Banner Utama Kasus Disiplin Eksklusif
 - Membatasi notifikasi kasus disiplin (`DisiplinNotifikasiService`) hanya kepada pegawai yang bersangkutan dan pejabat pembinanya (atasan langsung, pejabat pemeriksa, pejabat penghukum); user lain tidak menerima notifikasi.
 - Menampilkan banner peringatan utama di Beranda Mobile (`Dashboard.php` & `dashboard-rhoe.blade.php`) secara eksklusif hanya untuk pegawai yang bersangkutan dan pejabat pembinanya.
