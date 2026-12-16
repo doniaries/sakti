@@ -160,13 +160,23 @@
                             'ditolak', 'tidak_disetujui' => 'Ditolak' . (($approverName ?? $item->atasanLangsung?->name) ? ' oleh: ' . ($approverName ?? $item->atasanLangsung?->name) : ''),
                             default => \App\Services\CutiWorkflowService::STATUS_LABELS[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)),
                         };
+                        $pertimbanganLabel = $item->pertimbangan_atasan
+                            ? (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$item->pertimbangan_atasan] ?? ucfirst($item->pertimbangan_atasan))
+                            : null;
                     @endphp
-                    <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <span
                             class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1.5 max-w-full leading-tight">
                             <i class="fa-solid {{ $statusIcon }} shrink-0"></i>
                             <span class="truncate">{{ $statusBadgeText }}</span>
                         </span>
+                        @if ($pertimbanganLabel && $item->atasanLangsung?->name)
+                            <span
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 inline-flex items-center gap-1.5 max-w-full leading-tight">
+                                <i class="fa-solid fa-clipboard-check text-sky-600 shrink-0"></i>
+                                <span class="truncate">Pertimbangan: {{ $item->atasanLangsung->name }} ({{ $pertimbanganLabel }})</span>
+                            </span>
+                        @endif
                     </div>
                 </div>
 
