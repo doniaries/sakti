@@ -152,25 +152,43 @@
                             {{ $kg->tanggal?->format('d/m/Y') }}
                             @if($kg->waktu_mulai) • {{ substr((string) $kg->waktu_mulai, 0, 5) }} WIB @endif
                         </span>
-                        <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold uppercase text-zinc-700 dark:text-zinc-300">{{ $kg->status }}</span>
+                        <div class="flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold uppercase text-zinc-700 dark:text-zinc-300">{{ $kg->status }}</span>
+                            <a href="{{ route('pembinaan.kegiatan.pdf', $kg) }}" target="_blank" title="Cetak Daftar Hadir PDF" aria-label="Cetak Daftar Hadir PDF"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-90 transition">
+                                <span class="material-symbols-rounded text-[18px]">print</span>
+                            </a>
+                            @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
+                                <button type="button" wire:click="editKegiatan({{ $kg->id }})" title="Edit Kegiatan" aria-label="Edit Kegiatan"
+                                    class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-90 transition cursor-pointer">
+                                    <span class="material-symbols-rounded text-[18px]">edit</span>
+                                </button>
+                                <button type="button" wire:click="hapusKegiatan({{ $kg->id }})" wire:confirm="Hapus jadwal kegiatan ini beserta seluruh data peserta yang hadir?" title="Hapus Kegiatan" aria-label="Hapus Kegiatan"
+                                    class="w-8 h-8 rounded-full flex items-center justify-center text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 active:scale-90 transition cursor-pointer">
+                                    <span class="material-symbols-rounded text-[18px]">delete</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                     <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $kg->judul }}</h3>
                     <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Pembina: {{ $kg->pembina?->name ?? '-' }} | {{ $kg->tempat_media ?? '-' }}</p>
 
-                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <div class="pt-0.5">
                         @if($absenSaya && $absenSaya->waktu_absen)
-                            <span class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Hadir tercatat: {{ $absenSaya->waktu_absen->format('d/m/Y H:i') }}</span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                                <span class="material-symbols-rounded text-[14px]">check_circle</span>
+                                Hadir: {{ $absenSaya->waktu_absen->format('d/m/Y H:i') }}
+                            </span>
                         @elseif($kg->status !== 'selesai' && $sudahMulai)
-                            <button type="button" wire:click="absenKegiatan({{ $kg->id }})" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-semibold cursor-pointer">Tanda Tangan Kehadiran</button>
+                            <button type="button" wire:click="absenKegiatan({{ $kg->id }})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 text-white text-[11px] font-semibold active:scale-95 transition cursor-pointer">
+                                <span class="material-symbols-rounded text-[15px]">draw</span>
+                                Tanda Tangan Kehadiran
+                            </button>
                         @elseif($kg->status !== 'selesai')
-                            <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">Menunggu Jadwal Dimulai</span>
-                        @endif
-
-                        <a href="{{ route('pembinaan.kegiatan.pdf', $kg) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Cetak Daftar Hadir (PDF)</a>
-
-                        @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
-                            <button type="button" wire:click="editKegiatan({{ $kg->id }})" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold cursor-pointer">Edit</button>
-                            <button type="button" wire:click="hapusKegiatan({{ $kg->id }})" wire:confirm="Hapus jadwal kegiatan ini beserta seluruh data peserta yang hadir?" class="px-2.5 py-1.5 rounded-xl bg-red-600 text-white text-[11px] font-semibold cursor-pointer">Hapus</button>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">
+                                <span class="material-symbols-rounded text-[14px]">schedule</span>
+                                Menunggu Jadwal Dimulai
+                            </span>
                         @endif
                     </div>
 

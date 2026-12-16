@@ -4,6 +4,9 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tombol Aksi Icon-Only ala Android Material di Kartu Kegiatan
+- Mengubah tombol teks panjang (`Cetak Daftar Hadir (PDF)`, `Edit`, `Hapus`) menjadi ikon bulat kompak (`print`, `edit`, `delete`) di pojok kanan atas kartu kegiatan pada [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/index.blade.php).
+
 ## [2026-12-17] Perbaikan Pemutihan Dinas Luar & Surat Tugas pada DisiplinWorkflowService
 - Memperbaiki query pemutihan di `DisiplinWorkflowService::evaluasiPemutihanTanggal()` agar membaca `dinas_luars.pegawai_ids` (JSON) & `created_by`, serta relasi `SuratTugas::pegawais()` sesuai skema database SAKTI.
 
