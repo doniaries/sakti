@@ -28,6 +28,10 @@ class Index extends Component
     public string $pilihanBkn = 'disetujui'; // 'disetujui' | 'perubahan' | 'ditangguhkan' | 'tidak_disetujui'
     public bool $showKonfirmasiModal = false;
 
+    public ?int $batalTargetId = null;
+    public string $alasanBatal = '';
+    public bool $isDirectLeaderCancel = false;
+
     public function setTab(string $tab): void
     {
         $this->activeTab = $tab;
@@ -161,16 +165,89 @@ class Index extends Component
         ]);
     }
 
+    public function bukaModalBatal(int $id, bool $directLeader = false): void
+    {
+        $this->batalTargetId = $id;
+        $this->isDirectLeaderCancel = $directLeader;
+        $this->alasanBatal = '';
+        $this->resetErrorBag('alasanBatal');
+    }
+
+    public function tutupModalBatal(): void
+    {
+        $this->batalTargetId = null;
+        $this->isDirectLeaderCancel = false;
+        $this->alasanBatal = '';
+        $this->resetErrorBag('alasanBatal');
+    }
+
+    public function ajukanPembatalanCuti(): void
+    {
+        if (! $this->batalTargetId) {
+            return;
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+        $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->findOrFail($this->batalTargetId);
+
+        try {
+            if ($this->isDirectLeaderCancel) {
+                CutiWorkflowService::batalkanOlehPimpinan($pengajuan, $user, $this->alasanBatal);
+                $judul = 'Cuti Dibatalkan';
+                $pesan = 'Cuti berhasil dibatalkan. Saldo cuti & jadwal absensi pegawai telah dipulihkan.';
+            } else {
+                CutiWorkflowService::ajukanPembatalan($pengajuan, $user, $this->alasanBatal);
+                $judul = 'Pembatalan Diajukan';
+                $pesan = 'Permohonan pembatalan dikirim ke Kabid / Sekretaris / Kepala Dinas.';
+            }
+
+            $this->tutupModalBatal();
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'title' => $judul,
+                'message' => $pesan,
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Validasi gagal.';
+            $this->addError('alasanBatal', $msg);
+        }
+    }
+
+    public function prosesPembatalan(int $id, bool $setujui): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->findOrFail($id);
+
+        try {
+            CutiWorkflowService::prosesPembatalan($pengajuan, $user, $setujui);
+            $this->tutupDetail();
+            $this->dispatch('notify', [
+                'type' => $setujui ? 'success' : 'warning',
+                'title' => $setujui ? 'Pembatalan Disetujui' : 'Pembatalan Ditolak',
+                'message' => $setujui
+                    ? 'Pembatalan cuti disetujui. Saldo & jadwal absensi dipulihkan.'
+                    : 'Permohonan pembatalan ditolak. Pengajuan tetap disetujui.',
+            ]);
+        } catch (ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Tidak berwenang.';
+            $this->dispatch('notify', ['type' => 'error', 'title' => 'Gagal', 'message' => $msg]);
+        }
+    }
+
     public function render()
     {
         /** @var User $user */
         $user = Auth::user();
 
         // Tentukan apakah user merupakan pimpinan / atasan / PyBMC
-        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa'])
+        $isPybmc = $user->hasAnyRole(['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris'])
             || CutiWorkflowService::resolvePybmc()['user']?->id === $user->id
             || CutiWorkflowService::isKabidMemilikiDelegasiPybmc($user);
-        $isPimpinan = $user->bawahan()->exists() || $isPybmc;
+        $isPembatalanApprover = $user->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
+            || $user->isKepalaBidang();
+        $isPimpinan = $user->bawahan()->exists() || $isPybmc || $isPembatalanApprover;
 
         // Hitung pengajuan bawahan yang menunggu
         $bawahanIds = $user->bawahan()->pluck('id')->toArray();
@@ -179,9 +256,10 @@ class Index extends Component
             'menunggu_pertimbangan_atasan',
             'menunggu_keputusan_pybmc',
             'menunggu_kadis',
+            'menunggu_pembatalan',
         ]);
 
-        if (! $isPybmc) {
+        if (! $isPybmc && ! $isPembatalanApprover) {
             $queryMenungguBawahan->whereIn('user_id', $bawahanIds)
                 ->whereIn('status', ['menunggu', 'menunggu_pertimbangan_atasan']);
         }
@@ -192,7 +270,7 @@ class Index extends Component
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->latest('created_at');
 
-            if (! $isPybmc) {
+            if (! $isPybmc && ! $isPembatalanApprover) {
                 $query->whereIn('user_id', $bawahanIds);
             }
         } elseif ($this->activeTab === 'semua_pegawai') {
@@ -212,6 +290,7 @@ class Index extends Component
                 'menunggu_pertimbangan_atasan',
                 'menunggu_keputusan_pybmc',
                 'menunggu_kadis',
+                'menunggu_pembatalan',
             ]);
         } elseif ($this->statusFilter === 'ditolak') {
             $query->whereIn('status', ['ditolak', 'tidak_disetujui']);

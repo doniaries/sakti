@@ -245,8 +245,9 @@
                 @php
                     $canPertimbanganCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvidePertimbangan(auth()->user(), $item);
                     $canPybmcCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc(auth()->user(), $item);
+                    $canApproveBatalCard = $activeTab === 'verifikasi' && auth()->user() && \App\Services\CutiWorkflowService::canApprovePembatalan(auth()->user(), $item);
                 @endphp
-                @if ($canPertimbanganCard || $canPybmcCard)
+                @if ($canPertimbanganCard || $canPybmcCard || $canApproveBatalCard)
                     <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-end flex-wrap gap-2">
                         @if ($item->jenisIzin?->kategori === 'cuti')
                             <button type="button"
@@ -255,7 +256,18 @@
                                 <i class="fa-solid fa-file-pdf"></i> Preview Surat
                             </button>
                         @endif
-                        @if ($canPertimbanganCard)
+                        @if ($canApproveBatalCard)
+                            <button type="button" wire:click.stop="prosesPembatalan({{ $item->id }}, false)"
+                                wire:confirm="Tolak permohonan pembatalan ini? Cuti tetap berlaku."
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Tolak Batal
+                            </button>
+                            <button type="button" wire:click.stop="prosesPembatalan({{ $item->id }}, true)"
+                                wire:confirm="Setujui pembatalan cuti ini? Saldo cuti & jadwal absensi akan dipulihkan."
+                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Setujui Pembatalan
+                            </button>
+                        @elseif ($canPertimbanganCard)
                             <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
                                 class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
                                 <i class="fa-solid fa-xmark"></i> Tolak
@@ -274,6 +286,23 @@
                                 <i class="fa-solid fa-gavel"></i> Keputusan PyBMC
                             </button>
                         @endif
+                    </div>
+                @endif
+
+                <!-- Tombol Ajukan Pembatalan (Jika sudah disetujui) -->
+                @if ($activeTab === 'saya' && $item->status === 'disetujui')
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
+                        <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-ban text-xs"></i> Ajukan Pembatalan
+                        </button>
+                    </div>
+                @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
+                        <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-ban text-xs"></i> Batalkan Cuti
+                        </button>
                     </div>
                 @endif
 
@@ -466,6 +495,46 @@
                     <button type="button" wire:click="tutupDetail"
                         class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
                         Tutup Rincian
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL AJUKAN PEMBATALAN CUTI / IZIN DISETUJUI -->
+    @if ($batalTargetId)
+        <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" x-data
+            @keydown.escape.window="$wire.tutupModalBatal()">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200/90 space-y-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">
+                            {{ $isDirectLeaderCancel ? 'Batalkan Cuti Pegawai' : 'Ajukan Pembatalan' }}
+                        </h3>
+                        <p class="text-[12px] text-slate-500">
+                            {{ $isDirectLeaderCancel
+                                ? 'Pembatalan langsung oleh Kabid / Sekretaris / Kepala Dinas akan memulihkan saldo cuti & jadwal absensi pegawai.'
+                                : 'Persetujuan pembatalan diproses oleh Kabid, Sekretaris, atau Kepala Dinas.' }}
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Alasan Pembatalan <span class="text-rose-500">*</span></label>
+                    <textarea wire:model="alasanBatal" rows="3" placeholder="Contoh: Tugas dinas mendadak / batal berangkat..."
+                        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/30"></textarea>
+                    @error('alasanBatal') <span class="text-xs font-semibold text-rose-600 mt-1 block">{{ $message }}</span> @enderror
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" wire:click="tutupModalBatal"
+                        class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                        Tutup
+                    </button>
+                    <button type="button" wire:click="ajukanPembatalanCuti"
+                        class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md transition cursor-pointer">
+                        Kirim Pembatalan
                     </button>
                 </div>
             </div>

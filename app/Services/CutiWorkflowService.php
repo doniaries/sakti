@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Enums\JenisKelamin;
 use App\Enums\StatusKepegawaian;
+use App\Models\AbsensiHarian;
 use App\Models\JenisIzin;
 use App\Models\PengajuanIzin;
 use App\Models\PengaturanAplikasi;
@@ -36,6 +37,7 @@ class CutiWorkflowService
         'ditangguhkan' => 'Ditangguhkan',
         'tidak_disetujui' => 'Tidak Disetujui',
         'ditolak' => 'Tidak Disetujui',
+        'menunggu_pembatalan' => 'Menunggu Pembatalan',
         'dibatalkan' => 'Dibatalkan',
     ];
 
@@ -470,5 +472,165 @@ class CutiWorkflowService
                 report($e);
             }
         }
+    }
+
+    /**
+     * Pembatalan cuti yang sudah disetujui hanya dapat disetujui oleh Kabid, Sekretaris, dan Kepala Dinas.
+     */
+    public static function canApprovePembatalan(User $actor, PengajuanIzin $izin): bool
+    {
+        if ($izin->status !== 'menunggu_pembatalan') {
+            return false;
+        }
+
+        if ((int) $izin->user_id === (int) $actor->id) {
+            return false;
+        }
+
+        return $actor->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
+            || $actor->isKepalaBidang();
+    }
+
+    public static function ajukanPembatalan(PengajuanIzin $izin, User $pemohon, string $alasan): void
+    {
+        if ((int) $izin->user_id !== (int) $pemohon->id || $izin->status !== 'disetujui') {
+            throw ValidationException::withMessages([
+                'alasanBatal' => 'Hanya pengajuan yang sudah disetujui milik Anda yang dapat diajukan pembatalan.',
+            ]);
+        }
+
+        $alasanTrim = trim($alasan);
+        if (mb_strlen($alasanTrim) < 5) {
+            throw ValidationException::withMessages([
+                'alasanBatal' => 'Tuliskan alasan pembatalan minimal 5 karakter.',
+            ]);
+        }
+
+        $izin->update([
+            'status' => 'menunggu_pembatalan',
+            'catatan_atasan' => 'Alasan Pembatalan: ' . $alasanTrim,
+        ]);
+
+        try {
+            $approvers = User::query()
+                ->where('aktif', true)
+                ->where('id', '!=', $pemohon->id)
+                ->where(function ($q) use ($pemohon): void {
+                    $q->whereHas('roles', fn ($r) => $r->whereIn('name', ['kabid', 'sekretaris', 'pa', 'kepala_dinas']));
+                    if ($pemohon->atasan_id) {
+                        $q->orWhere('id', $pemohon->atasan_id);
+                    }
+                    if ($pemohon->bidang?->kepala_id) {
+                        $q->orWhere('id', $pemohon->bidang->kepala_id);
+                    }
+                })
+                ->get();
+
+            if ($approvers->isNotEmpty()) {
+                Notification::make()
+                    ->title('Permohonan Pembatalan Cuti')
+                    ->body("{$pemohon->name} mengajukan pembatalan {$izin->jenisIzin?->nama} ({$izin->tanggal_mulai?->format('d/m/Y')}). Alasan: {$alasanTrim}")
+                    ->warning()
+                    ->sendToDatabase($approvers);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    public static function canDirectCancelByLeader(User $actor, PengajuanIzin $izin): bool
+    {
+        if ($izin->status !== 'disetujui') {
+            return false;
+        }
+
+        if ((int) $izin->user_id === (int) $actor->id) {
+            return false;
+        }
+
+        return $actor->hasAnyRole(['kabid', 'sekretaris', 'pa', 'kepala_dinas'])
+            || $actor->isKepalaBidang();
+    }
+
+    public static function batalkanOlehPimpinan(PengajuanIzin $izin, User $actor, string $alasan): void
+    {
+        if (! self::canDirectCancelByLeader($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'alasanBatal' => 'Hanya Kabid, Sekretaris, dan Kepala Dinas yang berwenang membatalkan cuti yang telah disetujui.',
+            ]);
+        }
+
+        $alasanTrim = trim($alasan);
+        if (mb_strlen($alasanTrim) < 5) {
+            throw ValidationException::withMessages([
+                'alasanBatal' => 'Tuliskan alasan pembatalan minimal 5 karakter.',
+            ]);
+        }
+
+        self::finalizeCancellation($izin, $actor, "Dibatalkan oleh {$actor->name}: {$alasanTrim}");
+
+        if ($izin->user) {
+            try {
+                Notification::make()
+                    ->title('Cuti Dibatalkan oleh Pimpinan')
+                    ->body("{$izin->jenisIzin?->nama} Anda ({$izin->tanggal_mulai?->format('d/m/Y')}) dibatalkan oleh {$actor->name}. Alasan: {$alasanTrim}")
+                    ->warning()
+                    ->sendToDatabase($izin->user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    public static function prosesPembatalan(PengajuanIzin $izin, User $actor, bool $setujui, ?string $catatan = null): void
+    {
+        if (! self::canApprovePembatalan($actor, $izin)) {
+            throw ValidationException::withMessages([
+                'alasan' => 'Hanya Kabid, Sekretaris, dan Kepala Dinas yang berwenang memproses pembatalan cuti.',
+            ]);
+        }
+
+        $catatanTrim = trim((string) $catatan);
+
+        if ($setujui) {
+            $note = $catatanTrim !== ''
+                ? 'Pembatalan disetujui: ' . $catatanTrim
+                : $izin->catatan_atasan;
+            self::finalizeCancellation($izin, $actor, $note);
+        } else {
+            $izin->update([
+                'status' => 'disetujui',
+                'catatan_atasan' => 'Pembatalan ditolak oleh ' . $actor->name . ($catatanTrim !== '' ? ': ' . $catatanTrim : ''),
+            ]);
+        }
+
+        if ($izin->user) {
+            try {
+                Notification::make()
+                    ->title($setujui ? 'Pembatalan Cuti Disetujui' : 'Pembatalan Cuti Ditolak')
+                    ->body($setujui
+                        ? "Pembatalan {$izin->jenisIzin?->nama} Anda disetujui oleh {$actor->name}. Saldo cuti & jadwal absensi telah dipulihkan."
+                        : "Permohonan pembatalan {$izin->jenisIzin?->nama} Anda ditolak oleh {$actor->name}. Cuti tetap berlaku.")
+                    ->color($setujui ? 'success' : 'warning')
+                    ->sendToDatabase($izin->user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    private static function finalizeCancellation(PengajuanIzin $izin, User $actor, ?string $catatan): void
+    {
+        $izin->update([
+            'status' => 'dibatalkan',
+            'saldo_dikurangi' => false,
+            'disetujui_oleh' => $actor->id,
+            'disetujui_at' => now(),
+            'catatan_atasan' => $catatan,
+        ]);
+
+        AbsensiHarian::where('pengajuan_izin_id', $izin->id)
+            ->whereNull('log_masuk_id')
+            ->delete();
     }
 }
