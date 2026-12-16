@@ -47,15 +47,26 @@
                             Lihat
                         </a>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" wire:click="rejectJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Tolak pengajuan Jadwal WFH ini?"
-                            class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50">
-                            Tolak
-                        </button>
-                        <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50">
-                            Setujui &amp; Kirim Notif
-                        </button>
+                    <div x-data="{ rejectOpen: false, alasanTolak: '' }" class="space-y-2 pt-1">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" @click="rejectOpen = !rejectOpen" wire:loading.attr="disabled"
+                                class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50">
+                                Tolak
+                            </button>
+                            <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
+                                class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50">
+                                Setujui &amp; Kirim Notif
+                            </button>
+                        </div>
+                        <div x-show="rejectOpen" x-cloak class="space-y-1.5 pt-1">
+                            <input type="text" x-model="alasanTolak" placeholder="Tulis catatan penolakan untuk pengaju..."
+                                class="w-full rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-zinc-950 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100">
+                            <button type="button"
+                                @click="if (!alasanTolak.trim()) { alert('Isi catatan penolakan terlebih dahulu.'); return; } $wire.rejectJadwalWfh({{ $wfhApp->id }}, alasanTolak); rejectOpen = false;"
+                                class="w-full py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">
+                                Kirim Penolakan &amp; Catatan
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endforeach

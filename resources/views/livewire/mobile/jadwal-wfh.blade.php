@@ -29,9 +29,15 @@
             <button type="button" wire:click="submitApproval" wire:confirm="Ajukan Jadwal WFH ini ke Kepala Dinas untuk disetujui?"
                 @disabled($sudahDiajukan)
                 class="w-full py-1.5 px-2.5 rounded-xl border text-[11px] font-bold {{ $sudahDiajukan ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-pointer' }}">
-                <i class="fa-solid fa-paper-plane mr-1"></i>{{ $approvalStatus === 'disetujui' ? 'Disetujui Kadis' : ($approvalStatus === 'menunggu' ? 'Menunggu Kadis' : 'Ajukan Kadis') }}
+                <i class="fa-solid fa-paper-plane mr-1"></i>{{ $approvalStatus === 'disetujui' ? 'Disetujui Kadis' : ($approvalStatus === 'menunggu' ? 'Menunggu Kadis' : ($approvalStatus === 'ditolak' ? 'Ajukan Ulang Kadis' : 'Ajukan Kadis')) }}
             </button>
         </div>
+
+        @if(($approvalStatus ?? null) === 'ditolak')
+            <div class="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2 text-[11px] text-rose-800 dark:text-rose-200">
+                <strong>Ditolak Pimpinan:</strong> {{ $approvalCatatan ?: 'Silakan perbaiki jadwal dan klik Ajukan Ulang Kadis.' }}
+            </div>
+        @endif
 
         <!-- Tab Filter -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">

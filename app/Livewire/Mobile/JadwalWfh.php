@@ -97,10 +97,13 @@ class JadwalWfh extends Component
             ->when($this->activeTab === 'kosong', fn ($c) => $c->whereNull('wfh_group'))
             ->values();
 
+        $approval = \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->first(['status', 'catatan']);
+
         return view('livewire.mobile.jadwal-wfh', [
             'pegawais' => $pegawais,
             'info' => $info,
-            'approvalStatus' => \App\Models\JadwalWfhApproval::whereDate('tanggal_jumat', $info['tanggal_date'])->value('status'),
+            'approvalStatus' => $approval?->status,
+            'approvalCatatan' => $approval?->catatan,
             'counts' => [
                 'semua' => $all->count(),
                 'wfh' => $all->where('wfh_group', $info['wfh_group'])->count(),

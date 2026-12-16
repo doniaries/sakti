@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Catatan Penolakan & Pengajuan Ulang Jadwal WFH
+- Menambahkan input wajib catatan penolakan saat Kepala Dinas menolak pengajuan Jadwal WFH di [Persetujuan.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Persetujuan.php) & [persetujuan.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/persetujuan.blade.php) beserta notifikasi ke pengaju.
+- Menampilkan catatan penolakan dan tombol **Ajukan Ulang Kadis** pada halaman [/mobile/jadwal-wfh](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/jadwal-wfh.blade.php).
+
 ## [2026-12-17] Penguncian Tanggal Dugaan Diketahui & Riwayat Bukti Antar Tahap
 - Mengunci `tanggal_dugaan_diketahui` dan `sumber_diketahui` pada `KasusDisiplin::booted()` agar tidak dapat diubah diam-diam.
 - Menampilkan riwayat presensi tahun berjalan serta daftar temuan dan bukti tahap sebelumnya pada halaman detail kasus [show.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/disiplin/show.blade.php).

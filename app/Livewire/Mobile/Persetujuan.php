@@ -482,7 +482,7 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function rejectJadwalWfh(int $id): void
+    public function rejectJadwalWfh(int $id, string $catatan = ''): void
     {
         /** @var User|null $user */
         $user = Auth::user();
@@ -490,16 +490,33 @@ class Persetujuan extends Component
             return;
         }
 
-        $approval = \App\Models\JadwalWfhApproval::find($id);
+        $approval = \App\Models\JadwalWfhApproval::with('pengaju')->find($id);
         if (! $approval || $approval->status !== 'menunggu') {
             return;
         }
 
-        $approval->update(['status' => 'ditolak']);
+        $catatanFinal = trim($catatan) !== '' ? trim($catatan) : 'Ditolak oleh pimpinan.';
+        $approval->update([
+            'status' => 'ditolak',
+            'disetujui_oleh' => $user->id,
+            'disetujui_at' => now(),
+            'catatan' => $catatanFinal,
+        ]);
+
+        if ($approval->pengaju) {
+            \App\Services\PushNotificationService::sendToUsers(
+                [$approval->pengaju],
+                'Jadwal WFH Ditolak',
+                "Pengajuan WFH Jumat {$approval->tanggal_jumat?->format('d/m/Y')} ditolak: {$catatanFinal}",
+                ['url' => route('mobile.jadwal-wfh')],
+                'warning'
+            );
+        }
+
         $this->dispatch('notify', [
             'type' => 'info',
             'title' => 'Jadwal WFH Ditolak',
-            'message' => 'Pengajuan jadwal WFH ditolak.',
+            'message' => 'Catatan penolakan telah disimpan & dikirim ke pengaju.',
         ]);
     }
 
