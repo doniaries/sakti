@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\KasusDisiplin;
 use App\Models\KasusDisiplinDokumen;
 use App\Models\KonsultasiPengaduan;
+use App\Models\PembinaanKegiatan;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -123,6 +124,37 @@ class DisiplinNotifikasiService
                 'tiket_id' => (string) $tiket->id,
             ],
             'warning',
+            false,
+            'pembinaan_disiplin'
+        );
+    }
+
+    public static function kirimNotifJadwalKegiatan(PembinaanKegiatan $kegiatan): void
+    {
+        $targets = User::query()
+            ->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])
+            ->get();
+
+        if ($targets->isEmpty()) {
+            return;
+        }
+
+        $tgl = $kegiatan->tanggal?->format('d/m/Y') ?? '-';
+        $jam = $kegiatan->waktu_mulai ? substr((string) $kegiatan->waktu_mulai, 0, 5) . ' WIB' : 'Sesuai jadwal';
+        $tempat = $kegiatan->tempat_media ?: 'Kantor Dinas';
+
+        PushNotificationService::sendToUsers(
+            $targets,
+            'Jadwal Kegiatan Pembinaan ASN',
+            "{$kegiatan->judul} — {$tgl} pukul {$jam} di {$tempat}. Silakan lakukan TTD kehadiran saat jadwal dimulai.",
+            [
+                'type' => 'pembinaan_disiplin',
+                'url' => '/mobile/disiplin?tab=kegiatan',
+                'kegiatan_id' => (string) $kegiatan->id,
+            ],
+            'info',
             false,
             'pembinaan_disiplin'
         );

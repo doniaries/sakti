@@ -68,6 +68,15 @@ Route::prefix('mobile')->group(function () {
 
             return app(\App\Services\DisiplinPdfService::class)->downloadLinimasa($kasus);
         })->name('disiplin.linimasa.pdf');
+        Route::get('/pembinaan/kegiatan/{kegiatan}/pdf', function (\App\Models\PembinaanKegiatan $kegiatan) {
+            $kegiatan->load(['pembina:id,name,nip', 'materi:id,judul', 'pesertas.user.bidang']);
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.pembinaan-kegiatan-daftar-hadir', [
+                'kegiatan' => $kegiatan,
+                'pengaturan' => \App\Models\PengaturanAplikasi::getPengaturan(),
+            ])->setPaper('a4', 'portrait');
+
+            return $pdf->stream('daftar-hadir-kegiatan-' . $kegiatan->id . '.pdf');
+        })->name('pembinaan.kegiatan.pdf');
         Route::get('/statistik-absensi/cetak', function (\Illuminate\Http\Request $request) {
             /** @var \App\Models\User|null $user */
             $user = \Illuminate\Support\Facades\Auth::user();

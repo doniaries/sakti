@@ -103,7 +103,7 @@
             @if($user->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian', 'pa']) || $user->isKepalaBidang() || $user->isSekretaris())
                 <div x-data="{ openBuat: false }" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
                     <button type="button" @click="openBuat = !openBuat" class="w-full flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300 cursor-pointer">
-                        <span>+ Catat Kegiatan Pembinaan / Pembekalan</span>
+                        <span>+ Buat Jadwal Kegiatan</span>
                         <span x-text="openBuat ? 'Tutup' : 'Buka'"></span>
                     </button>
                     <div x-show="openBuat" x-cloak class="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
@@ -116,6 +116,10 @@
                             </select>
                             <input type="date" wire:model="tanggalKegiatan" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                         </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="time" wire:model="waktuMulaiKegiatan" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                            <input type="time" wire:model="waktuSelesaiKegiatan" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100">
+                        </div>
                         <input type="text" wire:model="tempatKegiatan" placeholder="Tempat / Media (mis. Aula Dinas / Zoom)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                         <select wire:model="materiKegiatanId" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                             <option value="">-- Tautkan Materi Bank Materi (Opsional) --</option>
@@ -123,29 +127,69 @@
                                 <option value="{{ $mt->id }}">{{ $mt->kode_modul }} - {{ $mt->judul }}</option>
                             @endforeach
                         </select>
-                        <button type="button" wire:click="buatKegiatan" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Simpan Kegiatan</button>
+                        <button type="button" wire:click="buatKegiatan" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Simpan Jadwal &amp; Kirim Notif</button>
                     </div>
                 </div>
             @endif
 
             @forelse($kegiatans as $kg)
-                @php($absenSaya = $kg->pesertas->first())
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1.5">
+                @php
+                    $absenSaya = $kg->pesertas->firstWhere('user_id', $user->id);
+                    $sudahMulai = $kg->status === 'berlangsung'
+                        || ($kg->tanggal && ($kg->tanggal->isPast() || ($kg->tanggal->isToday() && (! $kg->waktu_mulai || now()->format('H:i:s') >= (string) $kg->waktu_mulai))));
+                @endphp
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold text-sky-700 dark:text-sky-300">{{ $kg->tanggal?->format('d/m/Y') }}</span>
+                        <span class="text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                            {{ $kg->tanggal?->format('d/m/Y') }}
+                            @if($kg->waktu_mulai) • {{ substr((string) $kg->waktu_mulai, 0, 5) }} WIB @endif
+                        </span>
                         <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold uppercase text-zinc-700 dark:text-zinc-300">{{ $kg->status }}</span>
                     </div>
                     <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">{{ $kg->judul }}</h3>
                     <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Pembina: {{ $kg->pembina?->name ?? '-' }} | {{ $kg->tempat_media ?? '-' }}</p>
-                    @if($absenSaya && $absenSaya->waktu_absen)
-                        <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Hadir tercatat: {{ $absenSaya->waktu_absen->format('d/m/Y H:i') }}</div>
-                    @elseif($kg->status !== 'selesai')
-                        <button type="button" wire:click="absenKegiatan({{ $kg->id }})" class="mt-1 px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-semibold cursor-pointer">Absen Hadir Digital</button>
+
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        @if($absenSaya && $absenSaya->waktu_absen)
+                            <span class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Hadir tercatat: {{ $absenSaya->waktu_absen->format('d/m/Y H:i') }}</span>
+                        @elseif($kg->status !== 'selesai' && $sudahMulai)
+                            <button type="button" wire:click="absenKegiatan({{ $kg->id }})" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-semibold cursor-pointer">Tanda Tangan Kehadiran</button>
+                        @elseif($kg->status !== 'selesai')
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">Menunggu Jadwal Dimulai</span>
+                        @endif
+
+                        <a href="{{ route('pembinaan.kegiatan.pdf', $kg) }}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Cetak Daftar Hadir (PDF)</a>
+                    </div>
+
+                    @if($kg->pesertas->isNotEmpty())
+                        <div class="pt-1.5 border-t border-zinc-100 dark:border-zinc-800">
+                            <p class="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">Pegawai Hadir ({{ $kg->pesertas->count() }}):</p>
+                            <div class="flex flex-wrap gap-1">
+                                @foreach($kg->pesertas as $ps)
+                                    <span class="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-700 dark:text-zinc-300">{{ $ps->user?->name }}</span>
+                                @endforeach
+                            </div>
+                        </div>
                     @endif
                 </div>
             @empty
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Belum ada kegiatan pembinaan tercatat.</div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Belum ada jadwal kegiatan pembinaan.</div>
             @endforelse
+
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2">
+                <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Histori Kehadiran Pembinaan Saya ({{ $historiSaya->count() }})</h3>
+                @forelse($historiSaya as $hs)
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-zinc-100 dark:border-zinc-800 last:border-0 text-[11px]">
+                        <div>
+                            <p class="font-semibold text-zinc-800 dark:text-zinc-100">{{ $hs->kegiatan?->judul ?? '-' }}</p>
+                            <p class="text-[10px] text-zinc-500">{{ $hs->kegiatan?->tanggal?->format('d/m/Y') }} • {{ $hs->kegiatan?->tempat_media ?? '-' }}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">{{ $hs->waktu_absen?->format('d/m H:i') }}</span>
+                    </div>
+                @empty
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Belum ada riwayat kehadiran pembinaan tercatat pada akun Anda.</p>
+                @endforelse
+            </div>
         @elseif($tab === 'konsultasi')
             <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2.5 shadow-xs">
                 <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Buat Jadwal Konsultasi / Pengaduan Rahasia</h3>

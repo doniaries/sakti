@@ -52,6 +52,10 @@ class Index extends Component
 
     public string $tanggalKegiatan = '';
 
+    public string $waktuMulaiKegiatan = '08:00';
+
+    public string $waktuSelesaiKegiatan = '09:30';
+
     public string $tempatKegiatan = '';
 
     public ?int $materiKegiatanId = null;
@@ -151,6 +155,20 @@ class Index extends Component
     public function absenKegiatan(int $kegiatanId): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
+        $kg = PembinaanKegiatan::find($kegiatanId);
+        if (! $kg) {
+            return;
+        }
+
+        $sudahMulai = $kg->status === 'berlangsung'
+            || ($kg->tanggal && ($kg->tanggal->isPast() || ($kg->tanggal->isToday() && (! $kg->waktu_mulai || now()->format('H:i:s') >= (string) $kg->waktu_mulai))));
+
+        if (! $sudahMulai) {
+            $this->pesanError = 'Tanda tangan kehadiran hanya dibuka saat jadwal kegiatan sudah dimulai.';
+
+            return;
+        }
+
         PembinaanKegiatanPeserta::updateOrCreate(
             ['pembinaan_kegiatan_id' => $kegiatanId, 'user_id' => Auth::id()],
             [
@@ -159,7 +177,7 @@ class Index extends Component
                 'disetujui_peserta_at' => now(),
             ]
         );
-        $this->pesanSukses = 'Daftar hadir digital berhasil dicatat dengan stempel waktu.';
+        $this->pesanSukses = 'Tanda tangan kehadiran berhasil dicatat dengan stempel waktu.';
     }
 
     public function buatKegiatan(): void
@@ -177,10 +195,12 @@ class Index extends Component
             'tanggalKegiatan' => 'required|date',
         ]);
 
-        PembinaanKegiatan::create([
+        $kegiatan = PembinaanKegiatan::create([
             'judul' => $this->judulKegiatan,
             'jenis' => $this->jenisKegiatan,
             'tanggal' => $this->tanggalKegiatan,
+            'waktu_mulai' => $this->waktuMulaiKegiatan ?: null,
+            'waktu_selesai' => $this->waktuSelesaiKegiatan ?: null,
             'tempat_media' => $this->tempatKegiatan ?: 'Kantor Dinas',
             'bidang_id' => $user->bidang_id,
             'pembina_id' => $user->id,
@@ -189,8 +209,10 @@ class Index extends Component
             'created_by' => $user->id,
         ]);
 
+        DisiplinNotifikasiService::kirimNotifJadwalKegiatan($kegiatan);
+
         $this->reset(['judulKegiatan', 'tempatKegiatan', 'materiKegiatanId']);
-        $this->pesanSukses = 'Kegiatan pembinaan berhasil dicatat. Silakan lengkapi bukti di Admin sebelum menutup kegiatan.';
+        $this->pesanSukses = 'Jadwal kegiatan disimpan & notifikasi dikirim ke seluruh ASN.';
     }
 
     public function kirimKonsultasi(): void
@@ -239,8 +261,15 @@ class Index extends Component
             ->get();
 
         $kegiatans = PembinaanKegiatan::query()
-            ->with(['pembina:id,name', 'materi:id,judul', 'pesertas' => fn ($q) => $q->where('user_id', $user->id)])
+            ->with(['pembina:id,name', 'materi:id,judul', 'pesertas.user:id,name'])
             ->latest('tanggal')
+            ->limit(25)
+            ->get();
+
+        $historiSaya = PembinaanKegiatanPeserta::query()
+            ->with('kegiatan:id,judul,tanggal,waktu_mulai,tempat_media')
+            ->where('user_id', $user->id)
+            ->latest('waktu_absen')
             ->limit(20)
             ->get();
 
@@ -274,6 +303,6 @@ class Index extends Component
 
         $daftarPegawai = User::query()->where('aktif', true)->where('id', '!=', $user->id)->orderBy('name')->get(['id', 'name']);
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'kasusList', 'tikets', 'daftarPegawai'));
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai'));
     }
 }

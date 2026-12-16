@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Jadwal Kegiatan, Notifikasi Massal, TTD Saat Dimulai & Cetak Daftar Hadir PDF
+- Menyederhanakan pembuatan kegiatan menjadi **Buat Jadwal Kegiatan** (dengan jam mulai & selesai) yang otomatis mengirim notifikasi ke seluruh ASN (`DisiplinNotifikasiService::kirimNotifJadwalKegiatan`).
+- Membuka tombol **Tanda Tangan Kehadiran** hanya saat jadwal dimulai, menampilkan daftar nama pegawai yang hadir di kartu kegiatan & histori kehadiran pribadi user, serta menyediakan cetak PDF Daftar Hadir & Kegiatan (`/pembinaan/kegiatan/{kegiatan}/pdf`).
+
 ## [2026-12-17] Tombol Tunggal BerAKHLAK dengan Logo Resmi
 - Menggabungkan kembali tombol menu Beranda menjadi satu tombol **BerAKHLAK** menggunakan logo resmi (`public/images/berakhlak-logo.png`).
 

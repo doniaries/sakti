@@ -101,6 +101,10 @@ class PembinaanKegiatanResource extends Resource
                 TextColumn::make('status')->label('Status')->badge(),
             ])
             ->recordActions([
+                Action::make('cetak_daftar_hadir')
+                    ->label('Cetak PDF')
+                    ->color('gray')
+                    ->url(fn (PembinaanKegiatan $record) => route('pembinaan.kegiatan.pdf', $record), shouldOpenInNewTab: true),
                 Action::make('unggah_bukti')
                     ->label('Upload Bukti')
                     ->color('info')
