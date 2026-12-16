@@ -26,6 +26,14 @@ class LokasiAbsenResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function canViewAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = auth()->user();
+
+        return $user !== null && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian']);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return LokasiAbsenForm::configure($schema);
