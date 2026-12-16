@@ -42,10 +42,22 @@
                 <div x-data="{
                         pengaturanOpen: false,
                         appSettingsOpen: false,
+                        isNative: !!(window.SaktiNative && typeof window.SaktiNative.postMessage === 'function'),
                         isDark: document.documentElement.classList.contains('dark'),
-                        notifOk: !('Notification' in window) || Notification.permission === 'granted',
-                        gpsOk: false,
+                        notifOk: (window.SaktiNative ? Boolean(window.__saktiPerms?.notification) : (!('Notification' in window) || Notification.permission === 'granted')),
+                        gpsOk: Boolean(window.__saktiPerms?.location),
+                        camOkNative: Boolean(window.__saktiPerms?.camera),
+                        syncNativePerms(p) {
+                            if (!p) return;
+                            if (typeof p.notification === 'boolean') this.notifOk = p.notification;
+                            if (typeof p.location === 'boolean') this.gpsOk = p.location;
+                            if (typeof p.camera === 'boolean') this.camOkNative = p.camera;
+                        },
                         async checkGps() {
+                            if (this.isNative && window.__saktiPerms) {
+                                this.syncNativePerms(window.__saktiPerms);
+                                return;
+                            }
                             if (!('geolocation' in navigator)) { this.gpsOk = true; return; }
                             if (navigator.permissions && navigator.permissions.query) {
                                 try {
@@ -55,6 +67,10 @@
                             }
                         },
                         requestGps() {
+                            if (this.isNative) {
+                                window.SaktiNative.postMessage('request_location');
+                                return;
+                            }
                             if ('geolocation' in navigator) {
                                 navigator.geolocation.getCurrentPosition(() => this.checkGps(), () => this.checkGps(), { enableHighAccuracy: true, timeout: 10000 });
                             }
@@ -66,14 +82,28 @@
                             }
                         },
                         async requestNotif() {
+                            if (this.isNative) {
+                                window.SaktiNative.postMessage('request_notification');
+                                return;
+                            }
                             if ('Notification' in window) {
                                 try {
                                     const p = await Notification.requestPermission();
                                     this.notifOk = p === 'granted';
                                 } catch (e) {}
                             }
+                        },
+                        requestAllNativePerms() {
+                            if (this.isNative) {
+                                window.SaktiNative.postMessage('request_all_permissions');
+                            }
+                        },
+                        openAppSettings() {
+                            if (this.isNative) {
+                                window.SaktiNative.postMessage('open_app_settings');
+                            }
                         }
-                    }" class="contents">
+                    }" @sakti-device-permissions.window="syncNativePerms($event.detail)" class="contents">
 
                         <button type="button" wire:click="$set('showPasswordModal', true)"
                             class="col-span-3 w-full bg-white dark:bg-zinc-900 p-3.5 rounded-2xl border border-amber-200/80 dark:border-amber-800/60 shadow-md shadow-slate-900/5 hover:border-amber-400 active:scale-[0.99] transition-all flex items-center justify-between text-left cursor-pointer">
@@ -310,6 +340,10 @@
                                 <div x-data="{
                                     camOk: false,
                                     async init() {
+                                        if (isNative) {
+                                            this.camOk = Boolean(window.__saktiPerms?.camera);
+                                            return;
+                                        }
                                         const cam = window.Capacitor?.Plugins?.Camera;
                                         if (cam?.checkPermissions) {
                                             try {
@@ -324,6 +358,10 @@
                                         }
                                     },
                                     async requestCam() {
+                                        if (isNative) {
+                                            window.SaktiNative.postMessage('request_camera');
+                                            return;
+                                        }
                                         const cam = window.Capacitor?.Plugins?.Camera;
                                         if (cam?.requestPermissions) {
                                             try {
@@ -339,6 +377,7 @@
                                         }
                                     }
                                 }"
+                                    @sakti-device-permissions.window="if (typeof $event.detail?.camera === 'boolean') camOk = $event.detail.camera"
                                     class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/80 flex items-center justify-between">
                                     <div>
                                         <div class="text-xs font-bold text-slate-800 dark:text-white">Izin Kamera &amp;
@@ -350,6 +389,19 @@
                                     <button type="button" x-show="!camOk" @click="requestCam()"
                                         class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">
                                         Izinkan
+                                    </button>
+                                </div>
+
+                                <div x-show="isNative" x-cloak class="grid grid-cols-2 gap-2 pt-1">
+                                    <button type="button" @click="requestAllNativePerms()"
+                                        class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-shield-check"></i>
+                                        <span>Aktifkan Semua</span>
+                                    </button>
+                                    <button type="button" @click="openAppSettings()"
+                                        class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-gear"></i>
+                                        <span>Setelan HP</span>
                                     </button>
                                 </div>
 
