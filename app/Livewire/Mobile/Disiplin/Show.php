@@ -26,6 +26,8 @@ class Show extends Component
 
     public string $alasanKoreksi = '';
 
+    public string $alasanBatal = '';
+
     public string $nomorSurat = '';
 
     public ?int $konfigurasiAturanId = null;
@@ -83,6 +85,29 @@ class Show extends Component
             $this->reset(['alasanKoreksi']);
             $this->isiOtomatisDariSistem();
             $this->pesanSukses = 'Tahap diproses. Dokumen PDF & notifikasi otomatis terkirim.';
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
+    }
+
+    public function batalkanPelanggaran(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->can('processStage', $this->kasus), 403);
+
+        $this->validate([
+            'alasanBatal' => 'required|string|min:5|max:500',
+        ], [
+            'alasanBatal.required' => 'Alasan pembatalan wajib diisi.',
+            'alasanBatal.min' => 'Alasan pembatalan minimal 5 karakter.',
+        ]);
+
+        try {
+            $this->kasus = app(DisiplinWorkflowService::class)->batalkanPelanggaran($this->kasus, $aktor, $this->alasanBatal);
+            $this->reset(['alasanBatal']);
+            $this->pesanSukses = 'Pelanggaran berhasil dibatalkan beserta alasan tercatat.';
         } catch (Throwable $e) {
             $this->pesanError = $e->getMessage();
         }

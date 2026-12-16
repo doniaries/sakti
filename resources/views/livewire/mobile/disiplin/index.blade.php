@@ -354,21 +354,22 @@
                             $kasusAktif = $row['kasus_aktif'];
                             $bulanBermasalah = collect($row['rincian_bulanan'])->filter(fn ($b) => $b['alpa'] > 0 || $b['terlambat'] > 0);
                         @endphp
-                        <div class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 p-2.5 space-y-1.5">
+                        <div wire:click="bukaDetailRekap({{ $pg->id }})"
+                            class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 hover:border-sky-300 dark:hover:border-sky-700 p-2.5 space-y-1.5 cursor-pointer transition">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $pg->name }}</div>
                                     <div class="text-[10px] text-zinc-500 dark:text-zinc-400">
-                                        {{ $pg->bidang?->nama ?? '-' }} • {{ strtoupper(str_replace('_', ' ', $pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian)) }}
+                                        {{ $pg->bidang?->nama ?? '-' }} • {{ strtoupper(str_replace('_', ' ', $pg->status_kepegawaian?->value ?? (string) $pg->status_kepegawaian)) }} • <span class="text-sky-600 dark:text-sky-400 font-semibold">Klik untuk detail</span>
                                     </div>
                                 </div>
                                 @if($kasusAktif)
-                                    <a href="{{ route('mobile.disiplin.show', $kasusAktif) }}"
+                                    <a href="{{ route('mobile.disiplin.show', $kasusAktif) }}" @click.stop
                                         class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-[10px] font-bold">
                                         {{ $kasusAktif->nomor_register }}
                                     </a>
                                 @else
-                                    <button type="button" wire:click="bukaKasusDariRekap({{ $pg->id }})"
+                                    <button type="button" wire:click.stop="bukaKasusDariRekap({{ $pg->id }})"
                                         class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">
                                         Proses Pelanggaran
                                     </button>
@@ -452,6 +453,85 @@
             @empty
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">Tidak ada pelanggaran disiplin aktif.</div>
             @endforelse
+
+            {{-- Modal Detail Penjaringan Absensi & Pembatalan Pelanggaran --}}
+            @if($detailRekap)
+                @php
+                    $dUser = $detailRekap['user'];
+                    $dKasus = $detailRekap['kasus_aktif'];
+                    $dBulan = collect($detailRekap['rincian_bulanan'])->filter(fn ($b) => $b['alpa'] > 0 || $b['terlambat'] > 0);
+                @endphp
+                <div class="fixed inset-0 z-[125] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+                    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-3 shadow-2xl">
+                        <div class="flex items-start justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-2.5">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">{{ $dUser->name }}</h4>
+                                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                    {{ $dUser->nip ?: '-' }} • {{ $dUser->bidang?->nama ?? '-' }} • {{ strtoupper(str_replace('_', ' ', $dUser->status_kepegawaian?->value ?? (string) $dUser->status_kepegawaian)) }}
+                                </p>
+                                <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Atasan Langsung: {{ $dUser->atasan?->name ?? '-' }}</p>
+                            </div>
+                            <button type="button" wire:click="tutupDetailRekap" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
+                                <span class="material-symbols-rounded text-[18px]">close</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">Total Alpa: {{ $detailRekap['total_alpa'] }} hari</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">Total Terlambat: {{ $detailRekap['total_terlambat'] }} kali</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Rincian Tanggal per Bulan ({{ $detailRekap['tahun'] }})</div>
+                            @foreach($dBulan as $b)
+                                <div class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2.5 space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] font-bold">
+                                        <span class="text-zinc-800 dark:text-zinc-200">{{ $b['nama_bulan'] }} {{ $detailRekap['tahun'] }}</span>
+                                        <span class="text-rose-600 dark:text-rose-400">
+                                            {{ $b['alpa'] }} alpa{{ $b['terlambat'] > 0 ? ' • ' . $b['terlambat'] . ' terlambat' : '' }}
+                                        </span>
+                                    </div>
+                                    @if(!empty($b['tanggal_alpa']))
+                                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                                            Tanggal: {{ collect($b['tanggal_alpa'])->map(fn ($t) => \Carbon\Carbon::parse($t)->format('d/m/Y'))->implode(', ') }}
+                                        </p>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+                            @if($dKasus)
+                                <a href="{{ route('mobile.disiplin.show', $dKasus) }}"
+                                    class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center">
+                                    Buka Detail Pelanggaran ({{ $dKasus->nomor_register }})
+                                </a>
+                            @else
+                                <button type="button" wire:click="bukaKasusDariRekap({{ $dUser->id }})"
+                                    class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                                    Proses Pelanggaran Sekarang
+                                </button>
+
+                                <div x-data="{ showBatal: false }" class="space-y-2">
+                                    <button type="button" @click="showBatal = !showBatal"
+                                        class="w-full py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                                        Batalkan Pelanggaran (Dengan Alasan)
+                                    </button>
+                                    <div x-show="showBatal" x-cloak class="space-y-2 pt-1">
+                                        <textarea wire:model="alasanBatal" rows="2" placeholder="Tuliskan alasan pembatalan (misal: data AMOB belum masuk, mutasi, atau izin khusus)..."
+                                            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
+                                        @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+                                        <button type="button" wire:click="batalkanDariRekap({{ $dUser->id }})"
+                                            class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-900 dark:bg-zinc-700 text-white text-xs font-bold cursor-pointer">
+                                            Simpan Pembatalan
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endif
         @endif
     </div>
 

@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Detail Penjaringan Absensi & Pembatalan Pelanggaran Dengan Alasan
+- Menjadikan setiap kartu **Penjaringan Absensi** di tab **Pelanggaran** (`/mobile/disiplin`) dapat diklik untuk membuka modal detail rincian tanggal alpa per bulan, total alpa/terlambat, dan atasan langsung.
+- Menambahkan fitur **Batalkan Pelanggaran** wajib alasan (`DisiplinWorkflowService::batalkanPenjaringan()` dan `batalkanPelanggaran()`) baik dari modal detail penjaringan maupun dari halaman detail pelanggaran (`Show.php`).
+
 ## [2026-12-17] Penjaringan Absensi Semua Bulan & Pembatasan Akses Tab Kasus
 - Menambahkan `DisiplinWorkflowService::jaringAbsensiSemuaBulan()` untuk menjaring data absensi seluruh pegawai PNS/PPPK di semua bulan tahun berjalan (Januari–Desember), merinci alpa dan keterlambatan per bulan, serta menotalkannya setelah pemutihan hari libur, izin/cuti, dinas luar, dan surat tugas.
 - Menampilkan hasil penjaringan pegawai berkasus otomatis pada tab **Kasus** (`/mobile/disiplin`) lengkap dengan rincian per bulan, total tahunan, tombol **Proses Kasus**, dan **Buat Draf Semua**.

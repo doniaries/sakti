@@ -145,7 +145,12 @@
             </div>
         @endif
 
-        @if($bolehProses && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan'], true))
+        @if($kasus->status_alur === 'dibatalkan')
+            <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3.5 text-xs text-rose-900 dark:text-rose-200 space-y-1">
+                <div class="font-extrabold">Pelanggaran Dibatalkan</div>
+                <p>{{ $kasus->catatan_keputusan ?: 'Dibatalkan oleh pejabat berwenang.' }}</p>
+            </div>
+        @elseif($bolehProses && ! in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan', 'dibatalkan'], true))
             <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
                 <h3 class="text-xs font-bold text-zinc-900 dark:text-zinc-100">Lanjutkan Tahap</h3>
                 <select wire:model="keTahap" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
@@ -174,6 +179,19 @@
                 <textarea wire:model="catatan" rows="2" placeholder="Ringkasan hasil..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
                 <input type="text" wire:model="alasanKoreksi" placeholder="Alasan koreksi (bila ada)" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100">
                 <button type="button" wire:click="prosesTahap" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-[0.99] transition cursor-pointer">Simpan &amp; Terbitkan Dokumen</button>
+
+                <div x-data="{ openBatal: false }" class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+                    <button type="button" @click="openBatal = !openBatal" class="w-full py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">
+                        Batalkan Pelanggaran
+                    </button>
+                    <div x-show="openBatal" x-cloak class="space-y-2">
+                        <textarea wire:model="alasanBatal" rows="2" placeholder="Tuliskan alasan pembatalan pelanggaran..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
+                        @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+                        <button type="button" wire:click="batalkanPelanggaran" wire:confirm="Yakin membatalkan pelanggaran ini?" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                            Konfirmasi Pembatalan
+                        </button>
+                    </div>
+                </div>
             </div>
         @endif
 

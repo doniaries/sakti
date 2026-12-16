@@ -23,6 +23,7 @@ class KasusDisiplin extends Model
         'upaya_administratif' => 10,
         'pemulihan' => 11,
         'selesai_pembinaan' => 99,
+        'dibatalkan' => 100,
     ];
 
     public const TAHAP_LABELS = [
@@ -38,6 +39,7 @@ class KasusDisiplin extends Model
         'upaya_administratif' => '10. Upaya Administratif',
         'pemulihan' => '11. Pemulihan & Penutupan',
         'selesai_pembinaan' => 'Selesai (Pembinaan Awal Membaik)',
+        'dibatalkan' => 'Dibatalkan',
     ];
 
     protected $fillable = [

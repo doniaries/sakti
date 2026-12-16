@@ -649,10 +649,19 @@ class DisiplinWorkflowService
 
         $kasusAktifByUser = KasusDisiplin::query()
             ->whereIn('user_id', $userIds)
-            ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
+            ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan', 'dibatalkan'])
             ->latest('id')
             ->get()
             ->keyBy('user_id');
+
+        $dibatalkanUserIds = KasusDisiplin::query()
+            ->whereIn('user_id', $userIds)
+            ->where('status_alur', 'dibatalkan')
+            ->whereYear('tanggal_dugaan_diketahui', $tahun)
+            ->pluck('user_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->all();
 
         $izinsByUser = PengajuanIzin::query()
             ->whereIn('user_id', $userIds)
@@ -785,7 +794,7 @@ class DisiplinWorkflowService
             $terlambatBulanIni = $rincian[$bulanBerjalan]['terlambat'] ?? 0;
             $berkasus = $totalAlpa >= 3 || $terlambatBulanIni > 3;
 
-            if ($hanyaBerkasus && ! $berkasus) {
+            if ($hanyaBerkasus && (! $berkasus || in_array((int) $pegawai->id, $dibatalkanUserIds, true))) {
                 continue;
             }
 
@@ -874,6 +883,71 @@ class DisiplinWorkflowService
         }
 
         return ['dibuat' => $dibuat, 'dilewati' => $dilewati, 'daftar' => $daftar];
+    }
+
+    /**
+     * Batalkan pelanggaran disiplin yang sedang berjalan beserta alasan resmi.
+     */
+    public function batalkanPelanggaran(KasusDisiplin $kasus, User $aktor, string $alasan): KasusDisiplin
+    {
+        $alasan = trim($alasan);
+        if (mb_strlen($alasan) < 5) {
+            throw new InvalidArgumentException('Alasan pembatalan wajib diisi minimal 5 karakter.');
+        }
+
+        if (in_array($kasus->status_alur, ['pemulihan', 'selesai_pembinaan', 'dibatalkan'], true)) {
+            throw new InvalidArgumentException('Pelanggaran sudah selesai atau sudah dibatalkan sebelumnya.');
+        }
+
+        return DB::transaction(function () use ($kasus, $aktor, $alasan): KasusDisiplin {
+            $dari = $kasus->status_alur;
+            $kasus->status_alur = 'dibatalkan';
+            $kasus->catatan_keputusan = 'Dibatalkan: ' . $alasan;
+            $kasus->is_menunggu_arahan_pimpinan = false;
+            $kasus->save();
+
+            KasusDisiplinStatusLog::create([
+                'kasus_disiplin_id' => $kasus->id,
+                'dari_tahap' => $dari,
+                'ke_tahap' => 'dibatalkan',
+                'catatan' => $alasan,
+                'alasan_koreksi' => $alasan,
+                'oleh_user_id' => $aktor->id,
+                'created_at' => now(),
+            ]);
+
+            return $kasus->fresh();
+        });
+    }
+
+    /**
+     * Batalkan hasil penjaringan absensi sebelum dibuat menjadi kasus aktif.
+     */
+    public function batalkanPenjaringan(User $pegawai, User $aktor, string $alasan, array $rekap = []): KasusDisiplin
+    {
+        $alasan = trim($alasan);
+        if (mb_strlen($alasan) < 5) {
+            throw new InvalidArgumentException('Alasan pembatalan wajib diisi minimal 5 karakter.');
+        }
+
+        $totalAlpa = (int) ($rekap['total_alpa'] ?? 0);
+        $telatBulanIni = (int) ($rekap['terlambat_bulan_ini'] ?? 0);
+        $tahun = (int) ($rekap['tahun'] ?? now()->year);
+
+        return DB::transaction(function () use ($pegawai, $aktor, $alasan, $totalAlpa, $telatBulanIni, $tahun): KasusDisiplin {
+            $kasus = $this->buatKasus($pegawai, $aktor, [
+                'status_awal' => 'deteksi',
+                'sumber_deteksi' => 'otomatis_presensi',
+                'dasar_pelanggaran' => $totalAlpa >= 3 ? 'tidak_hadir' : 'terlambat',
+                'kategori_dugaan' => 'ringan',
+                'jumlah_hari_pelanggaran' => $totalAlpa > 0 ? $totalAlpa : $telatBulanIni,
+                'tanggal_dugaan_diketahui' => now()->toDateString(),
+                'sumber_diketahui' => "Penjaringan Absensi {$tahun} (Dibatalkan)",
+                'uraian_dugaan' => "Hasil penjaringan absensi tahun {$tahun} dibatalkan oleh {$aktor->name}. Alasan: {$alasan}",
+            ]);
+
+            return $this->batalkanPelanggaran($kasus, $aktor, $alasan);
+        });
     }
 
     /**

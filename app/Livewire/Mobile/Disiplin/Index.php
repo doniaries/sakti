@@ -67,6 +67,11 @@ class Index extends Component
 
     public int $simulasiHariAlpa = 3;
 
+    // Detail & Pembatalan Penjaringan Absensi
+    public ?int $detailRekapUserId = null;
+
+    public string $alasanBatal = '';
+
     public ?string $pesanSukses = null;
 
     public ?string $pesanError = null;
@@ -172,6 +177,51 @@ class Index extends Component
         });
 
         $this->pesanSukses = 'Data pelanggaran simulasi berhasil dihapus bersih untuk uji ulang.';
+    }
+
+    public function bukaDetailRekap(int $userId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError', 'alasanBatal']);
+        $this->detailRekapUserId = $userId;
+    }
+
+    public function tutupDetailRekap(): void
+    {
+        $this->reset(['detailRekapUserId', 'alasanBatal']);
+    }
+
+    public function batalkanDariRekap(int $userId): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($this->bolehAksesTabKasus($aktor), 403);
+
+        $this->validate([
+            'alasanBatal' => 'required|string|min:5|max:500',
+        ], [
+            'alasanBatal.required' => 'Alasan pembatalan wajib diisi.',
+            'alasanBatal.min' => 'Alasan pembatalan minimal 5 karakter.',
+        ]);
+
+        $pegawai = User::find($userId);
+        if (! $pegawai) {
+            $this->pesanError = 'Pegawai tidak ditemukan.';
+
+            return;
+        }
+
+        $wf = app(DisiplinWorkflowService::class);
+        $rekap = collect($wf->jaringAbsensiSemuaBulan((int) now()->year, $pegawai->bidang_id, true))
+            ->first(fn (array $r): bool => (int) $r['user']->id === (int) $pegawai->id) ?? [];
+
+        try {
+            $kasus = $wf->batalkanPenjaringan($pegawai, $aktor, $this->alasanBatal, $rekap);
+            $this->tutupDetailRekap();
+            $this->pesanSukses = "Pelanggaran {$pegawai->name} ({$kasus->nomor_register}) dibatalkan.";
+        } catch (Throwable $e) {
+            $this->pesanError = $e->getMessage();
+        }
     }
 
     public function jalankanDeteksiOtomatis(): void
@@ -603,6 +653,10 @@ class Index extends Component
             }
         }
 
-        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus'));
+        $detailRekap = $this->detailRekapUserId
+            ? collect($rekapanBerkasus)->first(fn (array $r): bool => (int) $r['user']->id === (int) $this->detailRekapUserId)
+            : null;
+
+        return view('livewire.mobile.disiplin.index', compact('user', 'materis', 'kegiatans', 'historiSaya', 'kasusList', 'tikets', 'daftarPegawai', 'bolehTabKasus', 'rekapanBerkasus', 'detailRekap'));
     }
 }
