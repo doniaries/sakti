@@ -426,7 +426,12 @@
                     </a>
                 </nav>
             </div>
-        @if (auth()->user()?->hasRole('super_admin') || session()->has('impersonate_original_id'))
+        @php
+            $impersonatorCookieId = request()->cookie('sakti_impersonator_id');
+            $isImpersonatingFromSuperAdmin = session()->has('impersonate_original_id')
+                || ($impersonatorCookieId && \App\Models\User::whereKey((int) $impersonatorCookieId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists());
+        @endphp
+        @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
             <div class="fixed top-3 right-3 pointer-events-none z-[70]">
                 <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
                     title="Pindah Akun Pegawai" aria-label="Pindah Akun Pegawai"

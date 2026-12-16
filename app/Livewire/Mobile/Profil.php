@@ -146,6 +146,14 @@ class Profil extends Component
         if ($user?->hasRole('super_admin')) {
             $this->modulAktif = PengaturanAplikasi::getModulAktifMap();
         }
+        $impersonatorId = session('impersonate_original_id') ?: request()->cookie('sakti_impersonator_id');
+        if ($impersonatorId && ! session()->has('impersonate_original_id')) {
+            $orig = User::find((int) $impersonatorId);
+            if ($orig && $orig->hasRole('super_admin')) {
+                session(['impersonate_original_id' => $orig->id]);
+            }
+        }
+
         if (($user?->hasRole('super_admin') || session()->has('impersonate_original_id')) && request()->boolean('pindah_akun')) {
             $this->showImpersonateModal = true;
         }
@@ -889,6 +897,9 @@ class Profil extends Component
             session(['impersonate_original_id' => $current->id]);
         }
 
+        $origId = (int) session('impersonate_original_id');
+        cookie()->queue('sakti_impersonator_id', (string) $origId, 60 * 24 * 7);
+
         $target = User::find($targetUserId);
         if (! $target) {
             return;
@@ -903,8 +914,10 @@ class Profil extends Component
 
     public function stopImpersonating(): void
     {
-        $originalId = session()->pull('impersonate_original_id');
-        if ($originalId && ($original = User::find($originalId))) {
+        $originalId = session()->pull('impersonate_original_id') ?: request()->cookie('sakti_impersonator_id');
+        cookie()->queue(cookie()->forget('sakti_impersonator_id'));
+
+        if ($originalId && ($original = User::find((int) $originalId))) {
             Auth::guard('web')->login($original, true);
             session()->put('password_hash_web', $original->getAuthPassword());
             session()->save();
@@ -981,6 +994,7 @@ class Profil extends Component
 
     public function logout()
     {
+        cookie()->queue(cookie()->forget('sakti_impersonator_id'));
         Auth::logout();
         session()->invalidate();
         session()->regenerateToken();
