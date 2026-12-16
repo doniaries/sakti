@@ -56,7 +56,7 @@
 
             <!-- Top Brand Bar: Logo SAKTI + Kepanjangan -->
             <div class="w-full flex items-center justify-start sm:justify-center gap-2.5 mb-3 relative z-10">
-                <img src="{{ asset('images/logo-instansi.png') }}" alt="SAKTI"
+                <img src="{{ asset('images/logo-instansi-96.png') }}" alt="SAKTI" decoding="async"
                     class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg object-contain shrink-0 bg-white/10 p-0.5">
                 <div class="min-w-0">
                     <div class="text-[11px] sm:text-xs font-extrabold tracking-wide text-white leading-tight">SAKTI

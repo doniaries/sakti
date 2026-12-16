@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sakti-pwa-v15';
+const CACHE_NAME = 'sakti-pwa-v16';
 const urlsToCache = [
   '/offline.html',
   '/manifest.json',
@@ -8,6 +8,10 @@ const urlsToCache = [
   '/icons/icon-512x512.png',
   '/icons/pwa-192x192.png',
   '/icons/pwa-512x512.png',
+  '/images/geopark-silokek-96.png',
+  '/images/logo-instansi-96.png',
+  '/images/geopark-silokek.png',
+  '/images/logo-instansi.png',
   '/sounds/sakti-notif.mp3'
 ];
 
