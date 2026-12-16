@@ -1,0 +1,147 @@
+# Prompt: Modul Pembinaan & Disiplin ASN di SAKTI
+
+Kamu adalah senior Laravel developer. Bangun modul **Pembinaan & Disiplin ASN** untuk aplikasi SAKTI (Laravel 12 + Filament 4, antarmuka mobile web terpisah) milik Dinas Pariwisata, Pemuda dan Olahraga Kabupaten Sijunjung.
+
+## Kondisi aplikasi saat ini (sudah terverifikasi dari aplikasi live)
+
+- Belum ada modul pembinaan/disiplin sama sekali: tidak ada menu, tabel, status, maupun dokumen untuk pembinaan lisan, berita acara, teguran, panggilan pemeriksaan, BAP, LHP, keputusan hukuman, penyampaian, atau keberatan.
+- Fondasi yang sudah ada dan wajib dipakai ulang, jangan dibuat ulang:
+  - Presensi dengan status Hadir, Terlambat, Dinas Luar, Belum Absen, Izin/Cuti, Libur, Alpa.
+  - Statistik Absensi (/mobile/statistik-absensi) dengan kartu Perhatian Khusus: Sering Terlambat (>3x/bulan), Sering Izin, Sering Sakit, Tidak Hadir Tanpa Keterangan (>3x/bulan).
+  - Rekap Absensi Pegawai di panel admin (kolom Hadir, Telat, Sakit, Izin, Cuti, DL, Alpa, Kehadiran %).
+  - Hierarki atasan langsung di data pegawai: Kepala Dinas tanpa atasan; Sekretaris dan Kabid beratasan Kepala Dinas; Kasubbag beratasan Sekretaris; Analis/Pelaksana beratasan Kabid terkait.
+  - Pola alur berjenjang izin/cuti: pegawai mengajukan → pertimbangan atasan langsung → persetujuan Kepala Dinas → surat PDF terbit. Ikuti pola yang sama.
+  - Pengaturan Modul (toggle on/off per modul oleh superadmin) — modul baru harus masuk ke daftar toggle ini.
+  - Peran sistem: super_admin, admin_dinas, kepala_dinas_pa, pegawai, bendahara, bendahara_penerimaan, pptk, ppk, verifikator_keuangan, operator_hibah, tim_kreatif. Tidak ada peran kabid/kasubbag/sekretaris/pemeriksa — jabatan struktural dibedakan lewat data Jabatan dan Atasan Langsung. Jangan menambah peran baru tanpa alasan kuat; gunakan jabatan + atasan langsung.
+- Verifikasi nama tabel/kolom terhadap backup database asli sebelum membuat migration/seeder. Jangan menebak nama tabel.
+
+## Dasar hukum yang wajib dipatuhi
+
+- UU 20/2023 tentang ASN, PP 94/2021 tentang Disiplin PNS, Peraturan BKN 6/2022 tentang pelaksanaan disiplin PNS.
+- Hukuman disiplin bersifat pembinaan. Pelanggaran disiplin bukan delik aduan: atasan langsung wajib memproses; atasan yang tidak memproses dapat dijatuhi hukuman lebih berat.
+- Teguran lisan, teguran tertulis, dan pernyataan tidak puas secara tertulis adalah hukuman disiplin ringan (PP 94/2021 Pasal 8 ayat (2)) — hanya boleh dijatuhkan SETELAH pemeriksaan yang dituangkan dalam BAP. Laporan Hasil Pemeriksaan (LHP) HANYA dibuat bila kewenangan menjatuhkan hukuman ada pada pejabat yang lebih tinggi; bila kewenangan ada pada pemeriksa/atasan langsung sendiri, ia langsung menjatuhkan hukuman tanpa LHP (Peraturan BKN 6/2022 Pasal 36 ayat (7)). Sistem harus menolak urutan yang melanggar ini, dan tidak boleh mewajibkan LHP pada kasus yang kewenangannya tidak naik.
+- Bedakan dengan tegas dua hal yang namanya mirip:
+  1. Teguran/peringatan tertulis atasan pada tahap pembinaan awal (bukan hukuman).
+  2. Teguran tertulis sebagai keputusan hukuman disiplin ringan (setelah pemeriksaan/BAP, dan LHP hanya bila kewenangan menghukum lebih tinggi).
+- Pembinaan awal (klarifikasi, BA Pembinaan, teguran atasan, pernyataan kesanggupan) adalah tahap manajerial atasan langsung, bukan tahap formal PP 94/2021/Peraturan BKN 6/2022, dan tidak boleh menunda proses formal bila ambang hukuman sudah tercapai (mis. alpa 3 hari kerja dalam 1 tahun berjalan = teguran lisan, PP 94/2021 Pasal 9 ayat (1) huruf c; pejabat berwenang yang tidak menghukum kena hukuman lebih berat, Pasal 33).
+- Perbup Sijunjung 28/2022 tentang Disiplin PNS (ditetapkan/diundangkan 8 Juni 2022, Berita Daerah 2022 Nomor 28) SUDAH dibaca isinya dan menjadi dasar lokal modul ini, sejajar PP 94/2021 dan Peraturan BKN 6/2022. Ketentuan lokal yang wajib diterapkan: (1) pencatatan kehadiran melalui aplikasi e-absensi/SIAP, rekam 2 kali sehari — 5 hari kerja: pagi mulai 06.30 WIB, sore mulai 16.00 WIB, Jumat sore 16.30 WIB; 6 hari kerja: pagi 06.30, Senin–Kamis dan Sabtu sore 14.30, Jumat 11.30 (Pasal 6); catatan: Surat Edaran Bupati 800/211/BKPSDM-2026 menyebut sistem AMOB, jadi rancang integrasi/sinkronisasi data kehadiran agar SAKTI, SIAP/e-absensi, dan AMOB tidak berbeda. (2) Pemanggilan dan pemeriksaan oleh atasan langsung paling lambat 30 hari setelah dugaan pelanggaran diketahui; atasan yang tidak memanggil/memeriksa dan/atau tidak melaporkan hasil pemeriksaan dalam jangka itu dijatuhi hukuman disiplin lebih berat setelah pemeriksaan (Pasal 22) — sistem wajib menghitung tenggat 30 hari ini dan memberi peringatan sebelum lewat. (3) Ambang alpa kumulatif sama dengan PP 94/2021: ringan 3 / 4–6 / 7–10 hari, sedang 11–13 / 14–16 / 17–20 hari, berat 21–24 / 25–27 / 28 hari atau lebih, serta 10 hari kerja terus-menerus = pemberhentian dan gaji dihentikan sejak bulan berikutnya (Pasal 9–12). (4) Kewenangan menghukum lokal: PPK, JPT Pratama, Pejabat Administrator (ringan 1 tingkat di bawah dan JF Ahli Muda; sedang 2 tingkat di bawah dan JF Ahli Pertama), Pejabat Pengawas (Pasal 13–17). (5) Keputusan hukuman didokumentasikan pejabat pengelola kepegawaian, menjadi bahan pembinaan, dan dokumen pemeriksaan diunggah ke sistem yang terintegrasi dengan SIAP (Pasal 43) — modul harus menyediakan ekspor/unggahan dokumen untuk keperluan itu. (6) Pemotongan tambahan penghasilan akibat hukuman disiplin diatur Perbup tersendiri (Pasal 47), jangan mengarang besarannya. (7) Berlaku juga untuk calon PNS (Pasal 48). Selain itu ada Perbup Sijunjung 29/2022 tentang Nilai Dasar/Core Values dan Pedoman Perilaku ASN sebagai dasar lokal bank materi BerAKHLAK.
+- Pegawai PPPK jangan disamakan ambang dan hukumannya dengan PNS: penegakan PPPK mengacu PP 49/2018. Rancang jenis pegawai (PNS/PPPK) sejak awal agar aturan, ambang, dan dokumennya dapat dibedakan; ketentuan rinci PPPK ditandai menunggu verifikasi pasal sebelum diaktifkan.
+
+## Alur proses yang harus dibangun, berurutan dan terkunci tahapnya
+
+1. **Deteksi** — sistem menandai dugaan pelanggaran dari presensi (alpa, terlambat berulang, tidak hadir tanpa keterangan) dengan ambang yang dapat dikonfigurasi, dan memutihkan hari yang tertutup cuti/izin/surat tugas/hari libur. Atasan langsung juga bisa membuat temuan manual.
+2. **Klarifikasi** — pegawai diberi kesempatan menjelaskan dalam batas 3 hari kerja; jawaban tercatat.
+3. **Pembinaan lisan** — atasan langsung memanggil dan membina; hasilnya dituangkan dalam **Berita Acara Pembinaan** yang ditandatangani atasan dan pegawai, bisa dicetak PDF.
+4. **Teguran tertulis atasan + pernyataan kesanggupan** — bila terulang; surat teguran pembinaan dan surat pernyataan kesanggupan pegawai, bisa dicetak PDF.
+5. **Surat panggilan pemeriksaan** — bila tetap melanggar atau mencapai ambang hukuman; panggilan tertulis paling lambat 7 hari kerja SEBELUM tanggal pemeriksaan (Peraturan BKN 6/2022 Pasal 34), bukan 7 hari sejak dugaan diketahui. Tidak hadir: panggilan kedua paling lambat 7 hari kerja sejak tanggal pemeriksaan pertama; tetap tidak hadir pada pemeriksaan kedua: hukuman dijatuhkan berdasarkan alat bukti tanpa pemeriksaan.
+6. **Pemeriksaan → Berita Acara Pemeriksaan (BAP)** — pemeriksaan tertutup, hanya terperiksa dan pemeriksa, tatap muka/virtual; tanya-jawab dituangkan dalam BAP format Lampiran Angka 11, ditandatangani keduanya, bisa dicetak PDF. BAP adalah dasar keputusan dan wajib menyebutkan pelanggarannya; penolakan tanda tangan dicatat dan BAP tetap sah; terperiksa berhak atas salinan BAP. Pemeriksa adalah atasan langsung atau tim pemeriksa sesuai tingkat hukuman yang diancamkan.
+7. **Laporan Hasil Pemeriksaan (LHP)** — HANYA bila kewenangan menjatuhkan hukuman ada pada pejabat yang lebih tinggi dari pemeriksa (format Lampiran Angka 12 huruf b): kesimpulan terbukti/tidak dan rekomendasi hukuman, bisa dicetak PDF. Bila kewenangan ada pada pemeriksa/atasan langsung sendiri, tahap ini dilewati dan sistem langsung membuka tahap keputusan.
+8. **Keputusan hukuman disiplin** — dijatuhkan pejabat yang berwenang sesuai tingkatan (ringan/sedang/berat) berdasarkan BAP (dan LHP hanya pada kasus kewenangan lebih tinggi); format keputusan mengikuti lampiran Peraturan BKN 6/2022 (teguran lisan: Lampiran Angka 17 huruf a, berbentuk Keputusan, bukan surat teguran biasa).
+9. **Penyampaian keputusan** — penyampaian tertutup oleh Pejabat yang Berwenang Menghukum/pejabat yang ditunjuk, PNS dipanggil tertulis untuk menerima, paling lambat 14 hari kerja sejak keputusan ditetapkan; bila tidak hadir, keputusan dikirim paling lambat 3 hari kerja setelah tanggal penyampaian (Pasal 49). Dibuktikan tanda terima/berita acara penyampaian; keputusan berlaku mulai hari kerja ke-15 sejak diterima (atau sejak diterimanya keputusan yang dikirim), dan hukuman ringan selesai dijalani sejak berlaku (Pasal 50).
+10. **Upaya administratif** — catat pengajuan keberatan/banding administratif dan hasilnya sesuai ketentuan peraturan perundang-undangan yang berlaku; jangan mengunci tenggat/jalur upaya administratif di kode sebelum dasar pasalnya diverifikasi.
+11. **Pemulihan** — setelah hukuman selesai dijalani dan perilaku membaik, catat penutupan kasus; riwayat tetap tersimpan di profil pegawai.
+
+Setiap tahap: status yang jelas, siapa yang boleh mengisi/menyetujui (berdasarkan jabatan + atasan langsung), tenggat hari kerja yang dihitung otomatis (lewati Sabtu/Minggu/hari libur dari tabel hari libur yang sudah ada), pengingat tenggat, dan riwayat perubahan status yang tidak bisa dihapus.
+
+## Yang harus kamu hasilkan
+
+1. Rancangan tabel database (migration) beserta relasinya ke tabel pegawai, jabatan, bidang, dan presensi yang sudah ada.
+2. Model, policy/otorisasi per tahap, dan validasi urutan tahap di sisi server (bukan hanya menyembunyikan tombol).
+3. Resource Filament di panel admin dan halaman mobile mengikuti pola menu yang sudah ada, termasuk toggle di Pengaturan Modul.
+4. Template cetak PDF untuk: Berita Acara Pembinaan, surat teguran tertulis atasan, surat pernyataan kesanggupan, surat panggilan pemeriksaan, BAP, LHP, keputusan hukuman disiplin, dan tanda terima penyampaian — mengikuti format lampiran Peraturan BKN 6/2022.
+5. Tab riwayat pembinaan/disiplin di detail pegawai (mobile dan admin).
+6. Seeder data contoh untuk pengujian alur dari deteksi sampai pemulihan.
+7. Daftar pengujian manual per tahap, termasuk pengujian penolakan urutan yang salah (mis. keputusan teguran sebelum BAP harus ditolak sistem; LHP tidak boleh diwajibkan bila kewenangan menghukum ada pada atasan langsung sendiri; panggilan yang kurang dari 7 hari kerja sebelum pemeriksaan harus diperingatkan/ditolak; kegiatan pembinaan tidak bisa ditutup sebelum bukti minimum lengkap).
+
+Kerjakan bertahap: mulai dari rancangan tabel dan alur status untuk saya setujui dulu, baru lanjut ke kode. Setiap aturan yang kamu terapkan sebutkan dasar pasalnya; yang merupakan keputusan desain, tandai sebagai keputusan desain.
+
+## Tambahan: pembekalan rutin dan laporan triwulan (Surat Edaran Bupati Sijunjung 800/211/BKPSDM-2026)
+
+Selain alur penegakan di atas, modul harus mendukung kewajiban pencegahan dan pembinaan dalam Surat Edaran Bupati Sijunjung Nomor 800/211/BKPSDM-2026 tentang zero tolerance penegakan disiplin ASN (dasar PP 94/2021 dan Perbup Sijunjung 28/2022):
+
+1. **Bank materi pembekalan (bahan upload, bukan jadwal mingguan)** — 12 materi mandiri yang dapat diupload dan dibagikan kapan saja, tidak terikat urutan minggu: 7 nilai dasar BerAKHLAK (UU 20/2023 Pasal 3–4), kewajiban PNS (PP 94/2021 Pasal 3–4), larangan PNS (Pasal 5), disiplin jam kerja dan ambang hukumannya, proses penegakan dan hak pegawai, serta zero tolerance dan laporan triwulan. Setiap materi dapat diupload dalam bentuk gambar (PNG), PDF, dan teks siap salin untuk WhatsApp; isi bernomor/urutan jelas bila poinnya banyak. Pegawai menandai materi sudah dibaca; penanda, waktu baca, dan riwayat pembagian materi tercatat di profil pegawai sebagai bukti pembekalan.
+2. **Pencatatan kegiatan pembekalan + daftar hadir digital** — setiap kegiatan pembekalan/briefing dicatat saat dilaksanakan (tanggal bebas, tidak wajib mingguan/bulanan): tema/materi yang dipakai dari bank materi, pembina, tempat/media, peserta dan kehadirannya. Sistem dapat mengirim pengingat bila kegiatan dijadwalkan; rekap kehadiran per pegawai dan per bidang tersedia untuk laporan.
+3. **Kuis singkat** per materi dengan hasil tercatat sebagai bukti pembinaan.
+4. **Ruang konsultasi dan pengaduan rahasia** — pegawai dapat berkonsultasi/mengadu, identitas pelapor terlindungi dari pihak yang diadukan, status tindak lanjut terpantau atasan langsung/Kepala Dinas.
+5. **Tindak lanjut dari Statistik Absensi** — kartu Perhatian Khusus (sering terlambat/izin/sakit/tidak hadir tanpa keterangan >3x/bulan) diberi tombol memulai klarifikasi yang masuk ke alur pembinaan awal, dengan pemutihan hari cuti/izin/surat tugas/hari libur. Perhatikan presensi resmi instansi adalah AMOB menurut surat edaran; rancang agar data kehadiran SAKTI dan AMOB tidak berbeda (impor/sinkronisasi atau satu sumber data).
+6. **Laporan triwulan otomatis** kepada Pejabat Pembina Kepegawaian c.q. Kepala BKPSDM: rekap pembekalan (jadwal, tema, kehadiran), konsultasi dan pengaduan (jumlah dan tindak lanjut, tanpa membuka identitas pelapor), pembinaan awal, dan penegakan disiplin (kasus, tahap, keputusan) per triwulan, siap cetak PDF dan siap diperiksa Kepala Dinas sebelum dikirim.
+
+Urutan pengerjaan tetap: rancangan tabel dan alur status (termasuk pembekalan dan laporan triwulan) untuk disetujui dulu, baru kode.
+
+## Tambahan: pencatatan pembinaan dengan bukti untuk laporan
+
+Setiap kegiatan pembinaan — briefing/pembekalan rutin, pembinaan awal per pegawai, konsultasi, dan penegakan disiplin — wajib tercatat lengkap dengan buktinya, sehingga laporan triwulan ke PPK c.q. Kepala BKPSDM dapat disusun dari data sistem dan setiap angka di laporan dapat ditelusuri ke bukti asalnya.
+
+### Data yang wajib tercatat per kegiatan pembinaan
+
+1. Jenis kegiatan (briefing/pembekalan, pembinaan awal, konsultasi, pengaduan, pemeriksaan, penyampaian keputusan), tanggal dan jam mulai–selesai, tempat/media (tatap muka/virtual), bidang/unit kerja, dan penanggung jawab/pembina (atasan langsung atau pejabat yang ditunjuk).
+2. Tema/materi yang disampaikan, terhubung ke bank materi pembekalan bila materinya dari sana; untuk pembinaan per pegawai: pegawai yang dibina, dugaan pelanggaran/temuan yang melatarbelakangi (terhubung ke data presensi/statistik bila dari deteksi), isi pembinaan, kesepakatan perbaikan, dan tenggat pemantauan.
+3. Daftar peserta dan kehadiran masing-masing (hadir/tidak hadir beserta keterangan), dicatat digital oleh peserta atau diverifikasi pembina.
+4. Hasil/tindak lanjut: komitmen perbaikan, status pemantauan, dan penutupan atau eskalasi ke tahap berikutnya.
+
+### Bukti yang wajib dilampirkan
+
+1. Daftar hadir digital dengan waktu catat (timestamp) per peserta.
+2. Foto kegiatan dan/atau tangkapan layar pertemuan virtual.
+3. Materi yang disampaikan (file atau tautan bank materi).
+4. Dokumen resmi hasil kegiatan dalam PDF: Berita Acara Pembinaan, notulen/ringkasan, surat teguran atasan, surat pernyataan kesanggupan, surat panggilan, BAP, LHP, keputusan hukuman, tanda terima penyampaian — sesuai tahapnya, memakai template cetak modul ini.
+5. Tanda tangan para pihak pada dokumen: tanda tangan digital/gambar tanda tangan yang tercatat siapa dan kapan, atau unggahan dokumen bertanda tangan basah hasil pindai. Dokumen yang sudah ditandatangani terkunci, tidak dapat diubah; perubahan hanya lewat dokumen baru yang tercatat riwayatnya.
+6. Setiap lampiran tercatat pengunggah, waktu unggah, dan jenis buktinya; lampiran tidak dapat dihapus setelah kegiatan ditutup, hanya dapat ditambah dengan catatan alasan.
+
+### Aturan kelengkapan dan laporan
+
+1. Kegiatan tidak dapat ditutup/dinyatakan selesai sebelum bukti minimum lengkap: daftar hadir, materi, dan dokumen hasil (berita acara/notulen). Sistem menampilkan daftar bukti yang masih kurang.
+2. Laporan triwulan disusun otomatis dari catatan ini: per jenis kegiatan jumlah pelaksanaan, tema, jumlah peserta dan tingkat kehadiran, pembinaan per pegawai dan tindak lanjutnya, konsultasi/pengaduan (tanpa identitas pelapor), serta penegakan disiplin per tahap dan keputusannya. Setiap baris laporan dapat dibuka ke catatan dan bukti asalnya (drill-down).
+3. Laporan dapat dicetak PDF beserta lampiran buktinya sebagai satu berkas, dan diekspor Excel untuk rekap. Sebelum dikirim, laporan diperiksa dan disetujui Kepala Dinas di dalam sistem; persetujuan tercatat nama dan waktunya.
+4. Riwayat pembinaan tampil di profil pegawai: kegiatan yang diikuti, pembinaan yang diterima, komitmen dan hasil pemantauannya, beserta tautan buktinya — dengan hak akses terbatas pada atasan langsung, Kepala Dinas, dan pengelola kepegawaian.
+5. Semua perubahan data pembinaan tercatat dalam audit trail (siapa, kapan, apa yang berubah) dan tidak dapat dihapus.
+
+Rancangan tabel harus mencakup pencatatan dan bukti ini sejak awal (kegiatan, peserta/kehadiran, lampiran bukti, tanda tangan, persetujuan laporan), bukan ditambahkan belakangan.
+
+## Tambahan: kasus penugasan tanpa surat tugas dan perlindungan atasan langsung
+
+Modul harus menangani keadaan nyata berikut: pegawai ditempatkan/ditugaskan pimpinan secara lisan tanpa surat tugas (mis. membantu memantau pekerjaan di lokasi tertentu), kemudian tidak pernah melapor, tidak ditemukan saat kunjungan lapangan, tidak membuat LHK dan e-kinerja, tidak presensi, dihubungi telepon/chat tidak merespons, dan dipanggil ke kantor tidak datang. Atasan langsung ingin membina dan memproses sesuai aturan tanpa ikut terkena sanksi karena dianggap membiarkan (PP 94/2021 Pasal 33; Perbup Sijunjung 28/2022 Pasal 18 dan Pasal 22). Sistem harus menyediakan catatan tersistem untuk itu:
+
+1. **Pisahkan dasar pelanggaran.** Penempatan tanpa surat tugas tidak boleh dijadikan dasar hukuman; yang dapat diproses adalah pelanggaran kewajiban umum PNS: masuk kerja dan menaati jam kerja, presensi, pelaksanaan tugas/LHK, dan e-kinerja (PP 94/2021 Pasal 3–4; Perbup 28/2022 Pasal 4). Sistem menampilkan peringatan bila dasar kasus dipilih "tidak berada di lokasi penugasan" tetapi tidak ada surat tugas terlampir.
+2. **Catatan temuan dan upaya menghubungi.** Atasan langsung mencatat temuan (tanggal kunjungan lapangan, saksi, foto lokasi), data presensi kosong, LHK/e-kinerja kosong sejak tanggal tertentu, serta upaya menghubungi (telepon tidak diangkat, chat tidak dibalas, panggilan ke kantor tidak dipenuhi) beserta lampiran tangkapan layar. Setiap catatan ber-timestamp dan tidak dapat dihapus.
+3. **Nota laporan tertulis ke Kepala Dinas di dalam sistem.** Atasan langsung menyusun laporan faktual ke Kepala Dinas (tanpa tuduhan kepada siapa pun) berisi temuan dan permintaan: (a) penegasan tertulis penugasan pegawai, dan (b) arahan tertulis tindak lanjut pembinaan/penegakan. Kepala Dinas dapat memberi arahan/disposisi di sistem; arahan tercatat nama, isi, dan waktunya.
+4. **Pencatatan arahan lisan.** Bila arahan diberikan lisan, atasan langsung dapat mencatat tanggal, jam, tempat, isi arahan, dan saksi dalam catatan dinas di sistem. Catatan ini menjadi bukti atasan langsung telah melapor dan bertindak sesuai arahan.
+5. **Pembinaan tercatat ke pegawai.** Panggilan klarifikasi/pembinaan tertulis dari atasan langsung, Berita Acara Pembinaan (termasuk pencatatan ketidakhadiran pegawai bila tidak datang), kesepakatan perbaikan, dan pemantauannya — semua tercatat dengan bukti sebagaimana bagian pencatatan pembinaan.
+6. **Eskalasi dan tenggat — status menunggu arahan TIDAK menghentikan tenggat hukum.** Sistem wajib mencatat tanggal dugaan pelanggaran diketahui beserta siapa yang mengetahui dan sumbernya (tanggal ini tidak boleh diubah diam-diam; koreksi hanya lewat catatan baru di audit trail), lalu menghitung: (a) tenggat pemanggilan dan pemeriksaan paling lambat 30 hari setelah dugaan diketahui (Perbup 28/2022 Pasal 22 ayat (1)); dan (b) tanggal surat panggilan paling akhir, yaitu 7 hari kerja sebelum tanggal pemeriksaan yang direncanakan (Peraturan BKN 6/2022 Pasal 34). Peringatan berjenjang dikirim ke atasan langsung dan Kepala Dinas jauh sebelum kedua tanggal itu, bukan hanya menjelang hari ke-30. Bila arahan tertulis belum diterima, kasus boleh ditandai "menunggu arahan pimpinan" sejak tanggal laporan sebagai bukti atasan langsung sudah melapor — tetapi penanda itu hanya bukti pencatatan, BUKAN pembebasan hukum: Pasal 22 ayat (2) tetap mengancam atasan langsung yang tidak memanggil dan memeriksa dan/atau tidak melaporkan hasil pemeriksaan dalam jangka 30 hari. Karena itu sistem tidak boleh menghentikan hitungan tenggat, tidak boleh menampilkan kasus sebagai aman/tertunda sah hanya karena menunggu arahan, dan harus tetap membuka serta mendorong tahap panggilan klarifikasi/pembinaan dan, bila ambang tercapai, panggilan pemeriksaan formal secara paralel sambil menunggu arahan. Bila tenggat panggilan paling akhir mendekat tanpa arahan, sistem menaikkan peringatan eskalasi ke Kepala Dinas dan menyiapkan bahan konsultasi ke BKPSDM.
+7. **Konsultasi/eskalasi ke BKPSDM.** Kasus dapat diteruskan sebagai bahan konsultasi ke BKPSDM dan otomatis masuk rekap laporan triwulan (tanpa membuka hal yang bersifat rahasia), sesuai Surat Edaran Bupati 800/211/BKPSDM-2026.
+8. **Jejak perlindungan atasan.** Seluruh rangkaian — temuan, upaya menghubungi, laporan ke Kepala Dinas, arahan yang diterima, pembinaan, dan eskalasi — tampil sebagai satu linimasa kasus yang dapat dicetak sebagai bukti atasan langsung telah menjalankan kewajiban pembinaan, pengawasan, pemanggilan, dan pelaporan.
+9. **Hak akses dan kerahasiaan kasus.** Nota laporan ke Kepala Dinas, catatan arahan lisan, dan linimasa kasus hanya dapat dilihat atasan langsung pelapor, Kepala Dinas, dan pengelola kepegawaian yang ditunjuk — bukan pegawai yang bersangkutan, bukan seluruh pegawai, dan bukan peran lain (bendahara, PPTK, tim kreatif, dsb.) hanya karena punya akses panel. Pegawai yang bersangkutan hanya menerima dokumen yang memang menjadi haknya (surat panggilan, salinan BAP, keputusan). Catatan yang sudah tersimpan tidak dapat dihapus atau diubah oleh siapa pun termasuk penerima laporan; koreksi hanya lewat catatan tambahan. Setiap pembukaan, pengunduhan, dan pencetakan linimasa tercatat di audit trail.
+10. **Dokumen cetak tambahan untuk kasus ini.** Selain template pada bagian "Yang harus kamu hasilkan", sediakan template PDF: nota laporan atasan langsung ke Kepala Dinas, surat panggilan klarifikasi/pembinaan, catatan dinas arahan lisan, dan linimasa kasus. Masukkan keempatnya ke daftar pengujian.
+11. **Pengujian khusus kasus ini.** Uji manual wajib membuktikan: dasar "tidak di lokasi penugasan" tanpa surat tugas memunculkan peringatan; status "menunggu arahan pimpinan" tidak menghentikan hitungan 30 hari dan peringatan tetap naik; tanggal panggilan yang kurang dari 7 hari kerja sebelum pemeriksaan ditolak/diperingatkan; pegawai yang bersangkutan dan peran tidak berwenang tidak dapat membuka nota/catatan arahan/linimasa; catatan kasus tidak dapat dihapus.
+
+## Penjelasan dasar aturan, informasi, alur, dan proses untuk AI
+
+Baca bagian ini sebagai penjelasan utuh sebelum merancang. Pemilik aplikasi hanya mengacu pada peraturan yang lebih tinggi sebagai dasar dokumen: PP Nomor 94 Tahun 2021 tentang Disiplin PNS dan Peraturan BKN Nomor 6 Tahun 2022 tentang peraturan pelaksanaannya, ditambah UU Nomor 20 Tahun 2023 untuk nilai dasar/kode etik dan Surat Edaran Bupati Sijunjung 800/211/BKPSDM-2026 untuk kewajiban pembinaan serta laporan triwulan. Perbup Sijunjung 28/2022 tentang Disiplin PNS TIDAK dicantumkan dalam konsideran template surat/keputusan; kedudukannya hanya informasi lokal dan pengingat proses di dalam sistem, karena isinya menurunkan PP 94/2021. Dua ketentuan lokal yang tetap harus dihormati prosesnya: pemanggilan dan pemeriksaan paling lambat 30 hari setelah dugaan pelanggaran diketahui, dan pendokumentasian keputusan untuk diunggah ke sistem terintegrasi SIAP. Keduanya tampil sebagai tenggat/pengingat sistem, bukan dasar hukum dokumen.
+
+### Informasi yang harus dipahami AI
+
+1. Hukuman disiplin ringan (teguran lisan, teguran tertulis, pernyataan tidak puas secara tertulis) adalah hukuman, bukan pembinaan biasa, dan hanya dijatuhkan setelah pemeriksaan yang dituangkan dalam BAP. Teguran lisan berbentuk Keputusan.
+2. Pembinaan awal (klarifikasi, Berita Acara Pembinaan, teguran tertulis atasan langsung, surat pernyataan kesanggupan) adalah tahap manajerial atasan langsung, bukan format resmi PP/BKN, bukan BAP, dan bukan hukuman. Fungsinya bukti pembinaan dan tidak boleh menunda proses formal bila ambang hukuman sudah tercapai.
+3. LHP hanya dibuat bila kewenangan menghukum berada pada pejabat yang lebih tinggi; bila kewenangan ada pada atasan langsung/pemeriksa sendiri, keputusan langsung dijatuhkan tanpa LHP.
+4. Status "menunggu arahan pimpinan" hanya bukti atasan langsung sudah melapor, bukan pembebasan hukum dan tidak menghentikan tenggat. Panggilan pembinaan/pemeriksaan tetap berjalan paralel.
+5. Penugasan lisan tanpa surat tugas tidak menjadi dasar hukuman; yang diproses pelanggaran kewajiban umum (presensi, jam kerja, LHK, e-kinerja, pelaksanaan tugas).
+6. Tujuan modul bagi pemilik aplikasi adalah keselamatan hukum atasan langsung: setiap pembinaan, panggilan, laporan ke pimpinan, arahan yang diterima, dan keputusan tercatat dengan bukti, sehingga dapat dibuktikan ia tidak membiarkan pelanggaran. Ia tidak bergantung pada pimpinan meneruskan proses; semua yang masuk kewenangannya diselesaikan di sistem, yang di luar kewenangannya dilaporkan dan tercatat.
+7. Aturan PPPK tidak disamakan dengan PNS (mengacu PP 49/2018); rancang pemisahannya sejak awal, ketentuan rinci menunggu verifikasi.
+
+### Alur dan proses lengkap
+
+1. **Deteksi/temuan** — dari statistik presensi (perhatian khusus), LHK/e-kinerja kosong, kunjungan lapangan, laporan/pengaduan, atau temuan atasan. Verifikasi pemutihan: cuti, izin, surat tugas, dinas luar, hari libur. Tanggal dugaan diketahui dicatat beserta sumbernya dan tidak dapat diubah diam-diam.
+2. **Pencatatan temuan dan upaya** — bukti temuan, data presensi/LHK, upaya menghubungi pegawai (telepon, chat, panggilan ke kantor) beserta lampirannya, semua ber-timestamp dan tidak dapat dihapus.
+3. **Pembinaan awal** — panggilan klarifikasi tertulis, pembinaan lisan dituangkan dalam Berita Acara Pembinaan (termasuk mencatat ketidakhadiran bila pegawai tidak datang), teguran tertulis atasan langsung dan surat pernyataan kesanggupan bila perlu, kesepakatan perbaikan dan tenggat pemantauan.
+4. **Laporan ke Kepala Dinas (paralel)** — nota laporan faktual di sistem berisi temuan dan permintaan penegasan/arahan tertulis; disposisi pimpinan tercatat; arahan lisan dicatat sebagai catatan dinas (tanggal, jam, tempat, isi, saksi). Tahap ini tidak menghentikan tahap lain.
+5. **Pemantauan** — perbaikan dipantau sampai tenggat; hasil pemantauan dicatat. Membaik: kasus ditutup dengan catatan. Tidak membaik atau ambang hukuman tercapai: naik ke proses formal.
+6. **Panggilan pemeriksaan formal** — tertulis, paling lambat 7 hari kerja sebelum tanggal pemeriksaan; panggilan kedua paling lambat 7 hari kerja sejak tanggal pemeriksaan pertama; tetap tidak hadir: hukuman berdasarkan bukti tanpa pemeriksaan. Seluruh pemanggilan+pemeriksaan diupayakan paling lambat 30 hari sejak dugaan diketahui (pengingat lokal).
+7. **Pemeriksaan tertutup dan BAP** — tatap muka/virtual, hanya pemeriksa dan terperiksa; hasil dalam BAP format lampiran Peraturan BKN; terperiksa berhak atas salinan; penolakan tanda tangan dicatat dan BAP tetap sah.
+8. **LHP (hanya bila kewenangan lebih tinggi)** — kesimpulan dan rekomendasi diteruskan hierarki ke pejabat yang berwenang menghukum. Bila kewenangan atasan langsung sendiri, tahap ini dilewati.
+9. **Keputusan hukuman disiplin** — oleh pejabat yang berwenang sesuai tingkatan dan ambang pelanggaran; keputusan menyebutkan pelanggaran yang dilakukan; format mengikuti lampiran Peraturan BKN.
+10. **Penyampaian tertutup** — dipanggil tertulis untuk menerima, paling lambat 14 hari kerja sejak ditetapkan; tidak hadir: dikirim paling lambat 3 hari kerja setelah tanggal penyampaian; dibuktikan tanda terima. Keputusan berlaku hari kerja ke-15 sejak diterima.
+11. **Upaya administratif** — keberatan (dan banding administratif untuk pemberhentian) dicatat pengajuan, tenggat, dan hasilnya.
+12. **Pendokumentasian dan pemulihan** — keputusan dan dokumen pemeriksaan terdokumentasi, siap diunggah ke sistem terintegrasi SIAP, masuk riwayat pegawai; setelah hukuman selesai dan perilaku membaik, penutupan kasus dicatat, riwayat tetap tersimpan.
+13. **Pembekalan dan laporan triwulan (berjalan terus)** — bank materi upload mandiri, pencatatan kegiatan pembekalan dengan daftar hadir dan bukti, ruang konsultasi/pengaduan rahasia, dan laporan triwulan otomatis ke PPK c.q. BKPSDM yang setiap barisnya dapat ditelusuri ke bukti asal, disetujui Kepala Dinas sebelum dikirim.
+
+Setiap tahap: status jelas, pelaku berwenang berdasarkan jabatan dan atasan langsung, tenggat hari kerja dihitung otomatis melewati akhir pekan dan hari libur, peringatan sebelum tenggat, bukti minimum sebelum tahap dapat ditutup, audit trail, dan hak akses terbatas. Rancangan tabel dan alur status diajukan untuk persetujuan pemilik aplikasi sebelum kode ditulis.
