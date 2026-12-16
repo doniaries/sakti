@@ -39,9 +39,7 @@
                         </div>
                     </button>
                 @endforeach
-                @if (auth()->user()
-                        ?->hasAnyRole(['super_admin', 'admin']) || auth()->user()?->can('ViewAny:Role'))
-                    <div x-data="{
+                <div x-data="{
                         pengaturanOpen: false,
                         appSettingsOpen: false,
                         isDark: document.documentElement.classList.contains('dark'),
@@ -408,7 +406,6 @@
                             </div>
                         </div>
                     </div>
-                @endif
             </div>
         @else
             <div class="flex items-center justify-between mb-3">
