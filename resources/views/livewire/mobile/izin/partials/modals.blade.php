@@ -234,23 +234,17 @@
 
             <div class="space-y-3.5">
                 @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
-                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-                        <div class="leading-snug">
-                            <p class="font-extrabold">Perhatian: Anda login sebagai Superadmin</p>
-                            <p class="text-[11px] text-amber-800 mt-0.5">Akun ini <strong>bukan atasan langsung</strong> dari pemohon/staf. Gunakan <strong>Pindah Akun</strong> ke Kepala Bidang / Kepala Dinas agar nama penandatanganan sesuai.</p>
-                        </div>
+                    <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+                        <span><strong>Mode Superadmin:</strong> bukan atasan langsung (gunakan Pindah Akun jika perlu TTD resmi).</span>
                     </div>
                 @endif
 
                 <template x-if="bentrok.length > 0">
-                    <div class="rounded-2xl bg-amber-50 border border-amber-200 overflow-hidden">
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 overflow-hidden">
                         <button type="button" @click="openBentrok = !openBentrok"
-                            class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-amber-100/50 transition">
-                            <div class="min-w-0">
-                                <p class="text-xs font-extrabold text-amber-900">Pegawai Lain Cuti Bersamaan (<span x-text="bentrok.length"></span>)</p>
-                                <p class="text-[11px] text-amber-800 mt-0.5">Ketuk untuk melihat daftar pegawai</p>
-                            </div>
+                            class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-amber-100/50 transition">
+                            <p class="text-xs font-extrabold text-amber-900">Cuti Bersamaan (<span x-text="bentrok.length"></span> pegawai)</p>
                             <i class="fa-solid fa-chevron-down text-[11px] text-amber-800 transition-transform duration-200"
                                 :class="{ 'rotate-180': openBentrok }"></i>
                         </button>
@@ -300,8 +294,8 @@
 
                     <div x-show="tipe === 'tolak' || (tipe !== 'kembalikan' && pilihan !== 'disetujui')" class="flex flex-wrap gap-1.5 mb-2">
                         @foreach ([
-                            'Tanggal cuti banyak pegawai yang mengambil',
-                            'Beban kerja / agenda dinas sedang padat',
+                            'Banyak pegawai cuti di tanggal ini',
+                            'Agenda dinas sedang padat',
                             'Jadwal cuti perlu disesuaikan ulang',
                         ] as $presetAlasan)
                             <button type="button" @click="catatan = @js($presetAlasan); errMsg = ''"
