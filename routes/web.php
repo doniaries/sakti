@@ -20,6 +20,7 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
 Route::get('/panduan', fn () => view('panduan', ['mode' => 'mobile']))->name('panduan');
 Route::get('/panduan/filament', fn () => view('panduan', ['mode' => 'filament']))->name('panduan.filament');
 Route::get('/mobile', fn () => redirect()->route('mobile.absensi'));
+Route::get('/mobile/csrf-refresh', fn () => response()->json(['token' => csrf_token()]))->name('mobile.csrf-refresh');
 
 Route::post('/portal/logout', function () {
     \Illuminate\Support\Facades\Auth::logout();

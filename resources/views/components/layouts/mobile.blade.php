@@ -1245,6 +1245,27 @@
             });
         });
     </script>
+    <script>
+        (function () {
+            let lastCsrfRefresh = Date.now();
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState !== 'visible') return;
+                if (Date.now() - lastCsrfRefresh < 300000) return;
+                lastCsrfRefresh = Date.now();
+                fetch('{{ route('mobile.csrf-refresh') }}', { credentials: 'same-origin' })
+                    .then((r) => (r.ok ? r.json() : null))
+                    .then((data) => {
+                        if (!data?.token) return;
+                        const meta = document.querySelector('meta[name="csrf-token"]');
+                        if (meta) meta.setAttribute('content', data.token);
+                        document.querySelectorAll('input[name="_token"]').forEach((el) => {
+                            el.value = data.token;
+                        });
+                    })
+                    .catch(() => {});
+            });
+        })();
+    </script>
 </body>
 
 </html>
