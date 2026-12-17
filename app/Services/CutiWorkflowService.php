@@ -206,34 +206,6 @@ class CutiWorkflowService
             return true;
         }
 
-        if ($pilihan === 'tidak_disetujui') {
-            $izin->update([
-                'atasan_langsung_id' => $izin->atasan_langsung_id ?: $actor->id,
-                'pertimbangan_atasan' => $pilihan,
-                'alasan_pertimbangan_atasan' => $alasanTrim !== '' ? $alasanTrim : null,
-                'tanggal_pertimbangan_atasan' => now(),
-                'pybmc_id' => null,
-                'status' => 'tidak_disetujui',
-                'disetujui_oleh' => $actor->id,
-                'tanggal_disetujui' => now(),
-                'catatan_atasan' => $alasanTrim !== '' ? $alasanTrim : $izin->catatan_atasan,
-            ]);
-
-            if ($izin->user) {
-                try {
-                    Notification::make()
-                        ->title('Pengajuan Cuti/Izin Tidak Disetujui')
-                        ->body("{$izin->jenisIzin?->nama} Anda tidak disetujui oleh {$actor->name}. Alasan: {$alasanTrim}")
-                        ->danger()
-                        ->sendToDatabase($izin->user);
-                } catch (\Throwable $e) {
-                    report($e);
-                }
-            }
-
-            return;
-        }
-
         $pybmc = self::resolvePybmc();
         if ($pybmc['user'] && (int) $pybmc['user']->id === (int) $actor->id) {
             return true;
