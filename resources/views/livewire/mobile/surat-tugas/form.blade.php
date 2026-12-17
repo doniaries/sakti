@@ -415,9 +415,15 @@
                                 class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer">
                                 <input type="checkbox" wire:model.live="pegawai_ids" value="{{ $anggota->id }}"
                                     class="rounded border-zinc-300 text-teal-600 focus:ring-teal-500">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">{{ $anggota->name }}</div>
-                                    <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $ketText }}</div>
+                                @php $jmlIkut = (int) ($anggota->jumlah_ikut_acara ?? 0); @endphp
+                                <div class="min-w-0 flex-1 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">{{ $anggota->name }}</div>
+                                        <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $ketText }}</div>
+                                    </div>
+                                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jmlIkut === 0 ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200' : 'bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-200' }}">
+                                        {{ $jmlIkut === 0 ? 'Belum pernah' : $jmlIkut . 'x ikut' }}
+                                    </span>
                                 </div>
                             </label>
                         @empty

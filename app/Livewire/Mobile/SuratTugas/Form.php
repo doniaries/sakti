@@ -216,6 +216,14 @@ class Form extends Component
             true
         ));
 
+        $ikutCounts = \Illuminate\Support\Facades\DB::table('surat_tugas_user as stu')
+            ->join('surat_tugas as st', 'st.id', '=', 'stu.surat_tugas_id')
+            ->where('st.status', 'terbit')
+            ->whereNull('st.deleted_at')
+            ->selectRaw('stu.user_id, COUNT(*) as total_ikut')
+            ->groupBy('stu.user_id')
+            ->pluck('total_ikut', 'stu.user_id');
+
         $timKreatif = User::query()
             ->bukanSuperAdmin()
             ->with('bidang:id,nama')
@@ -229,7 +237,15 @@ class Form extends Component
                 Eselon::IV_B->value,
             ]))
             ->orderBy('name')
-            ->get(['id', 'name', 'jabatan_tim_kreatif', 'bidang_id']);
+            ->get(['id', 'name', 'jabatan_tim_kreatif', 'bidang_id'])
+            ->each(function (User $u) use ($ikutCounts): void {
+                $u->setAttribute('jumlah_ikut_acara', (int) ($ikutCounts[$u->id] ?? 0));
+            })
+            ->sortBy([
+                ['jumlah_ikut_acara', 'asc'],
+                ['name', 'asc'],
+            ])
+            ->values();
 
         $jamOptions = [
             '07:30', '08:00', '08:30', '09:00', '09:30',

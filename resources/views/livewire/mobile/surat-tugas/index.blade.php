@@ -90,6 +90,81 @@
             </div>
         </div>
 
+        {{-- Tab Switcher Daftar Surat Tugas vs Keikutsertaan Pegawai --}}
+        @if ($canCreate)
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+                <button type="button" wire:click="$set('activeTab', 'daftar')"
+                    class="h-9 rounded-xl text-xs font-bold transition cursor-pointer {{ $activeTab === 'daftar' ? 'bg-teal-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
+                    Daftar Surat Tugas
+                </button>
+                <button type="button" wire:click="$set('activeTab', 'keikutsertaan')"
+                    class="h-9 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 {{ $activeTab === 'keikutsertaan' ? 'bg-teal-600 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800' }}">
+                    <span>Keikutsertaan Pegawai</span>
+                    @if ($belumPernahCount > 0)
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ $activeTab === 'keikutsertaan' ? 'bg-white text-teal-700' : 'bg-rose-500 text-white' }}">
+                            {{ $belumPernahCount }}
+                        </span>
+                    @endif
+                </button>
+            </div>
+        @endif
+
+        @if ($canCreate && $activeTab === 'keikutsertaan')
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 space-y-3 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">Pemerataan Keikutsertaan Acara</h3>
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Diurutkan dari yang belum pernah ikut agar pembagian merata</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" wire:click="$set('filterIkut', 'semua')"
+                        class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterIkut === 'semua' ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900' : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800' }}">
+                        Semua ({{ $belumPernahCount + $sudahIkutCount }})
+                    </button>
+                    <button type="button" wire:click="$set('filterIkut', 'belum')"
+                        class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterIkut === 'belum' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800' }}">
+                        Belum Pernah ({{ $belumPernahCount }})
+                    </button>
+                    <button type="button" wire:click="$set('filterIkut', 'sudah')"
+                        class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterIkut === 'sudah' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' }}">
+                        Sudah Ikut ({{ $sudahIkutCount }})
+                    </button>
+                </div>
+
+                <input type="text" wire:model.live.debounce.250ms="searchPegawai" placeholder="Cari nama pegawai atau bidang..."
+                    class="w-full h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
+
+                <div class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5">
+                    @forelse ($rekapKeikutsertaan as $pg)
+                        <div wire:key="rekap-st-{{ $pg['id'] }}"
+                            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border {{ $pg['total'] === 0 ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-900/50' : 'bg-zinc-50/70 dark:bg-zinc-950/60 border-zinc-200/70 dark:border-zinc-800' }}">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $pg['name'] }}</div>
+                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                                    {{ $pg['bidang'] }}
+                                    @if ($pg['terakhir'])
+                                        • Terakhir: {{ $pg['terakhir'] }}
+                                    @endif
+                                </div>
+                            </div>
+                            @if ($pg['total'] === 0)
+                                <span class="shrink-0 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">
+                                    Belum Pernah
+                                </span>
+                            @else
+                                <span class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-[10px] font-extrabold">
+                                    {{ $pg['total'] }}x ikut
+                                </span>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 text-center py-4">Tidak ada pegawai yang sesuai filter.</p>
+                    @endforelse
+                </div>
+            </div>
+        @else
         @if (session('success'))
             <div
                 class="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -189,6 +264,7 @@
             <div class="pt-2">
                 {{ $suratTugasList->links() }}
             </div>
+        @endif
         @endif
     </div>
 

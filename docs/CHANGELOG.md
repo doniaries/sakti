@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Rekap Keikutsertaan Pegawai pada Surat Tugas
+- Menambahkan tab **Keikutsertaan Pegawai** pada daftar Surat Tugas (`/mobile/surat-tugas`, khusus pengelola) untuk melihat jumlah keikutsertaan setiap pegawai pada Surat Tugas yang sudah terbit, lengkap dengan filter **Semua**, **Belum Pernah**, **Sudah Ikut**, pencarian nama/bidang, dan urutan otomatis dari yang paling sedikit (`Belum Pernah` di paling atas).
+- Menampilkan badge **`Belum pernah`** / **`Nx ikut`** serta mengurutkan otomatis dari yang belum pernah ikut pada pilihan **Personil Tim Kreatif** saat membuat/mengedit Surat Tugas (`/mobile/surat-tugas/buat`).
+
 ## [2026-12-17] Perbaikan Notifikasi Ganda Surat Tugas di Android
 - Mengubah `SuratTugas::kirimNotifikasiPengajuan()` dan `kirimNotifikasiKeTim()` pada [SuratTugas.php](file:///c:/laragon/www/sakti/app/Models/SuratTugas.php) dari pemanggilan `sendWebPush()` per-user di dalam loop menjadi satu kali batch `PushNotificationService::sendFcmToUsers()` agar `fcm_token` yang sama tidak menerima push ganda.
 - Menambahkan proteksi deduplikasi 15 detik (`Cache::add`) pada `PushNotificationService::sendFcmBatch()` di [PushNotificationService.php](file:///c:/laragon/www/sakti/app/Services/PushNotificationService.php) untuk mencegah notifikasi identik muncul ganda di perangkat Android.
