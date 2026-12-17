@@ -47,12 +47,12 @@ class UserResource extends Resource
 
     public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
     {
-        $query = parent::getEloquentQuery()
-            ->bukanSuperAdmin()
-            ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name']);
-
         /** @var \App\Models\User|null $user */
         $user = \Illuminate\Support\Facades\Auth::user();
+
+        $query = parent::getEloquentQuery()
+            ->when(! $user?->hasAnyRole(['super_admin', 'superadmin']), fn ($q) => $q->bukanSuperAdmin())
+            ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name']);
         if ($user && ! $user->canViewAllBidangKepegawaian()) {
             $userBidangId = (int) ($user->bidang_id ?: (\App\Models\Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
             if ($userBidangId > 0) {

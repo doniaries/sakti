@@ -103,7 +103,8 @@ class ListUsers extends ListRecords
         $tabs = [
             'semua' => Tab::make('Semua Pegawai')
                 ->icon('heroicon-m-user-group')
-                ->badge((int) ($agg->total_all ?? 0)),
+                ->badge((int) ($agg->total_all ?? 0))
+                ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()),
         ];
 
         $bidangCounts = User::query()
@@ -128,7 +129,7 @@ class ListUsers extends ListRecords
                 ->icon($icon)
                 ->badge((int) ($bidangCounts[$bidang->id] ?? 0))
                 ->badgeColor('primary')
-                ->modifyQueryUsing(fn(Builder $query) => $query->where('bidang_id', $bidang->id));
+                ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()->where('bidang_id', $bidang->id));
         }
 
         $timKreatifCount = (int) ($agg->tim_kreatif_count ?? 0);
@@ -137,7 +138,7 @@ class ListUsers extends ListRecords
                 ->icon('heroicon-m-sparkles')
                 ->badge($timKreatifCount)
                 ->badgeColor('info')
-                ->modifyQueryUsing(fn(Builder $query) => $query->whereNotNull('jabatan_tim_kreatif'));
+                ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()->whereNotNull('jabatan_tim_kreatif'));
         }
 
         $geoparkCount = (int) ($agg->geopark_count ?? 0);
@@ -146,7 +147,7 @@ class ListUsers extends ListRecords
                 ->icon('heroicon-m-globe-alt')
                 ->badge($geoparkCount)
                 ->badgeColor('success')
-                ->modifyQueryUsing(fn(Builder $query) => $query->whereNull('bidang_id')->whereNotNull('atasan_id'));
+                ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()->whereNull('bidang_id')->whereNotNull('atasan_id'));
         }
 
         $tanpaBidangCount = (int) ($agg->tanpa_bidang_count ?? 0);
@@ -155,7 +156,19 @@ class ListUsers extends ListRecords
                 ->icon('heroicon-m-user')
                 ->badge($tanpaBidangCount)
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn(Builder $query) => $query->whereNull('bidang_id')->whereNull('atasan_id'));
+                ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()->whereNull('bidang_id')->whereNull('atasan_id'));
+        }
+
+        if ($user->hasAnyRole(['super_admin', 'superadmin'])) {
+            $superadminCount = User::query()
+                ->whereHas('roles', fn (Builder $r) => $r->whereIn('name', ['super_admin', 'superadmin']))
+                ->count();
+
+            $tabs['role_superadmin'] = Tab::make('Role Superadmin')
+                ->icon('heroicon-m-shield-exclamation')
+                ->badge($superadminCount)
+                ->badgeColor('danger')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('roles', fn (Builder $r) => $r->whereIn('name', ['super_admin', 'superadmin'])));
         }
 
         return $tabs;

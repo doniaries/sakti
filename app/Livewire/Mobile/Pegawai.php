@@ -290,11 +290,19 @@ class Pegawai extends Component
             return User::query()->bukanSuperAdmin()->where('aktif', true)->count();
         });
 
+        $isSuperAdmin = $user?->hasAnyRole(['super_admin', 'superadmin']) ?? false;
+        $superadminCount = $isSuperAdmin
+            ? User::query()->whereHas('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin']))->count()
+            : 0;
+
         $baseQuery = User::query()
-            ->bukanSuperAdmin()
+            ->when($isSuperAdmin && $this->bidangFilter === 'role_superadmin',
+                fn ($q) => $q->whereHas('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin'])),
+                fn ($q) => $q->bukanSuperAdmin()
+            )
             ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name'])
             ->when(! $canManage, fn ($q) => $q->where('aktif', true))
-            ->when($this->bidangFilter !== '', fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
+            ->when($this->bidangFilter !== '' && $this->bidangFilter !== 'role_superadmin', fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
             ->when(trim($this->search) !== '', function ($q) {
                 $term = '%' . trim($this->search) . '%';
                 $q->where(function ($sub) use ($term) {
@@ -358,6 +366,8 @@ class Pegawai extends Component
                 : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
             'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'isSuperAdmin' => $isSuperAdmin,
+            'superadminCount' => $superadminCount,
         ]);
     }
 }

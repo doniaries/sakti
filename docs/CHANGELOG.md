@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Tab & Filter Role Superadmin di Data Pegawai (Filament & Mobile)
+- Menambahkan tab **Role Superadmin** pada [ListUsers.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Pages/ListUsers.php) (Filament) dan filter chip **Role Superadmin** pada [Pegawai.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Pegawai.php) (Mobile) khusus untuk `super_admin` / `superadmin`.
+- Menyesuaikan query [UserResource.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/UserResource.php) dan [UsersTable.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Tables/UsersTable.php) agar pegawai yang tidak sengaja berubah menjadi role `super_admin` tetap terlihat dan dapat diubah kembali role-nya.
+
 ## [2026-12-17] Pengaturan Aktif/Nonaktif Per Tab (BerAKHLAK & Izin/Cuti)
 - Menambahkan pengaturan aktif/nonaktif per tab pada `PengaturanAplikasi::DEFAULT_MODULES` dan modal **Pengaturan Modul & Card** untuk:
   - **Tab di Dalam BerAKHLAK**: `berakhlak_tab_materi`, `berakhlak_tab_kegiatan`, `berakhlak_tab_konsultasi`, `berakhlak_tab_pelanggaran` (juga dapat di-toggle langsung dari bar Superadmin di `/mobile/disiplin`).

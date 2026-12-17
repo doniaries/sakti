@@ -136,7 +136,7 @@ class UserForm
                                                     $coreRoles = ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'];
                                                     $query->whereIn('name', $coreRoles);
 
-                                                    return $user?->hasRole('super_admin') ? $query : $query->where('name', '!=', 'super_admin');
+                                                    return $user?->hasAnyRole(['super_admin', 'superadmin']) ? $query : $query->where('name', '!=', 'super_admin');
                                                 }),
 
                                             Select::make('permissions')

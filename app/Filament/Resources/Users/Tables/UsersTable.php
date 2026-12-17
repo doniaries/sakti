@@ -31,8 +31,10 @@ class UsersTable
                 /** @var \App\Models\User|null $user */
                 $user = \Illuminate\Support\Facades\Auth::user();
 
-                // Selalu kecualikan akun teknis Super Admin murni dari daftar pegawai dinas
-                $query->bukanSuperAdmin();
+                // Kecualikan akun teknis Super Admin untuk non-Superadmin; Superadmin tetap bisa melihat agar dapat mengoreksi role
+                if (! $user?->hasAnyRole(['super_admin', 'superadmin'])) {
+                    $query->bukanSuperAdmin();
+                }
 
                 if ($user && ! $user->canViewAllBidangKepegawaian()) {
                     $userBidangId = (int) ($user->bidang_id ?: (\App\Models\Bidang::where('kepala_id', $user->id)->value('id') ?? 0));

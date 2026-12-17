@@ -43,6 +43,12 @@
                     {{ $bidang->nama }} ({{ $bidang->users_count }})
                 </button>
             @endforeach
+            @if ($isSuperAdmin)
+                <button type="button" wire:click="$set('bidangFilter', 'role_superadmin')"
+                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === 'role_superadmin' ? 'bg-rose-600 border-rose-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400' }}">
+                    Role Superadmin ({{ $superadminCount }})
+                </button>
+            @endif
         </div>
 
         <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 px-1">
