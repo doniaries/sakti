@@ -505,8 +505,8 @@
                 <form id="sakti-logout-form" method="POST" action="{{ route('portal.logout') }}" class="hidden">@csrf</form>
                 <x-mobile.rhoe-modal model="open" title="Keluar dari SAKTI" subtitle="Apakah Anda yakin ingin keluar dari akun ini?" maxWidth="max-w-xs">
                     <x-slot:icon>
-                        <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                            <span class="material-symbols-rounded text-[20px]">logout</span>
+                        <div class="w-9 h-9 rounded-xl bg-[#0A192F] border border-slate-200 dark:border-zinc-700 overflow-hidden flex items-center justify-center shrink-0">
+                            <img src="{{ $faviconHref }}" alt="SAKTI" width="36" height="36" class="w-full h-full object-cover">
                         </div>
                     </x-slot:icon>
                     <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
