@@ -368,35 +368,32 @@
                             <span class="material-symbols-rounded text-[19px]">print</span>
                         </button>
                     @else
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold whitespace-nowrap shrink-0">
-                            <i class="fa-solid fa-lock"></i>
-                            <span>Belum dapat dicetak</span>
+                        <span title="Belum dapat dicetak" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-100 dark:bg-zinc-800 text-slate-400 shrink-0">
+                            <span class="material-symbols-rounded text-[18px]">lock</span>
                         </span>
                     @endif
-                    <div>
+                    <div class="flex items-center gap-2 min-w-0">
                         @if ($item->lampiran)
                             <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank"
-                                @click.stop
-                                class="text-sky-600 hover:text-sky-700 font-bold flex items-center">
-                                <i class="fa-solid fa-paperclip mr-1"></i> Bukti Lampiran
+                                @click.stop title="Lampiran" aria-label="Lampiran"
+                                class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-sky-50 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300 active:scale-90 transition shrink-0">
+                                <span class="material-symbols-rounded text-[18px]">attach_file</span>
                             </a>
-                        @else
-                            <span class="text-slate-400 font-medium">Tanpa Lampiran</span>
                         @endif
                     </div>
 
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center gap-1.5">
                         @if ($item->catatan_atasan && $item->status !== 'dikembalikan')
-                            <div class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60 max-w-[140px] truncate"
+                            <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 max-w-[130px] truncate"
                                 title="{{ $item->catatan_atasan }}">
-                                <i class="fa-solid fa-comment-dots mr-1"></i>{{ $item->catatan_atasan }}
-                            </div>
+                                {{ $item->catatan_atasan }}
+                            </span>
                         @endif
 
                         <button type="button" @click.stop="$dispatch('izin-detail-open', @js($detailPayload))"
-                            class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-0.5 cursor-pointer">
-                            <span>Detail</span>
-                            <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                            title="Rincian" aria-label="Rincian"
+                            class="w-8 h-8 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-sky-600 hover:bg-sky-50 cursor-pointer transition">
+                            <span class="material-symbols-rounded text-[20px]">chevron_right</span>
                         </button>
                     </div>
                 </div>
@@ -454,7 +451,7 @@
                             </button>
                             <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'pertimbangan', bentrok: @js($itemBentrokPayload) })"
                                 class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 cursor-pointer">
-                                <i class="fa-solid fa-clipboard-check"></i> Berikan Pertimbangan
+                                <i class="fa-solid fa-clipboard-check"></i> Pertimbangan
                             </button>
                         @endif
                     </div>
