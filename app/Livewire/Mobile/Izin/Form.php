@@ -33,6 +33,8 @@ class Form extends Component
     public string $telepon_cuti = '';
     public ?string $alasan_pengecualian_pppk = null;
     public ?int $kelahiran_anak_ke = 1;
+    public bool $alasanMendesak = false;
+    public string $alasanMendesakDetail = '';
     public mixed $lampiran = null;
     public ?int $editingId = null;
     public ?string $existingLampiran = null;
@@ -221,6 +223,20 @@ class Form extends Component
             'lampiran.required' => 'Wajib mengunggah Surat Keterangan Sakit dari Dokter.',
             'lampiran.max' => 'Ukuran berkas lampiran maksimal 2MB.',
         ]);
+
+        if ($selectedJenis?->kategori === 'cuti') {
+            $kuotaBidang = CutiWorkflowService::cekKuotaCutiBersamaanBidang($user, $selectedJenis, $this->getSelectedDatesForCheck(), $this->editingId);
+            if ($kuotaBidang['penuh'] ?? false) {
+                if (! $this->alasanMendesak) {
+                    $this->addError('alasanMendesakDetail', 'Kuota cuti bidang pada tanggal tersebut penuh. Centang opsi Alasan Mendesak/Penting atau pilih tanggal lain.');
+                    return;
+                }
+                if (mb_strlen(trim($this->alasanMendesakDetail)) < 10) {
+                    $this->addError('alasanMendesakDetail', 'Jelaskan alasan mendesak/penting minimal 10 karakter.');
+                    return;
+                }
+            }
+        }
 
         if ($selectedJenis) {
             CutiWorkflowService::validasiPengajuan($user, $selectedJenis, [
