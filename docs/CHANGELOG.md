@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Upload Foto Dokumentasi Tim Kreatif Langsung ke Google Drive pada Surat Tugas
+- Menambahkan kolom `dokumentasi_drive` pada tabel `surat_tugas` dan method `GoogleDriveEvidenceService::uploadSuratTugasPhoto()` (`Sakti/Surat Tugas/{Tahun}/{Nomor atau Acara}`).
+- Membuka akses lihat Surat Tugas `terbit` bagi seluruh anggota Tim Kreatif dan menambahkan tombol **Foto Drive** beserta modal upload foto langsung ke Google Drive pada `/mobile/surat-tugas` ([Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/SuratTugas/Index.php) & [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/surat-tugas/index.blade.php)).
+
 ## [2026-12-17] Rekap Keikutsertaan Pegawai pada Surat Tugas
 - Menambahkan tab **Keikutsertaan Pegawai** pada daftar Surat Tugas (`/mobile/surat-tugas`, khusus pengelola) untuk melihat jumlah keikutsertaan setiap pegawai pada Surat Tugas yang sudah terbit, lengkap dengan filter **Semua**, **Belum Pernah**, **Sudah Ikut**, pencarian nama/bidang, dan urutan otomatis dari yang paling sedikit (`Belum Pernah` di paling atas).
 - Menampilkan badge **`Belum pernah`** / **`Nx ikut`** serta mengurutkan otomatis dari yang belum pernah ikut pada pilihan **Personil Tim Kreatif** saat membuat/mengedit Surat Tugas (`/mobile/surat-tugas/buat`).

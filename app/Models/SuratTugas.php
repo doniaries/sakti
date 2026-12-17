@@ -40,6 +40,7 @@ class SuratTugas extends Model
         'koordinator_acara_ids',
         'keterangan',
         'file_tte',
+        'dokumentasi_drive',
         'status',
         'catatan_koreksi',
         'dikoreksi_oleh',
@@ -60,8 +61,9 @@ class SuratTugas extends Model
             'ditandatangani_at' => 'datetime',
             'dikoreksi_at' => 'datetime',
             'penanggung_jawab_ids' => 'array',
-        'koordinator_ids' => 'array',
+            'koordinator_ids' => 'array',
             'koordinator_acara_ids' => 'array',
+            'dokumentasi_drive' => 'array',
         ];
     }
 

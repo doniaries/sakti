@@ -16,16 +16,37 @@ class GoogleDriveEvidenceService
      */
     public static function uploadEvidencePhoto(User $user, UploadedFile $file, string $tanggal): string
     {
+        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $fileName = 'lhk-' . $tanggal . '-' . now()->format('His') . '-' . substr(md5((string) $user->id . microtime()), 0, 6) . '.' . $ext;
+
+        return self::uploadToFolder($user, $file, 'sakti-lhk-evidence-' . $tanggal, $fileName);
+    }
+
+    /**
+     * Unggah foto dokumentasi Surat Tugas Tim Kreatif langsung ke Google Drive.
+     */
+    public static function uploadSuratTugasPhoto(User $user, UploadedFile $file, string $nomorAtauJudul, string $tahun): string
+    {
+        $cleanFolder = trim(preg_replace('/[^A-Za-z0-9 _-]+/', '-', $nomorAtauJudul) ?? 'Acara', '- ');
+        $cleanFolder = mb_substr($cleanFolder ?: 'Acara', 0, 60);
+        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $fileName = 'st-' . now()->format('Ymd-His') . '-' . substr(md5((string) $user->id . microtime()), 0, 5) . '.' . $ext;
+
+        return self::uploadToFolder($user, $file, "Sakti/Surat Tugas/{$tahun}/{$cleanFolder}", $fileName);
+    }
+
+    /**
+     * Helper bersama untuk mengunggah file ke folder Google Drive tertentu & membuka akses publiknya.
+     */
+    public static function uploadToFolder(User $user, UploadedFile $file, string $folderName, string $fileName): string
+    {
         $accessToken = self::getValidAccessToken($user);
         if (! $accessToken) {
             throw new RuntimeException('Akun Google Drive belum terhubung atau sesi akses telah berakhir. Silakan hubungkan ulang Google Drive Anda.');
         }
 
-        $folderName = 'sakti-lhk-evidence-' . $tanggal;
         $folderId = self::findOrCreatePublicFolder($accessToken, $folderName);
 
-        $ext = $file->getClientOriginalExtension() ?: 'jpg';
-        $fileName = 'lhk-' . $tanggal . '-' . now()->format('His') . '-' . substr(md5((string) $user->id . microtime()), 0, 6) . '.' . $ext;
         $mimeType = $file->getMimeType() ?: 'image/jpeg';
         $binary = (string) file_get_contents($file->getRealPath());
 

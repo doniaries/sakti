@@ -224,6 +224,13 @@
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 active:scale-90 transition">
                             <span class="material-symbols-rounded text-[19px]">download</span>
                         </a>
+                        @if (auth()->user()?->canManageSuratTugas() || filled(auth()->user()?->jabatan_tim_kreatif))
+                            <button type="button" wire:click="showDetail({{ $surat->id }})" title="Upload / Lihat Foto Drive"
+                                class="inline-flex items-center gap-1 px-3 h-9 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold active:scale-95 transition cursor-pointer">
+                                <span class="material-symbols-rounded text-[17px]">add_a_photo</span>
+                                <span>Foto Drive ({{ count($surat->dokumentasi_drive ?? []) }})</span>
+                            </button>
+                        @endif
                     @elseif (auth()->user()?->canManageSuratTugas())
                         <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })" title="Preview PDF" aria-label="Preview PDF"
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
@@ -375,13 +382,68 @@
                             @empty
                                 <span class="text-xs text-zinc-400">Belum ada personil</span>
                             @endforelse
-
-        @if ($suratTugasList->hasPages())
-            <div class="pt-2">
-                {{ $suratTugasList->links() }}
-            </div>
-        @endif
                         </div>
+                    </div>
+
+                    {{-- Dokumentasi Foto Google Drive (Tim Kreatif) --}}
+                    @php
+                        $bolehUploadDrive = auth()->user()?->canManageSuratTugas() || filled(auth()->user()?->jabatan_tim_kreatif);
+                        $driveConnected = auth()->user()?->hasGoogleDriveConnected() ?? false;
+                        $fotoList = is_array($selectedSurat->dokumentasi_drive) ? $selectedSurat->dokumentasi_drive : [];
+                    @endphp
+                    <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
+                                <i class="fa-brands fa-google-drive text-emerald-600"></i>
+                                <span>Dokumentasi Foto Google Drive ({{ count($fotoList) }})</span>
+                            </div>
+                        </div>
+
+                        @if ($bolehUploadDrive)
+                            @if (! $driveConnected)
+                                <a href="{{ route('google.drive.connect', ['return_to' => route('mobile.surat-tugas.index', ['surat_tugas_id' => $selectedSurat->id])]) }}"
+                                    class="w-full py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-google-drive"></i>
+                                    <span>Hubungkan Google Drive untuk Upload Foto</span>
+                                </a>
+                            @else
+                                <label class="w-full py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+                                    <span wire:loading.remove wire:target="fotoDrive" class="inline-flex items-center gap-1.5">
+                                        <span class="material-symbols-rounded text-[18px]">add_a_photo</span>
+                                        <span>Upload Foto Langsung ke Google Drive</span>
+                                    </span>
+                                    <span wire:loading wire:target="fotoDrive" class="inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+                                        <span>Mengunggah ke Google Drive...</span>
+                                    </span>
+                                    <input type="file" accept="image/*" wire:model="fotoDrive"
+                                        wire:click="$set('uploadSuratId', {{ $selectedSurat->id }})" class="hidden">
+                                </label>
+                                @error('fotoDrive') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
+                            @endif
+                        @endif
+
+                        @if (! empty($fotoList))
+                            <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                                @foreach ($fotoList as $idx => $ft)
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 text-xs">
+                                        <a href="{{ $ft['url'] ?? '#' }}" target="_blank" rel="noopener" class="min-w-0 flex-1 flex items-center gap-2 text-sky-600 dark:text-sky-400 font-semibold truncate">
+                                            <i class="fa-solid fa-image shrink-0"></i>
+                                            <span class="truncate">{{ $ft['name'] ?? 'Foto Drive' }}</span>
+                                            <span class="text-[10px] text-zinc-400 shrink-0">({{ $ft['uploaded_by'] ?? '-' }})</span>
+                                        </a>
+                                        @if ((int) ($ft['user_id'] ?? 0) === (int) auth()->id() || auth()->user()?->canManageSuratTugas())
+                                            <button type="button" wire:click="hapusFotoDrive({{ $selectedSurat->id }}, {{ $idx }})" wire:confirm="Hapus tautan foto ini?"
+                                                class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer shrink-0">
+                                                <span class="material-symbols-rounded text-[16px]">delete</span>
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="text-[11px] text-zinc-400">Belum ada foto dokumentasi yang diunggah ke Google Drive.</p>
+                        @endif
                     </div>
                 </div>
             </x-mobile.rhoe-modal>

@@ -7,16 +7,21 @@ namespace App\Livewire\Mobile\SuratTugas;
 use App\Enums\Eselon;
 use App\Models\SuratTugas;
 use App\Models\User;
+use App\Services\GoogleDriveEvidenceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Throwable;
 
 #[Layout('components.layouts.mobile')]
 #[Title('Surat Tugas - SAKTI Mobile')]
 class Index extends Component
 {
+    use WithFileUploads;
+
     public ?int $selectedId = null;
 
     public string $activeTab = 'daftar';
@@ -24,6 +29,10 @@ class Index extends Component
     public string $filterIkut = 'semua';
 
     public string $searchPegawai = '';
+
+    public $fotoDrive = null;
+
+    public ?int $uploadSuratId = null;
 
     public function mount(): void
     {
@@ -97,6 +106,73 @@ class Index extends Component
         );
     }
 
+    public function updatedFotoDrive(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        $suratId = $this->uploadSuratId ?: $this->selectedId;
+        if (! $user || ! $suratId || ! $this->fotoDrive) {
+            return;
+        }
+
+        $boleh = $user->canManageSuratTugas() || filled($user->jabatan_tim_kreatif);
+        abort_unless($boleh, 403);
+
+        $this->validate([
+            'fotoDrive' => 'image|max:10240',
+        ], [
+            'fotoDrive.image' => 'File dokumentasi harus berupa foto/gambar.',
+            'fotoDrive.max' => 'Ukuran foto maksimal 10 MB.',
+        ]);
+
+        $surat = SuratTugas::find($suratId);
+        if (! $surat) {
+            return;
+        }
+
+        try {
+            $tahun = (string) ($surat->tanggal_mulai?->year ?? now()->year);
+            $label = $surat->nomor_surat ?: $surat->nama_kegiatan;
+            $url = GoogleDriveEvidenceService::uploadSuratTugasPhoto($user, $this->fotoDrive, (string) $label, $tahun);
+
+            $list = is_array($surat->dokumentasi_drive) ? $surat->dokumentasi_drive : [];
+            $list[] = [
+                'url' => $url,
+                'name' => $this->fotoDrive->getClientOriginalName() ?: ('Foto ' . (count($list) + 1)),
+                'uploaded_by' => $user->name,
+                'user_id' => $user->id,
+                'uploaded_at' => now()->format('d/m/Y H:i'),
+            ];
+            $surat->update(['dokumentasi_drive' => $list]);
+
+            $this->reset(['fotoDrive']);
+            $this->selectedId = $surat->id;
+            $this->dispatch('notify', type: 'success', title: 'Foto Masuk Google Drive', message: 'Foto dokumentasi berhasil diunggah ke Google Drive & tertaut di Surat Tugas.');
+        } catch (Throwable $e) {
+            $this->reset(['fotoDrive']);
+            $this->dispatch('notify', type: 'error', title: 'Gagal Unggah Drive', message: $e->getMessage());
+        }
+    }
+
+    public function hapusFotoDrive(int $suratId, int $index): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        $surat = SuratTugas::find($suratId);
+        if (! $user || ! $surat || ! is_array($surat->dokumentasi_drive) || ! isset($surat->dokumentasi_drive[$index])) {
+            return;
+        }
+
+        $item = $surat->dokumentasi_drive[$index];
+        $isOwner = (int) ($item['user_id'] ?? 0) === (int) $user->id;
+        abort_unless($isOwner || $user->canManageSuratTugas(), 403);
+
+        $list = $surat->dokumentasi_drive;
+        array_splice($list, $index, 1);
+        $surat->update(['dokumentasi_drive' => array_values($list)]);
+        $this->dispatch('notify', type: 'success', title: 'Foto Dihapus', message: 'Tautan foto dihapus dari daftar dokumentasi Surat Tugas.');
+    }
+
     public function render(): View
     {
         /** @var User $user */
@@ -112,6 +188,9 @@ class Index extends Component
                         ->orWhereJsonContains('penanggung_jawab_ids', $user->id)
                         ->orWhereJsonContains('koordinator_acara_ids', $user->id)
                         ->orWhere('penanggung_jawab_id', $user->id);
+                    if (filled($user->jabatan_tim_kreatif)) {
+                        $q->orWhere('status', 'terbit');
+                    }
                 });
         }
 
