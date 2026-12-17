@@ -10,7 +10,36 @@ use RuntimeException;
 
 class GoogleDriveEvidenceService
 {
-    public const SURAT_TUGAS_DRIVE_FOLDER_ID = '1oXzP_vBLrCGOpYUxZ9kL8JaGmu9y2JM3';
+    public const SURAT_TUGAS_DRIVE_FOLDER_ID = '166WmCRm3RVGRfIzgi2tXwucRIt2wiMk5';
+
+    /** @var array<string, array{id: string, label: string}> */
+    public const SURAT_TUGAS_DRIVE_FOLDERS = [
+        'umum' => [
+            'id' => '166WmCRm3RVGRfIzgi2tXwucRIt2wiMk5',
+            'label' => 'Dokumentasi Umum',
+        ],
+        'cfd' => [
+            'id' => '1oXzP_vBLrCGOpYUxZ9kL8JaGmu9y2JM3',
+            'label' => 'Car Free Day (CFD)',
+        ],
+        'cfn' => [
+            'id' => '1hWi_seVqhjdEfeVuoaoMUOCwc50XrYof',
+            'label' => 'Car Free Night (CFN)',
+        ],
+    ];
+
+    public static function detectSuratTugasFolderKey(string $namaKegiatan): string
+    {
+        $lower = mb_strtolower($namaKegiatan);
+        if (str_contains($lower, 'cfn') || str_contains($lower, 'car free night')) {
+            return 'cfn';
+        }
+        if (str_contains($lower, 'cfd') || str_contains($lower, 'car free day')) {
+            return 'cfd';
+        }
+
+        return 'umum';
+    }
 
     /**
      * Unggah foto bukti LHK ke Google Drive milik pegawai, buat folder
@@ -27,14 +56,20 @@ class GoogleDriveEvidenceService
     /**
      * Unggah foto dokumentasi Surat Tugas Tim Kreatif langsung ke folder Google Drive resmi Dinas.
      */
-    public static function uploadSuratTugasPhoto(User $user, UploadedFile $file, string $nomorAtauJudul, string $tahun): string
-    {
+    public static function uploadSuratTugasPhoto(
+        User $user,
+        UploadedFile $file,
+        string $nomorAtauJudul,
+        string $tahun,
+        string $folderKey = 'umum'
+    ): string {
         $cleanFolder = trim(preg_replace('/[^A-Za-z0-9 _-]+/', '-', $nomorAtauJudul) ?? 'Acara', '- ');
         $cleanFolder = mb_substr($cleanFolder ?: 'Acara', 0, 60);
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
         $fileName = 'st-' . now()->format('Ymd-His') . '-' . substr(md5((string) $user->id . microtime()), 0, 5) . '.' . $ext;
+        $parentId = self::SURAT_TUGAS_DRIVE_FOLDERS[$folderKey]['id'] ?? self::SURAT_TUGAS_DRIVE_FOLDER_ID;
 
-        return self::uploadToFolder($user, $file, "{$tahun}/{$cleanFolder}", $fileName, self::SURAT_TUGAS_DRIVE_FOLDER_ID);
+        return self::uploadToFolder($user, $file, "{$tahun}/{$cleanFolder}", $fileName, $parentId);
     }
 
     /**

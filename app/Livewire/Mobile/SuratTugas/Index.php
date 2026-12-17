@@ -34,6 +34,8 @@ class Index extends Component
 
     public ?int $uploadSuratId = null;
 
+    public string $driveFolderKey = 'umum';
+
     public function mount(): void
     {
         /** @var User|null $user */
@@ -49,6 +51,10 @@ class Index extends Component
     public function showDetail(int $id): void
     {
         $this->selectedId = $id;
+        $surat = SuratTugas::find($id);
+        $this->driveFolderKey = $surat
+            ? GoogleDriveEvidenceService::detectSuratTugasFolderKey((string) $surat->nama_kegiatan)
+            : 'umum';
     }
 
     public function closeDetail(): void
@@ -133,12 +139,17 @@ class Index extends Component
         try {
             $tahun = (string) ($surat->tanggal_mulai?->year ?? now()->year);
             $label = $surat->nomor_surat ?: $surat->nama_kegiatan;
-            $url = GoogleDriveEvidenceService::uploadSuratTugasPhoto($user, $this->fotoDrive, (string) $label, $tahun);
+            $folderKey = array_key_exists($this->driveFolderKey, GoogleDriveEvidenceService::SURAT_TUGAS_DRIVE_FOLDERS)
+                ? $this->driveFolderKey
+                : GoogleDriveEvidenceService::detectSuratTugasFolderKey((string) $surat->nama_kegiatan);
+            $folderLabel = GoogleDriveEvidenceService::SURAT_TUGAS_DRIVE_FOLDERS[$folderKey]['label'];
+            $url = GoogleDriveEvidenceService::uploadSuratTugasPhoto($user, $this->fotoDrive, (string) $label, $tahun, $folderKey);
 
             $list = is_array($surat->dokumentasi_drive) ? $surat->dokumentasi_drive : [];
             $list[] = [
                 'url' => $url,
                 'name' => $this->fotoDrive->getClientOriginalName() ?: ('Foto ' . (count($list) + 1)),
+                'folder' => $folderLabel,
                 'uploaded_by' => $user->name,
                 'user_id' => $user->id,
                 'uploaded_at' => now()->format('d/m/Y H:i'),
@@ -147,7 +158,7 @@ class Index extends Component
 
             $this->reset(['fotoDrive']);
             $this->selectedId = $surat->id;
-            $this->dispatch('notify', type: 'success', title: 'Foto Masuk Google Drive', message: 'Foto dokumentasi berhasil diunggah ke Google Drive & tertaut di Surat Tugas.');
+            $this->dispatch('notify', type: 'success', title: 'Foto Masuk Google Drive', message: "Foto dokumentasi berhasil diunggah ke folder {$folderLabel}.");
         } catch (Throwable $e) {
             $this->reset(['fotoDrive']);
             $this->dispatch('notify', type: 'error', title: 'Gagal Unggah Drive', message: $e->getMessage());

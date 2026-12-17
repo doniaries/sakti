@@ -390,6 +390,8 @@
                         $bolehUploadDrive = auth()->user()?->canManageSuratTugas() || filled(auth()->user()?->jabatan_tim_kreatif);
                         $driveConnected = auth()->user()?->hasGoogleDriveConnected() ?? false;
                         $fotoList = is_array($selectedSurat->dokumentasi_drive) ? $selectedSurat->dokumentasi_drive : [];
+                        $driveFolders = \App\Services\GoogleDriveEvidenceService::SURAT_TUGAS_DRIVE_FOLDERS;
+                        $activeFolder = $driveFolders[$driveFolderKey] ?? $driveFolders['umum'];
                     @endphp
                     <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
@@ -397,13 +399,24 @@
                                 <i class="fa-brands fa-google-drive text-emerald-600"></i>
                                 <span>Dokumentasi Foto Google Drive ({{ count($fotoList) }})</span>
                             </div>
-                            <a href="https://drive.google.com/drive/folders/{{ \App\Services\GoogleDriveEvidenceService::SURAT_TUGAS_DRIVE_FOLDER_ID }}" target="_blank" rel="noopener"
+                            <a href="https://drive.google.com/drive/folders/{{ $activeFolder['id'] }}" target="_blank" rel="noopener"
                                 class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline shrink-0">
-                                Buka Folder Drive ↗
+                                Buka {{ $activeFolder['label'] }} ↗
                             </a>
                         </div>
 
                         @if ($bolehUploadDrive)
+                            <div class="space-y-1.5">
+                                <div class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Tujuan Folder Upload (otomatis sesuai acara, bisa diubah):</div>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    @foreach ($driveFolders as $fKey => $fMeta)
+                                        <button type="button" wire:click="$set('driveFolderKey', '{{ $fKey }}')"
+                                            class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer truncate {{ $driveFolderKey === $fKey ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800' }}">
+                                            {{ $fKey === 'umum' ? 'Umum' : strtoupper($fKey) }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
                             @if (! $driveConnected)
                                 <a href="{{ route('google.drive.connect', ['return_to' => route('mobile.surat-tugas.index', ['surat_tugas_id' => $selectedSurat->id])]) }}"
                                     class="w-full py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center justify-center gap-2">
