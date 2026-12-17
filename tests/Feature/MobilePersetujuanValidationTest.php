@@ -115,4 +115,36 @@ class MobilePersetujuanValidationTest extends TestCase
         $this->assertSame('dikembalikan', $fresh->status);
         $this->assertStringContainsString('Tanggal cuti mohon disesuaikan dengan jadwal rapat', (string) $fresh->catatan_atasan);
     }
+
+    public function test_persetujuan_kembalikan_dan_tolak_izin_mengubah_status_dan_menyimpan_pesan(): void
+    {
+        $admin = User::where('email', 'superadmin@gmail.com')->first()
+            ?? User::whereHas('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'superadmin']))->first();
+        $izin = PengajuanIzin::whereIn('status', ['menunggu', 'menunggu_pertimbangan_atasan', 'menunggu_keputusan_pybmc', 'menunggu_kadis'])->first();
+
+        if (! $admin || ! $izin) {
+            $this->markTestSkipped('Data pengajuan izin menunggu belum tersedia untuk pengujian.');
+        }
+
+        // Kembalikan dari Persetujuan harus mengubah status ke dikembalikan & menyimpan pesan
+        Livewire::actingAs($admin)
+            ->test(Persetujuan::class)
+            ->call('resetIzinStatus', $izin->id, 'Mohon lengkapi surat pengantar bidang');
+
+        $afterReturn = $izin->fresh();
+        $this->assertSame('dikembalikan', $afterReturn->status);
+        $this->assertStringContainsString('Mohon lengkapi surat pengantar bidang', (string) $afterReturn->catatan_atasan);
+
+        // Uji Tolak pada pengajuan yang sedang menunggu keputusan PyBMC
+        $izinPybmc = PengajuanIzin::whereIn('status', ['menunggu_keputusan_pybmc', 'menunggu_kadis'])->first();
+        if ($izinPybmc) {
+            Livewire::actingAs($admin)
+                ->test(Persetujuan::class)
+                ->call('rejectIzin', $izinPybmc->id, 'Jadwal bentrok dengan kegiatan dinas');
+
+            $afterReject = $izinPybmc->fresh();
+            $this->assertSame('tidak_disetujui', $afterReject->status);
+            $this->assertSame('Jadwal bentrok dengan kegiatan dinas', $afterReject->alasan_keputusan_pybmc);
+        }
+    }
 }

@@ -132,22 +132,38 @@ class Persetujuan extends Component
             return;
         }
 
-        if (\App\Services\CutiWorkflowService::canProvidePertimbangan($approver, $izin)) {
-            \App\Services\CutiWorkflowService::berikanPertimbanganAtasan($izin, $approver, 'tidak_disetujui', $catatanFinal);
-            $this->dispatch('persetujuan-toast', [
-                'type' => 'warning',
-                'title' => 'Pertimbangan Disimpan',
-                'message' => 'Pertimbangan Tidak Disetujui diteruskan ke PyBMC.',
-            ]);
-            return;
-        }
+        try {
+            if (\App\Services\CutiWorkflowService::canProvidePertimbangan($approver, $izin)) {
+                \App\Services\CutiWorkflowService::berikanPertimbanganAtasan($izin, $approver, 'tidak_disetujui', $catatanFinal);
+                $this->dispatch('persetujuan-toast', [
+                    'type' => 'warning',
+                    'title' => 'Pertimbangan Disimpan',
+                    'message' => 'Pertimbangan Tidak Disetujui diteruskan ke Kepala Dinas.',
+                ]);
+                return;
+            }
 
-        if (\App\Services\CutiWorkflowService::canProvideKeputusanPybmc($approver, $izin)) {
-            \App\Services\CutiWorkflowService::berikanKeputusanPybmc($izin, $approver, 'tidak_disetujui', $catatanFinal);
+            if (\App\Services\CutiWorkflowService::canProvideKeputusanPybmc($approver, $izin)) {
+                \App\Services\CutiWorkflowService::berikanKeputusanPybmc($izin, $approver, 'tidak_disetujui', $catatanFinal);
+                $this->dispatch('persetujuan-toast', [
+                    'type' => 'warning',
+                    'title' => 'Pengajuan Ditolak',
+                    'message' => 'Status pengajuan diperbarui menjadi Tidak Disetujui.',
+                ]);
+                return;
+            }
+
             $this->dispatch('persetujuan-toast', [
-                'type' => 'warning',
-                'title' => 'Keputusan PyBMC: Tidak Disetujui',
-                'message' => 'Status pengajuan diperbarui menjadi Tidak Disetujui.',
+                'type' => 'error',
+                'title' => 'Tidak Berwenang',
+                'message' => 'Anda tidak memiliki wewenang menolak pengajuan pada tahap ini.',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $msg = collect($e->errors())->flatten()->first() ?? 'Gagal memproses penolakan.';
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'error',
+                'title' => 'Gagal Menolak',
+                'message' => $msg,
             ]);
         }
     }
@@ -156,15 +172,14 @@ class Persetujuan extends Component
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
-        $izin = PengajuanIzin::with('user:id,atasan_id')->find($id);
-        if (! $izin || in_array($izin->status, ['menunggu', 'menunggu_kadis'], true)) {
+        $izin = PengajuanIzin::with(['user:id,name,atasan_id,bidang_id', 'jenisIzin'])->find($id);
+        if (! $izin || ! $user) {
             return;
         }
 
-        $isAuthorized = $user && (
-            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas'])
-            || (int) $izin->user?->atasan_id === (int) $user->id
-        );
+        $isAuthorized = $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas'])
+            || \App\Services\CutiWorkflowService::canReturnToPegawai($user, $izin)
+            || (int) $izin->user?->atasan_id === (int) $user->id;
         abort_unless($isAuthorized, 403);
 
         $catatanTrim = $this->requireCatatan($catatan, 'Catatan pengembalian');
@@ -172,31 +187,39 @@ class Persetujuan extends Component
             return;
         }
 
-        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
-        $pesan = "{$catatanTrim} ({$oleh})";
+        if (\App\Services\CutiWorkflowService::canReturnToPegawai($user, $izin)) {
+            \App\Services\CutiWorkflowService::kembalikanKePegawai($izin, $user, $catatanTrim);
+        } else {
+            if ($izin->saldo_dikurangi) {
+                \App\Services\CutiWorkflowService::cleanupAbsensiHarian($izin);
+            }
 
-        if ($izin->saldo_dikurangi) {
-            \App\Services\CutiWorkflowService::cleanupAbsensiHarian($izin);
+            $izin->update([
+                'status' => 'dikembalikan',
+                'pertimbangan_atasan' => null,
+                'alasan_pertimbangan_atasan' => null,
+                'tanggal_pertimbangan_atasan' => null,
+                'pybmc_id' => null,
+                'keputusan_pybmc' => null,
+                'alasan_keputusan_pybmc' => null,
+                'tanggal_keputusan_pybmc' => null,
+                'disetujui_oleh' => null,
+                'disetujui_at' => null,
+                'saldo_dikurangi' => false,
+                'catatan_atasan' => "Dikembalikan ke pegawai ({$user->name}): {$catatanTrim}",
+            ]);
+
+            $izin->user?->sendWebPush(
+                'Pengajuan Perlu Diperbaiki',
+                "Pengajuan {$izin->jenisIzin?->nama} Anda dikembalikan oleh {$user->name}. Pesan: {$catatanTrim}",
+                route('mobile.izin.index')
+            );
         }
 
-        $izin->update([
-            'status' => 'menunggu',
-            'disetujui_oleh' => null,
-            'disetujui_at' => null,
-            'saldo_dikurangi' => false,
-            'catatan_atasan' => $pesan,
-        ]);
-
-        $izin->user?->sendWebPush(
-            'Pengajuan Izin Dikembalikan',
-            "Pengajuan izin Anda dikembalikan: {$pesan}",
-            route('mobile.izin.index')
-        );
-
         $this->dispatch('persetujuan-toast', [
-            'type' => 'info',
-            'title' => 'Status Diperbarui',
-            'message' => 'Pengajuan dikembalikan ke status menunggu.',
+            'type' => 'warning',
+            'title' => 'Dikembalikan ke Pegawai',
+            'message' => "Pengajuan {$izin->user?->name} dikembalikan ke pengusul untuk diperbaiki.",
         ]);
     }
 
