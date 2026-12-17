@@ -1,10 +1,21 @@
 {
-  "latest_version": "1.4.2",
-  "min_version": "1.4.2",
-  "latest_build": 18,
+  "latest_version": "1.4.3",
+  "min_version": "1.4.3",
+  "latest_build": 19,
   "force_update": true,
   "apk_url": "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
   "releases": [
+    {
+      "version": "1.4.3",
+      "type": "patch",
+      "released_at": "2026-12-17",
+      "title": "Perbaikan Layar Putih WebView Saat Membuka Aplikasi",
+      "changes": [
+        "Aktifkan Hybrid Composition pada Android WebView agar halaman login tidak memutih di perangkat Android",
+        "Amankan proses inisialisasi cookie dan izin awal agar loadRequest ke halaman login selalu berjalan",
+        "Tambahkan fallback error halaman bila terjadi gangguan HTTP 5xx saat memuat halaman utama"
+      ]
+    },
     {
       "version": "1.4.2",
       "type": "patch",

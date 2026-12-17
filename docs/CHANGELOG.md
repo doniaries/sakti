@@ -4,6 +4,11 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Rilis APK SAKTI Mobile v1.4.3+19 (Perbaikan Layar Putih WebView)
+- Mengaktifkan `displayWithHybridComposition: true` via `AndroidWebViewWidgetCreationParams` pada [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar WebView Android tidak merender layar putih polos saat dibuka.
+- Mengamankan `_loadInitialPage()` dengan `try/catch` pada pembersihan cookie agar `loadRequest` ke `/mobile/masuk` selalu tereksekusi, menunda dialog izin runtime ke `addPostFrameCallback` tanpa memblokir render awal, serta menambahkan fallback `onHttpError` untuk respons 5xx.
+- Menaikkan versi ke `1.4.3+19` di `pubspec.yaml`, memperbarui [changelog.json](file:///c:/laragon/www/sakti/public/changelog.json), dan merilis APK terbaru ke [sakti-mobile.apk](file:///c:/laragon/www/sakti/public/downloads/sakti-mobile.apk).
+
 ## [2026-12-17] Rilis APK SAKTI Mobile v1.4.2+18 (Update In-App & Info Rilis Lengkap)
 - Memperbarui `MainActivity.kt` dengan `canInstallPackages`, `openInstallSettings`, serta `Intent.ACTION_INSTALL_PACKAGE` + `EXTRA_NOT_UNKNOWN_SOURCE` agar instalasi pembaruan APK berjalan langsung dari dalam aplikasi tanpa terlempar ke browser.
 - Memperbarui modal **Pembaruan Wajib** di [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar membandingkan `latest_version` & `latest_build`, menampilkan judul rilis, tanggal rilis, dan seluruh daftar perubahan dari [changelog.json](file:///c:/laragon/www/sakti/public/changelog.json), serta mengunduh & menginstal [sakti-mobile.apk](file:///c:/laragon/www/sakti/public/downloads/sakti-mobile.apk) otomatis.
