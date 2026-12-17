@@ -936,6 +936,21 @@ class Profil extends Component
         ]);
     }
 
+    public function kirimNotifUpdateApk(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $message = \App\Services\PushNotificationService::sendAppUpdateNotification();
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Notif Update APK Terkirim',
+            'message' => $message,
+        ]);
+    }
+
     public function render()
     {
         /** @var User $user */

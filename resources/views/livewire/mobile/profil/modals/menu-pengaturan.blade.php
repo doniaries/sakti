@@ -50,6 +50,11 @@
                         <span class="text-xs font-bold text-sky-800 dark:text-sky-200"><i class="fa-solid fa-paper-plane text-sky-600 mr-2"></i>Tes Kirim Notif (Simulasi Superadmin)</span>
                         <i class="fa-solid fa-bolt text-xs text-sky-500"></i>
                     </button>
+                    <button type="button" wire:click="kirimNotifUpdateApk" wire:confirm="Kirim notifikasi update aplikasi SAKTI Mobile terbaru ke seluruh pegawai aktif?"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 flex items-center justify-between text-left cursor-pointer border border-emerald-200/70 dark:border-emerald-800/60">
+                        <span class="text-xs font-bold text-emerald-800 dark:text-emerald-200"><i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-2"></i>Kirim Notif Update APK ke Semua User</span>
+                        <i class="fa-solid fa-bullhorn text-xs text-emerald-600"></i>
+                    </button>
                 @endif
             </div>
         </div>

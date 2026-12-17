@@ -194,6 +194,37 @@ class PushNotificationService
     }
 
     /**
+     * Kirim notifikasi pembaruan APK SAKTI Mobile ke seluruh pegawai aktif (Database + FCM Android).
+     */
+    public static function sendAppUpdateNotification(?string $version = null): string
+    {
+        $changelogPath = public_path('changelog.json');
+        $meta = is_file($changelogPath)
+            ? (json_decode((string) file_get_contents($changelogPath), true) ?: [])
+            : [];
+
+        $latestVer = $version ?: (string) ($meta['latest_version'] ?? 'terbaru');
+        $firstRelease = is_array($meta['releases'][0] ?? null) ? $meta['releases'][0] : [];
+        $releaseTitle = (string) ($firstRelease['title'] ?? 'Pembaruan Aplikasi SAKTI Mobile');
+        $firstChange = (string) ($firstRelease['changes'][0] ?? 'Perbaikan performa dan fitur terbaru.');
+
+        $title = "Update SAKTI Mobile v{$latestVer}";
+        $body = "{$releaseTitle}: {$firstChange} Buka aplikasi untuk memperbarui otomatis.";
+        $url = route('mobile.dashboard');
+
+        $users = User::query()->where('aktif', true)->get();
+        if ($users->isEmpty()) {
+            return 'Tidak ada pengguna aktif untuk dikirimi notifikasi.';
+        }
+
+        self::sendToUsers($users, $title, $body, ['url' => $url, 'type' => 'app_update'], 'info');
+
+        $fcmCount = $users->filter(fn (User $u): bool => filled($u->fcm_token))->count();
+
+        return "Notifikasi update v{$latestVer} dikirim ke {$users->count()} akun ({$fcmCount} perangkat Android FCM).";
+    }
+
+    /**
      * Kirim Push Notification via FCM HTTP v1 API tanpa library eksternal.
      *
      * @param  array<int, User>  $recipients
