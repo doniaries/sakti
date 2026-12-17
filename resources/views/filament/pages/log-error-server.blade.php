@@ -48,7 +48,7 @@
                 @endphp
                 <button type="button"
                     @click="copyText(@js($top5Text)).then(() => { copiedAll = true; setTimeout(() => copiedAll = false, 2000); })"
-                    @disabled($this->entries->isEmpty())
+                    @disabled(empty($this->entries))
                     class="w-full px-3 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer transition">
                     <span x-show="!copiedAll">Salin 5 Log Terbaru (untuk AI)</span>
                     <span x-show="copiedAll" x-cloak>Tersalin!</span>
