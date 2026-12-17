@@ -105,6 +105,22 @@ class Index extends Component
         $this->resetErrorBag();
     }
 
+    public function submitAksi(int $id, string $tipe, string $pilihan = 'disetujui', string $catatan = ''): void
+    {
+        $this->targetAksiId = $id;
+        $this->tipeAksi = $tipe;
+        $this->pilihanBkn = $pilihan;
+        $this->catatanAksi = $catatan;
+        $this->resetErrorBag('catatanAksi');
+        $this->eksekusiAksi();
+
+        if (! $this->getErrorBag()->has('catatanAksi')) {
+            $this->dispatch('izin-aksi-close');
+        } else {
+            $this->dispatch('izin-aksi-error', message: $this->getErrorBag()->first('catatanAksi'));
+        }
+    }
+
     public function eksekusiAksi(): void
     {
         if (! $this->targetAksiId || ! in_array($this->tipeAksi, ['pertimbangan', 'pybmc', 'setujui', 'tolak', 'kembalikan'], true)) {
@@ -232,6 +248,21 @@ class Index extends Component
         $this->isDirectLeaderCancel = false;
         $this->alasanBatal = '';
         $this->resetErrorBag('alasanBatal');
+    }
+
+    public function submitPembatalanCuti(int $id, bool $directLeader, string $alasan): void
+    {
+        $this->batalTargetId = $id;
+        $this->isDirectLeaderCancel = $directLeader;
+        $this->alasanBatal = $alasan;
+        $this->resetErrorBag('alasanBatal');
+        $this->ajukanPembatalanCuti();
+
+        if (! $this->getErrorBag()->has('alasanBatal')) {
+            $this->dispatch('izin-batal-close');
+        } else {
+            $this->dispatch('izin-batal-error', message: $this->getErrorBag()->first('alasanBatal'));
+        }
     }
 
     public function ajukanPembatalanCuti(): void

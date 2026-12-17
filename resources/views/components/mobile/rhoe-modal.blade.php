@@ -35,15 +35,22 @@
 
         <!-- Header -->
         <div class="px-5 pt-5 pb-3.5 border-b border-zinc-100 dark:border-zinc-800/80 flex items-start justify-between gap-3 shrink-0">
-            <div class="min-w-0">
-                <h3 class="text-sm font-extrabold tracking-tight text-zinc-900 dark:text-white truncate">
-                    {{ $title }}
-                </h3>
-                @if ($subtitle)
-                    <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                        {{ $subtitle }}
-                    </p>
-                @endif
+            <div class="flex items-start gap-3 min-w-0">
+                @isset($icon)
+                    {{ $icon }}
+                @endisset
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold tracking-tight text-zinc-900 dark:text-white truncate"
+                        @if (is_string($title) && str_starts_with($title, 'x:')) x-text="{{ substr($title, 2) }}" @endif>
+                        {{ (is_string($title) && str_starts_with($title, 'x:')) ? '' : $title }}
+                    </h3>
+                    @if ($subtitle)
+                        <p class="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug"
+                            @if (is_string($subtitle) && str_starts_with($subtitle, 'x:')) x-text="{{ substr($subtitle, 2) }}" @endif>
+                            {{ (is_string($subtitle) && str_starts_with($subtitle, 'x:')) ? '' : $subtitle }}
+                        </p>
+                    @endif
+                </div>
             </div>
             <button type="button" @click="{{ $model }} = false" aria-label="Tutup"
                 class="w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0">

@@ -136,8 +136,52 @@
                     'wfh' => 'from-teal-500 to-teal-600',
                     default => 'from-sky-500 to-sky-600',
                 };
+                $authUser = auth()->user();
+                $atasanItemId = $item->atasan_langsung_id ?? $item->user?->atasan_id;
+                $pybmcInfoItem = \App\Services\CutiWorkflowService::resolvePybmc();
+                $pybmcItemId = $item->pybmc_id ?? $pybmcInfoItem['user']?->id;
+                $isLegacyAtasan = ! $item->pertimbangan_atasan && $item->status === 'disetujui' && $item->disetujui_oleh && (int) $item->disetujui_oleh === (int) $atasanItemId;
+                $isLegacyPybmc = ! $item->keputusan_pybmc && $item->status === 'disetujui' && $item->disetujui_oleh && ((int) $item->disetujui_oleh === (int) $pybmcItemId || ($item->approver?->hasAnyRole(['pa', 'kepala_dinas']) ?? false));
+                $itemBentrokPayload = collect($cutiBentrokMap[$item->id] ?? [])->map(fn ($b) => [
+                    'name' => $b->user?->name ?? '-',
+                    'bidang' => $b->user?->bidang?->nama,
+                    'tanggal' => ($b->tanggal_mulai?->format('d/m/Y') ?? '-') . ($b->tanggal_selesai && $b->tanggal_selesai->ne($b->tanggal_mulai) ? ' - ' . $b->tanggal_selesai->format('d/m/Y') : ''),
+                    'status' => $b->status === 'disetujui' ? 'Disetujui' : 'Proses',
+                    'approved' => $b->status === 'disetujui',
+                ])->values()->all();
+                $detailPayload = [
+                    'id' => $item->id,
+                    'created_at' => $item->created_at?->format('d/m/Y H:i') ?? '-',
+                    'user_name' => $item->user?->name ?? '-',
+                    'user_initials' => strtoupper(substr($item->user?->name ?? 'P', 0, 2)),
+                    'jabatan' => $item->user?->jabatan?->nama ?? 'Pegawai',
+                    'nip' => $item->user?->nip ?? '-',
+                    'jenis' => $item->jenisIzin?->nama ?? 'Izin',
+                    'durasi' => $item->jumlah_hari . ' Hari Kerja',
+                    'rentang' => ($item->tanggal_mulai ? $item->tanggal_mulai->translatedFormat('l, d F Y') : '-') . ' s.d ' . ($item->tanggal_selesai ? $item->tanggal_selesai->translatedFormat('l, d F Y') : '-'),
+                    'alasan' => $item->alasan ?? '-',
+                    'lampiran_url' => $item->lampiran ? asset('storage/' . $item->lampiran) : null,
+                    'catatan_atasan' => $item->catatan_atasan,
+                    'status' => $item->status,
+                    'status_label' => ucfirst($item->status),
+                    'atasan_nama' => $item->atasanLangsung?->name ?? ($item->user?->atasan?->name ?? '-'),
+                    'pertimbangan_label' => $item->pertimbangan_atasan ? (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$item->pertimbangan_atasan] ?? $item->pertimbangan_atasan) : null,
+                    'tanggal_pertimbangan' => $item->tanggal_pertimbangan_atasan?->format('d/m/Y H:i'),
+                    'alasan_pertimbangan' => $item->alasan_pertimbangan_atasan,
+                    'legacy_atasan' => $isLegacyAtasan,
+                    'pybmc_nama' => $item->pybmc?->name ?? ($isLegacyPybmc ? $item->approver?->name : null) ?? ($pybmcInfoItem['jabatan'] ?? 'Kepala Dinas'),
+                    'keputusan_label' => $item->keputusan_pybmc ? (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$item->keputusan_pybmc] ?? $item->keputusan_pybmc) : null,
+                    'tanggal_keputusan' => $item->tanggal_keputusan_pybmc?->format('d/m/Y H:i'),
+                    'alasan_keputusan' => $item->alasan_keputusan_pybmc,
+                    'legacy_pybmc' => $isLegacyPybmc,
+                    'disetujui_at' => $item->disetujui_at?->format('d/m/Y H:i'),
+                    'can_pertimbangan' => $authUser && \App\Services\CutiWorkflowService::canProvidePertimbangan($authUser, $item),
+                    'can_pybmc' => $authUser && \App\Services\CutiWorkflowService::canProvideKeputusanPybmc($authUser, $item),
+                    'can_return' => $authUser && \App\Services\CutiWorkflowService::canReturnToPegawai($authUser, $item),
+                    'bentrok' => $itemBentrokPayload,
+                ];
             @endphp
-            <div wire:click="bukaDetail({{ $item->id }})"
+            <div @click="$dispatch('izin-detail-open', @js($detailPayload))"
                 class="bg-white rounded-3xl p-4 border border-slate-100 shadow-md shadow-slate-900/5 hover:border-sky-300 active:scale-[0.99] cursor-pointer transition-all">
                 <!-- Header Card: Pegawai (jika Verifikasi) atau Jenis Izin -->
                 <div class="space-y-2 mb-2.5">
@@ -349,8 +393,8 @@
                             </div>
                         @endif
 
-                        <button type="button" wire:click.stop="bukaDetail({{ $item->id }})"
-                            class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-0.5">
+                        <button type="button" @click.stop="$dispatch('izin-detail-open', @js($detailPayload))"
+                            class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-0.5 cursor-pointer">
                             <span>Detail</span>
                             <i class="fa-solid fa-chevron-right text-[8px]"></i>
                         </button>
@@ -395,21 +439,21 @@
                                 <i class="fa-solid fa-check"></i> Setujui Pembatalan
                             </button>
                         @elseif ($canPybmcCard || ($isKadisActor && $canPertimbanganCard))
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                            <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'tolak', bentrok: @js($itemBentrokPayload) })"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-xmark"></i> Tolak
                             </button>
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pybmc')"
-                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                            <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'pybmc', bentrok: @js($itemBentrokPayload) })"
+                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-gavel"></i> Persetujuan
                             </button>
                         @elseif ($canPertimbanganCard)
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'tolak')"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                            <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'tolak', bentrok: @js($itemBentrokPayload) })"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-xmark"></i> Tolak
                             </button>
-                            <button type="button" wire:click.stop="bukaModalAksi({{ $item->id }}, 'pertimbangan')"
-                                class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                            <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'pertimbangan', bentrok: @js($itemBentrokPayload) })"
+                                class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-clipboard-check"></i> Berikan Pertimbangan
                             </button>
                         @endif
@@ -424,7 +468,7 @@
                                 <i class="fa-solid fa-circle-info text-sky-500"></i>
                                 <span>Batal ambil? Bisa dibatalkan langsung sebelum tanggal mulai.</span>
                             </span>
-                            <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }})"
+                            <button type="button" @click.stop="$dispatch('izin-batal-open', { id: {{ $item->id }}, direct: false })"
                                 title="Batalkan Cuti" aria-label="Batalkan Cuti"
                                 class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer shrink-0">
                                 <span class="material-symbols-rounded text-[19px]">block</span>
@@ -438,7 +482,7 @@
                     @endif
                 @elseif (in_array($activeTab, ['verifikasi', 'semua_pegawai'], true) && auth()->user() && \App\Services\CutiWorkflowService::canDirectCancelByLeader(auth()->user(), $item))
                     <div class="mt-3 pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end flex-wrap gap-2">
-                        <button type="button" wire:click.stop="bukaModalBatal({{ $item->id }}, true)"
+                        <button type="button" @click.stop="$dispatch('izin-batal-open', { id: {{ $item->id }}, direct: true })"
                             title="Batalkan Cuti" aria-label="Batalkan Cuti"
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
                             <span class="material-symbols-rounded text-[19px]">block</span>
