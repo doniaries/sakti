@@ -157,6 +157,42 @@ class PengajuanIzinSeeder extends Seeder
                     ];
                 }
             }
+
+            $weekdayPlus2 = $hariIni->copy()->addWeekdays(2);
+            $weekdayPlus3 = $hariIni->copy()->addWeekdays(3);
+            $weekdayPlus4 = $hariIni->copy()->addWeekdays(4);
+            $weekdayPlus6 = $hariIni->copy()->addWeekdays(6);
+            $weekdayPlus8 = $hariIni->copy()->addWeekdays(8);
+            $weekdayMinus2 = $hariIni->copy()->subWeekdays(2);
+            $weekdayMinus4 = $hariIni->copy()->subWeekdays(4);
+
+            // Simulasi Cuti & Izin tambahan untuk berbagai pegawai dan status
+            $extraConfigs = [
+                ['idx' => 3, 'jenis' => $izinCuti, 'mulai' => $weekdayPlus2, 'selesai' => $weekdayPlus3, 'alasan' => 'Cuti tahunan mengurus keperluan keluarga di Padang.', 'status' => 'menunggu_pertimbangan_atasan', 'catatan' => null],
+                ['idx' => 4, 'jenis' => $izinCuti, 'mulai' => $weekdayPlus4, 'selesai' => $weekdayPlus6, 'alasan' => 'Cuti tahunan mendampingi orang tua kontrol kesehatan.', 'status' => 'menunggu_keputusan_pybmc', 'catatan' => 'Pertimbangan atasan: disetujui untuk diteruskan ke PYBMC.'],
+                ['idx' => 5, 'jenis' => $izinCutiPenting, 'mulai' => $weekdayPlus2, 'selesai' => $weekdayPlus4, 'alasan' => 'Cuti alasan penting acara pernikahan adik kandung.', 'status' => 'dikembalikan', 'catatan' => 'Mohon lampirkan surat undangan atau keterangan resmi keluarga.'],
+                ['idx' => 6, 'jenis' => $izinSakit, 'mulai' => $weekdayMinus2, 'selesai' => $weekdayMinus2, 'alasan' => 'Sakit demam tinggi dan butuh istirahat.', 'status' => 'disetujui', 'catatan' => 'Surat keterangan dokter sudah diterima.'],
+                ['idx' => 7, 'jenis' => $izinCuti, 'mulai' => $weekdayPlus6, 'selesai' => $weekdayPlus8, 'alasan' => 'Cuti tahunan perjalanan keluarga.', 'status' => 'tidak_disetujui', 'catatan' => 'Tidak disetujui karena bertepatan dengan jadwal evaluasi triwulan.'],
+                ['idx' => 0, 'jenis' => $izinCutiPenting, 'mulai' => $weekdayPlus6, 'selesai' => $weekdayPlus6, 'alasan' => 'Cuti alasan penting menghadiri wisuda keluarga.', 'status' => 'menunggu_pertimbangan_atasan', 'catatan' => null],
+                ['idx' => 1, 'jenis' => $izinPribadi, 'mulai' => $weekdayMinus4, 'selesai' => $weekdayMinus4, 'alasan' => 'Izin mengurus perpanjangan SIM dan administrasi bank.', 'status' => 'disetujui', 'catatan' => 'Disetujui atasan langsung.'],
+                ['idx' => 2, 'jenis' => $izinCuti, 'mulai' => $weekdayPlus3, 'selesai' => $weekdayPlus4, 'alasan' => 'Cuti tahunan keperluan keluarga.', 'status' => 'menunggu_keputusan_pybmc', 'catatan' => 'Atasan langsung menyetujui, menunggu keputusan Kepala Dinas.'],
+            ];
+
+            foreach ($extraConfigs as $cfg) {
+                $pegawai = $pegawaiLain->get($cfg['idx']);
+                if ($pegawai && $cfg['jenis']) {
+                    $scenarios[] = [
+                        'user_id' => $pegawai->id,
+                        'jenis_izin_id' => $cfg['jenis']->id,
+                        'tanggal_mulai' => $cfg['mulai']->format('Y-m-d'),
+                        'tanggal_selesai' => $cfg['selesai']->format('Y-m-d'),
+                        'alasan' => $cfg['alasan'],
+                        'target_status' => $cfg['status'],
+                        'disetujui_oleh' => $pegawai->atasan_id ?? $approver?->id,
+                        'catatan_atasan' => $cfg['catatan'],
+                    ];
+                }
+            }
         }
 
         $createdCount = 0;
