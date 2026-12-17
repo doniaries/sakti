@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Sembunyikan Tombol Kirim Surat Tugas Saat Diajukan & Keterangan Pengajuan Kembali
+- Menyembunyikan tombol **Kirim** pada daftar Surat Tugas (`/mobile/surat-tugas`) ketika status sudah `diajukan` (atau `terbit`), serta menampilkan label **Ajukan Kembali** saat status `koreksi`.
+- Menampilkan keterangan pengembalian & status **Pernah Dikembalikan • Diajukan Kembali** beserta catatan koreksinya di kartu dan modal detail Surat Tugas.
+
 ## [2026-12-17] Validasi Hari Libur & Cuti Bersama pada Pemilihan Tanggal Cuti Satuan
 - Menambahkan pengecekan `HariLibur::getInfoHariLibur()` pada `Izin\Form::updatedPickerDate()` agar akhir pekan, hari libur nasional, dan cuti bersama tidak dapat dimasukkan ke pilihan tanggal satuan (`selectedDates`).
 - Menambahkan validasi pada `Izin\Form::save()` agar rentang tanggal yang seluruhnya jatuh pada hari libur/akhir pekan/cuti bersama (0 hari kerja efektif) ditolak dengan pesan yang jelas.

@@ -73,13 +73,21 @@ class Index extends Component
         abort_unless($user && $user->canManageSuratTugas(), 403);
 
         $surat = SuratTugas::find($id);
-        if (! $surat || $surat->status === 'terbit') {
+        if (! $surat || in_array($surat->status, ['diajukan', 'terbit'], true)) {
             return;
         }
 
+        $isResubmit = $surat->status === 'koreksi' || filled($surat->catatan_koreksi);
         $surat->update(['status' => 'diajukan']);
         $surat->kirimNotifikasiPengajuan();
-        $this->dispatch('notify', type: 'success', title: 'Surat Tugas Dikirim', message: 'Permohonan persetujuan surat tugas telah dikirim ke pimpinan/penandatangan.');
+        $this->dispatch(
+            'notify',
+            type: 'success',
+            title: $isResubmit ? 'Surat Tugas Diajukan Kembali' : 'Surat Tugas Dikirim',
+            message: $isResubmit
+                ? 'Surat tugas yang diperbaiki telah diajukan kembali ke pimpinan/penandatangan.'
+                : 'Permohonan persetujuan surat tugas telah dikirim ke pimpinan/penandatangan.'
+        );
     }
 
     public function render(): View

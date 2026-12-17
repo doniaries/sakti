@@ -129,10 +129,13 @@
                         {{ $surat->created_at->format('d/m/Y H:i') }} WIB
                     </div>
                 @endif
-                @if ($surat->status === 'koreksi' && filled($surat->catatan_koreksi))
-                    <div class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
-                        <i class="fa-solid fa-circle-exclamation mr-1"></i>
-                        <strong>Keterangan Koreksi:</strong> {{ $surat->catatan_koreksi }}
+                @if (filled($surat->catatan_koreksi) && in_array($surat->status, ['koreksi', 'diajukan'], true))
+                    <div class="px-3 py-2 rounded-xl {{ $surat->status === 'koreksi' ? 'bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300' }} text-xs space-y-0.5">
+                        <div>
+                            <i class="fa-solid {{ $surat->status === 'koreksi' ? 'fa-circle-exclamation' : 'fa-rotate-right' }} mr-1"></i>
+                            <strong>{{ $surat->status === 'koreksi' ? 'Dikembalikan / Koreksi:' : 'Pernah Dikembalikan • Diajukan Kembali:' }}</strong>
+                            {{ $surat->catatan_koreksi }}
+                        </div>
                     </div>
                 @endif
 
@@ -155,12 +158,14 @@
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 active:scale-90 transition">
                             <span class="material-symbols-rounded text-[19px]">edit</span>
                         </a>
-                        <button type="button"
-                            @click.stop="$dispatch('open-kirim-confirm', { id: {{ $surat->id }} })"
-                            class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold active:scale-95 transition cursor-pointer">
-                            <span class="material-symbols-rounded text-[16px]">send</span>
-                            <span>Kirim</span>
-                        </button>
+                        @if ($surat->status !== 'diajukan')
+                            <button type="button"
+                                @click.stop="$dispatch('open-kirim-confirm', { id: {{ $surat->id }} })"
+                                class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold active:scale-95 transition cursor-pointer">
+                                <span class="material-symbols-rounded text-[16px]">send</span>
+                                <span>{{ $surat->status === 'koreksi' || filled($surat->catatan_koreksi) ? 'Ajukan Kembali' : 'Kirim' }}</span>
+                            </button>
+                        @endif
                     @endif
                     @if (auth()->user()?->canManageSuratTugas() && $surat->status !== 'terbit')
                         <button type="button" title="Hapus Surat Tugas" aria-label="Hapus Surat Tugas"
@@ -192,11 +197,10 @@
         $watch('open', v => { if (!v) setTimeout(() => $wire.closeDetail(), 160); })">
             <x-mobile.rhoe-modal model="open" :title="$selectedSurat->nama_kegiatan" :subtitle="$selectedSurat->nomor_surat ?? 'Draft'">
                 <div class="space-y-4">
-                    @if ($selectedSurat->status === 'koreksi' && filled($selectedSurat->catatan_koreksi))
+                    @if (filled($selectedSurat->catatan_koreksi) && in_array($selectedSurat->status, ['koreksi', 'diajukan'], true))
                         <div
                             class="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-200">
-                            <div class="font-bold mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Catatan
-                                Koreksi:</div>
+                            <div class="font-bold mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ $selectedSurat->status === 'koreksi' ? 'Catatan Pengembalian / Koreksi:' : 'Pernah Dikembalikan • Diajukan Kembali:' }}</div>
                             <div>{{ $selectedSurat->catatan_koreksi }}</div>
                         </div>
                     @endif
