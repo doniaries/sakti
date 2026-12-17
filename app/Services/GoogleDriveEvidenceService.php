@@ -10,6 +10,8 @@ use RuntimeException;
 
 class GoogleDriveEvidenceService
 {
+    public const SURAT_TUGAS_DRIVE_FOLDER_ID = '1oXzP_vBLrCGOpYUxZ9kL8JaGmu9y2JM3';
+
     /**
      * Unggah foto bukti LHK ke Google Drive milik pegawai, buat folder
      * sakti-lhk-evidence-{tanggal}, buka akses publiknya, dan kembalikan URL Drive.
@@ -23,7 +25,7 @@ class GoogleDriveEvidenceService
     }
 
     /**
-     * Unggah foto dokumentasi Surat Tugas Tim Kreatif langsung ke Google Drive.
+     * Unggah foto dokumentasi Surat Tugas Tim Kreatif langsung ke folder Google Drive resmi Dinas.
      */
     public static function uploadSuratTugasPhoto(User $user, UploadedFile $file, string $nomorAtauJudul, string $tahun): string
     {
@@ -32,20 +34,20 @@ class GoogleDriveEvidenceService
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
         $fileName = 'st-' . now()->format('Ymd-His') . '-' . substr(md5((string) $user->id . microtime()), 0, 5) . '.' . $ext;
 
-        return self::uploadToFolder($user, $file, "Sakti/Surat Tugas/{$tahun}/{$cleanFolder}", $fileName);
+        return self::uploadToFolder($user, $file, "{$tahun}/{$cleanFolder}", $fileName, self::SURAT_TUGAS_DRIVE_FOLDER_ID);
     }
 
     /**
      * Helper bersama untuk mengunggah file ke folder Google Drive tertentu & membuka akses publiknya.
      */
-    public static function uploadToFolder(User $user, UploadedFile $file, string $folderName, string $fileName): string
+    public static function uploadToFolder(User $user, UploadedFile $file, string $folderName, string $fileName, ?string $parentFolderId = null): string
     {
         $accessToken = self::getValidAccessToken($user);
         if (! $accessToken) {
             throw new RuntimeException('Akun Google Drive belum terhubung atau sesi akses telah berakhir. Silakan hubungkan ulang Google Drive Anda.');
         }
 
-        $folderId = self::findOrCreatePublicFolder($accessToken, $folderName);
+        $folderId = self::findOrCreatePublicFolder($accessToken, $folderName, $parentFolderId);
 
         $mimeType = $file->getMimeType() ?: 'image/jpeg';
         $binary = (string) file_get_contents($file->getRealPath());
@@ -67,7 +69,7 @@ class GoogleDriveEvidenceService
         $uploadRes = Http::withToken($accessToken)
             ->timeout(30)
             ->withBody($multipartBody, "multipart/related; boundary={$boundary}")
-            ->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink');
+            ->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink');
 
         if (! $uploadRes->successful()) {
             Log::warning('Google Drive upload failed', ['status' => $uploadRes->status(), 'body' => $uploadRes->body()]);
@@ -130,7 +132,7 @@ class GoogleDriveEvidenceService
     /**
      * Cari folder di Google Drive user; jika belum ada, buat baru dan buka akses publiknya.
      */
-    private static function findOrCreatePublicFolder(string $accessToken, string $folderName): string
+    private static function findOrCreatePublicFolder(string $accessToken, string $folderName, ?string $initialParentId = null): string
     {
         if (preg_match('/^sakti-lhk-evidence-(\d{4})-(\d{2})-(\d{2})$/', $folderName, $m)) {
             $date = \Carbon\Carbon::createFromFormat('Y-m-d', "{$m[1]}-{$m[2]}-{$m[3]}")->locale('id');
@@ -139,7 +141,7 @@ class GoogleDriveEvidenceService
             $segments = array_values(array_filter(explode('/', trim($folderName, '/'))));
         }
 
-        $parentId = null;
+        $parentId = $initialParentId;
         foreach ($segments as $segment) {
             $escapedName = str_replace("'", "\\'", $segment);
             $parentClause = $parentId ? "'{$parentId}' in parents" : "'root' in parents";
@@ -151,6 +153,8 @@ class GoogleDriveEvidenceService
                     'q' => $query,
                     'fields' => 'files(id,name)',
                     'pageSize' => 1,
+                    'supportsAllDrives' => 'true',
+                    'includeItemsFromAllDrives' => 'true',
                 ]);
 
             $existingId = $searchRes->successful() ? (string) ($searchRes->json('files.0.id') ?? '') : '';
@@ -169,7 +173,7 @@ class GoogleDriveEvidenceService
 
             $createRes = Http::withToken($accessToken)
                 ->timeout(10)
-                ->post('https://www.googleapis.com/drive/v3/files?fields=id', $payload);
+                ->post('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id', $payload);
 
             if (! $createRes->successful() || blank($createRes->json('id'))) {
                 $apiError = $createRes->json('error.message') ?: ('HTTP ' . $createRes->status());

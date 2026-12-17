@@ -397,6 +397,10 @@
                                 <i class="fa-brands fa-google-drive text-emerald-600"></i>
                                 <span>Dokumentasi Foto Google Drive ({{ count($fotoList) }})</span>
                             </div>
+                            <a href="https://drive.google.com/drive/folders/{{ \App\Services\GoogleDriveEvidenceService::SURAT_TUGAS_DRIVE_FOLDER_ID }}" target="_blank" rel="noopener"
+                                class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline shrink-0">
+                                Buka Folder Drive ↗
+                            </a>
                         </div>
 
                         @if ($bolehUploadDrive)
