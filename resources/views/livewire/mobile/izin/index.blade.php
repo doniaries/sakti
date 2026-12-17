@@ -12,16 +12,16 @@
         <div class="relative z-10 -mt-10 flex rounded-2xl bg-white p-1.5 mb-5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
             @if($izinTabStatus['saya'] ?? true)
                 <button type="button" wire:click="setTab('saya')"
-                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    <i class="fa-solid fa-user text-[13px]"></i>
-                    <span>Pengajuan Saya</span>
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-user text-[12px]"></i>
+                    <span>Saya</span>
                 </button>
             @endif
             @if($izinTabStatus['verifikasi'] ?? true)
                 <button type="button" wire:click="setTab('verifikasi')"
-                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    <i class="fa-solid fa-clipboard-check text-[13px]"></i>
-                    <span>Verifikasi Bawahan</span>
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-clipboard-check text-[12px]"></i>
+                    <span>Verifikasi</span>
                     @if ($countMenungguBawahan > 0)
                         <span
                             class="px-1.5 py-0.2 rounded-full text-xs font-extrabold {{ $activeTab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse' }}">
@@ -32,9 +32,9 @@
             @endif
             @if($izinTabStatus['semua_pegawai'] ?? true)
                 <button type="button" wire:click="setTab('semua_pegawai')"
-                    class="flex-1 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    <i class="fa-solid fa-users text-[13px]"></i>
-                    <span>Daftar Izin</span>
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <i class="fa-solid fa-users text-[12px]"></i>
+                    <span>Daftar</span>
                 </button>
             @endif
         </div>
