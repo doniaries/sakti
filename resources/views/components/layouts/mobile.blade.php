@@ -506,7 +506,7 @@
                 <x-mobile.rhoe-modal model="open" title="Keluar dari SAKTI" subtitle="Apakah Anda yakin ingin keluar dari akun ini?" maxWidth="max-w-xs">
                     <x-slot:icon>
                         <div class="w-9 h-9 rounded-xl bg-[#0A192F] border border-slate-200 dark:border-zinc-700 overflow-hidden flex items-center justify-center shrink-0">
-                            <img src="{{ $faviconHref }}" alt="SAKTI" width="36" height="36" class="w-full h-full object-cover">
+                            <img src="{{ asset('images/logo-sakti.jpg') }}" alt="SAKTI" width="36" height="36" class="w-full h-full object-cover">
                         </div>
                     </x-slot:icon>
                     <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
