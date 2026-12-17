@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Validasi Hari Libur & Cuti Bersama pada Pemilihan Tanggal Cuti Satuan
+- Menambahkan pengecekan `HariLibur::getInfoHariLibur()` pada `Izin\Form::updatedPickerDate()` agar akhir pekan, hari libur nasional, dan cuti bersama tidak dapat dimasukkan ke pilihan tanggal satuan (`selectedDates`).
+- Menambahkan validasi pada `Izin\Form::save()` agar rentang tanggal yang seluruhnya jatuh pada hari libur/akhir pekan/cuti bersama (0 hari kerja efektif) ditolak dengan pesan yang jelas.
+
 ## [2026-12-17] Daftar & Filter Atasan Langsung (Pejabat Struktural) di Data Pegawai
 - Menambahkan scope `User::scopeAtasanStruktural()` pada [User.php](file:///c:/laragon/www/sakti/app/Models/User.php) yang hanya menyaring pejabat struktural (Kepala Dinas, Sekretaris, Kepala Bidang, dan Kasubbag/Kasubag Kepegawaian; mengecualikan JF).
 - Menambahkan tab **Atasan Langsung** di Filament ([ListUsers.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Pages/ListUsers.php)) dan filter chip **Atasan Langsung** di Mobile ([Pegawai.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Pegawai.php), [pegawai.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/pegawai.blade.php)), serta membatasi pilihan dropdown **Atasan Langsung** di `UserForm`, `Mobile/Pegawai`, dan `Mobile/Profil` ke pejabat struktural.

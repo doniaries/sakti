@@ -149,6 +149,7 @@ class Form extends Component
 
     public function updatedPickerDate(?string $value): void
     {
+        $this->resetErrorBag('pickerDate');
         if (! $value) {
             return;
         }
@@ -156,6 +157,15 @@ class Form extends Component
         if ($value < $minDate) {
             $value = $minDate;
         }
+
+        $infoLibur = HariLibur::getInfoHariLibur($value);
+        if ($infoLibur['is_libur'] ?? false) {
+            $this->pickerDate = null;
+            $this->addError('pickerDate', 'Tanggal ' . Carbon::parse($value)->format('d/m/Y') . ' adalah ' . ($infoLibur['label'] ?? 'Hari Libur') . ' dan tidak memotong kuota cuti.');
+
+            return;
+        }
+
         if (! in_array($value, $this->selectedDates, true)) {
             $this->selectedDates[] = $value;
             sort($this->selectedDates);
@@ -223,6 +233,21 @@ class Form extends Component
             'lampiran.required' => 'Wajib mengunggah Surat Keterangan Sakit dari Dokter.',
             'lampiran.max' => 'Ukuran berkas lampiran maksimal 2MB.',
         ]);
+
+        if (empty($this->selectedDates) && $this->tanggal_mulai && $this->tanggal_selesai) {
+            $hariKerja = 0;
+            foreach (CarbonPeriod::create(Carbon::parse($this->tanggal_mulai), Carbon::parse($this->tanggal_selesai)) as $dt) {
+                if (! HariLibur::isHariLibur($dt)) {
+                    $hariKerja++;
+                }
+            }
+            if ($hariKerja === 0) {
+                $this->addError('tanggal_mulai', 'Seluruh tanggal yang dipilih jatuh pada akhir pekan, hari libur, atau cuti bersama.');
+
+                return;
+            }
+            $this->jumlah_hari = $hariKerja;
+        }
 
         if ($selectedJenis?->kategori === 'cuti') {
             $kuotaBidang = CutiWorkflowService::cekKuotaCutiBersamaanBidang($user, $selectedJenis, $this->getSelectedDatesForCheck(), $this->editingId);

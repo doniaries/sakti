@@ -255,6 +255,9 @@
                         :min="now()->addDay()->format('Y-m-d')"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
+                    @error('pickerDate')
+                        <span class="text-xs text-rose-600 font-semibold mt-1 block">{{ $message }}</span>
+                    @enderror
                     @if (! empty($selectedDates))
                         <div class="flex flex-wrap gap-1.5 pt-1">
                             @foreach ($selectedDates as $tgl)
