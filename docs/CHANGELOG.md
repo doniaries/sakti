@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Perbaikan Notifikasi Ganda Surat Tugas di Android
+- Mengubah `SuratTugas::kirimNotifikasiPengajuan()` dan `kirimNotifikasiKeTim()` pada [SuratTugas.php](file:///c:/laragon/www/sakti/app/Models/SuratTugas.php) dari pemanggilan `sendWebPush()` per-user di dalam loop menjadi satu kali batch `PushNotificationService::sendFcmToUsers()` agar `fcm_token` yang sama tidak menerima push ganda.
+- Menambahkan proteksi deduplikasi 15 detik (`Cache::add`) pada `PushNotificationService::sendFcmBatch()` di [PushNotificationService.php](file:///c:/laragon/www/sakti/app/Services/PushNotificationService.php) untuk mencegah notifikasi identik muncul ganda di perangkat Android.
+
 ## [2026-12-17] Sembunyikan Tombol Kirim Surat Tugas Saat Diajukan & Keterangan Pengajuan Kembali
 - Menyembunyikan tombol **Kirim** pada daftar Surat Tugas (`/mobile/surat-tugas`) ketika status sudah `diajukan` (atau `terbit`), serta menampilkan label **Ajukan Kembali** saat status `koreksi`.
 - Menampilkan keterangan pengembalian & status **Pernah Dikembalikan • Diajukan Kembali** beserta catatan koreksinya di kartu dan modal detail Surat Tugas.

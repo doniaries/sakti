@@ -197,49 +197,36 @@ class SuratTugas extends Model
     {
         $this->loadMissing(['penandatangan']);
 
-        if ($this->penandatangan) {
+        $recipients = $this->penandatangan
+            ? collect([$this->penandatangan])
+            : User::role(['super_admin', 'admin', 'pa'])->get();
+
+        $title = 'Permohonan Persetujuan Surat Tugas';
+        $body = "Mohon persetujuan & penerbitan Surat Tugas: {$this->nama_kegiatan}";
+        $url = route('mobile.persetujuan', ['tab' => 'surat_tugas']);
+
+        foreach ($recipients as $approver) {
             Notification::make()
-                ->title('Permohonan Persetujuan Surat Tugas')
-                ->body("Mohon persetujuan & penerbitan Surat Tugas: {$this->nama_kegiatan}")
+                ->title($title)
+                ->body($body)
                 ->icon('heroicon-o-pencil-square')
                 ->warning()
                 ->actions([
                     \Filament\Actions\Action::make('buka_persetujuan')
                         ->label('Setujui di SAKTI Mobile')
-                        ->url(route('mobile.persetujuan', ['tab' => 'surat_tugas'])),
+                        ->url($url),
                 ])
-                ->sendToDatabase($this->penandatangan);
-
-            $this->penandatangan->sendWebPush(
-                'Permohonan Persetujuan Surat Tugas',
-                "Mohon persetujuan & penerbitan Surat Tugas: {$this->nama_kegiatan}",
-                route('mobile.persetujuan', ['tab' => 'surat_tugas'])
-            );
-        } else {
-            $approvers = User::role(['super_admin', 'admin', 'pa'])->get();
-            foreach ($approvers as $approver) {
-                Notification::make()
-                    ->title('Permohonan Persetujuan Surat Tugas')
-                    ->body("Mohon persetujuan & penerbitan Surat Tugas: {$this->nama_kegiatan}")
-                    ->icon('heroicon-o-pencil-square')
-                    ->warning()
-                    ->actions([
-                        \Filament\Actions\Action::make('buka_persetujuan')
-                            ->label('Setujui di SAKTI Mobile')
-                            ->url(route('mobile.persetujuan', ['tab' => 'surat_tugas'])),
-                    ])
-                    ->sendToDatabase($approver);
-                $approver->sendWebPush('Permohonan Persetujuan Surat Tugas', "Mohon persetujuan & penerbitan Surat Tugas: {$this->nama_kegiatan}", route('mobile.persetujuan', ['tab' => 'surat_tugas']));
-            }
+                ->sendToDatabase($approver);
         }
 
-        // Kirim juga notifikasi ke Penanggung Jawab Bidang & Personil Tim Kreatif yang ditunjuk
-        $this->loadMissing(['pegawais']);
-        $penanggungJawabs = filled($this->penanggung_jawab_ids)
-            ? User::whereIn('id', $this->penanggung_jawab_ids)->get()
-            : collect();
+        \App\Services\PushNotificationService::sendFcmToUsers(
+            $recipients,
+            $title,
+            $body,
+            ['url' => $url, 'type' => 'surat_tugas', 'id' => (string) $this->id],
+            'surat_tugas'
+        );
 
-        // Notifikasi usulan ke tim dinonaktifkan agar user hanya menerima notif saat surat sudah disetujui/terbit.
         return;
 
         $ditunjuk = $penanggungJawabs
@@ -280,6 +267,7 @@ class SuratTugas extends Model
             ->filter(fn (?User $user): bool => $user !== null && filled($user->jabatan_tim_kreatif))
             ->unique('id');
 
+        $url = route('mobile.surat-tugas.index', ['surat_tugas_id' => $this->id]);
         foreach ($penerima as $user) {
             Notification::make()
                 ->title("Surat Tugas Tim Kreatif untuk {$user->name}")
@@ -288,8 +276,15 @@ class SuratTugas extends Model
                 ->icon('heroicon-o-document-check')
                 ->success()
                 ->sendToDatabase($user);
-            $user->sendWebPush("Surat Tugas Tim Kreatif untuk {$user->name}", "Nomor {$this->nomor_surat}: {$this->nama_kegiatan}", route('mobile.surat-tugas.index', ['surat_tugas_id' => $this->id]));
         }
+
+        \App\Services\PushNotificationService::sendFcmToUsers(
+            $penerima,
+            'Surat Tugas Tim Kreatif Terbit',
+            "Nomor {$this->nomor_surat}: {$this->nama_kegiatan}",
+            ['url' => $url, 'type' => 'surat_tugas', 'id' => (string) $this->id],
+            'surat_tugas'
+        );
     }
 
     public static function generateNomorSurat(?\Carbon\CarbonInterface $tanggal = null): string

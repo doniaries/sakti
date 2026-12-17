@@ -224,6 +224,11 @@ class PushNotificationService
         $endpoint = "https://fcm.googleapis.com/v1/projects/{$creds['project_id']}/messages:send";
 
         foreach ($tokens as $token) {
+            $dedupKey = 'fcm_dedup_' . md5($token . '|' . $title . '|' . $body);
+            if (! \Illuminate\Support\Facades\Cache::add($dedupKey, 1, 15)) {
+                continue;
+            }
+
             try {
                 $response = Http::withToken($accessToken)
                     ->timeout(5)
