@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Rilis APK SAKTI Mobile v1.4.1+17 (Perbaikan Navigasi Dalam Aplikasi)
+- Memperbaiki `onNavigationRequest` pada [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar sub-frame/iframe (`!request.isMainFrame`), skema internal (`about:`, `data:`, `blob:`, `javascript:`), serta host `www.sakti.sijunjung.go.id` tetap dimuat di dalam WebView aplikasi tanpa terlempar ke browser eksternal.
+- Menaikkan versi ke `1.4.1+17` di `pubspec.yaml`, memperbarui [changelog.json](file:///c:/laragon/www/sakti/public/changelog.json), dan merilis APK terbaru ke [sakti-mobile.apk](file:///c:/laragon/www/sakti/public/downloads/sakti-mobile.apk).
+
 ## [2026-12-17] Upload Foto Dokumentasi Tim Kreatif Langsung ke Google Drive pada Surat Tugas
 - Menambahkan kolom `dokumentasi_drive` pada tabel `surat_tugas` dan method `GoogleDriveEvidenceService::uploadSuratTugasPhoto()` (`Sakti/Surat Tugas/{Tahun}/{Nomor atau Acara}`).
 - Membuka akses lihat Surat Tugas `terbit` bagi seluruh anggota Tim Kreatif dan menambahkan tombol **Foto Drive** beserta modal upload foto langsung ke Google Drive pada `/mobile/surat-tugas` ([Index.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/SuratTugas/Index.php) & [index.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/surat-tugas/index.blade.php)).
