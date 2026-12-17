@@ -127,8 +127,10 @@ class Persetujuan extends Component
             return;
         }
 
-        $catatanTrim = trim($catatan);
-        $catatanFinal = $catatanTrim !== '' ? $catatanTrim : 'Tidak disetujui melalui persetujuan mobile.';
+        $catatanFinal = $this->requireCatatan($catatan, 'Alasan penolakan');
+        if ($catatanFinal === null) {
+            return;
+        }
 
         if (\App\Services\CutiWorkflowService::canProvidePertimbangan($approver, $izin)) {
             \App\Services\CutiWorkflowService::berikanPertimbanganAtasan($izin, $approver, 'tidak_disetujui', $catatanFinal);
@@ -165,15 +167,25 @@ class Persetujuan extends Component
         );
         abort_unless($isAuthorized, 403);
 
+        $catatanTrim = $this->requireCatatan($catatan, 'Catatan pengembalian');
+        if ($catatanTrim === null) {
+            return;
+        }
+
+        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
+        $pesan = "{$catatanTrim} ({$oleh})";
+
+        if ($izin->saldo_dikurangi) {
+            \App\Services\CutiWorkflowService::cleanupAbsensiHarian($izin);
+        }
+
         $izin->update([
             'status' => 'menunggu',
             'disetujui_oleh' => null,
             'disetujui_at' => null,
+            'saldo_dikurangi' => false,
+            'catatan_atasan' => $pesan,
         ]);
-
-        $catatanTrim = trim($catatan);
-        $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
-        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
 
         $izin->user?->sendWebPush(
             'Pengajuan Izin Dikembalikan',
@@ -199,10 +211,18 @@ class Persetujuan extends Component
             return;
         }
 
-        $pekerjaan = LhkPekerjaan::find($id);
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $pekerjaan = LhkPekerjaan::with('lhk.user:id,atasan_id')->find($id);
         if (! $pekerjaan) {
             return;
         }
+
+        $isAuthorized = $user && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'kasi'])
+            || (int) $pekerjaan->lhk?->user?->atasan_id === (int) $user->id
+        );
+        abort_unless($isAuthorized, 403);
 
         $pekerjaan->update(['status_verifikasi' => 'disetujui']);
 
@@ -213,7 +233,7 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function rejectLhk(int $id): void
+    public function rejectLhk(int $id, string $catatan = ''): void
     {
         if (! Schema::hasColumn('lhk_pekerjaans', 'status_verifikasi')) {
             $this->dispatch('persetujuan-toast', [
@@ -224,17 +244,36 @@ class Persetujuan extends Component
             return;
         }
 
-        $pekerjaan = LhkPekerjaan::find($id);
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $pekerjaan = LhkPekerjaan::with('lhk.user:id,atasan_id')->find($id);
         if (! $pekerjaan) {
+            return;
+        }
+
+        $isAuthorized = $user && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'kasi'])
+            || (int) $pekerjaan->lhk?->user?->atasan_id === (int) $user->id
+        );
+        abort_unless($isAuthorized, 403);
+
+        $catatanTrim = $this->requireCatatan($catatan, 'Alasan penolakan LHK');
+        if ($catatanTrim === null) {
             return;
         }
 
         $pekerjaan->update(['status_verifikasi' => 'ditolak']);
 
+        $pekerjaan->lhk?->user?->sendWebPush(
+            'LHK Ditolak',
+            "Kegiatan LHK Anda ditolak oleh {$user->name}: {$catatanTrim}",
+            route('mobile.lhk.index')
+        );
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
             'title' => 'LHK Ditolak',
-            'message' => 'Kegiatan LHK ditandai ditolak.',
+            'message' => 'Kegiatan LHK ditandai ditolak & catatan dikirim ke pegawai.',
         ]);
     }
 
@@ -253,11 +292,15 @@ class Persetujuan extends Component
         );
         abort_unless($isAuthorized, 403);
 
+        $catatanTrim = $this->requireCatatan($catatan, 'Catatan pengembalian LHK');
+        if ($catatanTrim === null) {
+            return;
+        }
+
         $pekerjaan->update(['status_verifikasi' => 'pending']);
 
-        $catatanTrim = trim($catatan);
         $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
-        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
+        $pesan = "{$catatanTrim} ({$oleh})";
 
         $pekerjaan->lhk?->user?->sendWebPush(
             'LHK Dikembalikan',
@@ -274,6 +317,11 @@ class Persetujuan extends Component
 
     public function approveSpj(int $id): void
     {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $isAuthorized = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'pptk', 'bendahara']);
+        abort_unless($isAuthorized, 403);
+
         $spj = PengajuanSpj::find($id);
         if (! $spj) {
             return;
@@ -301,10 +349,20 @@ class Persetujuan extends Component
         ]);
     }
 
-    public function revisiSpj(int $id): void
+    public function revisiSpj(int $id, string $catatan = ''): void
     {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $isAuthorized = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'pptk', 'bendahara']);
+        abort_unless($isAuthorized, 403);
+
         $spj = PengajuanSpj::find($id);
         if (! $spj) {
+            return;
+        }
+
+        $catatanTrim = $this->requireCatatan($catatan, 'Catatan revisi SPJ');
+        if ($catatanTrim === null) {
             return;
         }
 
@@ -320,9 +378,10 @@ class Persetujuan extends Component
             return;
         }
 
+        $pesan = "{$catatanTrim} (Revisi oleh " . ($user->name ?? 'Pimpinan') . ')';
         $spj->update([
             'status' => $revisiStatus,
-            'catatan_revisi' => 'Perlu revisi (dikirim via persetujuan cepat mobile).',
+            'catatan_revisi' => $pesan,
         ]);
 
         $this->dispatch('persetujuan-toast', [
@@ -331,7 +390,7 @@ class Persetujuan extends Component
             'message' => "SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.",
         ]);
 
-        $spj->user?->sendWebPush('SPJ Dikembalikan', "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.", route('mobile.dashboard'));
+        $spj->user?->sendWebPush('SPJ Dikembalikan', "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi: {$pesan}", route('mobile.dashboard'));
     }
 
     public function resetSpjStatus(int $id, string $catatan = ''): void
@@ -346,9 +405,13 @@ class Persetujuan extends Component
         $isAuthorized = $user && $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'kepala_dinas', 'kabid', 'pptk', 'bendahara']);
         abort_unless($isAuthorized, 403);
 
-        $catatanTrim = trim($catatan);
+        $catatanTrim = $this->requireCatatan($catatan, 'Catatan pengembalian SPJ');
+        if ($catatanTrim === null) {
+            return;
+        }
+
         $oleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
-        $pesan = $catatanTrim !== '' ? "{$catatanTrim} ({$oleh})" : $oleh;
+        $pesan = "{$catatanTrim} ({$oleh})";
 
         $spj->update([
             'status' => 'diajukan',
@@ -417,9 +480,13 @@ class Persetujuan extends Component
         );
         abort_unless($isAuthorized, 403);
 
-        $catatanTrim = trim($catatan);
+        $catatanTrim = $this->requireCatatan($catatan, 'Catatan koreksi Surat Tugas');
+        if ($catatanTrim === null) {
+            return;
+        }
+
         $koreksiOleh = 'Dikembalikan oleh ' . ($user->name ?? 'Pimpinan');
-        $catatanFinal = $catatanTrim !== '' ? "{$catatanTrim} ({$koreksiOleh})" : $koreksiOleh;
+        $catatanFinal = "{$catatanTrim} ({$koreksiOleh})";
 
         $surat->update([
             'status' => 'koreksi',
@@ -495,7 +562,10 @@ class Persetujuan extends Component
             return;
         }
 
-        $catatanFinal = trim($catatan) !== '' ? trim($catatan) : 'Ditolak oleh pimpinan.';
+        $catatanFinal = $this->requireCatatan($catatan, 'Catatan penolakan WFH');
+        if ($catatanFinal === null) {
+            return;
+        }
         $approval->update([
             'status' => 'ditolak',
             'disetujui_oleh' => $user->id,
@@ -666,6 +736,21 @@ class Persetujuan extends Component
             'stEnabled' => $stEnabled,
             'wfhApprovals' => $wfhApprovals,
         ]);
+    }
+
+    private function requireCatatan(string $catatan, string $label = 'Catatan / alasan'): ?string
+    {
+        $trimmed = trim($catatan);
+        if (mb_strlen($trimmed) < 3) {
+            $this->dispatch('persetujuan-toast', [
+                'type' => 'error',
+                'title' => "{$label} Wajib Diisi",
+                'message' => "Tuliskan {$label} minimal 3 karakter.",
+            ]);
+            return null;
+        }
+
+        return $trimmed;
     }
 }
 
