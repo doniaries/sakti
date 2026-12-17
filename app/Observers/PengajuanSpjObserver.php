@@ -56,6 +56,7 @@ class PengajuanSpjObserver
             'revisi_ppk',
             'revisi_pa',
             'revisi_bendahara',
+            'siap_ttd_kadis',
             'disetujui',
             'dicairkan',
             'ditolak',

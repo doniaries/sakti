@@ -59,6 +59,7 @@ class PengajuanSpj extends Model
         'jumlah_liter_bbm',
         'harga_per_liter',
         'dokumen_syarat_files',
+        'file_spj_ttd',
         'justifikasi_selisih',
         'catatan_revisi',
         'pptk_user_id',
@@ -293,6 +294,7 @@ class PengajuanSpj extends Model
             'revisi_pa' => 'SPJ Perlu Revisi (PA)',
             'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
             'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
+            'siap_ttd_kadis' => 'Siap TTD Kadis (Wajib Upload Arsip)',
             'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
             'dicairkan' => 'SPJ Selesai PPK (Siap TTD Kadis & Proses Bendahara)',
             'ditolak' => 'SPJ Ditolak Permanen',
@@ -304,7 +306,7 @@ class PengajuanSpj extends Model
     {
         return match ($this->status) {
             'draft' => 'gray',
-            'diajukan', 'menunggu_realisasi' => 'warning',
+            'diajukan', 'menunggu_realisasi', 'siap_ttd_kadis' => 'warning',
             'menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_persetujuan_pa', 'menunggu_verifikasi_bendahara' => 'info',
             'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara', 'ditolak' => 'danger',
             'disetujui' => 'primary',
@@ -394,5 +396,18 @@ class PengajuanSpj extends Model
         }
 
         return null;
+    }
+
+    public static function getPendingArsipTtdForUser(?int $userId): ?self
+    {
+        if (! $userId) {
+            return null;
+        }
+
+        return self::query()
+            ->where('user_id', $userId)
+            ->where('status', 'siap_ttd_kadis')
+            ->orderBy('updated_at')
+            ->first();
     }
 }

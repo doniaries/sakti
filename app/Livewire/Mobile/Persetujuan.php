@@ -351,7 +351,7 @@ class Persetujuan extends Component
         $nextStatus = match ($spj->status) {
             'diajukan' => 'menunggu_realisasi',
             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
-            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'dicairkan',
+            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'siap_ttd_kadis',
             'menunggu_persetujuan_pa', 'revisi_pa', 'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
             default => null,
         };
@@ -361,7 +361,7 @@ class Persetujuan extends Component
         }
 
         $isPesanan = $spj->status === 'diajukan';
-        $isFinalPpk = $nextStatus === 'dicairkan';
+        $isFinalPpk = $nextStatus === 'siap_ttd_kadis';
         $spj->update(['status' => $nextStatus]);
 
         $this->dispatch('persetujuan-toast', [
@@ -370,7 +370,7 @@ class Persetujuan extends Component
             'message' => $isPesanan
                 ? "Surat Pesanan {$spj->nomor_pengajuan} disetujui dan dilanjutkan ke pengisian SPJ."
                 : ($isFinalPpk
-                    ? "Berkas SPJ {$spj->nomor_pengajuan} selesai diperiksa PPK (siap TTD Kadis & proses manual Bendahara)."
+                    ? "Berkas SPJ {$spj->nomor_pengajuan} lolos PPK & siap TTD Kadis. Pembuat SPJ wajib mengunggah arsip bertanda tangan Kadis."
                     : "Berkas SPJ {$spj->nomor_pengajuan} diteruskan ke PPK."),
         ]);
     }

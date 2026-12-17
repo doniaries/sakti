@@ -74,7 +74,7 @@ class PengajuanSpjsTable
 
         return match ($record->status) {
             'diajukan' => $isPptkThisRecord,
-            'menunggu_realisasi', 'revisi_pptk' => $user->hasAnyRole(['jf', 'pegawai']) || $user->id === $record->user_id,
+            'menunggu_realisasi', 'revisi_pptk', 'siap_ttd_kadis' => $user->hasAnyRole(['jf', 'pegawai', 'operator_keuangan_bidang']) || $user->id === $record->user_id,
             'menunggu_verifikasi_pptk' => $isPptkThisRecord,
             'menunggu_verifikasi_ppk', 'revisi_ppk' => $user->hasRole('ppk') || $anggaranRole === 'PPK' || $user->id === $record->ppk_user_id,
             'menunggu_persetujuan_pa', 'revisi_pa' => $user->hasRole('pa') || $anggaranRole === 'PA' || $user->id === $record->pa_user_id,
@@ -289,6 +289,7 @@ class PengajuanSpjsTable
                         'revisi_pa' => 'SPJ Perlu Revisi (PA)',
                         'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
                         'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
+                        'siap_ttd_kadis' => 'Siap TTD Kadis (Wajib Upload Arsip)',
                         'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
                         'dicairkan' => 'SPJ Selesai PPK (Siap TTD Kadis & Proses Bendahara)',
                         'ditolak' => 'SPJ Ditolak Permanen',
@@ -415,6 +416,7 @@ class PengajuanSpjsTable
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas (PPK)',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas (Bendahara)',
+                            'siap_ttd_kadis' => 'Upload TTD Kadis & Selesai',
                             default => 'Proses SPJ',
                         };
                     })
@@ -426,6 +428,7 @@ class PengajuanSpjsTable
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas PPK (Pintu Terakhir): Uji kelengkapan berkas SPJ sebelum TTD Kadis & proses manual Bendahara',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA: Persetujuan akhir & pengesahan SPJ oleh Kepala Dinas',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas Bendahara: Pemeriksaan kelengkapan berkas SPJ sebelum pencairan',
+                            'siap_ttd_kadis' => 'Unggah scan dokumen SPJ bertanda tangan Kadis agar SPJ selesai & dapat mengajukan SPJ baru',
                             default => 'Proses tahapan berkas SPJ ini',
                         };
                     })
@@ -436,6 +439,7 @@ class PengajuanSpjsTable
                         'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Verifikasi Berkas Dokumen SPJ (PPK)',
                         'menunggu_persetujuan_pa', 'revisi_pa' => 'Persetujuan & Pengesahan SPJ (PA / Kepala Dinas)',
                         'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Pemeriksaan Berkas SPJ (Bendahara)',
+                        'siap_ttd_kadis' => 'Unggah Arsip SPJ Bertanda Tangan Kadis',
                         default => 'Pemeriksaan Dokumen SPJ',
                     })
                     ->icon(function (PengajuanSpj $record): string {
@@ -811,7 +815,38 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // 5. Tahap Pemeriksaan Berkas oleh Bendahara
+                        // 5. Tahap Upload Arsip SPJ Bertanda Tangan Kadis oleh Pembuat SPJ
+                        if ($record->status === 'siap_ttd_kadis') {
+                            $schema[] = Section::make('Arsip SPJ Bertanda Tangan Kadis')
+                                ->description('Berkas telah lolos pemeriksaan PPK. Silakan mintakan tanda tangan Kadis dan proses ke Bendahara secara manual, lalu unggah scan dokumen bertanda tangan Kadis di sini.')
+                                ->compact()
+                                ->schema([
+                                    FileUpload::make('file_spj_ttd')
+                                        ->label('Scan SPJ Bertanda Tangan Kadis (Wajib)')
+                                        ->disk('public')
+                                        ->directory('spj/ttd-kadis')
+                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                        ->default($record->file_spj_ttd)
+                                        ->required(),
+
+                                    DatePicker::make('tanggal_dicairkan')
+                                        ->label('Tanggal Selesai / Pencairan Bendahara')
+                                        ->default($record->tanggal_dicairkan ?? now())
+                                        ->displayFormat('d/m/Y')
+                                        ->required(),
+
+                                    TextInput::make('nomor_bku')
+                                        ->label('Nomor Buku Kas Umum / BKU (Opsional)')
+                                        ->default($record->nomor_bku)
+                                        ->placeholder('Contoh: BKU/2026/11/0045'),
+
+                                    Textarea::make('catatan')
+                                        ->label('Catatan Penyelesaian (Opsional)')
+                                        ->rows(2),
+                                ]);
+                        }
+
+                        // 6. Tahap Pemeriksaan Berkas oleh Bendahara (Legacy)
                         if (in_array($record->status, ['menunggu_verifikasi_bendahara', 'revisi_bendahara'], true)) {
                             $schema[] = Section::make('Pemeriksaan Berkas Bendahara')
                                 ->description('Pratinjau dokumen SPJ di sebelah kanan. Pastikan berkas lengkap (Nomor BKU & tanggal bersifat opsional).')
@@ -913,7 +948,7 @@ class PengajuanSpjsTable
 
                         // Simpan data tambahan pada tahapan terkait sebelum transisi status
                         $extraUpdates = [];
-                        foreach (['penerima_nama', 'penerima_identitas', 'file_nota_penjual', 'file_kwitansi', 'file_dokumentasi_barang', 'justifikasi_selisih', 'nomor_bku', 'tanggal_dicairkan'] as $field) {
+                        foreach (['penerima_nama', 'penerima_identitas', 'file_nota_penjual', 'file_kwitansi', 'file_dokumentasi_barang', 'file_spj_ttd', 'justifikasi_selisih', 'nomor_bku', 'tanggal_dicairkan'] as $field) {
                             if (! empty($data[$field])) {
                                 $extraUpdates[$field] = $data[$field];
                             }
@@ -951,7 +986,8 @@ class PengajuanSpjsTable
                             'diajukan' => 'menunggu_realisasi',
                             'menunggu_realisasi', 'revisi_pptk' => 'menunggu_verifikasi_pptk',
                             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'dicairkan',
+                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'siap_ttd_kadis',
+                            'siap_ttd_kadis' => 'dicairkan',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'dicairkan',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
                             default => $record->status,
@@ -990,7 +1026,7 @@ class PengajuanSpjsTable
                         }
 
                         $peran = match ($record->status) {
-                            'draft', 'menunggu_realisasi', 'revisi_pptk' => 'staf',
+                            'draft', 'menunggu_realisasi', 'revisi_pptk', 'siap_ttd_kadis' => 'staf',
                             'diajukan', 'menunggu_verifikasi_pptk' => 'pptk',
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'ppk',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'pa',

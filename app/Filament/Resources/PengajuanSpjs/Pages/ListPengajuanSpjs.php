@@ -135,6 +135,7 @@ class ListPengajuanSpjs extends ListRecords
                         'menunggu_realisasi',
                         'menunggu_verifikasi_pptk',
                         'menunggu_verifikasi_ppk',
+                        'siap_ttd_kadis',
                         'menunggu_persetujuan_pa',
                         'menunggu_verifikasi_bendahara',
                         'revisi_pptk',
@@ -195,6 +196,7 @@ class ListPengajuanSpjs extends ListRecords
         $semuaCount = (int) $statusCounts->sum();
         $pptkCount = (int) (($statusCounts['diajukan'] ?? 0) + ($statusCounts['menunggu_verifikasi_pptk'] ?? 0));
         $ppkCount = (int) ($statusCounts['menunggu_verifikasi_ppk'] ?? 0);
+        $siapTtdCount = (int) ($statusCounts['siap_ttd_kadis'] ?? 0);
         $paCount = (int) ($statusCounts['menunggu_persetujuan_pa'] ?? 0);
         $bendaharaCount = (int) ($statusCounts['menunggu_verifikasi_bendahara'] ?? 0);
         $revisiCount = (int) (($statusCounts['revisi_pptk'] ?? 0) + ($statusCounts['revisi_ppk'] ?? 0) + ($statusCounts['revisi_pa'] ?? 0) + ($statusCounts['revisi_bendahara'] ?? 0));
@@ -394,6 +396,22 @@ class ListPengajuanSpjs extends ListRecords
                 ->badgeColor($revisiCount > 0 ? 'danger' : 'gray')
                 ->modifyQueryUsing(function (Builder $query) use ($tahunAktif, $selectedBidang, $selectedBulan, $selectedTanggal) {
                     $query->where('tahun_anggaran', $tahunAktif)->whereIn('status', ['revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']);
+                    if (filled($selectedBidang)) {
+                        $query->where('bidang_id', (int) $selectedBidang);
+                    }
+                    if (filled($selectedBulan)) {
+                        $query->whereMonth('tanggal_pengajuan', (int) $selectedBulan);
+                    }
+                    if (filled($selectedTanggal)) {
+                        $query->whereDate('tanggal_pengajuan', $selectedTanggal);
+                    }
+                }),
+
+            'siap_ttd_kadis' => Tab::make('Menunggu Arsip TTD Kadis')
+                ->badge($siapTtdCount)
+                ->badgeColor($siapTtdCount > 0 ? 'warning' : 'gray')
+                ->modifyQueryUsing(function (Builder $query) use ($tahunAktif, $selectedBidang, $selectedBulan, $selectedTanggal) {
+                    $query->where('tahun_anggaran', $tahunAktif)->where('status', 'siap_ttd_kadis');
                     if (filled($selectedBidang)) {
                         $query->where('bidang_id', (int) $selectedBidang);
                     }

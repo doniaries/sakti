@@ -54,7 +54,10 @@ Setiap kali mengerjakan perubahan kode di proyek SAKTI, wajib ikuti urutan berik
    - Validasi radius GPS frontend (`absensi.blade.php`) dan backend (`AttendancePunchService`) harus menghitung **Kantor Utama + seluruh `LokasiAbsen::allowedForUser()`**.
 2. **Alur Cuti Resmi (BKN 24/2017 & 7/2022)**:
    - Terpusat di `CutiWorkflowService`: bedakan aturan PNS vs PPPK, wajib 2 tahap (**Pertimbangan Atasan Langsung** → **Keputusan Final PyBMC/Kadis**), dan saldo hanya berkurang setelah disetujui final oleh PyBMC.
-3. **Asset Vite, Keamanan & Deploy**:
+3. **Alur SPJ & Arsip TTD Kadis (`PengajuanSpjsTable`, `CreatePengajuanSpj`, `SpjWorkflowService`)**:
+   - Persetujuan di sistem hanya sampai **Kabid / PPTK** pada Surat Pesanan (`diajukan` → `menunggu_realisasi`). **PPTK** & **PPK** hanya memeriksa kelengkapan berkas (`Periksa Berkas`), dan **PPK adalah pintu pemeriksaan terakhir** (`menunggu_verifikasi_ppk` → `siap_ttd_kadis`).
+   - Kadis & Bendahara tidak menyetujui SPJ di sistem; pembuat SPJ wajib mengunggah scan SPJ bertanda tangan Kadis (`file_spj_ttd`) lewat aksi **Upload TTD Kadis & Selesai** agar status menjadi `dicairkan`, dengan **Hard Lock** di `CreatePengajuanSpj` yang memblokir pengajuan SPJ baru bila masih ada `siap_ttd_kadis` yang belum diarsipkan.
+4. **Asset Vite, Keamanan & Deploy**:
    - Cek keberadaan fisik file `.css`/`.js` di `public/build/manifest.json` sebelum `@vite(...)` di `mobile.blade.php` agar UI tetap rapi jika build belum tersalin.
    - Auto-deploy berjalan tunggal via `.github/workflows/main.yml` (`scp public/build` + SSH `git fetch && git reset --hard origin/main && php artisan migrate --force && php artisan optimize:clear`). Jangan mengaktifkan dua workflow `push: [main]` sekaligus.
    - Jangan pernah mengeksekusi `.php` dari folder upload/build (`public/.htaccess`) dan pastikan `*.sql` + `.env*` selalu di `.gitignore`.
