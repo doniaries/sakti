@@ -15,7 +15,7 @@
             @endif
         </div>
     @endif
-    <div {{ $attributes->merge(['class' => $maxHeight . ' overflow-y-auto pr-1 space-y-3']) }}>
+    <div {{ $attributes->merge(['class' => $maxHeight . ' overflow-y-auto overflow-x-hidden pr-1 space-y-3']) }}>
         {{ $slot }}
     </div>
 </div>
