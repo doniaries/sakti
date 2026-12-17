@@ -332,11 +332,11 @@
         </div>
     </div>
 
-    <!-- Bottom Sheet Login Modal -->
+    <!-- Login Modal (Top-Aligned di Mobile agar tidak terdorong keyboard) -->
     <div x-show="loginSheet" x-cloak
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60">
+        class="fixed inset-0 z-50 flex items-start sm:items-center justify-center pt-10 sm:pt-0 p-4 bg-slate-950/60">
         <div @click.outside="loginSheet = false" x-show="loginSheet"
-            class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-3xl p-6 shadow-md">
+            class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-zinc-900 rounded-3xl p-6 shadow-md">
             <div class="w-10 h-1 bg-slate-200 dark:bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden"></div>
 
             <div class="flex items-center gap-3 mb-4">
