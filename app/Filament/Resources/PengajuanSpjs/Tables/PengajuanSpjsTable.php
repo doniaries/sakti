@@ -290,7 +290,7 @@ class PengajuanSpjsTable
                         'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
                         'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
                         'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
-                        'dicairkan' => 'SPJ Selesai Diperiksa & Dicairkan',
+                        'dicairkan' => 'SPJ Selesai PPK (Siap TTD Kadis & Proses Bendahara)',
                         'ditolak' => 'SPJ Ditolak Permanen',
                     ]),
                 SelectFilter::make('bidang_id')
@@ -423,7 +423,7 @@ class PengajuanSpjsTable
                             'diajukan' => 'Cek Dokumen: Periksa dan verifikasi kelengkapan pesanan SPJ',
                             'menunggu_realisasi', 'revisi_pptk' => 'Lengkapi SPJ: Unggah faktur toko, dokumentasi barang, dan kelengkapan berkas',
                             'menunggu_verifikasi_pptk' => 'Periksa Berkas PPTK: Pemeriksaan kelengkapan berkas SPJ',
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas PPK: Uji berkas SPJ, kode rekening, perpajakan, lalu teruskan ke Bendahara',
+                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas PPK (Pintu Terakhir): Uji kelengkapan berkas SPJ sebelum TTD Kadis & proses manual Bendahara',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA: Persetujuan akhir & pengesahan SPJ oleh Kepala Dinas',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas Bendahara: Pemeriksaan kelengkapan berkas SPJ sebelum pencairan',
                             default => 'Proses tahapan berkas SPJ ini',
@@ -951,8 +951,8 @@ class PengajuanSpjsTable
                             'diajukan' => 'menunggu_realisasi',
                             'menunggu_realisasi', 'revisi_pptk' => 'menunggu_verifikasi_pptk',
                             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'menunggu_verifikasi_bendahara',
-                            'menunggu_persetujuan_pa', 'revisi_pa' => 'menunggu_verifikasi_bendahara',
+                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'dicairkan',
+                            'menunggu_persetujuan_pa', 'revisi_pa' => 'dicairkan',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
                             default => $record->status,
                         };

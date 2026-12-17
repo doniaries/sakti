@@ -40,8 +40,11 @@ class SpjWorkflowService
                     $updateData['pa_user_id'] = $user->id;
                 } elseif ($nextStatus === 'dicairkan') {
                     $updateData['bendahara_user_id'] = $user->id;
-                    if ($nextStatus === 'dicairkan') {
-                        $updateData['tanggal_dicairkan'] = now()->toDateString();
+                }
+            }
+
+            if ($nextStatus === 'dicairkan') {
+                $updateData['tanggal_dicairkan'] ??= now()->toDateString();
 
                         // Otomatis Catat Realisasi Belanja & Pengurangan Sisa Pagu RKA
                         foreach ($spj->details as $detail) {
@@ -80,8 +83,6 @@ class SpjWorkflowService
                             }
                         }
                     }
-                }
-            }
 
             $spj->update($updateData);
 

@@ -1035,7 +1035,7 @@ class CutiWorkflowService
         self::cleanupAbsensiHarian($izin);
     }
 
-    private static function cleanupAbsensiHarian(PengajuanIzin $izin): void
+    public static function cleanupAbsensiHarian(PengajuanIzin $izin): void
     {
         AbsensiHarian::where('pengajuan_izin_id', $izin->id)
             ->whereNull('log_masuk_id')
