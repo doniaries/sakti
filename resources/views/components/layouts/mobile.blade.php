@@ -610,7 +610,12 @@
         message: '',
         buttonText: 'Mengerti',
         showUser: false,
+        autoCloseTimer: null,
         show(raw) {
+            if (this.autoCloseTimer) {
+                clearTimeout(this.autoCloseTimer);
+                this.autoCloseTimer = null;
+            }
             const detail = Array.isArray(raw) ? (raw[0] || {}) : (raw || {});
             this.type = detail.type || 'info';
             this.title = detail.title || (this.type === 'error' ? 'Peringatan!' : (this.type === 'success' ? 'Berhasil!' : 'Informasi'));
@@ -618,6 +623,10 @@
             this.buttonText = detail.buttonText || 'Mengerti';
             this.showUser = Boolean(detail.show_user || false);
             this.open = true;
+            if (detail.autoClose !== false) {
+                const delay = Number(detail.duration) > 0 ? Number(detail.duration) : 3000;
+                this.autoCloseTimer = setTimeout(() => this.close(), delay);
+            }
         },
         formattedMessage() {
             const esc = String(this.message || '')
@@ -631,6 +640,10 @@
                 .replace(/\(Mode Simulasi\)/g, '<strong class=\'font-bold text-sky-700\'>(Mode Simulasi)</strong>');
         },
         close() {
+            if (this.autoCloseTimer) {
+                clearTimeout(this.autoCloseTimer);
+                this.autoCloseTimer = null;
+            }
             this.open = false;
         }
     }"
