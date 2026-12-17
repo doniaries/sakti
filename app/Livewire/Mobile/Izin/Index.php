@@ -437,11 +437,19 @@ class Index extends Component
         // Query berdasarkan Tab Aktif
         if ($this->activeTab === 'verifikasi' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
+                ->whereIn('status', [
+                    'diajukan',
+                    'menunggu',
+                    'menunggu_pertimbangan_atasan',
+                    'menunggu_keputusan_pybmc',
+                    'menunggu_kadis',
+                    'menunggu_pembatalan',
+                ])
                 ->latest('created_at');
 
             if ($isKadisOrPybmcOnly) {
                 $query->where(function ($sub) use ($user): void {
-                    $sub->whereNotIn('status', ['draft', 'diajukan', 'menunggu', 'menunggu_pertimbangan_atasan', 'menunggu_pembatalan'])
+                    $sub->whereIn('status', ['menunggu_keputusan_pybmc', 'menunggu_kadis'])
                         ->orWhere('atasan_langsung_id', $user->id);
                 });
             } elseif (! $canSeeAllBidang) {
@@ -449,7 +457,7 @@ class Index extends Component
             }
         } elseif ($this->activeTab === 'semua_pegawai' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
-                ->where('status', 'disetujui')
+                ->where('status', '!=', 'draft')
                 ->latest('tanggal_mulai');
 
             if (! $canSeeAllBidang) {
