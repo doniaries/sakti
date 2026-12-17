@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Rilis APK SAKTI Mobile v1.4.2+18 (Update In-App & Info Rilis Lengkap)
+- Memperbarui `MainActivity.kt` dengan `canInstallPackages`, `openInstallSettings`, serta `Intent.ACTION_INSTALL_PACKAGE` + `EXTRA_NOT_UNKNOWN_SOURCE` agar instalasi pembaruan APK berjalan langsung dari dalam aplikasi tanpa terlempar ke browser.
+- Memperbarui modal **Pembaruan Wajib** di [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar membandingkan `latest_version` & `latest_build`, menampilkan judul rilis, tanggal rilis, dan seluruh daftar perubahan dari [changelog.json](file:///c:/laragon/www/sakti/public/changelog.json), serta mengunduh & menginstal [sakti-mobile.apk](file:///c:/laragon/www/sakti/public/downloads/sakti-mobile.apk) otomatis.
+
 ## [2026-12-17] Rilis APK SAKTI Mobile v1.4.1+17 (Perbaikan Navigasi Dalam Aplikasi)
 - Memperbaiki `onNavigationRequest` pada [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar sub-frame/iframe (`!request.isMainFrame`), skema internal (`about:`, `data:`, `blob:`, `javascript:`), serta host `www.sakti.sijunjung.go.id` tetap dimuat di dalam WebView aplikasi tanpa terlempar ke browser eksternal.
 - Menaikkan versi ke `1.4.1+17` di `pubspec.yaml`, memperbarui [changelog.json](file:///c:/laragon/www/sakti/public/changelog.json), dan merilis APK terbaru ke [sakti-mobile.apk](file:///c:/laragon/www/sakti/public/downloads/sakti-mobile.apk).

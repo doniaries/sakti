@@ -1,10 +1,22 @@
 {
-  "latest_version": "1.4.1",
-  "min_version": "1.4.1",
-  "latest_build": 17,
+  "latest_version": "1.4.2",
+  "min_version": "1.4.2",
+  "latest_build": 18,
   "force_update": true,
   "apk_url": "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
   "releases": [
+    {
+      "version": "1.4.2",
+      "type": "patch",
+      "released_at": "2026-12-17",
+      "title": "Update In-App Langsung Tanpa Ke Browser",
+      "changes": [
+        "Modal pembaruan wajib menampilkan judul rilis, tanggal, dan daftar pembaruan lengkap",
+        "Instalasi APK update langsung di dalam aplikasi (ACTION_INSTALL_PACKAGE) tanpa melempar ke browser",
+        "Panduan 1-ketuk izin pasang aplikasi khusus SAKTI Mobile jika belum diaktifkan di perangkat",
+        "Perbaikan navigasi WebView agar iframe dan skema internal tetap di dalam aplikasi"
+      ]
+    },
     {
       "version": "1.4.1",
       "type": "patch",
