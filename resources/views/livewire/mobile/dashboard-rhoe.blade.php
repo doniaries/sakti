@@ -138,7 +138,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <div class="hidden xs:flex sm:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/95 shadow-sm border border-white/60 shrink-0">
+                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/95 shadow-sm border border-white/60 shrink-0">
                         <img src="{{ asset('images/berakhlak-header.webp') }}" alt="BerAKHLAK" decoding="async"
                             class="h-4 sm:h-5 w-auto object-contain">
                         <span class="w-px h-4 bg-slate-200"></span>
