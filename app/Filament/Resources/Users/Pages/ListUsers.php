@@ -105,6 +105,11 @@ class ListUsers extends ListRecords
                 ->icon('heroicon-m-user-group')
                 ->badge((int) ($agg->total_all ?? 0))
                 ->modifyQueryUsing(fn(Builder $query) => $query->bukanSuperAdmin()),
+            'atasan_struktural' => Tab::make('Atasan Langsung')
+                ->icon('heroicon-m-user-circle')
+                ->badge(User::query()->atasanStruktural()->count())
+                ->badgeColor('info')
+                ->modifyQueryUsing(fn(Builder $query) => $query->atasanStruktural()),
         ];
 
         $bidangCounts = User::query()

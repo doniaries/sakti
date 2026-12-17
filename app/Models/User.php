@@ -534,6 +534,38 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
     }
 
     /**
+     * Scope pejabat struktural yang dapat menjadi atasan langsung
+     * (Kepala Dinas, Sekretaris, Kepala Bidang, dan Kasubbag/Kasubag Kepegawaian — bukan JF).
+     */
+    public function scopeAtasanStruktural(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        $kepalaBidangIds = Bidang::query()
+            ->whereNotNull('kepala_id')
+            ->pluck('kepala_id')
+            ->all();
+
+        return $query->bukanSuperAdmin()
+            ->where('aktif', true)
+            ->where(function ($q) use ($kepalaBidangIds): void {
+                if (! empty($kepalaBidangIds)) {
+                    $q->whereIn('id', $kepalaBidangIds);
+                }
+                $q->orWhereHas('roles', fn ($r) => $r->whereIn('name', [
+                    'pa', 'kadis', 'kepala_dinas', 'sekretaris', 'kabid', 'kepala_bidang', 'admin_kepegawaian',
+                ]))
+                ->orWhereHas('jabatan', fn ($j) => $j->where(function ($jq): void {
+                    $jq->where('nama', 'like', '%Kepala Dinas%')
+                        ->orWhere('nama', 'like', '%Sekretaris%')
+                        ->orWhere('nama', 'like', '%Kabid%')
+                        ->orWhere('nama', 'like', '%Kepala Bidang%')
+                        ->orWhere('nama', 'like', '%Kasubbag%')
+                        ->orWhere('nama', 'like', '%Kasubag%')
+                        ->orWhere('nama', 'like', '%Kepala Sub%');
+                }));
+            });
+    }
+
+    /**
      * Cek apakah user adalah pegawai wajib absen (bukan akun sistem/operator non-pegawai).
      */
     public function isPegawaiWajibAbsen(): bool

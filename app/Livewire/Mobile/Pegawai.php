@@ -291,6 +291,7 @@ class Pegawai extends Component
         });
 
         $isSuperAdmin = $user?->hasAnyRole(['super_admin', 'superadmin']) ?? false;
+        $atasanStrukturalCount = User::query()->atasanStruktural()->count();
         $superadminCount = $isSuperAdmin
             ? User::query()->whereHas('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin']))->count()
             : 0;
@@ -298,11 +299,11 @@ class Pegawai extends Component
         $baseQuery = User::query()
             ->when($isSuperAdmin && $this->bidangFilter === 'role_superadmin',
                 fn ($q) => $q->whereHas('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin'])),
-                fn ($q) => $q->bukanSuperAdmin()
+                fn ($q) => $this->bidangFilter === 'atasan_struktural' ? $q->atasanStruktural() : $q->bukanSuperAdmin()
             )
             ->with(['jabatan:id,nama', 'bidang:id,nama', 'atasan:id,name', 'roles:id,name'])
             ->when(! $canManage, fn ($q) => $q->where('aktif', true))
-            ->when($this->bidangFilter !== '' && $this->bidangFilter !== 'role_superadmin', fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
+            ->when($this->bidangFilter !== '' && ! in_array($this->bidangFilter, ['role_superadmin', 'atasan_struktural'], true), fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
             ->when(trim($this->search) !== '', function ($q) {
                 $term = '%' . trim($this->search) . '%';
                 $q->where(function ($sub) use ($term) {
@@ -365,9 +366,10 @@ class Pegawai extends Component
                     ->all()
                 : [],
             'jabatans' => ($canManage && $this->showFormModal) ? Jabatan::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
-            'atasans' => ($canManage && $this->showFormModal) ? User::query()->bukanSuperAdmin()->where('aktif', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'atasans' => ($canManage && $this->showFormModal) ? User::query()->atasanStruktural()->orderBy('name')->get(['id', 'name']) : collect(),
             'isSuperAdmin' => $isSuperAdmin,
             'superadminCount' => $superadminCount,
+            'atasanStrukturalCount' => $atasanStrukturalCount,
         ]);
     }
 }

@@ -1064,7 +1064,7 @@ class Profil extends Component
             'statusKepegawaianOptions' => StatusKepegawaian::cases(),
             'jabatanOptions' => $this->isEditing ? Jabatan::orderBy('nama')->get(['id', 'nama']) : collect(),
             'bidangOptions' => $this->isEditing ? Bidang::orderBy('nama')->get(['id', 'nama']) : collect(),
-            'atasanOptions' => $this->isEditing ? User::query()->bukanSuperAdmin()->where('aktif', true)->where('id', '!=', $user->id)->orderBy('id')->get(['id', 'name']) : collect(),
+            'atasanOptions' => $this->isEditing ? User::query()->atasanStruktural()->where('id', '!=', $user->id)->orderBy('id')->get(['id', 'name']) : collect(),
         ]);
     }
 }

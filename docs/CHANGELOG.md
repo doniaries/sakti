@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Daftar & Filter Atasan Langsung (Pejabat Struktural) di Data Pegawai
+- Menambahkan scope `User::scopeAtasanStruktural()` pada [User.php](file:///c:/laragon/www/sakti/app/Models/User.php) yang hanya menyaring pejabat struktural (Kepala Dinas, Sekretaris, Kepala Bidang, dan Kasubbag/Kasubag Kepegawaian; mengecualikan JF).
+- Menambahkan tab **Atasan Langsung** di Filament ([ListUsers.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Pages/ListUsers.php)) dan filter chip **Atasan Langsung** di Mobile ([Pegawai.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Pegawai.php), [pegawai.blade.php](file:///c:/laragon/www/sakti/resources/views/livewire/mobile/pegawai.blade.php)), serta membatasi pilihan dropdown **Atasan Langsung** di `UserForm`, `Mobile/Pegawai`, dan `Mobile/Profil` ke pejabat struktural.
+
 ## [2026-12-17] Tab & Filter Role Superadmin di Data Pegawai (Filament & Mobile)
 - Menambahkan tab **Role Superadmin** pada [ListUsers.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Pages/ListUsers.php) (Filament) dan filter chip **Role Superadmin** pada [Pegawai.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Pegawai.php) (Mobile) khusus untuk `super_admin` / `superadmin`.
 - Menyesuaikan query [UserResource.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/UserResource.php) dan [UsersTable.php](file:///c:/laragon/www/sakti/app/Filament/Resources/Users/Tables/UsersTable.php) agar pegawai yang tidak sengaja berubah menjadi role `super_admin` tetap terlihat dan dapat diubah kembali role-nya.

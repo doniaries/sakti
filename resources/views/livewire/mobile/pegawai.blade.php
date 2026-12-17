@@ -37,6 +37,10 @@
                 class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === '' ? 'bg-sky-600 border-sky-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' }}">
                 Semua ({{ $totalAktif }})
             </button>
+            <button type="button" wire:click="$set('bidangFilter', 'atasan_struktural')"
+                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === 'atasan_struktural' ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300' }}">
+                Atasan Langsung ({{ $atasanStrukturalCount }})
+            </button>
             @foreach ($bidangs as $bidang)
                 <button type="button" wire:click="$set('bidangFilter', '{{ $bidang->id }}')"
                     class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ (string) $bidangFilter === (string) $bidang->id ? 'bg-sky-600 border-sky-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' }}">
