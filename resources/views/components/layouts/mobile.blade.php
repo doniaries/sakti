@@ -501,7 +501,7 @@
                     </button>
                 </div>
             @endif
-            <div x-data="{ open: false }" @open-logout-modal.window="open = true">
+            <div x-data="{ open: false, loggingOut: false }" @open-logout-modal.window="loggingOut = false; open = true">
                 <form id="sakti-logout-form" method="POST" action="{{ route('portal.logout') }}" class="hidden">@csrf</form>
                 <x-mobile.rhoe-modal model="open" title="Keluar dari SAKTI" subtitle="Apakah Anda yakin ingin keluar dari akun ini?" maxWidth="max-w-xs">
                     <x-slot:icon>
@@ -514,13 +514,14 @@
                     </p>
                     <x-slot:footer>
                         <div class="w-full grid grid-cols-2 gap-2">
-                            <button type="button" @click="open = false"
-                                class="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                            <button type="button" @click="open = false" :disabled="loggingOut"
+                                class="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold cursor-pointer disabled:opacity-50">
                                 Batal
                             </button>
-                            <button type="button" @click="document.getElementById('sakti-logout-form')?.submit()"
-                                class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">
-                                Keluar
+                            <button type="button" :disabled="loggingOut"
+                                @click="loggingOut = true; document.getElementById('sakti-logout-form')?.submit()"
+                                class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer">
+                                <span x-text="loggingOut ? 'Keluar...' : 'Keluar'"></span>
                             </button>
                         </div>
                     </x-slot:footer>

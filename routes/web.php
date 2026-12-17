@@ -25,7 +25,7 @@ Route::post('/portal/logout', function () {
     \Illuminate\Support\Facades\Auth::logout();
     request()->session()->invalidate();
     request()->session()->regenerateToken();
-    return redirect()->route('mobile.login');
+    return redirect()->route('login');
 })->name('portal.logout');
 
 // Route Pelacakan & Verifikasi Keaslian Dokumen Transaksi via QR Code (Akses Publik)
