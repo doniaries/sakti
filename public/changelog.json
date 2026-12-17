@@ -3,10 +3,11 @@
   "min_version": "1.4.3",
   "latest_build": 19,
   "force_update": true,
-  "apk_url": "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
+  "apk_url": "https://sakti.sijunjung.go.id/downloads/sakti-mobile-v1.4.3-b19.apk",
   "releases": [
     {
       "version": "1.4.3",
+      "build": 19,
       "type": "patch",
       "released_at": "2026-12-17",
       "title": "Perbaikan Layar Putih WebView Saat Membuka Aplikasi",

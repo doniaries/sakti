@@ -481,3 +481,14 @@ Route::get('/sitemap.xml', function () {
 
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 });
+
+Route::get('/downloads/sakti-mobile.apk', function () {
+    $changelog = json_decode((string) @file_get_contents(public_path('changelog.json')), true);
+    $apkUrl = is_array($changelog) ? ($changelog['apk_url'] ?? null) : null;
+
+    if (is_string($apkUrl) && $apkUrl !== '' && ! str_ends_with($apkUrl, '/downloads/sakti-mobile.apk')) {
+        return redirect()->away($apkUrl);
+    }
+
+    abort(404);
+})->name('downloads.sakti-mobile');
