@@ -4,6 +4,10 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-17] Penyesuaian Alur SPJ: Verifikasi PPK Langsung Diteruskan ke Bendahara
+- Memperbarui alur persetujuan SPJ pada [PengajuanSpjsTable.php](file:///c:/laragon/www/sakti/app/Filament/Resources/PengajuanSpjs/Tables/PengajuanSpjsTable.php) dan [Persetujuan.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Persetujuan.php) sehingga setelah **Verifikasi PPK** (`menunggu_verifikasi_ppk` / `revisi_ppk`), berkas langsung diteruskan ke **Bendahara** (`menunggu_verifikasi_bendahara`) tanpa melewati persetujuan Kadis/PA di sistem (karena persetujuan di sistem berhenti di Surat Pesanan oleh Kabid/PPTK dan dokumen bertanda tangan Kadis diunggah oleh pembuat SPJ).
+- Memperbarui [SpjWorkflowService.php](file:///c:/laragon/www/sakti/app/Services/Spj/SpjWorkflowService.php) agar snapshot `ppk_user_id` tetap tercatat akurat saat PPK meneruskan berkas langsung ke Bendahara.
+
 ## [2026-12-17] Rilis APK SAKTI Mobile v1.4.3+19 (Perbaikan Layar Putih WebView)
 - Mengaktifkan `displayWithHybridComposition: true` via `AndroidWebViewWidgetCreationParams` pada [pwa_shell_view.dart](file:///c:/laragon/www/sakti_mobile/lib/ui/features/webview/pwa_shell_view.dart) agar WebView Android tidak merender layar putih polos saat dibuka.
 - Mengamankan `_loadInitialPage()` dengan `try/catch` pada pembersihan cookie agar `loadRequest` ke `/mobile/masuk` selalu tereksekusi, menunda dialog izin runtime ke `addPostFrameCallback` tanpa memblokir render awal, serta menambahkan fallback `onHttpError` untuk respons 5xx.

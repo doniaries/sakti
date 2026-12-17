@@ -353,9 +353,9 @@ class Persetujuan extends Component
         $nextStatus = match ($spj->status) {
             'diajukan' => 'menunggu_realisasi',
             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
-            'menunggu_verifikasi_ppk' => 'menunggu_persetujuan_pa',
-            'menunggu_persetujuan_pa' => 'menunggu_verifikasi_bendahara',
-            'menunggu_verifikasi_bendahara' => 'disetujui',
+            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'menunggu_verifikasi_bendahara',
+            'menunggu_persetujuan_pa', 'revisi_pa' => 'menunggu_verifikasi_bendahara',
+            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'disetujui',
             default => null,
         };
 

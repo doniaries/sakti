@@ -34,7 +34,7 @@ class SpjWorkflowService
             if ($user) {
                 if (in_array($nextStatus, ['menunggu_realisasi', 'menunggu_verifikasi_ppk'], true)) {
                     $updateData['pptk_user_id'] = $user->id;
-                } elseif ($nextStatus === 'menunggu_persetujuan_pa') {
+                } elseif ($peran === 'ppk' || in_array($prevStatus, ['menunggu_verifikasi_ppk', 'revisi_ppk'], true) || $nextStatus === 'menunggu_persetujuan_pa') {
                     $updateData['ppk_user_id'] = $user->id;
                 } elseif ($nextStatus === 'menunggu_verifikasi_bendahara') {
                     $updateData['pa_user_id'] = $user->id;
