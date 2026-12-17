@@ -372,7 +372,7 @@
                             <span>Ada Alasan Mendesak / Penting (tetap ajukan untuk pertimbangan atasan)</span>
                         </label>
 
-                        @if ($alasanMendesak)
+                        @if ($alasanMendesak ?? false)
                             <div>
                                 <textarea wire:model="alasanMendesakDetail" rows="2"
                                     placeholder="Jelaskan alasan mendesak/penting Anda (min. 10 karakter)..."
