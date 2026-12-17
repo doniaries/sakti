@@ -85,6 +85,18 @@ trait HasRoleCapabilities
     }
 
     /**
+     * Apakah user adalah Sekretaris Dinas (role atau jabatan Sekretaris).
+     */
+    public function isSekretaris(): bool
+    {
+        if ($this->hasRole('sekretaris')) {
+            return true;
+        }
+
+        return str_contains(strtolower((string) ($this->jabatan?->nama ?? '')), 'sekretaris');
+    }
+
+    /**
      * Apakah user termasuk pejabat eselon (Kadis, Sekretaris, Kabid) yang wajib hadir (tidak ikut WFH Jumat).
      */
     public function isPejabatEselon(): bool
