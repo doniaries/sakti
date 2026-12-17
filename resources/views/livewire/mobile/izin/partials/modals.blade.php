@@ -292,6 +292,19 @@
                         @endforeach
                     </div>
 
+                    <div x-show="tipe !== 'tolak' && tipe !== 'kembalikan' && pilihan === 'disetujui'" class="flex flex-wrap gap-1.5 mb-2">
+                        @foreach ([
+                            'Selama dibutuhkan bisa dihubungi dan datang ke kantor',
+                            'Pastikan serah terima tugas berjalan lancar',
+                            'Disetujui sesuai ketentuan yang berlaku',
+                        ] as $presetSetuju)
+                            <button type="button" @click="catatan = @js($presetSetuju); errMsg = ''"
+                                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold cursor-pointer text-left">
+                                {{ $presetSetuju }}
+                            </button>
+                        @endforeach
+                    </div>
+
                     <div x-show="tipe === 'tolak' || (tipe !== 'kembalikan' && pilihan !== 'disetujui')" class="flex flex-wrap gap-1.5 mb-2">
                         @foreach ([
                             'Banyak pegawai cuti di tanggal ini',
