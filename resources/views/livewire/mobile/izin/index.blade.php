@@ -1,4 +1,4 @@
-<div class="p-5 pb-28 overflow-x-hidden">
+<div class="p-5 pb-28 overflow-x-clip">
     <!-- Hero Biru Gradient Melengkung -->
     <div class="-mx-5 -mt-5 mb-4 rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-10 text-white shadow-lg shadow-sky-950/20">
         <div>
@@ -159,7 +159,7 @@
                 ];
             @endphp
             <div @click="$dispatch('izin-detail-open', @js($detailPayload))"
-                class="bg-white rounded-3xl p-4 border border-slate-100 shadow-md shadow-slate-900/5 hover:border-sky-300 active:scale-[0.99] cursor-pointer transition-all">
+                class="w-full max-w-full min-w-0 bg-white rounded-3xl p-4 border border-slate-100 shadow-md shadow-slate-900/5 hover:border-sky-300 active:scale-[0.99] cursor-pointer transition-all">
                 <!-- Header Card: Pegawai (Sticky saat scroll) -->
                 <div class="space-y-2 mb-2.5">
                     <div class="sticky top-[52px] z-10 -mx-4 -mt-2 px-4 py-2 bg-white/95 backdrop-blur-xs rounded-t-3xl border-b border-slate-100/80 flex items-start space-x-2.5 min-w-0">
