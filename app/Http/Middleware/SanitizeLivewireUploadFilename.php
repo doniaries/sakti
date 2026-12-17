@@ -18,7 +18,7 @@ class SanitizeLivewireUploadFilename
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next): mixed
     {
         if ($request->files->count() > 0) {
             foreach ($request->files->all() as $key => $file) {
