@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Mobile\SuratTugas;
 
+use App\Enums\Eselon;
 use App\Models\SuratTugas;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -153,17 +154,28 @@ class Index extends Component
             $semuaPegawai = User::query()
                 ->bukanSuperAdmin()
                 ->where('aktif', true)
+                ->whereNotNull('jabatan_tim_kreatif')
+                ->where(fn ($q) => $q->whereNull('eselon')->orWhereNotIn('eselon', [
+                    Eselon::II_A->value,
+                    Eselon::II_B->value,
+                    Eselon::III_A->value,
+                    Eselon::III_B->value,
+                    Eselon::IV_A->value,
+                    Eselon::IV_B->value,
+                ]))
                 ->with('bidang:id,nama')
                 ->orderBy('name')
                 ->get(['id', 'name', 'bidang_id', 'jabatan_tim_kreatif'])
                 ->map(function (User $u) use ($countsByUser): array {
                     $row = $countsByUser->get($u->id);
                     $total = (int) ($row->total_ikut ?? 0);
+                    $timLabel = $u->jabatan_tim_kreatif?->getLabel() ?? $u->jabatan_tim_kreatif?->value;
 
                     return [
                         'id' => $u->id,
                         'name' => $u->name,
                         'bidang' => $u->bidang?->nama ?? '-',
+                        'tim_kreatif' => $timLabel ?: 'Tim Kreatif',
                         'total' => $total,
                         'terakhir' => $row?->terakhir_ikut ? \Carbon\Carbon::parse($row->terakhir_ikut)->format('d/m/Y') : null,
                     ];

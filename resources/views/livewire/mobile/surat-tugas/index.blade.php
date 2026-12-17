@@ -143,7 +143,7 @@
                             <div class="min-w-0">
                                 <div class="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{{ $pg['name'] }}</div>
                                 <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                                    {{ $pg['bidang'] }}
+                                    {{ $pg['tim_kreatif'] }} • {{ $pg['bidang'] }}
                                     @if ($pg['terakhir'])
                                         • Terakhir: {{ $pg['terakhir'] }}
                                     @endif
