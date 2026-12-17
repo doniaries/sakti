@@ -9,30 +9,35 @@
 
     <!-- Pimpinan Tab Navigation (Mengambang di atas lengkungan) -->
     @if ($isPimpinan)
-        <div class="relative z-10 -mt-10 flex rounded-2xl bg-white p-1.5 mb-5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
+        <div x-data="{ tab: @entangle('activeTab') }"
+            class="relative z-10 -mt-10 flex rounded-2xl bg-white p-1.5 mb-5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
             @if($izinTabStatus['saya'] ?? true)
-                <button type="button" wire:click="setTab('saya')"
-                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <button type="button" @click="tab = 'saya'; $wire.setTab('saya')"
+                    :class="tab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-user text-[12px]"></i>
                     <span>Saya</span>
                 </button>
             @endif
             @if($izinTabStatus['verifikasi'] ?? true)
-                <button type="button" wire:click="setTab('verifikasi')"
-                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <button type="button" @click="tab = 'verifikasi'; $wire.setTab('verifikasi')"
+                    :class="tab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-clipboard-check text-[12px]"></i>
                     <span>Verifikasi</span>
                     @if ($countMenungguBawahan > 0)
                         <span
-                            class="px-1.5 py-0.2 rounded-full text-xs font-extrabold {{ $activeTab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse' }}">
+                            :class="tab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse'"
+                            class="px-1.5 py-0.2 rounded-full text-xs font-extrabold">
                             {{ $countMenungguBawahan }}
                         </span>
                     @endif
                 </button>
             @endif
             @if($izinTabStatus['semua_pegawai'] ?? true)
-                <button type="button" wire:click="setTab('semua_pegawai')"
-                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 {{ $activeTab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <button type="button" @click="tab = 'semua_pegawai'; $wire.setTab('semua_pegawai')"
+                    :class="tab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-users text-[12px]"></i>
                     <span>Daftar</span>
                 </button>
@@ -190,8 +195,7 @@
                         $approverName = $item->approver?->name ?? $item->pybmc?->name;
                         $statusBadgeText = match ($item->status) {
                             'menunggu', 'menunggu_pertimbangan_atasan', 'diajukan' => 'Menunggu Pertimbangan: '
-                                . ($atasanTarget?->name ?? 'Atasan Langsung')
-                                . ($bidangAsal ? " ({$bidangAsal})" : ''),
+                                . ($atasanTarget?->name ?? 'Atasan Langsung'),
                             'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Persetujuan: '
                                 . (($item->pybmc ?? (\App\Services\CutiWorkflowService::resolvePybmc()['user'] ?? null))?->name ?? 'Kepala Dinas'),
                             'disetujui' => 'Disetujui' . ($approverName ? ' oleh: ' . $approverName : ''),
@@ -204,15 +208,15 @@
                     @endphp
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span
-                            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1.5 max-w-full leading-tight">
+                            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tracking-wide border {{ $statusColor }} inline-flex items-center gap-1.5 max-w-full leading-snug">
                             <i class="fa-solid {{ $statusIcon }} shrink-0"></i>
-                            <span class="truncate">{{ $statusBadgeText }}</span>
+                            <span class="break-words">{{ $statusBadgeText }}</span>
                         </span>
                         @if ($pertimbanganLabel && $item->atasanLangsung?->name)
                             <span
-                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 inline-flex items-center gap-1.5 max-w-full leading-tight">
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 inline-flex items-center gap-1.5 max-w-full leading-snug">
                                 <i class="fa-solid fa-clipboard-check text-sky-600 shrink-0"></i>
-                                <span class="truncate">Pertimbangan: {{ $item->atasanLangsung->name }} ({{ $pertimbanganLabel }})</span>
+                                <span class="break-words">Pertimbangan: {{ $item->atasanLangsung->name }} ({{ $pertimbanganLabel }})</span>
                             </span>
                         @endif
                     </div>
