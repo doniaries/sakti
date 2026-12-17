@@ -474,13 +474,10 @@
                             <span x-show="!isDark" class="material-symbols-rounded text-[16px]">dark_mode</span>
                             <span x-show="isDark" x-cloak class="material-symbols-rounded text-[16px] text-amber-300">light_mode</span>
                         </button>
-                        <form method="POST" action="{{ route('portal.logout') }}" onsubmit="return confirm('Keluar dari akun SAKTI?')" class="inline">
-                            @csrf
-                            <button type="submit" title="Keluar" aria-label="Keluar"
-                                class="w-7 h-7 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 flex items-center justify-center active:scale-90 transition cursor-pointer">
-                                <span class="material-symbols-rounded text-[16px]">logout</span>
-                            </button>
-                        </form>
+                        <button type="button" @click="$dispatch('open-logout-modal')" title="Keluar" aria-label="Keluar"
+                            class="w-7 h-7 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 flex items-center justify-center active:scale-90 transition cursor-pointer">
+                            <span class="material-symbols-rounded text-[16px]">logout</span>
+                        </button>
                         <a href="{{ route('mobile.profil', ['pindah_akun' => 1]) }}" wire:navigate
                             class="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-extrabold transition">
                             Pindah Akun
@@ -498,15 +495,37 @@
                         <span x-show="!isDark" class="material-symbols-rounded text-[18px]">dark_mode</span>
                         <span x-show="isDark" x-cloak class="material-symbols-rounded text-[18px] text-amber-300">light_mode</span>
                     </button>
-                    <form method="POST" action="{{ route('portal.logout') }}" onsubmit="return confirm('Keluar dari akun SAKTI?')" class="pointer-events-auto">
-                        @csrf
-                        <button type="submit" title="Keluar" aria-label="Keluar"
-                            class="w-9 h-9 rounded-full bg-rose-600/85 hover:bg-rose-700 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
-                            <span class="material-symbols-rounded text-[18px]">logout</span>
-                        </button>
-                    </form>
+                    <button type="button" @click="$dispatch('open-logout-modal')" title="Keluar" aria-label="Keluar"
+                        class="pointer-events-auto w-9 h-9 rounded-full bg-rose-600/85 hover:bg-rose-700 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+                        <span class="material-symbols-rounded text-[18px]">logout</span>
+                    </button>
                 </div>
             @endif
+            <div x-data="{ open: false }" @open-logout-modal.window="open = true">
+                <form id="sakti-logout-form" method="POST" action="{{ route('portal.logout') }}" class="hidden">@csrf</form>
+                <x-mobile.rhoe-modal model="open" title="Keluar dari SAKTI" subtitle="Apakah Anda yakin ingin keluar dari akun ini?" maxWidth="max-w-xs">
+                    <x-slot:icon>
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-[20px]">logout</span>
+                        </div>
+                    </x-slot:icon>
+                    <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                        Anda perlu masuk kembali untuk mengakses presensi, izin, dan layanan kepegawaian.
+                    </p>
+                    <x-slot:footer>
+                        <div class="w-full grid grid-cols-2 gap-2">
+                            <button type="button" @click="open = false"
+                                class="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="button" @click="document.getElementById('sakti-logout-form')?.submit()"
+                                class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">
+                                Keluar
+                            </button>
+                        </div>
+                    </x-slot:footer>
+                </x-mobile.rhoe-modal>
+            </div>
         @endauth
 
         <!-- Content -->
