@@ -341,8 +341,8 @@
 
                     <x-slot:actions>
                         <button type="button" wire:click="approveSpj({{ $item->id }})"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                            <i class="fa-solid fa-check mr-1"></i> Setujui
+                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-check mr-1"></i> {{ $item->status === 'diajukan' ? 'Setujui' : 'Berkas Sesuai' }}
                         </button>
                         <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'revisiSpj', id: {{ $item->id }}, title: 'Catatan Revisi SPJ', btn: 'Kembalikan' })"
                             class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition cursor-pointer">

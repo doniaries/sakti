@@ -291,10 +291,10 @@ class PengajuanSpj extends Model
             'revisi_ppk' => 'SPJ Perlu Revisi (PPK)',
             'menunggu_persetujuan_pa' => 'SPJ Menunggu Persetujuan (PA)',
             'revisi_pa' => 'SPJ Perlu Revisi (PA)',
-            'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Uji Kas (Bendahara)',
+            'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
             'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
-            'disetujui' => 'SPJ Disetujui (Siap Dicairkan)',
-            'dicairkan' => 'SPJ Lunas & Selesai Dicairkan',
+            'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
+            'dicairkan' => 'SPJ Selesai Diperiksa & Dicairkan',
             'ditolak' => 'SPJ Ditolak Permanen',
             default => ucfirst(str_replace('_', ' ', (string) $this->status)),
         };

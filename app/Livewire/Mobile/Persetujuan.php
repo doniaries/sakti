@@ -363,12 +363,15 @@ class Persetujuan extends Component
             return;
         }
 
+        $isPesanan = $spj->status === 'diajukan';
         $spj->update(['status' => $nextStatus]);
 
         $this->dispatch('persetujuan-toast', [
             'type' => 'success',
-            'title' => 'SPJ Disetujui',
-            'message' => "SPJ {$spj->nomor_pengajuan} dilanjutkan ke tahap berikutnya.",
+            'title' => $isPesanan ? 'Surat Pesanan Disetujui' : 'Berkas SPJ Sesuai',
+            'message' => $isPesanan
+                ? "Surat Pesanan {$spj->nomor_pengajuan} disetujui dan dilanjutkan ke pengisian SPJ."
+                : "Berkas SPJ {$spj->nomor_pengajuan} selesai diperiksa dan diteruskan ke tahap berikutnya.",
         ]);
     }
 

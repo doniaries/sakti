@@ -287,10 +287,10 @@ class PengajuanSpjsTable
                         'revisi_ppk' => 'SPJ Perlu Revisi (PPK)',
                         'menunggu_persetujuan_pa' => 'SPJ Menunggu Persetujuan (PA)',
                         'revisi_pa' => 'SPJ Perlu Revisi (PA)',
-                        'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Uji Kas (Bendahara)',
+                        'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
                         'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
-                        'disetujui' => 'SPJ Disetujui (Siap Dicairkan)',
-                        'dicairkan' => 'SPJ Lunas & Selesai Dicairkan',
+                        'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
+                        'dicairkan' => 'SPJ Selesai Diperiksa & Dicairkan',
                         'ditolak' => 'SPJ Ditolak Permanen',
                     ]),
                 SelectFilter::make('bidang_id')
@@ -411,10 +411,10 @@ class PengajuanSpjsTable
                         return match ($record->status) {
                             'diajukan' => 'Cek Dokumen',
                             'menunggu_realisasi', 'revisi_pptk' => 'Lengkapi SPJ',
-                            'menunggu_verifikasi_pptk' => 'Verifikasi PPTK',
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Verifikasi PPK',
+                            'menunggu_verifikasi_pptk' => 'Periksa Berkas (PPTK)',
+                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas (PPK)',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA',
-                            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Uji Kas & Cairkan',
+                            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas (Bendahara)',
                             default => 'Proses SPJ',
                         };
                     })
@@ -422,10 +422,10 @@ class PengajuanSpjsTable
                         return match ($record->status) {
                             'diajukan' => 'Cek Dokumen: Periksa dan verifikasi kelengkapan pesanan SPJ',
                             'menunggu_realisasi', 'revisi_pptk' => 'Lengkapi SPJ: Unggah faktur toko, dokumentasi barang, dan kelengkapan berkas',
-                            'menunggu_verifikasi_pptk' => 'Verifikasi PPTK: Pemeriksaan kepatuhan berkas SPJ lengkap',
-                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Verifikasi PPK: Uji berkas SPJ, kode rekening, perpajakan, lalu teruskan ke Bendahara',
+                            'menunggu_verifikasi_pptk' => 'Periksa Berkas PPTK: Pemeriksaan kelengkapan berkas SPJ',
+                            'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas PPK: Uji berkas SPJ, kode rekening, perpajakan, lalu teruskan ke Bendahara',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA: Persetujuan akhir & pengesahan SPJ oleh Kepala Dinas',
-                            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Uji Kas & Cairkan: Pemeriksaan kas & pencairan dana oleh Bendahara',
+                            'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas Bendahara: Pemeriksaan kelengkapan berkas SPJ sebelum pencairan',
                             default => 'Proses tahapan berkas SPJ ini',
                         };
                     })
@@ -435,7 +435,7 @@ class PengajuanSpjsTable
                         'menunggu_verifikasi_pptk' => 'Verifikasi Berkas Dokumen SPJ (PPTK)',
                         'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Verifikasi Berkas Dokumen SPJ (PPK)',
                         'menunggu_persetujuan_pa', 'revisi_pa' => 'Persetujuan & Pengesahan SPJ (PA / Kepala Dinas)',
-                        'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Uji Kas & Pencairan Dokumen SPJ (Bendahara)',
+                        'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Pemeriksaan Berkas SPJ (Bendahara)',
                         default => 'Pemeriksaan Dokumen SPJ',
                     })
                     ->icon(function (PengajuanSpj $record): string {
@@ -811,26 +811,24 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // Kasus 5: Saat Bendahara mencairkan dana, wajib isi Nomor BKU & Tanggal Cair
+                        // 5. Tahap Pemeriksaan Berkas oleh Bendahara
                         if (in_array($record->status, ['menunggu_verifikasi_bendahara', 'revisi_bendahara'], true)) {
-                            $schema[] = Section::make('Pencairan Kas & Buku Kas Umum')
-                                ->description('Pratinjau dokumen SPJ di sebelah kanan. Lengkapi Nomor BKU dan tanggal pencairan untuk menyelesaikan SPJ.')
+                            $schema[] = Section::make('Pemeriksaan Berkas Bendahara')
+                                ->description('Pratinjau dokumen SPJ di sebelah kanan. Pastikan berkas lengkap (Nomor BKU & tanggal bersifat opsional).')
                                 ->compact()
                                 ->schema([
                                     TextInput::make('nomor_bku')
-                                        ->label('Nomor Buku Kas Umum (BKU)')
+                                        ->label('Nomor Buku Kas Umum / BKU (Opsional)')
                                         ->default($record->nomor_bku)
-                                        ->placeholder('Contoh: BKU/2026/11/0045')
-                                        ->required(),
+                                        ->placeholder('Contoh: BKU/2026/11/0045'),
 
                                     DatePicker::make('tanggal_dicairkan')
-                                        ->label('Tanggal Pencairan Kas')
+                                        ->label('Tanggal Pencairan Kas (Opsional)')
                                         ->default($record->tanggal_dicairkan ?? now())
-                                        ->displayFormat('d/m/Y')
-                                        ->required(),
+                                        ->displayFormat('d/m/Y'),
 
                                     Textarea::make('catatan')
-                                        ->label('Catatan Pencairan (Opsional)')
+                                        ->label('Catatan Pemeriksaan (Opsional)')
                                         ->rows(2),
                                 ]);
                         }
