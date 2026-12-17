@@ -91,5 +91,29 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e->getStatusCode() === 403) {
                 return $redirectAksesDitolak($request, $e->getMessage());
             }
+
+            if ($e->getStatusCode() === 419) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => 'Sesi diperbarui, silakan ulangi.'], 419);
+                }
+
+                if ($request->is('portal/logout')) {
+                    \Illuminate\Support\Facades\Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return redirect()->route('login');
+                }
+
+                $request->session()->regenerateToken();
+
+                return redirect()->back()
+                    ->withInput($request->except('password', 'password_confirmation', '_token'))
+                    ->with('notify', [
+                        'type' => 'warning',
+                        'title' => 'Sesi Diperbarui',
+                        'message' => 'Sesi keamanan telah diperbarui otomatis. Silakan ulangi kembali.',
+                    ]);
+            }
         });
     })->create();
