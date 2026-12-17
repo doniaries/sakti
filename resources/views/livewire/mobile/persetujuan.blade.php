@@ -1,4 +1,20 @@
-<div class="p-4 pb-28 text-slate-800 dark:text-slate-100">
+<div class="p-4 pb-28 text-slate-800 dark:text-slate-100" x-data="{
+    activeTab: @js($tab),
+    tabCounts: {
+        izin: {{ $izinList->count() }},
+        lhk: {{ $lhkList->count() }},
+        spj: {{ $spjList->count() }},
+        surat_tugas: {{ $suratTugasList->count() }},
+    },
+    tabLabels: {
+        izin: 'Izin',
+        lhk: 'LHK',
+        spj: 'SPJ',
+        surat_tugas: 'Surat Tugas',
+    },
+    get activeCount() { return this.tabCounts[this.activeTab] || 0; },
+    get activeLabel() { return this.tabLabels[this.activeTab] || ''; }
+}">
     {{-- Lightweight Auto-Dismiss Toast --}}
     <div x-data="{ show: false, title: '', message: '', type: 'success', timer: null }"
         @persetujuan-toast.window="
@@ -98,8 +114,9 @@
     @endphp
     <div class="grid {{ $gridColsClass }} gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 mb-4">
         @if ($izinEnabled ?? true)
-        <button type="button" wire:click="setTab('izin')"
-            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'izin' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-sky-700' }}">
+        <button type="button" @click="activeTab = 'izin'"
+            :class="activeTab === 'izin' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-sky-700'"
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Izin</span>
             @if (($izinCount ?? $izinList->count()) > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
@@ -107,8 +124,9 @@
         </button>
         @endif
         @if ($lhkEnabled ?? true)
-        <button type="button" wire:click="setTab('lhk')"
-            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'lhk' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700' }}">
+        <button type="button" @click="activeTab = 'lhk'"
+            :class="activeTab === 'lhk' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700'"
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>LHK</span>
             @if (($lhkCount ?? $lhkList->count()) > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
@@ -116,8 +134,9 @@
         </button>
         @endif
         @if ($spjEnabled ?? true)
-        <button type="button" wire:click="setTab('spj')"
-            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'spj' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-amber-700' }}">
+        <button type="button" @click="activeTab = 'spj'"
+            :class="activeTab === 'spj' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-amber-700'"
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>SPJ</span>
             @if (($spjCount ?? $spjList->count()) > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
@@ -125,8 +144,9 @@
         </button>
         @endif
         @if ($stEnabled ?? true)
-        <button type="button" wire:click="setTab('surat_tugas')"
-            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 {{ $tab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700' }}">
+        <button type="button" @click="activeTab = 'surat_tugas'"
+            :class="activeTab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700'"
+            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Tugas</span>
             @if (($stCount ?? $suratTugasList->count()) > 0)
                 <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
@@ -135,31 +155,13 @@
         @endif
     </div>
 
-    @php
-        $activeCount = match ($tab) {
-            'izin' => $izinList->count(),
-            'lhk' => $lhkList->count(),
-            'spj' => $spjList->count(),
-            'surat_tugas' => $suratTugasList->count(),
-            default => 0,
-        };
-        $activeLabel = match ($tab) {
-            'izin' => 'Izin',
-            'lhk' => 'LHK',
-            'spj' => 'SPJ',
-            'surat_tugas' => 'Surat Tugas',
-            default => '',
-        };
-    @endphp
-    @if ($activeCount > 0)
-        <div class="mb-3 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/30 flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">
-            <span class="font-semibold">Menunggu Persetujuan {{ $activeLabel }}</span>
-            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[11px]">{{ $activeCount }} data</span>
-        </div>
-    @endif
+    <div x-show="activeCount > 0" x-cloak class="mb-3 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/30 flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">
+        <span class="font-semibold" x-text="'Menunggu Persetujuan ' + activeLabel"></span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[11px]" x-text="activeCount + ' data'"></span>
+    </div>
 
     <!-- Tab Izin & Cuti -->
-    @if ($tab === 'izin')
+    <div x-show="activeTab === 'izin'" x-cloak>
         <div class="space-y-3">
             @forelse ($izinList as $item)
                 <x-mobile.approval-card
@@ -230,8 +232,8 @@
                                     <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $recent->user?->name ?? 'Pegawai' }}</p>
                                     <p class="text-[11px] text-slate-500 dark:text-slate-400">
                                         {{ $recent->jenisIzin?->nama ?? 'Izin/Cuti' }} •
-                                        <span class="font-semibold {{ $recent->status === 'disetujui' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
-                                            {{ ucfirst($recent->status) }}
+                                        <span class="font-semibold {{ $recent->status === 'disetujui' ? 'text-emerald-600 dark:text-emerald-400' : ($recent->status === 'dikembalikan' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400') }}">
+                                            {{ match ($recent->status) { 'tidak_disetujui', 'ditolak' => 'Ditolak', 'dikembalikan' => 'Dikembalikan', default => ucfirst($recent->status) } }}
                                         </span>
                                         @if ($recent->user?->bidang?->nama)
                                             • {{ $recent->user->bidang->nama }}
@@ -255,10 +257,10 @@
                 </div>
             @endif
         </div>
-    @endif
+    </div>
 
     <!-- Tab LHK -->
-    @if ($tab === 'lhk')
+    <div x-show="activeTab === 'lhk'" x-cloak>
         <div class="space-y-3">
             @forelse ($lhkList as $item)
                 <x-mobile.approval-card
@@ -294,7 +296,6 @@
                 </div>
             @endforelse
         </div>
-    @endif
 
     @if ($recentLhkList->isNotEmpty())
         <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
@@ -313,9 +314,10 @@
             @endforeach
         </div>
     @endif
+    </div>
 
     <!-- Tab SPJ Keuangan -->
-    @if ($tab === 'spj')
+    <div x-show="activeTab === 'spj'" x-cloak>
         <div class="space-y-3">
             @forelse ($spjList as $item)
                 <x-mobile.approval-card
@@ -355,7 +357,6 @@
                 </div>
             @endforelse
         </div>
-    @endif
 
     @if ($recentSpjList->isNotEmpty())
         <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
@@ -378,9 +379,10 @@
             @endforeach
         </div>
     @endif
+    </div>
 
     <!-- Tab Surat Tugas Tim Kreatif -->
-    @if ($tab === 'surat_tugas')
+    <div x-show="activeTab === 'surat_tugas'" x-cloak>
         <div class="space-y-3">
             @forelse ($suratTugasList as $item)
                 <div wire:key="st-{{ $item->id }}" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">
@@ -533,7 +535,7 @@
             @endforeach
         </div>
     @endif
-@endif
+    </div>
 
     {{-- Modal Catatan Koreksi / Pengembalian (Global untuk Izin, LHK, SPJ, Surat Tugas) --}}
     <div x-data="{ open: false, method: '', itemId: null, catatan: '', errMsg: '', modalTitle: 'Catatan Koreksi / Pengembalian', btnLabel: 'Kembalikan' }"

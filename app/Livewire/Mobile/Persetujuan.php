@@ -697,28 +697,28 @@ class Persetujuan extends Component
             }
         }
 
-        $izinList = ($this->tab === 'izin' && $izinQuery)
+        $izinList = $izinQuery
             ? $izinQuery->with(['user.bidang:id,nama', 'jenisIzin'])->latest()->limit(25)->get()
             : collect();
 
-        $lhkList = ($this->tab === 'lhk' && $lhkQuery)
+        $lhkList = $lhkQuery
             ? $lhkQuery->with(['lhk.user', 'aktivitas'])->latest()->limit(25)->get()
             : collect();
 
-        $spjList = ($this->tab === 'spj' && $spjQuery)
+        $spjList = $spjQuery
             ? $spjQuery->with(['user', 'bidang'])->latest()->limit(25)->get()
             : collect();
 
-        $suratTugasList = ($this->tab === 'surat_tugas' && $stQuery)
+        $suratTugasList = $stQuery
             ? $stQuery->with(['creator', 'penandatangan', 'pegawais'])->latest()->limit(25)->get()
             : collect();
 
         return view('livewire.mobile.persetujuan', [
             'izinList' => $izinList,
             'izinCount' => $izinCount,
-            'recentIzinList' => ($this->tab === 'izin' && $izinEnabled)
+            'recentIzinList' => $izinEnabled
                 ? PengajuanIzin::with(['user.bidang:id,nama', 'jenisIzin'])
-                    ->whereIn('status', ['disetujui', 'ditolak'])
+                    ->whereIn('status', ['disetujui', 'ditolak', 'tidak_disetujui', 'dikembalikan'])
                     ->when(! $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user?->bidang_id, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
                     ->latest('updated_at')
                     ->limit(20)
@@ -726,7 +726,7 @@ class Persetujuan extends Component
                 : collect(),
             'lhkList' => $lhkList,
             'lhkCount' => $lhkCount,
-            'recentLhkList' => ($this->tab === 'lhk' && $lhkEnabled)
+            'recentLhkList' => $lhkEnabled
                 ? LhkPekerjaan::with('lhk.user.bidang:id,nama')
                     ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
                     ->when(! $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa']) && $user?->bidang_id, fn ($q) => $q->whereHas('lhk.user', fn ($u) => $u->where('bidang_id', $user->bidang_id)))
@@ -736,7 +736,7 @@ class Persetujuan extends Component
                 : collect(),
             'spjList' => $spjList,
             'spjCount' => $spjCount,
-            'recentSpjList' => ($this->tab === 'spj' && $spjEnabled)
+            'recentSpjList' => $spjEnabled
                 ? PengajuanSpj::with('user:id,name')
                     ->whereIn('status', ['disetujui', 'revisi', 'ditolak'])
                     ->whereDate('updated_at', today())
@@ -746,7 +746,7 @@ class Persetujuan extends Component
                 : collect(),
             'suratTugasList' => $suratTugasList,
             'stCount' => $stCount,
-            'recentSuratTugasList' => ($this->tab === 'surat_tugas' && $stEnabled)
+            'recentSuratTugasList' => $stEnabled
                 ? SuratTugas::whereIn('status', ['terbit', 'koreksi'])
                     ->whereDate('updated_at', today())
                     ->latest('updated_at')
