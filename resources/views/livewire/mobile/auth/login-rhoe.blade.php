@@ -333,19 +333,19 @@
     </div>
 
     <!-- Bottom Sheet Login Modal -->
-    <div x-show="loginSheet" x-cloak x-transition:enter="transition ease-out duration-200"
+    <div x-show="loginSheet" x-cloak x-transition:enter="transition ease-out duration-100"
         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65">
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60">
         <div @click.outside="loginSheet = false" x-show="loginSheet"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
-            x-transition:enter-end="translate-y-0 sm:scale-100 opacity-100"
-            x-transition:leave="transition ease-in duration-150"
-            x-transition:leave-start="translate-y-0 sm:scale-100 opacity-100"
-            x-transition:leave-end="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
-            class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-3xl p-6 shadow-2xl">
+            x-transition:enter="transition ease-out duration-100"
+            x-transition:enter-start="translate-y-4 opacity-0"
+            x-transition:enter-end="translate-y-0 opacity-100"
+            x-transition:leave="transition ease-in duration-100"
+            x-transition:leave-start="translate-y-0 opacity-100"
+            x-transition:leave-end="translate-y-4 opacity-0"
+            class="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-3xl p-6 shadow-lg">
             <div class="w-10 h-1 bg-slate-200 dark:bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden"></div>
 
             <div class="flex items-center gap-3 mb-4">
