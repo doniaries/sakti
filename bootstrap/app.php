@@ -35,11 +35,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $user = $request->user();
             if (! $user) {
-                return redirect('/portal')->with('notify', [
-                    'type' => 'warning',
-                    'title' => 'Login Diperlukan',
-                    'message' => 'Silakan login terlebih dahulu untuk mengakses halaman tersebut.',
-                ]);
+                if ($request->hasSession()) {
+                    $request->session()->flash('notify', [
+                        'type' => 'warning',
+                        'title' => 'Login Diperlukan',
+                        'message' => 'Silakan login terlebih dahulu untuk mengakses halaman tersebut.',
+                    ]);
+                }
+
+                return new \Illuminate\Http\RedirectResponse(url('/portal'));
             }
 
             $bolehAdmin = method_exists($user, 'hasAnyRole') && $user->hasAnyRole([
@@ -61,20 +65,22 @@ return Application::configure(basePath: dirname(__DIR__))
                         ->send();
                 }
 
-                return redirect('/admin');
+                return new \Illuminate\Http\RedirectResponse(url('/admin'));
             }
 
             if ($request->routeIs('mobile.dashboard')) {
                 return response()->view('errors.403', [], 403);
             }
 
-            return redirect()
-                ->route('mobile.dashboard')
-                ->with('notify', [
+            if ($request->hasSession()) {
+                $request->session()->flash('notify', [
                     'type' => 'warning',
                     'title' => 'Halaman Tidak Tersedia',
                     'message' => $pesan,
                 ]);
+            }
+
+            return new \Illuminate\Http\RedirectResponse(route('mobile.dashboard'));
         };
 
         $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, $request) use ($redirectAksesDitolak) {
