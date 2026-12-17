@@ -346,17 +346,8 @@
             });
         " x-show="loading" x-cloak
             x-transition.opacity.duration.100ms
-            class="fixed inset-0 z-[130] flex items-center justify-center pointer-events-none">
-            <div class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg flex items-center gap-2.5">
-                <div class="sp-15">
-                    <div class="sp-15__row">
-                        <div class="sp-15__dot"></div>
-                        <div class="sp-15__dot"></div>
-                        <div class="sp-15__dot"></div>
-                    </div>
-                </div>
-                <span class="text-xs font-bold text-slate-700 dark:text-zinc-200">Memuat...</span>
-            </div>
+            class="fixed top-0 left-0 right-0 z-[130] h-1 bg-sky-500/20 pointer-events-none overflow-hidden">
+            <div class="h-full w-full bg-gradient-to-r from-sky-400 via-amber-400 to-sky-500 animate-pulse"></div>
         </div>
 
         <!-- Indikator Status Koneksi Offline / Sinyal Lemah / Kuota Habis -->
