@@ -99,6 +99,11 @@
 
     if (remember) {
     localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e, p })));
+    if (window.SaktiNative) {
+        try {
+            window.SaktiNative.postMessage(JSON.stringify({ action: 'save_login_creds', email: e, password: p }));
+        } catch (err) {}
+    }
     try {
         const list = JSON.parse(localStorage.getItem('sakti_saved_accounts') || '[]').filter(a => a.email !== e);
         list.unshift({ email: e, password: p });
@@ -106,6 +111,11 @@
     } catch (err) {}
     } else {
     localStorage.removeItem('sakti_saved_login');
+    if (window.SaktiNative) {
+        try {
+            window.SaktiNative.postMessage(JSON.stringify({ action: 'clear_login_creds' }));
+        } catch (err) {}
+    }
     }
 
     if (!this.bioEnabled) return;
@@ -119,19 +129,34 @@
     this.hasBioCreds = true;
     },
     init() {
+    const applyCreds = (e, p) => {
+        if (!e || !p) return;
+        const form = document.getElementById('sakti-login-form');
+        if (form) {
+            const emailEl = form.elements.email;
+            const passEl = form.elements.password;
+            if (emailEl && !emailEl.value) emailEl.value = e;
+            if (passEl && !passEl.value) passEl.value = p;
+        }
+    };
     const savedRaw = localStorage.getItem('sakti_saved_login');
     if (savedRaw) {
-    try {
-    const saved = JSON.parse(atob(savedRaw));
-    const form = document.getElementById('sakti-login-form');
-    if (saved.e && saved.p && form) {
-    const emailEl = form.elements.email;
-    const passEl = form.elements.password;
-    if (emailEl && !emailEl.value) emailEl.value = saved.e;
-    if (passEl && !passEl.value) passEl.value = saved.p;
+        try {
+            const saved = JSON.parse(atob(savedRaw));
+            applyCreds(saved.e, saved.p);
+        } catch (err) {}
+    } else if (window.__saktiSavedCreds?.email && window.__saktiSavedCreds?.password) {
+        const { email, password } = window.__saktiSavedCreds;
+        localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e: email, p: password })));
+        applyCreds(email, password);
     }
-    } catch (err) {}
-    }
+    window.addEventListener('sakti-restore-creds', (ev) => {
+        const d = ev.detail || {};
+        if (d.email && d.password) {
+            localStorage.setItem('sakti_saved_login', btoa(JSON.stringify({ e: d.email, p: d.password })));
+            applyCreds(d.email, d.password);
+        }
+    });
     let lastDay = -1;
     const updateClock = () => {
     const now = new Date();
@@ -144,7 +169,7 @@
     }
     };
     updateClock();
-    setInterval(updateClock, 1000);
+    setInterval(updateClock, 30000);
     }
     }"
     class="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
@@ -371,7 +396,7 @@
                     <input type="email" name="email" value="{{ old('email', $email) }}"
                         placeholder="Email / Username" autocomplete="username" required
                         @focus="openAccounts = true"
-                        @input="filterText = $event.target.value.toLowerCase(); openAccounts = true"
+                        @input.debounce.120ms="filterText = $event.target.value.toLowerCase(); openAccounts = true"
                         class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-zinc-900 focus:border-sky-500 outline-none">
                     <div x-show="openAccounts && accounts.filter(a => !filterText || (a.email || '').toLowerCase().includes(filterText)).length > 0"
                         x-cloak
