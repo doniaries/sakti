@@ -294,9 +294,9 @@ class PengajuanSpj extends Model
             'revisi_pa' => 'SPJ Perlu Revisi (PA)',
             'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
             'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
-            'siap_ttd_kadis' => 'Siap TTD Kadis (Wajib Upload Arsip)',
+            'siap_ttd_kadis' => 'Siap TTD Kadis (Upload Arsip)',
             'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
-            'dicairkan' => 'SPJ Selesai PPK (Siap TTD Kadis & Proses Bendahara)',
+            'dicairkan' => 'SPJ Selesai Diperiksa Bendahara',
             'ditolak' => 'SPJ Ditolak Permanen',
             default => ucfirst(str_replace('_', ' ', (string) $this->status)),
         };

@@ -43,10 +43,11 @@ class Persetujuan extends Component
 
         if (PengaturanAplikasi::isModuleEnabled('spj')) {
             $spjStatuses = $user->hasRole('super_admin')
-                ? ['diajukan', 'menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk']
+                ? ['diajukan', 'menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_verifikasi_bendahara']
                 : array_values(array_unique(array_merge(
                     $user->hasRole('pptk') ? ['diajukan', 'menunggu_verifikasi_pptk'] : [],
-                    $user->hasRole('ppk') ? ['menunggu_verifikasi_ppk'] : []
+                    $user->hasRole('ppk') ? ['menunggu_verifikasi_ppk'] : [],
+                    $user->hasRole('bendahara') ? ['menunggu_verifikasi_bendahara'] : []
                 )));
 
             if ($spjStatuses !== []) {
@@ -352,6 +353,7 @@ class Persetujuan extends Component
             'diajukan' => 'menunggu_realisasi',
             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'siap_ttd_kadis',
+            'siap_ttd_kadis' => 'menunggu_verifikasi_bendahara',
             'menunggu_persetujuan_pa', 'revisi_pa', 'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
             default => null,
         };
@@ -361,17 +363,17 @@ class Persetujuan extends Component
         }
 
         $isPesanan = $spj->status === 'diajukan';
-        $isFinalPpk = $nextStatus === 'siap_ttd_kadis';
+        $isSiapTtd = $nextStatus === 'siap_ttd_kadis';
         $spj->update(['status' => $nextStatus]);
 
         $this->dispatch('persetujuan-toast', [
             'type' => 'success',
-            'title' => $isPesanan ? 'Surat Pesanan Disetujui' : ($isFinalPpk ? 'Pemeriksaan PPK Selesai' : 'Berkas SPJ Sesuai'),
+            'title' => $isPesanan ? 'Surat Pesanan Disetujui' : ($isSiapTtd ? 'Pemeriksaan PPK Selesai' : 'Berkas SPJ Sesuai'),
             'message' => $isPesanan
                 ? "Surat Pesanan {$spj->nomor_pengajuan} disetujui dan dilanjutkan ke pengisian SPJ."
-                : ($isFinalPpk
-                    ? "Berkas SPJ {$spj->nomor_pengajuan} lolos PPK & siap TTD Kadis. Pembuat SPJ wajib mengunggah arsip bertanda tangan Kadis."
-                    : "Berkas SPJ {$spj->nomor_pengajuan} diteruskan ke PPK."),
+                : ($isSiapTtd
+                    ? "Berkas SPJ {$spj->nomor_pengajuan} lolos PPK & siap TTD Kadis. Pembuat SPJ mengunggah arsip sebelum dikirim ke Bendahara."
+                    : "Berkas SPJ {$spj->nomor_pengajuan} selesai diperiksa dan diteruskan."),
         ]);
     }
 
@@ -650,13 +652,16 @@ class Persetujuan extends Component
 
         $spjStatuses = [];
         if ($user?->hasRole('super_admin')) {
-            $spjStatuses = ['diajukan', 'menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk'];
+            $spjStatuses = ['diajukan', 'menunggu_verifikasi_pptk', 'menunggu_verifikasi_ppk', 'menunggu_verifikasi_bendahara'];
         } else {
             if ($user?->hasRole('pptk')) {
                 $spjStatuses = array_merge($spjStatuses, ['diajukan', 'menunggu_verifikasi_pptk']);
             }
             if ($user?->hasRole('ppk')) {
                 $spjStatuses[] = 'menunggu_verifikasi_ppk';
+            }
+            if ($user?->hasRole('bendahara')) {
+                $spjStatuses[] = 'menunggu_verifikasi_bendahara';
             }
         }
 

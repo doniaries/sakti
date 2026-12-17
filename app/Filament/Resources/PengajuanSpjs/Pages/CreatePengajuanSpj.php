@@ -16,28 +16,6 @@ class CreatePengajuanSpj extends CreateRecord
 
     protected Width | string | null $maxContentWidth = Width::Full;
 
-    public function mount(): void
-    {
-        /** @var \App\Models\User|null $user */
-        $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user && ! $user->hasAnyRole(['super_admin', 'superadmin'])) {
-            $pendingTtd = PengajuanSpj::getPendingArsipTtdForUser($user->id);
-            if ($pendingTtd) {
-                Notification::make()
-                    ->title('Arsip SPJ Bertanda Tangan Kadis Belum Diunggah')
-                    ->body("Harap unggah dokumen SPJ bertanda tangan Kadis pada pengajuan {$pendingTtd->nomor_pengajuan} terlebih dahulu sebelum membuat pengajuan baru.")
-                    ->danger()
-                    ->persistent()
-                    ->send();
-
-                $this->redirect(PengajuanSpjResource::getUrl('index'));
-                return;
-            }
-        }
-
-        parent::mount();
-    }
-
     protected function getHeaderActions(): array
     {
         return [

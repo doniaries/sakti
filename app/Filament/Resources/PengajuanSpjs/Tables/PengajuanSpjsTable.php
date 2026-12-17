@@ -289,9 +289,9 @@ class PengajuanSpjsTable
                         'revisi_pa' => 'SPJ Perlu Revisi (PA)',
                         'menunggu_verifikasi_bendahara' => 'SPJ Menunggu Pemeriksaan (Bendahara)',
                         'revisi_bendahara' => 'SPJ Perlu Revisi (Bendahara)',
-                        'siap_ttd_kadis' => 'Siap TTD Kadis (Wajib Upload Arsip)',
+                        'siap_ttd_kadis' => 'Siap TTD Kadis (Upload Arsip)',
                         'disetujui' => 'SPJ Terverifikasi (Selesai Pemeriksaan)',
-                        'dicairkan' => 'SPJ Selesai PPK (Siap TTD Kadis & Proses Bendahara)',
+                        'dicairkan' => 'SPJ Selesai Diperiksa Bendahara',
                         'ditolak' => 'SPJ Ditolak Permanen',
                     ]),
                 SelectFilter::make('bidang_id')
@@ -416,7 +416,7 @@ class PengajuanSpjsTable
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas (PPK)',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas (Bendahara)',
-                            'siap_ttd_kadis' => 'Upload TTD Kadis & Selesai',
+                            'siap_ttd_kadis' => 'Upload TTD Kadis & Kirim Bendahara',
                             default => 'Proses SPJ',
                         };
                     })
@@ -428,7 +428,7 @@ class PengajuanSpjsTable
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'Periksa Berkas PPK (Pintu Terakhir): Uji kelengkapan berkas SPJ sebelum TTD Kadis & proses manual Bendahara',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'Pengesahan PA: Persetujuan akhir & pengesahan SPJ oleh Kepala Dinas',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'Periksa Berkas Bendahara: Pemeriksaan kelengkapan berkas SPJ sebelum pencairan',
-                            'siap_ttd_kadis' => 'Unggah scan dokumen SPJ bertanda tangan Kadis agar SPJ selesai & dapat mengajukan SPJ baru',
+                            'siap_ttd_kadis' => 'Unggah scan dokumen SPJ bertanda tangan Kadis lalu kirim ke Bendahara untuk diperiksa',
                             default => 'Proses tahapan berkas SPJ ini',
                         };
                     })
@@ -815,10 +815,10 @@ class PengajuanSpjsTable
                                 ]);
                         }
 
-                        // 5. Tahap Upload Arsip SPJ Bertanda Tangan Kadis oleh Pembuat SPJ
+                        // 5. Tahap Upload Arsip SPJ Bertanda Tangan Kadis oleh Pembuat SPJ sebelum diserahkan ke Bendahara
                         if ($record->status === 'siap_ttd_kadis') {
                             $schema[] = Section::make('Arsip SPJ Bertanda Tangan Kadis')
-                                ->description('Berkas telah lolos pemeriksaan PPK. Silakan mintakan tanda tangan Kadis dan proses ke Bendahara secara manual, lalu unggah scan dokumen bertanda tangan Kadis di sini.')
+                                ->description('Berkas telah lolos pemeriksaan PPK. Unggah scan dokumen SPJ bertanda tangan Kadis untuk diserahkan ke Bendahara.')
                                 ->compact()
                                 ->schema([
                                     FileUpload::make('file_spj_ttd')
@@ -829,36 +829,46 @@ class PengajuanSpjsTable
                                         ->default($record->file_spj_ttd)
                                         ->required(),
 
-                                    DatePicker::make('tanggal_dicairkan')
-                                        ->label('Tanggal Selesai / Pencairan Bendahara')
-                                        ->default($record->tanggal_dicairkan ?? now())
-                                        ->displayFormat('d/m/Y')
-                                        ->required(),
-
-                                    TextInput::make('nomor_bku')
-                                        ->label('Nomor Buku Kas Umum / BKU (Opsional)')
-                                        ->default($record->nomor_bku)
-                                        ->placeholder('Contoh: BKU/2026/11/0045'),
-
                                     Textarea::make('catatan')
-                                        ->label('Catatan Penyelesaian (Opsional)')
+                                        ->label('Catatan Pengiriman ke Bendahara (Opsional)')
                                         ->rows(2),
                                 ]);
                         }
 
-                        // 6. Tahap Pemeriksaan Berkas oleh Bendahara (Legacy)
+                        // 6. Tahap Pemeriksaan Seluruh Berkas (termasuk Arsip TTD Kadis) oleh Bendahara
                         if (in_array($record->status, ['menunggu_verifikasi_bendahara', 'revisi_bendahara'], true)) {
                             $schema[] = Section::make('Pemeriksaan Berkas Bendahara')
-                                ->description('Pratinjau dokumen SPJ di sebelah kanan. Pastikan berkas lengkap (Nomor BKU & tanggal bersifat opsional).')
+                                ->description('Periksa seluruh dokumen yang diunggah beserta arsip SPJ bertanda tangan Kadis di bawah ini.')
                                 ->compact()
                                 ->schema([
+                                    Placeholder::make('info_file_spj_ttd')
+                                        ->label('Arsip SPJ Bertanda Tangan Kadis')
+                                        ->content(fn(): \Illuminate\Support\HtmlString => $record->file_spj_ttd
+                                            ? new \Illuminate\Support\HtmlString('<a href="' . e(asset('storage/' . $record->file_spj_ttd)) . '" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 underline">Buka Scan SPJ Bertanda Tangan Kadis</a>')
+                                            : new \Illuminate\Support\HtmlString('<span class="text-xs text-danger-600 font-semibold">Belum diunggah</span>')),
+
+                                    Radio::make('keputusan')
+                                        ->label('Hasil Pemeriksaan Berkas Bendahara')
+                                        ->options([
+                                            'setuju' => '✅ Seluruh Dokumen Lengkap & Sesuai',
+                                            'revisi' => '⚠️ Kembalikan ke Pembuat SPJ (Revisi)',
+                                        ])
+                                        ->default('setuju')
+                                        ->live()
+                                        ->required(),
+
+                                    Textarea::make('catatan_revisi')
+                                        ->label('Catatan Perbaikan (Wajib jika Revisi)')
+                                        ->rows(2)
+                                        ->required(fn(Get $get): bool => $get('keputusan') === 'revisi'),
+
                                     TextInput::make('nomor_bku')
                                         ->label('Nomor Buku Kas Umum / BKU (Opsional)')
                                         ->default($record->nomor_bku)
                                         ->placeholder('Contoh: BKU/2026/11/0045'),
 
                                     DatePicker::make('tanggal_dicairkan')
-                                        ->label('Tanggal Pencairan Kas (Opsional)')
+                                        ->label('Tanggal Pencairan / Selesai (Opsional)')
                                         ->default($record->tanggal_dicairkan ?? now())
                                         ->displayFormat('d/m/Y'),
 
@@ -987,7 +997,7 @@ class PengajuanSpjsTable
                             'menunggu_realisasi', 'revisi_pptk' => 'menunggu_verifikasi_pptk',
                             'menunggu_verifikasi_pptk' => 'menunggu_verifikasi_ppk',
                             'menunggu_verifikasi_ppk', 'revisi_ppk' => 'siap_ttd_kadis',
-                            'siap_ttd_kadis' => 'dicairkan',
+                            'siap_ttd_kadis' => 'menunggu_verifikasi_bendahara',
                             'menunggu_persetujuan_pa', 'revisi_pa' => 'dicairkan',
                             'menunggu_verifikasi_bendahara', 'revisi_bendahara' => 'dicairkan',
                             default => $record->status,
