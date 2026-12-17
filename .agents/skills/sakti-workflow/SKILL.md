@@ -9,8 +9,8 @@ Setiap kali mengerjakan perubahan kode di proyek SAKTI, wajib ikuti urutan berik
 
 1. **Patuhi `AGENTS.md`**:
    - Stack: PHP 8.3+, Laravel 12/13, Filament 4.x/5.x, Livewire 3/4, Tailwind CSS v4.
-   - Tulis kode bersih sesuai best practice: DRY, fungsi ringkas satu tanggung jawab, *early return*, hindari N+1 query, tanpa komentar generik/AI-slop (`antislop`, `antislop-code`, `antislop-human`).
-   - UI/UX & Mobile (`ryux`, `better-ui`, `mobile-design`, `filament-pro`, `livewire-development`, `tailwind-patterns`): gunakan komponen native Filament 4/5 (`Filament\Schemas\Components\*` untuk layout, `Filament\Forms\Components\*` untuk input) dan utility Tailwind CSS v4.
+   - Tulis kode bersih sesuai best practice: DRY, fungsi ringkas satu tanggung jawab, *early return*, hindari N+1 query, tanpa komentar generik/AI-slop, tanpa mengarang API/method/kolom, dan tanpa *over-engineering* (`antislop`, `antislop-code`, `antislop-human`).
+   - UI/UX & Mobile (`ryux`, `better-ui`, `mobile-design`, `filament-pro`, `livewire-development`, `tailwind-patterns`): gunakan komponen native Filament 4/5 (`Filament\Schemas\Components\*` untuk layout, `Filament\Forms\Components\*` untuk input), utility Tailwind CSS v4, dan wajib pakai komponen *reusable* (`<x-mobile.rhoe-modal>`) untuk seluruh modal agar DRY, ringan, dan profesional.
    - Sinkronisasi lintas platform: jika perubahan di SAKTI Web memengaruhi SAKTI Flutter (`c:\laragon\www\sakti_mobile`) atau Capacitor, langsung kerjakan sekalian.
 
 2. **Verifikasi Wajib**:
