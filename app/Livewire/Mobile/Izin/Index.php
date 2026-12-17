@@ -107,7 +107,7 @@ class Index extends Component
 
     public function eksekusiAksi(): void
     {
-        if (! $this->targetAksiId || ! in_array($this->tipeAksi, ['pertimbangan', 'pybmc', 'setujui', 'tolak'], true)) {
+        if (! $this->targetAksiId || ! in_array($this->tipeAksi, ['pertimbangan', 'pybmc', 'setujui', 'tolak', 'kembalikan'], true)) {
             return;
         }
 
@@ -122,6 +122,23 @@ class Index extends Component
         }
 
         try {
+            if ($this->tipeAksi === 'kembalikan') {
+                if (trim($this->catatanAksi) === '') {
+                    $this->addError('catatanAksi', 'Pesan pengembalian ke pegawai wajib diisi.');
+                    return;
+                }
+
+                CutiWorkflowService::kembalikanKePegawai($pengajuan, $currentUser, $this->catatanAksi);
+                $this->tutupModalAksi();
+                $this->tutupDetail();
+
+                $this->dispatch('notify', [
+                    'type' => 'warning',
+                    'title' => 'Dikembalikan ke Pegawai',
+                    'message' => "Pengajuan {$pengajuan->user?->name} dikembalikan ke pegawai untuk diperbaiki.",
+                ]);
+                return;
+            }
             $pilihan = match ($this->tipeAksi) {
                 'setujui' => 'disetujui',
                 'tolak' => 'tidak_disetujui',
@@ -272,14 +289,14 @@ class Index extends Component
         }
     }
 
-    public function kembalikanKePegawai(int $id): void
+    public function kembalikanKePegawai(int $id, ?string $catatan = null): void
     {
         /** @var User $user */
         $user = Auth::user();
         $pengajuan = PengajuanIzin::with(['jenisIzin', 'user'])->findOrFail($id);
 
         try {
-            CutiWorkflowService::kembalikanKePegawai($pengajuan, $user);
+            CutiWorkflowService::kembalikanKePegawai($pengajuan, $user, $catatan ?? $this->catatanAksi);
             $this->tutupDetail();
             $this->dispatch('notify', [
                 'type' => 'warning',

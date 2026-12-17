@@ -963,9 +963,13 @@ class CutiWorkflowService
 
         if ($izin->user) {
             try {
+                $body = $catatanTrim !== ''
+                    ? "Pengajuan {$izin->jenisIzin?->nama} Anda dikembalikan oleh {$actor->name}. Pesan: {$catatanTrim}"
+                    : "Pengajuan {$izin->jenisIzin?->nama} Anda dikembalikan oleh {$actor->name}. Silakan perbaiki dan ajukan kembali.";
+
                 Notification::make()
                     ->title('Pengajuan Perlu Diperbaiki')
-                    ->body("Pengajuan {$izin->jenisIzin?->nama} Anda dikembalikan oleh {$actor->name}. Silakan perbaiki dan ajukan kembali.")
+                    ->body($body)
                     ->warning()
                     ->sendToDatabase($izin->user);
             } catch (\Throwable $e) {

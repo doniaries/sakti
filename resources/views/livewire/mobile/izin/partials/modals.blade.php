@@ -82,6 +82,15 @@
                     </div>
                 @endif
 
+                @if ($selectedPengajuan->catatan_atasan)
+                    <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-xs">
+                        <span class="text-xs font-bold text-orange-700 uppercase tracking-wider block mb-1">
+                            Catatan / Pesan Pimpinan
+                        </span>
+                        <p class="text-orange-900 leading-relaxed font-medium">{{ $selectedPengajuan->catatan_atasan }}</p>
+                    </div>
+                @endif
+
                 @if ($selectedPengajuan->status !== 'menunggu')
                     <div
                         class="p-3.5 rounded-2xl {{ $selectedPengajuan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100' }} text-xs">
@@ -170,8 +179,7 @@
                     @endif
 
                     @if (auth()->user() && \App\Services\CutiWorkflowService::canReturnToPegawai(auth()->user(), $selectedPengajuan))
-                        <button type="button" wire:click="kembalikanKePegawai({{ $selectedPengajuan->id }})"
-                            wire:confirm="Kembalikan pengajuan ini ke pegawai untuk diperbaiki?"
+                        <button type="button" wire:click="bukaModalAksi({{ $selectedPengajuan->id }}, 'kembalikan')"
                             class="w-full py-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-700/60 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-reply"></i>
                             <span>Kembalikan ke Pegawai</span>
@@ -234,15 +242,15 @@
             <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/90 max-h-[88dvh] flex flex-col overflow-hidden">
                 <div class="px-5 pt-5 pb-3.5 border-b border-slate-100 flex items-center space-x-3 shrink-0">
                     <div
-                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'tolak' ? 'bg-rose-100 text-rose-600' : ($tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600') }} flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid {{ $tipeAksi === 'tolak' ? 'fa-ban' : ($tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check') }}"></i>
+                        class="w-10 h-10 rounded-2xl {{ $tipeAksi === 'tolak' ? 'bg-rose-100 text-rose-600' : ($tipeAksi === 'kembalikan' ? 'bg-orange-100 text-orange-600' : ($tipeAksi === 'pybmc' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600')) }} flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid {{ $tipeAksi === 'tolak' ? 'fa-ban' : ($tipeAksi === 'kembalikan' ? 'fa-reply' : ($tipeAksi === 'pybmc' ? 'fa-gavel' : 'fa-clipboard-check')) }}"></i>
                     </div>
                     <div class="min-w-0">
                         <h3 class="font-extrabold text-slate-800 text-sm">
-                            {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'pybmc' ? 'Persetujuan Kepala Dinas' : 'Pertimbangan Atasan') }}
+                            {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'kembalikan' ? 'Kembalikan ke Pegawai' : ($tipeAksi === 'pybmc' ? 'Persetujuan Kepala Dinas' : 'Pertimbangan Atasan')) }}
                         </h3>
                         <p class="text-[12px] text-slate-500 leading-snug">
-                            {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke pimpinan untuk keputusan final.') }}
+                            {{ $tipeAksi === 'tolak' ? 'Tuliskan alasan penolakan yang jelas untuk pegawai.' : ($tipeAksi === 'kembalikan' ? 'Tuliskan pesan perbaikan agar pegawai tahu bagian yang harus diperbaiki.' : ($tipeAksi === 'pybmc' ? 'Keputusan final menentukan status & pengurangan saldo cuti.' : 'Pertimbangan diteruskan ke pimpinan untuk keputusan final.')) }}
                         </p>
                     </div>
                 </div>
@@ -302,7 +310,7 @@
                         </div>
                     @endif
 
-                    @if ($tipeAksi !== 'tolak')
+                    @if (! in_array($tipeAksi, ['tolak', 'kembalikan'], true))
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilihan</label>
                             <select wire:model.live="pilihanBkn" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
@@ -315,9 +323,22 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">
-                            Alasan / Catatan {{ ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui') ? '(Wajib diisi)' : '(Opsional)' }}
+                            {{ $tipeAksi === 'kembalikan' ? 'Pesan Perbaikan (Wajib diisi)' : 'Alasan / Catatan ' . (($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui') ? '(Wajib diisi)' : '(Opsional)') }}
                         </label>
-                        @if ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui')
+                        @if ($tipeAksi === 'kembalikan')
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                @foreach ([
+                                    'Tanggal cuti perlu disesuaikan ulang',
+                                    'Alasan atau keterangan cuti mohon dilengkapi',
+                                    'Lampiran / dokumen pendukung belum lengkap',
+                                ] as $presetAlasan)
+                                    <button type="button" wire:click="$set('catatanAksi', '{{ $presetAlasan }}')"
+                                        class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-[11px] font-semibold cursor-pointer text-left">
+                                        {{ $presetAlasan }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        @elseif ($tipeAksi === 'tolak' || $pilihanBkn !== 'disetujui')
                             <div class="flex flex-wrap gap-1.5 mb-2">
                                 @foreach ([
                                     'Tanggal cuti banyak pegawai yang mengambil',
@@ -343,8 +364,8 @@
                         Batal
                     </button>
                     <button type="button" wire:click="eksekusiAksi"
-                        class="py-2.5 rounded-xl {{ $tipeAksi === 'tolak' ? 'bg-rose-600 hover:bg-rose-700' : ($tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700') }} text-white font-extrabold text-xs shadow-md transition cursor-pointer">
-                        {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : 'Simpan' }}
+                        class="py-2.5 rounded-xl {{ $tipeAksi === 'tolak' ? 'bg-rose-600 hover:bg-rose-700' : ($tipeAksi === 'kembalikan' ? 'bg-orange-600 hover:bg-orange-700' : ($tipeAksi === 'pybmc' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700')) }} text-white font-extrabold text-xs shadow-md transition cursor-pointer">
+                        {{ $tipeAksi === 'tolak' ? 'Tolak Pengajuan' : ($tipeAksi === 'kembalikan' ? 'Kembalikan ke Pegawai' : 'Simpan') }}
                     </button>
                 </div>
             </div>

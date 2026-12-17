@@ -342,7 +342,7 @@
                     </div>
 
                     <div class="flex items-center space-x-2">
-                        @if ($item->catatan_atasan)
+                        @if ($item->catatan_atasan && $item->status !== 'dikembalikan')
                             <div class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60 max-w-[140px] truncate"
                                 title="{{ $item->catatan_atasan }}">
                                 <i class="fa-solid fa-comment-dots mr-1"></i>{{ $item->catatan_atasan }}
@@ -356,6 +356,16 @@
                         </button>
                     </div>
                 </div>
+
+                @if ($item->status === 'dikembalikan' && $item->catatan_atasan)
+                    <div class="mt-2.5 p-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60 text-xs text-orange-900 dark:text-orange-200 flex items-start gap-2">
+                        <i class="fa-solid fa-reply text-orange-600 dark:text-orange-400 mt-0.5 shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="font-bold block text-[11px] uppercase tracking-wide text-orange-700 dark:text-orange-300">Pesan Pengembalian</span>
+                            <span class="leading-snug break-words">{{ $item->catatan_atasan }}</span>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Tombol Aksi Verifikasi Pimpinan (Bagian VII / VIII) -->
                 @php
