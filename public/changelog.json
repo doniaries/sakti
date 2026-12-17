@@ -10,34 +10,34 @@
       "build": 19,
       "type": "patch",
       "released_at": "2026-12-17",
-      "title": "Perbaikan Layar Putih WebView Saat Membuka Aplikasi",
+      "title": "Perbaikan Tampilan Awal & Halaman Login",
       "changes": [
-        "Aktifkan Hybrid Composition pada Android WebView agar halaman login tidak memutih di perangkat Android",
-        "Amankan proses inisialisasi cookie dan izin awal agar loadRequest ke halaman login selalu berjalan",
-        "Tambahkan fallback error halaman bila terjadi gangguan HTTP 5xx saat memuat halaman utama"
+        "Perbaikan halaman login agar langsung tampil normal (tidak putih kosong) saat aplikasi dibuka",
+        "Perbaikan proses muat halaman awal dan pengaturan izin aplikasi",
+        "Tampilan peringatan yang lebih jelas jika server sedang sibuk atau koneksi terputus"
       ]
     },
     {
       "version": "1.4.2",
       "type": "patch",
       "released_at": "2026-12-17",
-      "title": "Update In-App Langsung Tanpa Ke Browser",
+      "title": "Update Aplikasi Langsung Tanpa Ke Browser",
       "changes": [
-        "Modal pembaruan wajib menampilkan judul rilis, tanggal, dan daftar pembaruan lengkap",
-        "Instalasi APK update langsung di dalam aplikasi (ACTION_INSTALL_PACKAGE) tanpa melempar ke browser",
-        "Panduan 1-ketuk izin pasang aplikasi khusus SAKTI Mobile jika belum diaktifkan di perangkat",
-        "Perbaikan navigasi WebView agar iframe dan skema internal tetap di dalam aplikasi"
+        "Tampilan info pembaruan aplikasi lebih lengkap dengan rincian fitur baru",
+        "Unduh dan pasang pembaruan aplikasi langsung di dalam SAKTI Mobile tanpa membuka browser",
+        "Panduan cepat mengaktifkan izin pasang pembaruan jika belum aktif di HP",
+        "Perbaikan navigasi agar seluruh menu tetap terbuka di dalam aplikasi"
       ]
     },
     {
       "version": "1.4.1",
       "type": "patch",
       "released_at": "2026-12-17",
-      "title": "Perbaikan Navigasi Dalam Aplikasi & Notifikasi Kustom",
+      "title": "Perbaikan Navigasi & Suara Notifikasi",
       "changes": [
-        "Mencegah iframe/sub-frame (Turnstile/preview) keluar ke browser eksternal saat membuka APK",
-        "Menggunakan channel notifikasi Android sakti_custom_notif_v3 dengan suara kustom aplikasi",
-        "Perbaikan handler perizinan notifikasi, lokasi, dan baterai melalui SaktiNative"
+        "Perbaikan verifikasi login dan pratinjau dokumen agar tetap di dalam aplikasi",
+        "Pembaruan suara notifikasi khusus SAKTI Mobile",
+        "Perbaikan tombol aktivasi izin notifikasi, lokasi GPS, dan kamera"
       ]
     },
     {
