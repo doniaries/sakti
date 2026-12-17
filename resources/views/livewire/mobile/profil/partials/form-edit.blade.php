@@ -1,4 +1,4 @@
-        <form wire:submit="save" class="space-y-4" x-data="{ dirty: false, confirmClose: false }" @input="dirty = true"
+        <form wire:submit="save" class="space-y-4 max-w-xl mx-auto" x-data="{ dirty: false, confirmClose: false }" @input="dirty = true"
             @change="dirty = true">
             <div class="bg-white p-5 rounded-3xl shadow-xs border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between mb-2">
@@ -678,8 +678,20 @@
                     </div>
                 @endif
 
+            </div>
+
+            <div class="sticky bottom-20 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-slate-200 dark:border-zinc-700 rounded-2xl p-3 shadow-lg flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span x-show="dirty" x-cloak class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span>Perubahan belum disimpan</span>
+                    </span>
+                    <span x-show="!dirty" class="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                        Ubah data lalu tekan Simpan
+                    </span>
+                </div>
                 <button type="submit" wire:loading.attr="disabled"
-                    class="w-full py-3 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded-2xl font-bold text-xs shadow-md shadow-sky-600/30 active:scale-95 transition-all flex items-center justify-center space-x-2">
+                    class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs shadow-sm active:scale-95 transition-all flex items-center space-x-2 shrink-0 cursor-pointer">
                     <span wire:loading.remove wire:target="save">Simpan Perubahan</span>
                     <span wire:loading wire:target="save" class="flex items-center space-x-2">
                         <i class="fa-solid fa-spinner fa-spin"></i>
