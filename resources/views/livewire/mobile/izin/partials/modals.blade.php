@@ -237,8 +237,8 @@
                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
                         <div class="leading-snug">
-                            <p class="font-extrabold">Peringatan: Anda login sebagai Superadmin</p>
-                            <p class="text-[11px] text-amber-800 mt-0.5">Gunakan akun <strong>Kepala Bidang / Kepala Dinas</strong> lewat Pindah Akun saat memberikan pertimbangan atau persetujuan resmi.</p>
+                            <p class="font-extrabold">Perhatian: Anda login sebagai Superadmin</p>
+                            <p class="text-[11px] text-amber-800 mt-0.5">Akun ini <strong>bukan atasan langsung</strong> dari pemohon/staf. Gunakan <strong>Pindah Akun</strong> ke Kepala Bidang / Kepala Dinas agar nama penandatanganan sesuai.</p>
                         </div>
                     </div>
                 @endif
