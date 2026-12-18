@@ -490,7 +490,7 @@
                                 </div>
 
                                 <div>
-                                    <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">Personil Tim Kreatif ({{ $item->pegawais->count() }})</div>
+                                    <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">Personil / Staf ({{ $item->pegawais->count() }})</div>
                                     <div class="flex flex-wrap gap-1.5">
                                         @forelse ($item->pegawais as $p)
                                             <span class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200">{{ $p->name }}</span>

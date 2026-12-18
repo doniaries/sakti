@@ -256,7 +256,7 @@
                 <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
                 <div>
                     <h2 class="text-sm font-bold text-zinc-900 dark:text-zinc-100">Tim yang Bertugas</h2>
-                    <p class="text-[13px] text-zinc-500 dark:text-zinc-400">Pilih penanggung jawab & personil tim kreatif</p>
+                    <p class="text-[13px] text-zinc-500 dark:text-zinc-400">Pilih penanggung jawab & personil yang ditugaskan</p>
                 </div>
             </div>
 
@@ -350,7 +350,7 @@
 
             <div x-data="{ open: false, q: '' }" @click.outside="open = false" class="relative">
                 <div class="flex items-center justify-between mb-1.5">
-                    <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Personil Tim Kreatif</label>
+                    <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Personil / Staf</label>
                     <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">
                         {{ count($pegawai_ids) }} dipilih
                     </span>
@@ -363,7 +363,7 @@
                                 {{ $selectedTim->name }}
                             </span>
                         @empty
-                            <span class="text-sm text-zinc-400">Pilih personil tim kreatif...</span>
+                            <span class="text-sm text-zinc-400">Pilih personil / staf...</span>
                         @endforelse
                     </div>
                     <i class="fa-solid fa-chevron-down text-xs text-zinc-400 shrink-0"></i>
@@ -398,7 +398,7 @@
                 @endif
                 <div x-show="open" x-transition.opacity.duration.150ms style="display: none;"
                     class="mt-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2.5 shadow-xl">
-                    <input type="search" x-model="q" placeholder="Cari personil tim kreatif..."
+                    <input type="search" x-model="q" placeholder="Cari personil / staf..."
                         class="w-full h-9 mb-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
                     <div class="max-h-48 overflow-y-auto space-y-1">
                         @forelse ($timKreatif as $anggota)
