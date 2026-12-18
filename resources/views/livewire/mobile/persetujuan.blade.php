@@ -123,6 +123,16 @@
             @endif
         </button>
         @endif
+        @if ($stEnabled ?? true)
+        <button type="button" @click="activeTab = 'surat_tugas'"
+            :class="activeTab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700'"
+            class="py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap">
+            <span>Surat Tugas</span>
+            @if (($stCount ?? $suratTugasList->count()) > 0)
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $stCount ?? $suratTugasList->count() }}</span>
+            @endif
+        </button>
+        @endif
         @if ($lhkEnabled ?? true)
         <button type="button" @click="activeTab = 'lhk'"
             :class="activeTab === 'lhk' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700'"
@@ -140,16 +150,6 @@
             <span>SPJ</span>
             @if (($spjCount ?? $spjList->count()) > 0)
                 <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $spjCount ?? $spjList->count() }}</span>
-            @endif
-        </button>
-        @endif
-        @if ($stEnabled ?? true)
-        <button type="button" @click="activeTab = 'surat_tugas'"
-            :class="activeTab === 'surat_tugas' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-teal-700'"
-            class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Tugas</span>
-            @if (($stCount ?? $suratTugasList->count()) > 0)
-                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $stCount ?? $suratTugasList->count() }}</span>
             @endif
         </button>
         @endif
