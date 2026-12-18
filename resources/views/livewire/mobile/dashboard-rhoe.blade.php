@@ -508,7 +508,7 @@
                                                 class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold shadow-md ring-2 ring-white dark:ring-zinc-900">
                                                 {{ $item['count'] }}
                                             </span>
-                                        @elseif (($item['module'] ?? '') === 'pembinaan_disiplin')
+                                        @elseif (in_array(($item['module'] ?? ''), ['pembinaan_disiplin', 'persetujuan', 'izin'], true))
                                             <span style="position: absolute; top: -6px; right: -6px;"
                                                 class="inline-flex items-center justify-center min-w-[20px] h-5">
                                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
