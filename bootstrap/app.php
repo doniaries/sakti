@@ -108,12 +108,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->session()->regenerateToken();
 
                 return redirect()->back()
-                    ->withInput($request->except('password', 'password_confirmation', '_token'))
-                    ->with('notify', [
-                        'type' => 'warning',
-                        'title' => 'Sesi Diperbarui',
-                        'message' => 'Sesi keamanan telah diperbarui otomatis. Silakan ulangi kembali.',
-                    ]);
+                    ->withInput($request->except('password', 'password_confirmation', '_token'));
             }
         });
     })->create();
