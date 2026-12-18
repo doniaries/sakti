@@ -748,6 +748,8 @@ class Dashboard extends Component
                     ? Persetujuan::countPendingForUser($user)
                     : 0,
                 'surat_tugas' => \App\Models\SuratTugas::query()
+                    ->where(fn ($q) => $q->whereIn('status', ['draft', 'koreksi', 'diajukan', 'menunggu'])
+                        ->orWhereDate('tanggal_selesai', '>=', today()))
                     ->when(! $user->canManageSuratTugas(), fn ($q) => $q->where(fn ($sub) => $sub->whereHas('pegawais', fn ($p) => $p->where('users.id', $user->id))->orWhereJsonContains('penanggung_jawab_ids', $user->id)->orWhereJsonContains('koordinator_acara_ids', $user->id)->orWhere('penanggung_jawab_id', $user->id)))
                     ->count(),
             ],
