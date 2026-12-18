@@ -245,6 +245,8 @@ class Form extends Component
             ->join('surat_tugas as st', 'st.id', '=', 'stu.surat_tugas_id')
             ->where('st.status', 'terbit')
             ->whereNull('st.deleted_at')
+            ->whereYear('st.tanggal_mulai', now()->year)
+            ->whereMonth('st.tanggal_mulai', now()->month)
             ->selectRaw('stu.user_id, COUNT(*) as total_ikut')
             ->groupBy('stu.user_id')
             ->pluck('total_ikut', 'stu.user_id');
