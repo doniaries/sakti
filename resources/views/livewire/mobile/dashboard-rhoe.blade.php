@@ -553,6 +553,15 @@
                             class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
                             <span class="material-symbols-rounded text-[28px] md:text-[32px]"
                                 style="font-variation-settings: 'FILL' 1, 'wght' 500;">assignment</span>
+                            @if (($menuCounts['surat_tugas'] ?? 0) > 0)
+                                <span style="position: absolute; top: -6px; right: -6px;"
+                                    class="inline-flex items-center justify-center min-w-[20px] h-5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                                    <span class="relative inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-md ring-2 ring-white dark:ring-zinc-900">
+                                        {{ $menuCounts['surat_tugas'] > 99 ? '99+' : $menuCounts['surat_tugas'] }}
+                                    </span>
+                                </span>
+                            @endif
                         </div>
                         <span
                             class="text-xs md:text-sm font-bold text-slate-700 dark:text-zinc-200 text-center leading-tight">Surat
