@@ -246,7 +246,6 @@ class Index extends Component
             $semuaPegawai = User::query()
                 ->bukanSuperAdmin()
                 ->where('aktif', true)
-                ->whereNotNull('jabatan_tim_kreatif')
                 ->where(fn ($q) => $q->whereNull('eselon')->orWhereNotIn('eselon', [
                     Eselon::II_A->value,
                     Eselon::II_B->value,
@@ -255,9 +254,9 @@ class Index extends Component
                     Eselon::IV_A->value,
                     Eselon::IV_B->value,
                 ]))
-                ->with('bidang:id,nama')
+                ->with(['bidang:id,nama', 'jabatan:id,nama'])
                 ->orderBy('name')
-                ->get(['id', 'name', 'bidang_id', 'jabatan_tim_kreatif'])
+                ->get(['id', 'name', 'bidang_id', 'jabatan_id', 'jabatan_tim_kreatif'])
                 ->map(function (User $u) use ($countsByUser): array {
                     $row = $countsByUser->get($u->id);
                     $total = (int) ($row->total_ikut ?? 0);
@@ -267,7 +266,7 @@ class Index extends Component
                         'id' => $u->id,
                         'name' => $u->name,
                         'bidang' => $u->bidang?->nama ?? '-',
-                        'tim_kreatif' => $timLabel ?: 'Tim Kreatif',
+                        'tim_kreatif' => $timLabel ?: ($u->jabatan?->nama ?? 'Staf'),
                         'total' => $total,
                         'terakhir' => $row?->terakhir_ikut ? \Carbon\Carbon::parse($row->terakhir_ikut)->format('d/m/Y') : null,
                     ];
