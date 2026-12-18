@@ -366,7 +366,7 @@
                         <div class="ttd-space"></div>
                     @endif
                     <div style="font-weight: bold; text-decoration: underline;">
-                        {{ $surat->penandatangan?->name ?? ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
+                        {{ ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin'])) ? $surat->penandatangan->name : ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
                     </div>
                     @if ($surat->penandatangan?->nip)
                         <div>NIP. {{ $surat->penandatangan->nip }}</div>
@@ -451,7 +451,7 @@
                     <div class="ttd-space"></div>
                 @endif
                 <div style="font-weight: bold; text-decoration: underline;">
-                    {{ $surat->penandatangan?->name ?? ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
+                    {{ ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin'])) ? $surat->penandatangan->name : ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
                 </div>
                 @if ($surat->penandatangan?->nip)
                     <div>NIP. {{ $surat->penandatangan->nip }}</div>
