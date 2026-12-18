@@ -115,8 +115,14 @@
         $pegawais = $surat->pegawais;
         $pakaiLampiran = $pegawais->count() > 4;
         $tanggalStr = $surat->created_at?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y');
-        $isAtasNama = $surat->penandatangan_id && $instansi?->kepala_id && (int) $surat->penandatangan_id !== (int) $instansi->kepala_id;
-        $jabatanTtd = $surat->penandatangan?->jabatan?->nama ?? 'KEPALA DINAS';
+        $isKadisSigner = ! $surat->penandatangan
+            || $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin', 'kepala_dinas', 'kadis', 'pa'])
+            || ($instansi?->kepala_id && (int) $surat->penandatangan_id === (int) $instansi->kepala_id);
+        $isAtasNama = ! $isKadisSigner;
+        $jabatanTtd = $isKadisSigner ? 'KEPALA DINAS' : ($surat->penandatangan?->jabatan?->nama ?? 'SEKRETARIS');
+        $nipTtd = ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin']))
+            ? $surat->penandatangan->nip
+            : ($instansi?->nip_kepala_dinas ?? null);
     @endphp
 
     @php
@@ -368,8 +374,8 @@
                     <div style="font-weight: bold; text-decoration: underline;">
                         {{ ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin'])) ? $surat->penandatangan->name : ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
                     </div>
-                    @if ($surat->penandatangan?->nip)
-                        <div>NIP. {{ $surat->penandatangan->nip }}</div>
+                    @if ($nipTtd)
+                        <div>NIP. {{ $nipTtd }}</div>
                     @endif
                 @endif
             </td>
@@ -453,8 +459,8 @@
                 <div style="font-weight: bold; text-decoration: underline;">
                     {{ ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin'])) ? $surat->penandatangan->name : ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
                 </div>
-                @if ($surat->penandatangan?->nip)
-                    <div>NIP. {{ $surat->penandatangan->nip }}</div>
+                @if ($nipTtd)
+                    <div>NIP. {{ $nipTtd }}</div>
                 @endif
             @endif
         </div>
