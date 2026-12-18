@@ -214,21 +214,23 @@
                     </div>
                 @endif
 
-                <div class="pt-1 flex items-center gap-2" @click.stop>
+                <div class="pt-2 grid grid-cols-3 gap-2" @click.stop>
                     @if ($surat->status === 'terbit')
-                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" target="_blank" title="Lihat Surat PDF" aria-label="Lihat Surat PDF"
-                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 active:scale-90 transition">
-                            <span class="material-symbols-rounded text-[19px]">picture_as_pdf</span>
-                        </a>
-                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" download="Surat-Tugas-{{ str_replace('/', '-', $surat->nomor_surat ?? $surat->id) }}.pdf" title="Unduh PDF" aria-label="Unduh PDF"
-                            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 active:scale-90 transition">
-                            <span class="material-symbols-rounded text-[19px]">download</span>
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })"
+                            class="py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1.5 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 text-xs font-bold active:scale-95 transition cursor-pointer whitespace-nowrap">
+                            <span class="material-symbols-rounded text-[17px]">picture_as_pdf</span>
+                            <span>Lihat PDF</span>
+                        </button>
+                        <a href="{{ route('surat-tugas.cetak-pdf', $surat) }}" download="Surat-Tugas-{{ str_replace('/', '-', $surat->nomor_surat ?? $surat->id) }}.pdf"
+                            class="py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30 text-xs font-bold active:scale-95 transition whitespace-nowrap">
+                            <span class="material-symbols-rounded text-[17px]">download</span>
+                            <span>Unduh</span>
                         </a>
                         @if (auth()->user()?->canManageSuratTugas() || filled(auth()->user()?->jabatan_tim_kreatif))
-                            <button type="button" wire:click="showDetail({{ $surat->id }})" title="Upload / Lihat Foto Drive"
-                                class="inline-flex items-center gap-1 px-3 h-9 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold active:scale-95 transition cursor-pointer">
+                            <button type="button" wire:click="showDetail({{ $surat->id }})"
+                                class="py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 text-xs font-bold active:scale-95 transition cursor-pointer whitespace-nowrap">
                                 <span class="material-symbols-rounded text-[17px]">add_a_photo</span>
-                                <span>Foto Drive ({{ count($surat->dokumentasi_drive ?? []) }})</span>
+                                <span>Foto ({{ count($surat->dokumentasi_drive ?? []) }})</span>
                             </button>
                         @endif
                     @elseif (auth()->user()?->canManageSuratTugas())
