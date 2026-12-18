@@ -125,6 +125,32 @@ Route::prefix('mobile')->group(function () {
             Route::get('/reputasi', \App\Livewire\Mobile\Reputasi::class)->name('mobile.reputasi');
         });
         Route::get('/profil', \App\Livewire\Mobile\Profil::class)->name('mobile.profil');
+        Route::post('/pindah-akun', function (\Illuminate\Http\Request $request) {
+            /** @var \App\Models\User|null $current */
+            $current = \Illuminate\Support\Facades\Auth::user();
+            $origCookieId = $request->cookie('sakti_impersonator_id');
+            if (! $current || (! $current->hasAnyRole(['super_admin', 'superadmin']) && ! session()->has('impersonate_original_id') && ! $origCookieId)) {
+                abort(403);
+            }
+
+            if (! session()->has('impersonate_original_id')) {
+                session(['impersonate_original_id' => $origCookieId ? (int) $origCookieId : $current->id]);
+            }
+
+            $origId = (int) session('impersonate_original_id');
+            cookie()->queue('sakti_impersonator_id', (string) $origId, 60 * 24 * 7);
+
+            $target = \App\Models\User::find((int) $request->input('user_id'));
+            if (! $target) {
+                return redirect()->route('mobile.profil');
+            }
+
+            \Illuminate\Support\Facades\Auth::guard('web')->login($target, true);
+            session()->put('password_hash_web', $target->getAuthPassword());
+            session()->save();
+
+            return redirect()->route('mobile.dashboard');
+        })->name('mobile.impersonate');
         Route::get('/kepegawaian', \App\Livewire\Mobile\Kepegawaian::class)->name('mobile.kepegawaian');
         Route::get('/kelengkapan-pegawai', \App\Livewire\Mobile\KelengkapanPegawai::class)->name('mobile.kelengkapan-pegawai');
         Route::get('/agenda', \App\Livewire\Mobile\Agenda::class)->name('mobile.agenda');

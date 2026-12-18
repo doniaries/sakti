@@ -1,5 +1,6 @@
 @if ($showImpersonateModal)
     <div x-data="{
+            openModal: true,
             q: '',
             users: @js($impersonateCandidates->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'nip' => $c->nip ?? '-'])->values()),
             get filtered() {
@@ -10,13 +11,14 @@
                 );
             }
         }"
-        @click.self="$wire.set('showImpersonateModal', false)"
-        @keydown.escape.window="$wire.set('showImpersonateModal', false)"
+        x-show="openModal"
+        @click.self="openModal = false; $wire.set('showImpersonateModal', false)"
+        @keydown.escape.window="openModal = false; $wire.set('showImpersonateModal', false)"
         class="fixed inset-0 z-[9999] bg-slate-900/50 flex items-center justify-center p-4 pb-24 sm:pb-4">
         <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-lg space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-extrabold text-slate-800">Pindah Akun Pegawai</h3>
-                <button type="button" wire:click="$set('showImpersonateModal', false)"
+                <button type="button" @click="openModal = false; $wire.set('showImpersonateModal', false)"
                     class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
@@ -26,14 +28,18 @@
                 class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-amber-400 focus:outline-none">
             <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
                 <template x-for="cand in filtered" :key="cand.id">
-                    <button type="button" @click="$wire.impersonateUser(cand.id)"
-                        class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl flex items-center justify-between gap-2 cursor-pointer">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug" x-text="cand.name"></div>
-                            <div class="text-xs font-mono text-slate-400 mt-0.5" x-text="cand.nip"></div>
-                        </div>
-                        <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
-                    </button>
+                    <form method="POST" action="{{ route('mobile.impersonate') }}">
+                        @csrf
+                        <input type="hidden" name="user_id" :value="cand.id">
+                        <button type="submit"
+                            class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug" x-text="cand.name"></div>
+                                <div class="text-xs font-mono text-slate-400 mt-0.5" x-text="cand.nip"></div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
+                        </button>
+                    </form>
                 </template>
                 <p x-show="filtered.length === 0" class="py-6 text-center text-xs text-slate-400">Pegawai tidak ditemukan.</p>
             </div>
