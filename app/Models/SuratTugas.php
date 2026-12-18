@@ -269,10 +269,13 @@ class SuratTugas extends Model
             ->filter(fn (?User $user): bool => $user !== null)
             ->unique('id');
 
+        $isTimKreatif = str_contains(strtoupper((string) $this->nomor_surat), '/TK/');
+        $labelJenis = $isTimKreatif ? 'Surat Tugas Tim Kreatif' : 'Surat Tugas';
+
         $url = route('mobile.surat-tugas.index', ['surat_tugas_id' => $this->id]);
         foreach ($penerima as $user) {
             Notification::make()
-                ->title("Surat Tugas Tim Kreatif untuk {$user->name}")
+                ->title("{$labelJenis} untuk {$user->name}")
                 ->viewData(['surat_tugas_id' => $this->id])
                 ->body("Nomor {$this->nomor_surat}: {$this->nama_kegiatan}")
                 ->icon('heroicon-o-document-check')
@@ -282,7 +285,7 @@ class SuratTugas extends Model
 
         \App\Services\PushNotificationService::sendFcmToUsers(
             $penerima,
-            'Surat Tugas Tim Kreatif Terbit',
+            "{$labelJenis} Terbit",
             "Nomor {$this->nomor_surat}: {$this->nama_kegiatan}",
             ['url' => $url, 'type' => 'surat_tugas', 'id' => (string) $this->id],
             'surat_tugas'
