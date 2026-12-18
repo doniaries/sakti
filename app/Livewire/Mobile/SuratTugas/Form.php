@@ -23,6 +23,7 @@ class Form extends Component
 
     public ?int $suratTugasId = null;
     public ?string $existingBuktiPath = null;
+    public string $jenis_surat_tugas = 'biasa';
     public string $jenis_dasar = 'lisan';
     public string $dasar_surat_undangan = '';
     public string $asal_surat_undangan = '';

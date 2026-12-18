@@ -73,6 +73,24 @@
 
             <div>
                 <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Jenis Surat Tugas <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" wire:click="$set('jenis_surat_tugas', 'biasa')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 {{ $jenis_surat_tugas === 'biasa' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700' }}">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <span>Surat Tugas Biasa</span>
+                    </button>
+                    <button type="button" wire:click="$set('jenis_surat_tugas', 'tim_kreatif')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 {{ $jenis_surat_tugas === 'tim_kreatif' ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs' : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700' }}">
+                        <i class="fa-solid fa-camera-retro"></i>
+                        <span>Tim Kreatif</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Nama / Perihal Kegiatan <span class="text-rose-500">*</span>
                 </label>
                 <input type="text" wire:model="perihal_surat_undangan" placeholder="Contoh: Liputan Rapat Paripurna DPRD"
