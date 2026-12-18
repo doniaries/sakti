@@ -264,13 +264,9 @@ class CutiWorkflowService
                 ];
             }
 
-            $carryN1 = min(6, $n1Sisa);
-            $maksAkumulasi = 12;
-            if ($durasiPerjanjianTahun > 3 && $n1Sisa >= 12 && $n2Sisa >= 12) {
-                $maksAkumulasi = 24;
-            } elseif ($durasiPerjanjianTahun > 2 && $n1Sisa > 0) {
-                $maksAkumulasi = 18;
-            }
+            // PerBKN 7/2022 Pasal 7: Sisa cuti tahunan PPPK terbawa maks 6 hari kerja (total maks 18 hari kerja) untuk masa perjanjian > 2 tahun.
+            $carryN1 = $durasiPerjanjianTahun > 2 ? min(6, $n1Sisa) : 0;
+            $maksAkumulasi = ($durasiPerjanjianTahun > 2 && $carryN1 > 0) ? 18 : 12;
 
             $totalHak = min($maksAkumulasi, $hakTahunBerjalan + $carryN1);
 
