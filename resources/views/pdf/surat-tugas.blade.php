@@ -309,7 +309,7 @@
                     @foreach ($ketLines as $ketLine)
                         <tr>
                             <td>{{ $noUntuk++ }}.</td>
-                            <td>{{ $ketLine }}</td>
+                            <td>{!! preg_replace('/(https?:\/\/[^\s<]+)/i', '<a href="$1" target="_blank" style="display:inline-block; background:#0284c7; color:#ffffff; padding:2px 8px; border-radius:4px; text-decoration:none; font-weight:bold; font-size:9pt;">Buka Tautan</a>', e($ketLine)) !!}</td>
                         </tr>
                     @endforeach
                     <tr>
