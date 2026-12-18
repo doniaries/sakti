@@ -32,12 +32,12 @@
                         @csrf
                         <input type="hidden" name="user_id" :value="cand.id">
                         <button type="submit"
-                            class="w-full py-2.5 px-2.5 text-left hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl flex items-center justify-between gap-2 cursor-pointer">
+                            class="group w-full py-2.5 px-2.5 text-left hover:bg-slate-100 dark:hover:bg-zinc-800 active:bg-slate-200 dark:active:bg-zinc-700 active:scale-[0.98] rounded-xl flex items-center justify-between gap-2 cursor-pointer transition-all">
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold text-slate-800 dark:text-white break-words leading-snug" x-text="cand.name"></div>
                                 <div class="text-xs font-mono text-slate-400 mt-0.5" x-text="cand.nip"></div>
                             </div>
-                            <i class="fa-solid fa-arrow-right text-xs text-amber-500 shrink-0"></i>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors"></i>
                         </button>
                     </form>
                 </template>
