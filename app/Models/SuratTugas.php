@@ -266,7 +266,7 @@ class SuratTugas extends Model
 
         $penerima = collect([$this->creator, $this->penandatangan])
             ->merge($this->pegawais)
-            ->filter(fn (?User $user): bool => $user !== null && filled($user->jabatan_tim_kreatif))
+            ->filter(fn (?User $user): bool => $user !== null)
             ->unique('id');
 
         $url = route('mobile.surat-tugas.index', ['surat_tugas_id' => $this->id]);
