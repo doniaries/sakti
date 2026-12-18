@@ -313,7 +313,7 @@ class SuratTugas extends Model
 
         // Ambil nomor urut tertinggi pada tahun berjalan agar selalu berlanjut walau ganti bulan
         $maxUrutan = 0;
-        $existingNumbers = static::withTrashed()
+        $existingNumbers = static::query()
             ->whereNotNull('nomor_surat')
             ->where(function ($q) use ($tahun): void {
                 $q->where('nomor_surat', 'like', "ST/%/TK/%/{$tahun}")
