@@ -336,10 +336,23 @@
                             </div>
                         @endif
                         @if (filled($selectedSurat->keterangan))
+                            @php
+                                $ketClean = preg_replace('/\s*:?\s*https?:\/\/drive\.google\.com[^\s)]+/i', '', (string) $selectedSurat->keterangan);
+                                $ketItems = collect(preg_split('/\r?\n|\s+(?=\d+\.\s)/', trim($ketClean)))
+                                    ->map(fn ($line) => trim(preg_replace('/^\d+\.\s*/', '', trim($line))))
+                                    ->filter()
+                                    ->values();
+                            @endphp
                             <div class="col-span-2">
-                                <div class="text-zinc-500 dark:text-zinc-400">Keterangan</div>
-                                <div class="font-semibold text-zinc-800 dark:text-zinc-200">
-                                    {{ $selectedSurat->keterangan }}</div>
+                                <div class="text-zinc-500 dark:text-zinc-400 mb-1">Keterangan</div>
+                                <ol class="space-y-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 p-3 text-xs text-zinc-800 dark:text-zinc-200">
+                                    @foreach ($ketItems as $kIdx => $kText)
+                                        <li class="flex items-start gap-2 leading-relaxed">
+                                            <span class="font-extrabold text-teal-600 dark:text-teal-400 shrink-0">{{ $kIdx + 1 }}.</span>
+                                            <span class="break-words">{{ $kText }}</span>
+                                        </li>
+                                    @endforeach
+                                </ol>
                             </div>
                         @endif
                     </div>
@@ -373,7 +386,7 @@
                     @endif
 
                     <div>
-                        <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">Personil Tim Kreatif
+                        <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">Personil / Staf
                             ({{ $selectedSurat->pegawais->count() }})</div>
                         <div class="flex flex-wrap gap-1.5">
                             @forelse ($selectedSurat->pegawais as $p)
