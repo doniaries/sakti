@@ -790,12 +790,13 @@ class Profil extends Component
     {
         /** @var User|null $current */
         $current = Auth::user();
-        if (!$current || (!$current->hasRole('super_admin') && !session()->has('impersonate_original_id'))) {
+        $origCookieId = request()->cookie('sakti_impersonator_id');
+        if (!$current || (!$current->hasAnyRole(['super_admin', 'superadmin']) && !session()->has('impersonate_original_id') && !$origCookieId)) {
             return;
         }
 
         if (!session()->has('impersonate_original_id')) {
-            session(['impersonate_original_id' => $current->id]);
+            session(['impersonate_original_id' => $origCookieId ? (int) $origCookieId : $current->id]);
         }
 
         $origId = (int) session('impersonate_original_id');
