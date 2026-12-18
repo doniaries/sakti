@@ -465,14 +465,15 @@ class Persetujuan extends Component
         $user = Auth::user();
         $suratTugas = SuratTugas::find($id);
 
-        if (! $suratTugas || $suratTugas->status !== 'draft') {
+        if (! $suratTugas || ! in_array($suratTugas->status, ['draft', 'koreksi', 'menunggu', 'diajukan'], true)) {
             return;
         }
 
         $canApprove = $user !== null && (
-            $suratTugas->penandatangan_id === $user->id
+            (int) $suratTugas->penandatangan_id === (int) $user->id
             || $user->canSignSuratTugas()
             || $user->isKepalaBidang()
+            || $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'sekretaris', 'kabid', 'pa', 'kadis', 'kepala_dinas'])
         );
 
         if (! $canApprove) {
@@ -484,7 +485,7 @@ class Persetujuan extends Component
             return;
         }
 
-        $suratTugas->tandatanganiDiSakti($suratTugas->penandatangan_id ?: $user->id);
+        $suratTugas->tandatanganiDiSakti($user->id);
 
         $this->dispatch('persetujuan-toast', [
             'type' => 'success',
