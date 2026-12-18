@@ -545,7 +545,7 @@
                     </a>
 
                     <!-- 3. TOMBOL NAVIGASI PRESENSI TENGAH -->
-                    <div class="center-absen-btn-wrapper flex flex-col items-center justify-end pb-1.5" x-data="{ simAktif: {{ $isSimulasiAktif ? 'true' : 'false' }}, isLibur: {{ $infoLiburNav['is_libur'] ? 'true' : 'false' }} }"
+                    <div class="center-absen-btn-wrapper flex flex-col items-center justify-end pb-2.5" x-data="{ simAktif: {{ $isSimulasiAktif ? 'true' : 'false' }}, isLibur: {{ $infoLiburNav['is_libur'] ? 'true' : 'false' }} }"
                         @mode-simulasi-updated.window="simAktif = Boolean($event.detail?.active ?? $event.detail?.[0]?.active ?? false)">
                         <button type="button" disabled aria-disabled="true" x-show="isLibur && !simAktif"
                             @if (!$disablePresensiNav) x-cloak @endif
@@ -561,7 +561,7 @@
                             <img src="{{ asset('images/geopark-silokek-96.png') }}" alt="Presensi" decoding="async" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-full relative z-10">
                             <i class="fa-solid fa-fingerprint text-xl text-sky-600 absolute"></i>
                         </a>
-                        <span class="text-[10px] font-bold leading-none {{ request()->routeIs('mobile.absensi') ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-zinc-400' }}">Presensi</span>
+                        <span class="text-[10px] font-bold leading-none -mt-1 {{ request()->routeIs('mobile.absensi') ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-zinc-400' }}">Presensi</span>
                     </div>
 
                     <!-- 4. Persetujuan (Atasan/Admin) atau LHK (Pegawai) -->
