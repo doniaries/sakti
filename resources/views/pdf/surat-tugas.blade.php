@@ -368,9 +368,6 @@
                     <div style="font-weight: bold; text-decoration: underline;">
                         {{ $surat->penandatangan?->name ?? ($instansi?->nama_kepala_dinas ?? 'KEPALA DINAS') }}
                     </div>
-                    @if ($surat->penandatangan?->pangkat_golongan)
-                        <div>{{ $surat->penandatangan->pangkat_golongan->getLabel() }}</div>
-                    @endif
                     @if ($surat->penandatangan?->nip)
                         <div>NIP. {{ $surat->penandatangan->nip }}</div>
                     @endif
