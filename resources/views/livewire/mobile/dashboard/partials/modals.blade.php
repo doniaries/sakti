@@ -254,28 +254,9 @@
                                 $stId =
                                     $notif->data['surat_tugas_id'] ??
                                     ($notif->data['viewData']['surat_tugas_id'] ?? null);
-                                $sudahHadir = $stId
-                                    ? \Illuminate\Support\Facades\DB::table('surat_tugas_user')
-                                        ->where('surat_tugas_id', $stId)
-                                        ->where('user_id', auth()->id())
-                                        ->where('status_kehadiran', 'hadir')
-                                        ->exists()
-                                    : false;
                             @endphp
                             @if ($stId)
                                 <div class="mt-2 flex flex-wrap items-center gap-2" @click.stop>
-                                    @if (!$sudahHadir)
-                                        <button type="button"
-                                            @click.stop="$wire.konfirmasiSuratTugas({{ $stId }}, 'hadir', '{{ $notif->id }}')"
-                                            class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[13px] font-semibold hover:bg-emerald-700 cursor-pointer">
-                                            Konfirmasi Hadir
-                                        </button>
-                                    @else
-                                        <span
-                                            class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold">
-                                            ✓ Sudah Konfirmasi Hadir
-                                        </span>
-                                    @endif
                                     <a href="{{ route('surat-tugas.cetak-pdf', ['suratTugas' => $stId]) }}"
                                         target="_blank" rel="noopener"
                                         class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[13px] font-semibold">
