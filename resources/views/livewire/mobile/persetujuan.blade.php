@@ -383,6 +383,15 @@
 
     <!-- Tab Surat Tugas Tim Kreatif -->
     <div x-show="activeTab === 'surat_tugas'" x-cloak>
+        @if ($suratTugasList->count() > 1)
+            <div class="mb-3 flex justify-end">
+                <button type="button" wire:click="approveAllSuratTugas" wire:loading.attr="disabled"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Setujui Semua ({{ $suratTugasList->count() }})</span>
+                </button>
+            </div>
+        @endif
         <div class="space-y-3">
             @forelse ($suratTugasList as $item)
                 <div wire:key="st-{{ $item->id }}" class="p-3.5 rounded-2xl bg-white dark:bg-[#132338] border border-slate-200 dark:border-slate-700/70 shadow-xs">

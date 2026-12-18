@@ -494,6 +494,40 @@ class Persetujuan extends Component
         ]);
     }
 
+    public function approveAllSuratTugas(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user) {
+            return;
+        }
+
+        $isAuthorized = $user->canSignSuratTugas()
+            || $user->isKepalaBidang()
+            || $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'sekretaris', 'kabid', 'pa', 'kadis', 'kepala_dinas']);
+
+        $items = SuratTugas::query()
+            ->whereIn('status', ['draft', 'koreksi', 'menunggu', 'diajukan'])
+            ->get()
+            ->filter(fn (SuratTugas $st): bool => $isAuthorized || (int) $st->penandatangan_id === (int) $user->id);
+
+        if ($items->isEmpty()) {
+            return;
+        }
+
+        $count = 0;
+        foreach ($items as $suratTugas) {
+            $suratTugas->tandatanganiDiSakti($user->id);
+            $count++;
+        }
+
+        $this->dispatch('persetujuan-toast', [
+            'type' => 'success',
+            'title' => 'Semua Surat Tugas Diterbitkan',
+            'message' => "{$count} Surat Tugas berhasil disetujui & diterbitkan.",
+        ]);
+    }
+
     public function resetSuratTugasStatus(int $id, string $catatan = ''): void
     {
         /** @var \App\Models\User|null $user */
