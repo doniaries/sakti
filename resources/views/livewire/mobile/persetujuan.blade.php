@@ -119,7 +119,7 @@
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Izin</span>
             @if (($izinCount ?? $izinList->count()) > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $izinCount ?? $izinList->count() }}</span>
             @endif
         </button>
         @endif
@@ -129,7 +129,7 @@
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>LHK</span>
             @if (($lhkCount ?? $lhkList->count()) > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $lhkCount ?? $lhkList->count() }}</span>
             @endif
         </button>
         @endif
@@ -139,7 +139,7 @@
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>SPJ</span>
             @if (($spjCount ?? $spjList->count()) > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $spjCount ?? $spjList->count() }}</span>
             @endif
         </button>
         @endif
@@ -149,7 +149,7 @@
             class="py-2.5 px-2 rounded-lg text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Tugas</span>
             @if (($stCount ?? $suratTugasList->count()) > 0)
-                <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shrink-0">{{ $stCount ?? $suratTugasList->count() }}</span>
             @endif
         </button>
         @endif
