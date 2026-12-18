@@ -211,3 +211,59 @@ Artisan::command('inspire', function () {
 })->purpose('Kirim pengingat agenda 30 menit sebelum acara dimulai');
 
 \Illuminate\Support\Facades\Schedule::command('agenda:pengingat')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping();
+
+\Illuminate\Support\Facades\Artisan::command('surat-tugas:pengingat', function () {
+    $now = \Illuminate\Support\Carbon::now('Asia/Jakarta');
+    $windowEnd = $now->copy()->addMinutes(60);
+
+    $suratTugasList = \App\Models\SuratTugas::query()
+        ->where('status', 'terbit')
+        ->whereNotNull('jam_acara')
+        ->whereDate('tanggal_mulai', '>=', $now->toDateString())
+        ->whereDate('tanggal_mulai', '<=', $windowEnd->toDateString())
+        ->with(['pegawais' => fn ($q) => $q->where('aktif', true), 'creator', 'penandatangan'])
+        ->get();
+
+    $sentCount = 0;
+
+    foreach ($suratTugasList as $st) {
+        $jamAcara = substr((string) $st->jam_acara, 0, 5);
+        if (! preg_match('/^\d{2}:\d{2}$/', $jamAcara)) {
+            continue;
+        }
+
+        $startAt = \Illuminate\Support\Carbon::parse(
+            $st->tanggal_mulai->toDateString() . ' ' . $jamAcara,
+            'Asia/Jakarta'
+        );
+
+        if ($startAt->lt($now) || $startAt->gt($windowEnd)) {
+            continue;
+        }
+
+        if (! \Illuminate\Support\Facades\Cache::add("st_reminder_{$st->id}", true, now()->addHours(12))) {
+            continue;
+        }
+
+        $recipients = collect([$st->creator, $st->penandatangan])
+            ->merge($st->pegawais)
+            ->filter()
+            ->unique('id')
+            ->values();
+
+        if ($recipients->isNotEmpty()) {
+            \App\Services\PushNotificationService::sendToUsers(
+                $recipients,
+                'Pengingat Surat Tugas (1 Jam Lagi)',
+                "{$st->nama_kegiatan} pukul {$jamAcara} WIB di " . ($st->lokasi ?: 'Lokasi kegiatan'),
+                ['url' => route('mobile.surat-tugas.index', ['surat_tugas_id' => $st->id])],
+                'warning'
+            );
+            $sentCount++;
+        }
+    }
+
+    $this->info("Pengingat surat tugas terkirim untuk {$sentCount} kegiatan.");
+})->purpose('Kirim pengingat surat tugas 1 jam sebelum acara dimulai');
+
+\Illuminate\Support\Facades\Schedule::command('surat-tugas:pengingat')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping();
