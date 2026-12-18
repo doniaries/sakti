@@ -536,14 +536,21 @@
                         <div class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $rSt->nomor_surat }} — {{ $rSt->nama_kegiatan }}</div>
                         <div class="text-[11px] text-slate-500 truncate uppercase font-semibold">{{ $rSt->status }}</div>
                     </div>
-                    @if ($rSt->status === 'koreksi')
-                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0">Dikembalikan</span>
-                    @else
-                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'resetSuratTugasStatus', id: {{ $rSt->id }} })"
-                            class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-100">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" @click="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$rSt, 'preview' => 1]) }}' })"
+                            title="Lihat Surat PDF"
+                            class="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold cursor-pointer hover:bg-sky-100">
+                            <i class="fa-solid fa-eye"></i>
                         </button>
-                    @endif
+                        @if ($rSt->status === 'koreksi')
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">Dikembalikan</span>
+                        @else
+                            <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'resetSuratTugasStatus', id: {{ $rSt->id }} })"
+                                class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold cursor-pointer hover:bg-amber-100">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Kembalikan
+                            </button>
+                        @endif
+                    </div>
                 </div>
             @endforeach
         </div>
