@@ -122,7 +122,7 @@
         $jabatanTtd = $isKadisSigner ? 'KEPALA DINAS' : ($surat->penandatangan?->jabatan?->nama ?? 'SEKRETARIS');
         $nipTtd = ($surat->penandatangan && ! $surat->penandatangan->hasAnyRole(['super_admin', 'superadmin']))
             ? $surat->penandatangan->nip
-            : ($instansi?->nip_kepala_dinas ?? null);
+            : ($instansi?->nip_kepala_dinas ?? $instansi?->kepala?->nip ?? null);
     @endphp
 
     @php
