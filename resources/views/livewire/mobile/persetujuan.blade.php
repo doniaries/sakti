@@ -584,28 +584,47 @@
     </div>
 
     {{-- Modal Preview PDF Ringan (HTML) --}}
-    <div x-data="{ previewPdfUrl: null, pdfLoading: false }"
-        @open-pdf-preview.window="pdfLoading = true; previewPdfUrl = $event.detail.url"
+    <div x-data="{ previewPdfUrl: null, pdfLoading: false, pdfZoom: window.innerWidth < 640 ? 0.55 : 1 }"
+        @open-pdf-preview.window="pdfLoading = true; pdfZoom = window.innerWidth < 640 ? 0.55 : 1; previewPdfUrl = $event.detail.url"
         x-show="!!previewPdfUrl" x-cloak wire:ignore.self
-        class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+        class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-2 sm:p-6">
         <div @click.outside="previewPdfUrl = null"
-            class="w-full max-w-3xl h-[85vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
-            <div class="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-                <div class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                    <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                    <span>Preview Dokumen</span>
+            class="w-full max-w-3xl h-[88vh] bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+            <div class="px-3 sm:px-4 py-2.5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-0">
+                    <i class="fa-solid fa-file-pdf text-rose-500 shrink-0"></i>
+                    <span class="truncate">Preview Dokumen</span>
                 </div>
-                <button type="button" @click="previewPdfUrl = null"
-                    class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" @click="pdfZoom = Math.max(0.4, +(pdfZoom - 0.15).toFixed(2))"
+                        title="Perkecil"
+                        class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold flex items-center justify-center hover:bg-zinc-200 cursor-pointer">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <button type="button" @click="pdfZoom = window.innerWidth < 640 ? 0.55 : 1"
+                        title="Fit ke Layar"
+                        class="px-2 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[11px] font-bold flex items-center justify-center hover:bg-zinc-200 cursor-pointer"
+                        x-text="Math.round(pdfZoom * 100) + '%'">
+                    </button>
+                    <button type="button" @click="pdfZoom = Math.min(2, +(pdfZoom + 0.15).toFixed(2))"
+                        title="Perbesar"
+                        class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold flex items-center justify-center hover:bg-zinc-200 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <button type="button" @click="previewPdfUrl = null"
+                        class="w-7 h-7 ml-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center hover:bg-rose-100 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
-            <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950">
-                <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
+            <div class="relative flex-1 bg-zinc-100 dark:bg-zinc-950 overflow-auto">
+                <div x-show="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400 z-20">
                     <i class="fa-solid fa-spinner fa-spin text-2xl text-teal-600"></i>
                     <span class="text-xs font-semibold">Memuat preview...</span>
                 </div>
-                <iframe :src="previewPdfUrl" @load="if (previewPdfUrl) pdfLoading = false" class="w-full h-full relative z-10" frameborder="0"></iframe>
+                <div :style="'width: ' + (100 / pdfZoom) + '%; height: ' + (100 / pdfZoom) + '%; transform: scale(' + pdfZoom + '); transform-origin: top left;'" class="relative z-10">
+                    <iframe :src="previewPdfUrl" @load="if (previewPdfUrl) pdfLoading = false" class="w-full h-full bg-white" frameborder="0"></iframe>
+                </div>
             </div>
         </div>
     </div>
