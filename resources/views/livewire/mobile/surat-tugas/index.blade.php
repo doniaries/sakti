@@ -303,37 +303,37 @@
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                            <div class="text-zinc-500 dark:text-zinc-400">Tanggal</div>
-                            <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Tanggal</div>
+                            <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                 {{ $selectedSurat->tanggal_mulai?->format('d/m/Y') }} -
                                 {{ $selectedSurat->tanggal_selesai?->format('d/m/Y') }}</div>
                         </div>
-                        <div>
-                            <div class="text-zinc-500 dark:text-zinc-400">Jam Acara</div>
-                            <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                        <div class="rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Jam Acara</div>
+                            <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                 {{ $selectedSurat->jam_acara ?: '-' }}</div>
                         </div>
-                        <div class="col-span-2">
-                            <div class="text-zinc-500 dark:text-zinc-400">Lokasi</div>
-                            <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                        <div class="col-span-2 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Lokasi</div>
+                            <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                 {{ $selectedSurat->lokasi ?: '-' }}</div>
                         </div>
-                        <div class="col-span-2">
-                            <div class="text-zinc-500 dark:text-zinc-400">Dasar Surat</div>
-                            <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                        <div class="col-span-2 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Dasar Surat</div>
+                            <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                 {{ $selectedSurat->dasar_surat_undangan ?: '-' }}</div>
                         </div>
                         @if (filled($selectedSurat->asal_surat_undangan) || $selectedSurat->tanggal_surat_undangan)
-                            <div>
-                                <div class="text-zinc-500 dark:text-zinc-400">Asal Surat</div>
-                                <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                            <div class="rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Asal Surat</div>
+                                <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                     {{ $selectedSurat->asal_surat_undangan ?: '-' }}</div>
                             </div>
-                            <div>
-                                <div class="text-zinc-500 dark:text-zinc-400">Tgl. Surat</div>
-                                <div class="font-semibold text-zinc-800 dark:text-zinc-200">
+                            <div class="rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-2.5">
+                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Tgl. Surat</div>
+                                <div class="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                                     {{ $selectedSurat->tanggal_surat_undangan?->format('d/m/Y') ?: '-' }}</div>
                             </div>
                         @endif
