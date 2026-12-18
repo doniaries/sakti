@@ -413,7 +413,7 @@
                             - {{ $item->tanggal_selesai->format('d/m/Y') }}
                         @endif
                     </p>
-                    <div x-data="{ confirmApproveOpen: false }" @click.stop>
+                    <div x-data="{ confirmApproveOpen: false, previewOpen: false }" @click.stop>
                         <div class="grid {{ $item->status === 'draft' ? 'grid-cols-1' : 'grid-cols-3' }} gap-2">
                             <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$item, 'preview' => 1]) }}' })"
                                 class="py-2 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-xs font-bold text-center transition cursor-pointer">
