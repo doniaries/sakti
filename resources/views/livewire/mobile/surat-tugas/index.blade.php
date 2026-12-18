@@ -418,7 +418,7 @@
                                 </div>
                             </div>
                             @if (! $driveConnected)
-                                <a href="{{ route('google.drive.connect', ['return_to' => route('mobile.surat-tugas.index', ['surat_tugas_id' => $selectedSurat->id])]) }}"
+                                <a href="{{ route('auth.google.drive', ['return_to' => route('mobile.surat-tugas.index', ['surat_tugas_id' => $selectedSurat->id])]) }}"
                                     class="w-full py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center justify-center gap-2">
                                     <i class="fa-brands fa-google-drive"></i>
                                     <span>Hubungkan Google Drive untuk Upload Foto</span>
