@@ -8,6 +8,7 @@ use App\Enums\Eselon;
 use App\Models\SuratTugas;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -173,6 +174,29 @@ class Form extends Component
                 }
                 $suratTugas->pegawais()->sync($syncData);
             }
+
+            $penandatangan = $suratTugas->penandatangan;
+            if ($penandatangan && (int) $penandatangan->id !== (int) $user->id) {
+                $judulNotif = 'Persetujuan Surat Tugas';
+                $pesanNotif = "{$user->name} mengajukan Surat Tugas \"{$suratTugas->nama_kegiatan}\" untuk ditandatangani.";
+
+                try {
+                    Notification::make()
+                        ->title($judulNotif)
+                        ->body($pesanNotif)
+                        ->warning()
+                        ->sendToDatabase($penandatangan);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+
+                $penandatangan->sendWebPush(
+                    $judulNotif,
+                    $pesanNotif,
+                    route('mobile.persetujuan', ['tab' => 'surat_tugas'])
+                );
+            }
+
             session()->flash('notify', [
                 'type' => 'success',
                 'title' => 'Draft Surat Tugas Disimpan',
