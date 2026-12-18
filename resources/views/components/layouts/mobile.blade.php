@@ -360,14 +360,14 @@
                         return;
                     }
                     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                    const isSlowType = conn && (['slow-2g', '2g'].includes(conn.effectiveType) || (conn.rtt && conn.rtt > 1500) || (typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 0.35));
+                    const isSlowType = conn && (conn.effectiveType === 'slow-2g' || (conn.rtt && conn.rtt > 3000));
                     this.netState = isSlowType ? 'slow' : 'ok';
                 },
                 async probeServer() {
                     if (this.checking) return;
                     this.checking = true;
                     const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 4000);
+                    const t = setTimeout(() => ctrl.abort(), 7000);
                     const start = Date.now();
                     try {
                         const res = await fetch('/manifest.json?_=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: ctrl.signal });
