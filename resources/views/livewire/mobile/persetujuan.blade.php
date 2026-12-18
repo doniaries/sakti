@@ -507,10 +507,10 @@
                                         class="flex-1 py-2.5 px-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold text-center whitespace-nowrap cursor-pointer">
                                         <i class="fa-solid fa-eye text-sky-600 mr-1"></i> Lihat PDF
                                     </button>
-                                    <a href="{{ route('surat-tugas.cetak-pdf', ['suratTugas' => $item]) }}" download
-                                        class="flex-1 py-2.5 px-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold text-center whitespace-nowrap">
+                                    <button type="button" @click.stop="previewOpen = false; $dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$item]) }}' })"
+                                        class="flex-1 py-2.5 px-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold text-center whitespace-nowrap cursor-pointer">
                                         <i class="fa-solid fa-download mr-1"></i> Unduh
-                                    </a>
+                                    </button>
                                     <button type="button" @click.stop="previewOpen = false"
                                         class="py-2.5 px-4 rounded-xl bg-teal-600 text-white text-xs font-bold whitespace-nowrap cursor-pointer">
                                         Tutup
