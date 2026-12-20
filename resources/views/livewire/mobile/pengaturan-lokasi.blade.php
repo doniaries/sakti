@@ -706,13 +706,19 @@
             <div x-data="{ openTambah: false }" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Titik Lokasi Tambahan</h3>
-                        <p class="text-[11px] text-slate-500">Atur lokasi khusus pegawai atau lokasi acara/luar kantor.</p>
+                        <h3 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Lokasi Tambahan</h3>
+                        <p class="text-[11px] text-slate-500">Acara / luar kantor</p>
                     </div>
-                    <button type="button" @click="openTambah = !openTambah"
-                        class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer shrink-0">
-                        <span x-text="openTambah ? 'Tutup' : '+ Tambah Lokasi'"></span>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="{{ route('mobile.agenda') }}" wire:navigate
+                            class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-[11px] font-bold">
+                            <i class="fa-regular fa-calendar-check mr-1"></i>Agenda
+                        </a>
+                        <button type="button" @click="openTambah = !openTambah"
+                            class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer">
+                            <span x-text="openTambah ? 'Tutup' : '+ Tambah'"></span>
+                        </button>
+                    </div>
                 </div>
 
                 <form x-show="openTambah" x-cloak wire:submit="tambahLokasiAbsen"
@@ -845,13 +851,13 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" @click="openTgl = !openTgl"
                                 class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-pointer">
-                                <span x-text="openTgl ? 'Tutup' : 'Atur Jadwal'"></span>
+                                <span x-text="openTgl ? 'Tutup' : 'Jadwal'"></span>
                             </button>
                             <button type="button" @click="tmPilih(@js(['id' => $loc->id, 'nama' => $loc->nama, 'lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude, 'radius' => (int) $loc->radius_meter]))"
                                 :class="tmId === {{ $loc->id }} ? 'bg-amber-600 text-white border-amber-600' : 'bg-sky-50 text-sky-700 border-sky-200'"
                                 class="px-2.5 py-1 rounded-lg border text-[10px] font-bold cursor-pointer">
                                 <i class="fa-solid fa-map-location-dot mr-1"></i>
-                                <span x-text="tmId === {{ $loc->id }} ? 'Sedang Diatur di Peta' : 'Atur Titik di Peta'"></span>
+                                <span x-text="tmId === {{ $loc->id }} ? 'Pilih di Peta' : 'Peta'"></span>
                             </button>
                         </div>
 
