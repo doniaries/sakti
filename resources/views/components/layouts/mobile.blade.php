@@ -545,24 +545,15 @@
                     </a>
 
                     <!-- 3. TOMBOL NAVIGASI PRESENSI TENGAH -->
-                    <div class="center-absen-btn-wrapper flex flex-col items-center justify-end pb-2.5" x-data="{ simAktif: {{ $isSimulasiAktif ? 'true' : 'false' }}, isLibur: {{ $infoLiburNav['is_libur'] ? 'true' : 'false' }} }"
-                        @mode-simulasi-updated.window="simAktif = Boolean($event.detail?.active ?? $event.detail?.[0]?.active ?? false)">
-                        <button type="button" disabled aria-disabled="true" x-show="isLibur && !simAktif"
-                            @if (!$disablePresensiNav) x-cloak @endif
-                            class="center-absen-btn center-absen-glass !shadow-none ring-4 ring-slate-200 dark:ring-zinc-700 cursor-not-allowed flex items-center justify-center bg-sky-600 text-white"
-                            title="{{ $infoLiburNav['label'] ?? 'Bukan Jadwal Kerja' }}">
+                    <a href="{{ route('mobile.absensi') }}" wire:navigate
+                        class="center-absen-btn-wrapper flex flex-col items-center justify-end gap-1 pb-1.5 group cursor-pointer active:scale-95 transition-transform"
+                        title="Halaman Presensi Kehadiran">
+                        <span class="relative -mt-5 w-12 h-12 rounded-full ring-4 {{ request()->routeIs('mobile.absensi') ? 'ring-sky-500 dark:ring-sky-400 shadow-sky-500/40' : 'ring-white dark:ring-zinc-800' }} shadow-lg flex items-center justify-center bg-sky-600 text-white overflow-hidden">
                             <img src="{{ asset('images/geopark-silokek-96.png') }}" alt="Presensi" decoding="async" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-full relative z-10">
-                            <i class="fa-solid fa-fingerprint text-xl text-sky-600 absolute"></i>
-                        </button>
-                        <a href="{{ route('mobile.absensi') }}" wire:navigate x-show="!isLibur || simAktif"
-                            @if ($disablePresensiNav) x-cloak @endif
-                            class="center-absen-btn center-absen-glass group ring-4 ring-white dark:ring-zinc-800 transition-all duration-300 active:scale-95 cursor-pointer flex items-center justify-center bg-sky-600 text-white {{ request()->routeIs('mobile.absensi') ? '!ring-sky-500 dark:!ring-sky-400 shadow-sky-500/40' : '' }}"
-                            title="Halaman Presensi Kehadiran">
-                            <img src="{{ asset('images/geopark-silokek-96.png') }}" alt="Presensi" decoding="async" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-full relative z-10">
-                            <i class="fa-solid fa-fingerprint text-xl text-sky-600 absolute"></i>
-                        </a>
-                        <span class="text-[10px] font-bold leading-none -mt-1 {{ request()->routeIs('mobile.absensi') ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-zinc-400' }}">Presensi</span>
-                    </div>
+                            <i class="fa-solid fa-fingerprint text-lg text-white absolute"></i>
+                        </span>
+                        <span class="text-[10px] font-bold leading-none {{ request()->routeIs('mobile.absensi') ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-zinc-400' }}">Presensi</span>
+                    </a>
 
                     <!-- 4. Persetujuan (Atasan/Admin) atau LHK (Pegawai) -->
                     @if (auth()->user()
