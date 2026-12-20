@@ -158,7 +158,8 @@ class AgendaForm extends Component
 
                 $agenda->syncDisposisis(
                     $validated['disposisi_user_ids'] ?? [],
-                    $validated['instruksi'] ?: 'Hadir mewakili / menindaklanjuti'
+                    $validated['instruksi'] ?: 'Hadir mewakili / menindaklanjuti',
+                    notifyAll: true
                 );
             });
 

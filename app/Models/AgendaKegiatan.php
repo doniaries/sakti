@@ -55,7 +55,7 @@ class AgendaKegiatan extends Model
      *
      * @param  array<int, int|string>  $userIds
      */
-    public function syncDisposisis(array $userIds, ?string $instruksi = null): void
+    public function syncDisposisis(array $userIds, ?string $instruksi = null, bool $notifyAll = false): void
     {
         $ids = collect($userIds)
             ->map(fn($id): int => (int) $id)
@@ -89,7 +89,11 @@ class AgendaKegiatan extends Model
             ])->all();
 
             AgendaDisposisi::insert($rows);
-            $this->notifyDisposisiRecipients($newIds->all(), $cleanInstruksi);
+        }
+
+        $toNotify = $notifyAll ? $ids : $newIds;
+        if ($toNotify->isNotEmpty()) {
+            $this->notifyDisposisiRecipients($toNotify->all(), $cleanInstruksi);
         }
     }
 
