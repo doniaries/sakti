@@ -23,6 +23,14 @@
                             <div class="text-amber-900 dark:text-amber-200 font-semibold" x-text="detailItem.instruksi">
                             </div>
                         </div>
+                        <template x-if="detailItem.delegasi && detailItem.delegasi.length > 0">
+                            <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 space-y-1">
+                                <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold">Keterangan Delegasi</div>
+                                <template x-for="ket in detailItem.delegasi" :key="ket">
+                                    <div class="text-xs text-sky-900 dark:text-sky-200 font-semibold" x-text="ket"></div>
+                                </template>
+                            </div>
+                        </template>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70">
                             <div class="text-[11px] text-slate-400 mb-1">Dihadiri Oleh</div>
                             <div class="flex flex-wrap gap-1.5">
@@ -54,7 +62,7 @@
                                         @endforeach
                                     </select>
                                     <button type="button"
-                                        @click="if(penggantiId) { $wire.delegasikanAgenda(detailItem.id, Number(penggantiId)); detailOpen = false; }"
+                                        @click="if(penggantiId) { $wire.delegasikanAgenda(detailItem.id, Number(penggantiId)); detailItem = null; }"
                                         class="px-3 h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
                                         Delegasikan
                                     </button>

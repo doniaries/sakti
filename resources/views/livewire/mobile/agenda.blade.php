@@ -79,7 +79,13 @@
                                         ' – ' .
                                         $item->tanggal_selesai?->translatedFormat('d M Y')
                                     : $item->tanggal?->translatedFormat('d M Y') ?? '-';
+                            $delegasiNotes = $item->disposisis
+                                ->pluck('instruksi')
+                                ->filter(fn ($t) => str_contains((string) $t, '(menggantikan '))
+                                ->unique()
+                                ->values();
                             $detailPayload = [
+                                'id' => $item->id,
                                 'judul' => $item->judul,
                                 'badge' => $section['badge'],
                                 'tanggal' => $tglRange,
@@ -91,9 +97,20 @@
                                 'sifat_surat' => $item->sifat_surat ?: 'Biasa',
                                 'unsur_peserta' => $item->unsur_peserta ?: '',
                                 'instruksi' => $sharedInstruksi ?: '-',
+                                'delegasi' => $delegasiNotes->all(),
                                 'lampiran' => $item->lampiran_file ? asset('storage/' . $item->lampiran_file) : null,
                                 'disposisi' => $item->disposisis
-                                    ->map(fn($d) => $d->user?->name)
+                                    ->map(function ($d) {
+                                        $nama = $d->user?->name;
+                                        if (! $nama) {
+                                            return null;
+                                        }
+                                        $ins = (string) ($d->instruksi ?? '');
+                                        if (preg_match('/\(menggantikan ([^)]+)\)/i', $ins, $m)) {
+                                            return "{$nama} (menggantikan {$m[1]})";
+                                        }
+                                        return $nama;
+                                    })
                                     ->filter()
                                     ->values()
                                     ->all(),
@@ -213,6 +230,17 @@
                                     </template>
                                 </div>
                             @endif
+                            @if ($delegasiNotes->isNotEmpty())
+                                <div
+                                    class="rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200/70 dark:border-sky-500/30 px-3 py-1.5 text-[12px] font-semibold text-sky-800 dark:text-sky-200 space-y-0.5">
+                                    @foreach ($delegasiNotes as $catatanDelegasi)
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="material-symbols-rounded text-[15px] text-sky-600 dark:text-sky-400 shrink-0">swap_horiz</span>
+                                            <span>{{ $catatanDelegasi }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                             @if ($item->disposisis->isNotEmpty())
                                 <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
                                     <div
@@ -229,11 +257,20 @@
                                             </span>
                                         @else
                                             @foreach ($item->disposisis as $disp)
+                                                @php
+                                                    $penggantiDari = null;
+                                                    if (preg_match('/\(menggantikan ([^)]+)\)/i', (string) ($disp->instruksi ?? ''), $mDisp)) {
+                                                        $penggantiDari = $mDisp[1];
+                                                    }
+                                                @endphp
                                                 <span
-                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg {{ $penggantiDari ? 'bg-sky-50 dark:bg-sky-900/30 border border-sky-200/70 dark:border-sky-800 text-sky-800 dark:text-sky-200' : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200' }} text-xs font-semibold">
                                                     <span
-                                                        class="material-symbols-rounded text-[14px] text-sky-500">person</span>
+                                                        class="material-symbols-rounded text-[14px] text-sky-500">{{ $penggantiDari ? 'swap_horiz' : 'person' }}</span>
                                                     <span>{{ $disp->user?->name ?? 'Pegawai' }}</span>
+                                                    @if ($penggantiDari)
+                                                        <span class="text-[11px] font-normal text-sky-700 dark:text-sky-300">(menggantikan {{ $penggantiDari }})</span>
+                                                    @endif
                                                 </span>
                                             @endforeach
                                         @endif
