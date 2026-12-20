@@ -136,7 +136,10 @@
                 @endif
                 <input type="file" wire:model="lampiran_file" accept="image/jpeg,image/png,image/webp,application/pdf"
                     class="w-full text-xs text-zinc-600 dark:text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
-                <div wire:loading wire:target="lampiran_file" class="text-xs text-sky-600 mt-1">Mengunggah lampiran...</div>
+                <div wire:loading.flex wire:target="lampiran_file" class="items-center gap-2 mt-2 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-bold">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Mengunggah lampiran...</span>
+                </div>
                 @error('lampiran_file') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>

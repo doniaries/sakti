@@ -123,9 +123,13 @@ class AgendaForm extends Component
             'lampiran_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
-        $lampiranPath = $this->lampiran_file
-            ? $this->lampiran_file->store('agenda-lampiran', 'public')
-            : $this->existingLampiran;
+        $lampiranPath = $this->existingLampiran;
+        if ($this->lampiran_file) {
+            if ($this->existingLampiran && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->existingLampiran)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($this->existingLampiran);
+            }
+            $lampiranPath = $this->lampiran_file->store('agenda-lampiran', 'public');
+        }
 
         if ($this->agendaId) {
             $agenda = AgendaKegiatan::findOrFail($this->agendaId);
