@@ -546,9 +546,9 @@
 
                     <!-- 3. TOMBOL NAVIGASI PRESENSI TENGAH -->
                     <a href="{{ route('mobile.absensi') }}" wire:navigate
-                        class="center-absen-btn-wrapper flex flex-col items-center justify-end gap-1 pb-1.5 group cursor-pointer active:scale-95 transition-transform"
+                        class="flex flex-col items-center justify-end gap-0.5 -mt-5 group cursor-pointer active:scale-95 transition-transform"
                         title="Halaman Presensi Kehadiran">
-                        <span class="relative -mt-5 w-12 h-12 rounded-full ring-4 {{ request()->routeIs('mobile.absensi') ? 'ring-sky-500 dark:ring-sky-400 shadow-sky-500/40' : 'ring-white dark:ring-zinc-800' }} shadow-lg flex items-center justify-center bg-sky-600 text-white overflow-hidden">
+                        <span class="relative w-12 h-12 rounded-full ring-4 {{ request()->routeIs('mobile.absensi') ? 'ring-sky-500 dark:ring-sky-400 shadow-sky-500/40' : 'ring-white dark:ring-zinc-800' }} shadow-lg flex items-center justify-center bg-sky-600 text-white overflow-hidden">
                             <img src="{{ asset('images/geopark-silokek-96.png') }}" alt="Presensi" decoding="async" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-full relative z-10">
                             <i class="fa-solid fa-fingerprint text-lg text-white absolute"></i>
                         </span>
