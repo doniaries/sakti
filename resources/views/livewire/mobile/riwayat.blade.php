@@ -136,8 +136,8 @@
                 class="w-16 h-16 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center text-3xl mb-3">
                 <i class="fa-solid fa-calendar-xmark"></i>
             </div>
-            <h4 class="font-bold text-slate-800 text-sm">Tidak Ada Data Absensi</h4>
-            <p class="text-xs text-slate-400 mt-1">Tidak ditemukan log kehadiran pada filter & periode ini.</p>
+            <h4 class="font-bold text-slate-800 text-sm">Belum ada riwayat absensi pada periode ini</h4>
+            <p class="text-xs text-slate-400 mt-1">Coba pilih bulan atau filter tanggal lain untuk melihat log kehadiran.</p>
         </div>
     @else
         <div class="space-y-3">

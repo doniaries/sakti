@@ -195,8 +195,10 @@
                                                 @endif
                                             </div>
                                         @empty
-                                            <div class="py-8 text-center text-xs text-slate-400">Tidak ada data pegawai
-                                                pada filter ini.</div>
+                                            <div class="py-8 text-center space-y-1">
+                                                <div class="text-xs font-semibold text-slate-600 dark:text-zinc-300">Belum ada pegawai pada filter ini</div>
+                                                <div class="text-[11px] text-slate-400">Coba ubah pilihan filter atau hapus kata kunci pencarian.</div>
+                                            </div>
                                         @endforelse
                                     </div>
                                 </div>

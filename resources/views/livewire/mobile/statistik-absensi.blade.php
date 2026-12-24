@@ -185,8 +185,9 @@
                     </div>
                 @empty
                     <div
-                        class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
-                        Tidak ada data pegawai ditemukan.
+                        class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
+                        <div class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">Pegawai tidak ditemukan</div>
+                        <div class="text-[11px] text-zinc-500">Coba ubah kata kunci pencarian atau filter periode.</div>
                     </div>
                 @endforelse
             </div>
@@ -322,8 +323,9 @@
                         @include('livewire.mobile.partials.statistik-pegawai-card', ['row' => $row])
                     @empty
                         <div
-                            class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
-                            Tidak ada data pegawai ditemukan.
+                            class="p-8 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
+                            <div class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">Pegawai tidak ditemukan</div>
+                            <div class="text-[11px] text-zinc-500">Coba ubah kata kunci pencarian atau filter periode.</div>
                         </div>
                     @endforelse
                 </div>
