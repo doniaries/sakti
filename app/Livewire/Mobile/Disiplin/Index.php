@@ -165,6 +165,8 @@ class Index extends Component
             : "{$label} kini DINONAKTIFKAN untuk pegawai.";
     }
 
+    public array $selectedKasusIds = [];
+
     public function simulasiHapus(int $kasusId): void
     {
         $this->reset(['pesanSukses', 'pesanError']);
@@ -186,7 +188,74 @@ class Index extends Component
 
         DisiplinWorkflowService::lupakanCacheJaring((int) ($kasus->tanggal_dugaan_diketahui?->year ?? now()->year), $kasus->bidang_id);
 
+        $this->selectedKasusIds = array_values(array_filter(
+            $this->selectedKasusIds,
+            fn ($id) => (int) $id !== $kasusId
+        ));
         $this->pesanSukses = 'Data pelanggaran berhasil dihapus.';
+    }
+
+    public function simulasiHapusTerpilih(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $this->selectedKasusIds))));
+        if ($ids === []) {
+            return;
+        }
+
+        $kasusList = KasusDisiplin::whereIn('id', $ids)->get();
+        if ($kasusList->isEmpty()) {
+            $this->selectedKasusIds = [];
+            return;
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($ids): void {
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_status_logs')->whereIn('kasus_disiplin_id', $ids)->delete();
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_dokumens')->whereIn('kasus_disiplin_id', $ids)->delete();
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_temuans')->whereIn('kasus_disiplin_id', $ids)->delete();
+            KasusDisiplin::whereIn('id', $ids)->delete();
+        });
+
+        foreach ($kasusList as $ks) {
+            DisiplinWorkflowService::lupakanCacheJaring((int) ($ks->tanggal_dugaan_diketahui?->year ?? now()->year), $ks->bidang_id);
+        }
+
+        $count = $kasusList->count();
+        $this->selectedKasusIds = [];
+        $this->pesanSukses = "{$count} data pelanggaran berhasil dihapus.";
+    }
+
+    public function simulasiHapusSemua(): void
+    {
+        $this->reset(['pesanSukses', 'pesanError']);
+        /** @var User $aktor */
+        $aktor = Auth::user();
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $kasusList = KasusDisiplin::all(['id', 'tanggal_dugaan_diketahui', 'bidang_id']);
+        if ($kasusList->isEmpty()) {
+            return;
+        }
+
+        $ids = $kasusList->pluck('id')->all();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($ids): void {
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_status_logs')->whereIn('kasus_disiplin_id', $ids)->delete();
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_dokumens')->whereIn('kasus_disiplin_id', $ids)->delete();
+            \Illuminate\Support\Facades\DB::table('kasus_disiplin_temuans')->whereIn('kasus_disiplin_id', $ids)->delete();
+            KasusDisiplin::whereIn('id', $ids)->delete();
+        });
+
+        foreach ($kasusList as $ks) {
+            DisiplinWorkflowService::lupakanCacheJaring((int) ($ks->tanggal_dugaan_diketahui?->year ?? now()->year), $ks->bidang_id);
+        }
+
+        $count = $kasusList->count();
+        $this->selectedKasusIds = [];
+        $this->pesanSukses = "Seluruh {$count} data pelanggaran berhasil dihapus.";
     }
 
     public function bukaDetailRekap(int $userId): void
