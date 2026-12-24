@@ -2,7 +2,7 @@
     <!-- Hero Biru Gradient Melengkung -->
     <div class="-mx-5 -mt-5 mb-4 rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-10 text-white shadow-lg shadow-sky-950/20">
         <div>
-            <h1 class="text-xl font-extrabold tracking-tight">Pengajuan Izin & Cuti</h1>
+            <h1 class="text-xl font-extrabold tracking-tight">Pengajuan Izin Cuti DL</h1>
             <p class="text-xs text-sky-100 font-medium">Layanan Izin, Cuti, Dinas Luar & Persetujuan Pimpinan</p>
         </div>
     </div>

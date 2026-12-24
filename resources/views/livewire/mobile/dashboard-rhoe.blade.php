@@ -323,7 +323,7 @@
                     'route' => 'mobile.izin.index',
                     'module' => 'izin',
                     'icon' => 'mark_email_read',
-                    'label' => 'Izin & Cuti',
+                    'label' => 'Izin Cuti DL',
                     'count' => $menuCounts['izin'] ?? 0,
                     'color' => 'bg-amber-500 text-white shadow-md',
                     'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
@@ -431,13 +431,13 @@
             class="relative z-10 -mt-8 mx-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <div x-data="{
                 defaultOrder: [
-                    'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
+                    'Presensi', 'LHK', 'Izin Cuti DL', 'Riwayat',
                     'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
                     'Pegawai', 'Persetujuan', 'Surat Tugas'
                 ],
                 hidden: JSON.parse(localStorage.getItem('sakti_hidden_modules') || '[]'),
                 order: JSON.parse(localStorage.getItem('sakti_dashboard_order') || 'null') || [
-                    'Presensi', 'LHK', 'Izin & Cuti', 'Riwayat',
+                    'Presensi', 'LHK', 'Izin Cuti DL', 'Riwayat',
                     'Hari Libur', 'Bank Aktivitas', 'Reputasi', 'Agenda',
                     'Pegawai', 'Persetujuan', 'Surat Tugas'
                 ],
