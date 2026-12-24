@@ -19,8 +19,8 @@
         </button>
     </div>
 
-    <!-- Tab Switcher (Khusus Pimpinan, Pengelola Absen, Admin, Superadmin) -->
-    @if ($canViewAll)
+    <!-- Tab Switcher (Khusus Superadmin) -->
+    @if (auth()->user()?->hasRole('super_admin'))
         <div class="grid grid-cols-2 gap-1.5 p-1 mb-4 bg-slate-100 rounded-2xl border border-slate-200/70">
             <button type="button" wire:click="setTab('saya')"
                 class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer {{ $activeTab === 'saya' ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-500 hover:text-slate-700' }}">
@@ -41,7 +41,7 @@
     @endif
 
     <!-- Filter Status -->
-    <div class="flex space-x-2 overflow-x-auto pb-2 mb-4 no-scrollbar">
+    <div class="flex justify-center flex-wrap gap-2 pb-2 mb-4">
         @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu', 'disetujui' => 'Diverifikasi', 'ditolak' => 'Ditolak'] as $key => $label)
             <button type="button" wire:click="setFilter('{{ $key }}')"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer {{ $statusFilter === $key ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200' }}">
