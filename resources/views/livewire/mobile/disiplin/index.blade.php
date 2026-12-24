@@ -623,7 +623,7 @@
                             @else
                                 <button type="button" wire:click="bukaKasusDariRekap({{ $dUser->id }})"
                                     class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
-                                    Proses Pelanggaran Sekarang
+                                    Proses Pembinaan
                                 </button>
                             @endif
                         </div>
