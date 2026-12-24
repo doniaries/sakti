@@ -101,10 +101,6 @@ class Form extends Component
 
     public function updatedTanggalMulai()
     {
-        $today = now()->format('Y-m-d');
-        if ($this->tanggal_mulai && $this->tanggal_mulai < $today) {
-            $this->tanggal_mulai = $today;
-        }
         if ($this->tanggal_selesai && $this->tanggal_mulai > $this->tanggal_selesai) {
             $this->tanggal_selesai = $this->tanggal_mulai;
         }
@@ -113,10 +109,6 @@ class Form extends Component
 
     public function updatedTanggalSelesai()
     {
-        $today = now()->format('Y-m-d');
-        if ($this->tanggal_selesai && $this->tanggal_selesai < $today) {
-            $this->tanggal_selesai = $today;
-        }
         if ($this->tanggal_mulai && $this->tanggal_selesai < $this->tanggal_mulai) {
             $this->tanggal_selesai = $this->tanggal_mulai;
         }
@@ -152,10 +144,6 @@ class Form extends Component
         $this->resetErrorBag('pickerDate');
         if (! $value) {
             return;
-        }
-        $minDate = now()->addDay()->format('Y-m-d');
-        if ($value < $minDate) {
-            $value = $minDate;
         }
 
         $infoLibur = HariLibur::getInfoHariLibur($value);
@@ -210,7 +198,7 @@ class Form extends Component
 
         $rules = [
             'jenis_izin_id' => 'required|exists:jenis_izins,id',
-            'tanggal_mulai' => 'required|date|after_or_equal:today',
+            'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'alasan' => 'required|string|min:5|max:500',
             'alamat_cuti' => $selectedJenis?->kategori === 'cuti' ? 'required|string|max:255' : 'nullable|string|max:255',

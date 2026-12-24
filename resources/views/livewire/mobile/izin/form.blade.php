@@ -252,7 +252,6 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="pickerDate"
-                        :min="now()->addDay()->format('Y-m-d')"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                     @error('pickerDate')
@@ -279,7 +278,6 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_mulai"
-                        :min="now()->addDay()->format('Y-m-d')"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
@@ -290,7 +288,7 @@
                     </label>
                     <x-mobile.date-picker
                         wire:model.live="tanggal_selesai"
-                        :min="$tanggal_mulai && $tanggal_mulai >= now()->addDay()->format('Y-m-d') ? $tanggal_mulai : now()->addDay()->format('Y-m-d')"
+                        :min="$tanggal_mulai"
                         buttonClass="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                     />
                 </div>
