@@ -92,6 +92,31 @@
                                 @endif
                             </div>
                         @endif
+                        @if (is_array($chgData))
+                            <div class="rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-amber-200/60 dark:border-zinc-700 px-2.5 py-2 text-[11px] space-y-0.5">
+                                <div class="font-extrabold text-slate-800 dark:text-zinc-100">
+                                    Rilis Aktif: v{{ $chgData['latest_version'] ?? '-' }} (build {{ $chgData['latest_build'] ?? '-' }})
+                                    @if (! empty($chgData['force_update']))
+                                        <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Wajib</span>
+                                    @endif
+                                </div>
+                                @if (! empty($latestRel['title']))
+                                    <div class="text-slate-600 dark:text-zinc-300 font-semibold">{{ $latestRel['title'] }}</div>
+                                @endif
+                                @if (! empty($latestRel['changes']) && is_array($latestRel['changes']))
+                                    <ol class="list-decimal pl-4 space-y-0.5 text-slate-600 dark:text-zinc-300 pt-0.5">
+                                        @foreach ($latestRel['changes'] as $changeItem)
+                                            <li>{{ $changeItem }}</li>
+                                        @endforeach
+                                    </ol>
+                                @endif
+                                @if (! empty($chgData['publish_at']))
+                                    <div class="text-amber-700 dark:text-amber-300 font-semibold">
+                                        Modal muncul: {{ \Illuminate\Support\Carbon::parse($chgData['publish_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
                         <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
                             <i class="fa-regular fa-calendar-check mr-1"></i> Jadwalkan Notif Update (Tanggal &amp; Jam WIB)
                         </label>
