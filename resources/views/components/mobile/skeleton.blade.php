@@ -1,4 +1,4 @@
-<div class="sakti-inline-skeleton p-4 pt-5 animate-pulse">
+<div class="sakti-inline-skeleton p-4 pt-5">
     {{-- Varian: dashboard --}}
     <div class="sakti-skel sakti-skel-dashboard space-y-4">
         <div class="flex items-center justify-between gap-3">

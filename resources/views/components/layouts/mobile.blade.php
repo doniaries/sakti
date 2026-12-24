@@ -615,111 +615,95 @@
         @endauth
     </div>
 
-    <!-- DRY Custom Tailwind Popup Modal (Menggantikan SweetAlert Default) -->
+    <!-- Toast Stack Pop (notifikasi meluncur & menumpuk rapi di atas layar) -->
     <div x-data="{
-        open: false,
-        type: 'error',
-        title: 'Peringatan!',
-        message: '',
-        buttonText: 'Mengerti',
-        showUser: false,
-        autoCloseTimer: null,
+        toasts: [],
+        seq: 0,
         show(raw) {
-            if (this.autoCloseTimer) {
-                clearTimeout(this.autoCloseTimer);
-                this.autoCloseTimer = null;
-            }
             const detail = Array.isArray(raw) ? (raw[0] || {}) : (raw || {});
-            this.type = detail.type || 'info';
-            this.title = detail.title || (this.type === 'error' ? 'Peringatan!' : (this.type === 'success' ? 'Berhasil!' : 'Informasi'));
-            this.message = detail.message || '';
-            this.buttonText = detail.buttonText || 'Mengerti';
-            this.showUser = Boolean(detail.show_user || false);
-            this.open = true;
+            const type = detail.type || 'info';
+            const id = ++this.seq;
+            const toast = {
+                id,
+                type,
+                title: detail.title || (type === 'error' ? 'Peringatan!' : (type === 'success' ? 'Berhasil!' : 'Informasi')),
+                message: detail.message || '',
+                visible: false,
+            };
+            this.toasts.unshift(toast);
+            if (this.toasts.length > 4) {
+                this.toasts.pop();
+            }
+            this.$nextTick(() => {
+                const t = this.toasts.find(i => i.id === id);
+                if (t) t.visible = true;
+            });
             if (detail.autoClose !== false) {
-                const delay = Number(detail.duration) > 0 ? Number(detail.duration) : 3000;
-                this.autoCloseTimer = setTimeout(() => this.close(), delay);
+                const delay = Number(detail.duration) > 0 ? Number(detail.duration) : 3200;
+                setTimeout(() => this.remove(id), delay);
             }
         },
-        formattedMessage() {
-            const esc = String(this.message || '')
+        remove(id) {
+            const t = this.toasts.find(i => i.id === id);
+            if (!t) return;
+            t.visible = false;
+            setTimeout(() => {
+                this.toasts = this.toasts.filter(i => i.id !== id);
+            }, 220);
+        },
+        formattedMessage(msg) {
+            const esc = String(msg || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
             return esc
-                .replace(/\(Tepat Waktu\)/g, '<strong class=\'font-extrabold text-emerald-700\'>(Tepat Waktu)</strong>')
-                .replace(/\(Terlambat[^)]*\)/g, '<strong class=\'font-extrabold text-rose-600\'>$&</strong>')
-                .replace(/\(Catatan:\s*Pulang Cepat\)/g, '<strong class=\'font-extrabold text-amber-600\'>(Pulang Cepat)</strong>')
-                .replace(/\(Mode Simulasi\)/g, '<strong class=\'font-bold text-sky-700\'>(Mode Simulasi)</strong>');
-        },
-        close() {
-            if (this.autoCloseTimer) {
-                clearTimeout(this.autoCloseTimer);
-                this.autoCloseTimer = null;
-            }
-            this.open = false;
+                .replace(/\(Tepat Waktu\)/g, '<strong class=\'font-extrabold text-emerald-500\'>(Tepat Waktu)</strong>')
+                .replace(/\(Terlambat[^)]*\)/g, '<strong class=\'font-extrabold text-rose-500\'>$&</strong>')
+                .replace(/\(Catatan:\s*Pulang Cepat\)/g, '<strong class=\'font-extrabold text-amber-500\'>(Pulang Cepat)</strong>')
+                .replace(/\(Mode Simulasi\)/g, '<strong class=\'font-bold text-sky-400\'>(Mode Simulasi)</strong>');
         }
     }"
         x-on:notify.window="show(Array.isArray($event.detail) ? $event.detail[0] : $event.detail)" @if (session()->has('notify'))
         x-init="show({{ json_encode(session('notify')) }})"
         @endif
-        x-cloak>
+        class="fixed top-3 left-1/2 -translate-x-1/2 z-[150] w-[calc(100%-24px)] max-w-sm flex flex-col gap-2 pointer-events-none">
 
-        <!-- Backdrop -->
-        <div x-show="open" x-transition.opacity.duration.150ms
-            class="fixed inset-0 bg-slate-900/50 z-[100]"
-            @click="close()"></div>
-
-        <!-- Popup Box -->
-        <div x-show="open" x-transition.opacity.duration.150ms
-            class="fixed inset-0 z-[101] flex items-center justify-center p-5 pointer-events-none">
-
-            <div
-                class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-zinc-800 text-center pointer-events-auto">
-
-                <!-- Icon -->
-                <div class="mx-auto w-12 h-12 mb-3 rounded-full flex items-center justify-center text-xl"
+        <template x-for="toast in toasts" :key="toast.id">
+            <div @click="remove(toast.id)"
+                x-show="toast.visible"
+                x-transition:enter="transition ease-[cubic-bezier(0.34,1.56,0.64,1)] duration-300"
+                x-transition:enter-start="opacity-0 -translate-y-4 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 -translate-y-3 scale-95"
+                class="pointer-events-auto flex items-start gap-3 rounded-2xl bg-slate-900/95 dark:bg-zinc-900/95 text-white px-3.5 py-3 shadow-xl border cursor-pointer backdrop-blur-md"
+                :class="{
+                    'border-rose-500/50': toast.type === 'error',
+                    'border-emerald-500/50': toast.type === 'success',
+                    'border-amber-500/50': toast.type === 'warning',
+                    'border-sky-500/50': toast.type === 'info'
+                }">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm text-white"
                     :class="{
-                        'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400': type === 'error',
-                        'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400': type === 'success',
-                        'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400': type === 'warning',
-                        'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400': type === 'info'
+                        'bg-rose-500': toast.type === 'error',
+                        'bg-emerald-500': toast.type === 'success',
+                        'bg-amber-500 text-slate-950': toast.type === 'warning',
+                        'bg-sky-500': toast.type === 'info'
                     }">
-                    <template x-if="type === 'error'">
-                        <i class="fa-solid fa-xmark"></i>
-                    </template>
-                    <template x-if="type === 'success'">
-                        <i class="fa-solid fa-check"></i>
-                    </template>
-                    <template x-if="type === 'warning'">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </template>
-                    <template x-if="type === 'info'">
-                        <i class="fa-solid fa-info"></i>
-                    </template>
+                    <i class="fa-solid" :class="{
+                        'fa-xmark': toast.type === 'error',
+                        'fa-check': toast.type === 'success',
+                        'fa-triangle-exclamation': toast.type === 'warning',
+                        'fa-info': toast.type === 'info'
+                    }"></i>
                 </div>
-
-                <!-- Title & Message -->
-                <h3 class="text-base font-bold text-slate-800 dark:text-slate-100" x-text="title">Peringatan!</h3>
-
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 px-1 leading-relaxed"
-                    x-html="formattedMessage()"></p>
-
-                <!-- Action Button -->
-                <div class="mt-5">
-                    <button @click="close()"
-                        class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-white active:opacity-90 transition-colors cursor-pointer"
-                        :class="{
-                            'bg-rose-600 hover:bg-rose-700': type === 'error',
-                            'bg-emerald-600 hover:bg-emerald-700': type === 'success',
-                            'bg-amber-500 hover:bg-amber-600': type === 'warning',
-                            'bg-sky-600 hover:bg-sky-700': type === 'info'
-                        }">
-                        <span x-text="buttonText">Mengerti</span>
-                    </button>
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs font-extrabold leading-tight" x-text="toast.title"></div>
+                    <div class="text-[11px] text-slate-300 mt-0.5 leading-snug" x-html="formattedMessage(toast.message)"></div>
                 </div>
             </div>
-        </div>
+        </template>
     </div>
 
     <!-- PWA Install Banner (muncul di atas agar tidak menghalangi navbar) -->
@@ -1346,6 +1330,53 @@
         .bottom-nav a:active,
         .bottom-nav button:active {
             transform: scale(0.92);
+        }
+
+        /* Skeleton Shimmer: kilau menyapu cepat kiri ke kanan */
+        .sakti-inline-skeleton [class*="bg-slate-200"],
+        .sakti-inline-skeleton [class*="bg-slate-100"],
+        .sakti-inline-skeleton [class*="dark:bg-zinc-800"] {
+            position: relative;
+            overflow: hidden;
+        }
+        .sakti-inline-skeleton [class*="bg-slate-200"]::after,
+        .sakti-inline-skeleton [class*="bg-slate-100"]::after,
+        .sakti-inline-skeleton [class*="dark:bg-zinc-800"]::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: sakti-shimmer 1.05s linear infinite;
+            pointer-events: none;
+        }
+        .dark .sakti-inline-skeleton [class*="bg-slate-200"]::after,
+        .dark .sakti-inline-skeleton [class*="bg-slate-100"]::after,
+        .dark .sakti-inline-skeleton [class*="dark:bg-zinc-800"]::after {
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.14) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+        }
+        @keyframes sakti-shimmer {
+            to {
+                transform: translateX(100%);
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sakti-inline-skeleton [class*="bg-slate-200"]::after,
+            .sakti-inline-skeleton [class*="bg-slate-100"]::after,
+            .sakti-inline-skeleton [class*="dark:bg-zinc-800"]::after {
+                animation: none;
+                display: none;
+            }
         }
     </style>
     <script>
