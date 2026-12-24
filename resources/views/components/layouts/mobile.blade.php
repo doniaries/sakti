@@ -315,72 +315,38 @@
         </div>
 
 
-        <!-- Global Skeleton Overlay untuk navigasi, request Livewire, dan pull-to-refresh -->
-        <div id="sakti-page-skeleton" x-data="{
-            loading: false,
-            timer: null,
-            failSafeTimer: null,
-            startLoad(delay = 180) {
-                clearTimeout(this.timer);
-                clearTimeout(this.failSafeTimer);
-                this.timer = setTimeout(() => { this.loading = true; }, delay);
-                this.failSafeTimer = setTimeout(() => { this.endLoad(); }, 4500);
-            },
-            endLoad() {
-                clearTimeout(this.timer);
-                clearTimeout(this.failSafeTimer);
-                this.loading = false;
-            }
-        }" x-init="
-            window.saktiShowSkeleton = (delay = 0) => startLoad(delay);
-            window.saktiHideSkeleton = () => endLoad();
-            document.addEventListener('livewire:navigate', () => startLoad(180));
-            document.addEventListener('livewire:navigated', () => endLoad());
-            document.addEventListener('livewire:navigate-failed', () => endLoad());
+        <!-- Global Skeleton Trigger (inline di area konten, bukan modal overlay) -->
+        <div x-data="{}" x-init="
+            let timer = null;
+            let failSafeTimer = null;
+            const show = (delay = 180) => {
+                clearTimeout(timer);
+                clearTimeout(failSafeTimer);
+                timer = setTimeout(() => {
+                    document.body.classList.add('sakti-data-loading');
+                }, delay);
+                failSafeTimer = setTimeout(hide, 4500);
+            };
+            const hide = () => {
+                clearTimeout(timer);
+                clearTimeout(failSafeTimer);
+                document.body.classList.remove('sakti-data-loading');
+            };
+            window.saktiShowSkeleton = (delay = 0) => show(delay);
+            window.saktiHideSkeleton = hide;
+            document.addEventListener('livewire:navigate', () => show(180));
+            document.addEventListener('livewire:navigated', hide);
+            document.addEventListener('livewire:navigate-failed', hide);
             document.addEventListener('livewire:init', () => {
                 if (window.Livewire?.hook) {
                     Livewire.hook('commit', ({ succeed, fail }) => {
-                        startLoad(220);
-                        succeed(() => endLoad());
-                        fail(() => endLoad());
+                        show(220);
+                        succeed(hide);
+                        fail(hide);
                     });
                 }
             });
-        " x-show="loading" x-cloak
-            x-transition.opacity.duration.150ms
-            class="fixed inset-0 z-[130] bg-slate-50/95 dark:bg-zinc-950/95 backdrop-blur-[2px] pointer-events-none overflow-hidden">
-            <div class="w-full max-w-md mx-auto p-4 pt-5 space-y-4 animate-pulse">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="space-y-2 flex-1">
-                        <div class="h-5 w-40 rounded-lg bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3 w-56 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-9 w-24 rounded-xl bg-slate-200 dark:bg-zinc-800 shrink-0"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="flex items-center gap-2">
-                        <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3.5 w-32 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-4 w-3/4 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                    <div class="h-3 w-2/3 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="flex items-center gap-2">
-                        <div class="h-5 w-20 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3.5 w-28 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-4 w-2/3 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-5/6 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="h-4 w-1/2 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                    <div class="h-3 w-3/5 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-            </div>
-        </div>
+        " class="hidden"></div>
 
         <!-- Indikator Status Koneksi Offline / Sinyal Lemah / Kuota Habis -->
         <div x-data="{
@@ -553,8 +519,46 @@
         @endauth
 
         <!-- Content -->
+        <style>
+            .sakti-inline-skeleton { display: none; }
+            body.sakti-data-loading .sakti-inline-skeleton { display: block; }
+            body.sakti-data-loading .sakti-slot-content { display: none; }
+        </style>
         <div class="content-area {{ !auth()->check() ? '!pb-0 h-screen overflow-hidden' : '' }}">
-            {{ $slot }}
+            <div class="sakti-inline-skeleton p-4 pt-5 space-y-4 animate-pulse">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="space-y-2 flex-1">
+                        <div class="h-5 w-40 rounded-lg bg-slate-200 dark:bg-zinc-800"></div>
+                        <div class="h-3 w-56 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
+                    </div>
+                    <div class="h-9 w-24 rounded-xl bg-slate-200 dark:bg-zinc-800 shrink-0"></div>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
+                        <div class="h-3.5 w-32 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
+                    </div>
+                    <div class="h-4 w-3/4 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
+                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
+                    <div class="h-3 w-2/3 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="h-5 w-20 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
+                        <div class="h-3.5 w-28 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
+                    </div>
+                    <div class="h-4 w-2/3 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
+                    <div class="h-3 w-5/6 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
+                    <div class="h-4 w-1/2 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
+                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
+                    <div class="h-3 w-3/5 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
+                </div>
+            </div>
+            <div class="sakti-slot-content">
+                {{ $slot }}
+            </div>
         </div>
 
         <!-- Sticky Floating Bottom Navigation -->
