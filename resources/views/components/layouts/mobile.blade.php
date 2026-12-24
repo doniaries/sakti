@@ -466,7 +466,7 @@
                         fn () => \App\Models\User::whereKey($origSuperAdminId)->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->exists()
                     );
             @endphp
-            @if (auth()->user()?->hasRole('super_admin'))
+            @if (auth()->user()?->hasRole('super_admin') || $isImpersonatingFromSuperAdmin)
                 <div class="sticky top-0 z-[70] bg-slate-900 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] border-b border-white/10">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <i class="fa-solid fa-user-secret text-sky-400 shrink-0"></i>
