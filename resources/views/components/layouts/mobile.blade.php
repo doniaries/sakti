@@ -525,37 +525,7 @@
             body.sakti-data-loading .sakti-slot-content { display: none; }
         </style>
         <div class="content-area {{ !auth()->check() ? '!pb-0 h-screen overflow-hidden' : '' }}">
-            <div class="sakti-inline-skeleton p-4 pt-5 space-y-4 animate-pulse">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="space-y-2 flex-1">
-                        <div class="h-5 w-40 rounded-lg bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3 w-56 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-9 w-24 rounded-xl bg-slate-200 dark:bg-zinc-800 shrink-0"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="flex items-center gap-2">
-                        <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3.5 w-32 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-4 w-3/4 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                    <div class="h-3 w-2/3 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="flex items-center gap-2">
-                        <div class="h-5 w-20 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                        <div class="h-3.5 w-28 rounded-md bg-slate-200/80 dark:bg-zinc-800/80"></div>
-                    </div>
-                    <div class="h-4 w-2/3 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-5/6 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 p-4 space-y-3">
-                    <div class="h-4 w-1/2 rounded-md bg-slate-200 dark:bg-zinc-800"></div>
-                    <div class="h-3 w-full rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                    <div class="h-3 w-3/5 rounded-md bg-slate-200/70 dark:bg-zinc-800/70"></div>
-                </div>
-            </div>
+            <x-mobile.skeleton />
             <div class="sakti-slot-content">
                 {{ $slot }}
             </div>
