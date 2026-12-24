@@ -742,6 +742,19 @@ class Dashboard extends Component
                     ->count(),
                 'agenda' => \App\Models\AgendaKegiatan::query()
                     ->when(! $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pa', 'kadis']), fn ($q) => $q->where(fn ($sub) => $sub->whereHas('disposisis', fn ($d) => $d->where('user_id', $user->id))->orWhere('created_by', $user->id)))
+                    ->where(function ($q): void {
+                        $today = today()->toDateString();
+                        $nowTime = now()->format('H:i:s');
+                        $q->whereRaw('COALESCE(tanggal_selesai, tanggal) > ?', [$today])
+                            ->orWhere(function ($sub) use ($today, $nowTime): void {
+                                $sub->whereRaw('COALESCE(tanggal_selesai, tanggal) = ?', [$today])
+                                    ->where(function ($t) use ($nowTime): void {
+                                        $t->where('sampai_selesai', true)
+                                            ->orWhereNull('jam_selesai')
+                                            ->orWhere('jam_selesai', '>=', $nowTime);
+                                    });
+                            });
+                    })
                     ->count(),
                 'pegawai' => User::query()->bukanSuperAdmin()->where('aktif', true)->count(),
                 'persetujuan' => $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'admin_keuangan', 'kabid', 'pptk', 'ppk', 'pa', 'kepala_dinas', 'kadis', 'sekretaris', 'kasi'])
