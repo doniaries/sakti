@@ -3,7 +3,7 @@
     <div class="-mx-5 -mt-5 mb-4 rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-10 text-white shadow-lg shadow-sky-950/20">
         <div>
             <h1 class="text-xl font-extrabold tracking-tight">Pengajuan Izin & Cuti</h1>
-            <p class="text-xs text-sky-100 font-medium">Layanan Izin, Cuti & Persetujuan Pimpinan</p>
+            <p class="text-xs text-sky-100 font-medium">Layanan Izin, Cuti, Dinas Luar & Persetujuan Pimpinan</p>
         </div>
     </div>
 
@@ -47,7 +47,7 @@
 
     <!-- Quick Category Action Bar (Hanya di Tab Pengajuan Saya) -->
     @if ($activeTab === 'saya' && ($izinTabStatus['saya'] ?? true))
-        <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
                 class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all">
                 <i class="fa-solid fa-envelope-open-text text-sky-600 text-xs"></i>
@@ -65,6 +65,14 @@
                 <i class="fa-solid fa-umbrella-beach text-amber-600 text-xs"></i>
                 <span class="text-xs font-extrabold text-slate-800">+ Cuti</span>
             </a>
+
+            @if (Route::has('mobile.dinas-luar'))
+                <a href="{{ route('mobile.dinas-luar') }}" wire:navigate
+                    class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-indigo-50/70 active:scale-95 transition-all">
+                    <i class="fa-solid fa-suitcase-rolling text-indigo-600 text-xs"></i>
+                    <span class="text-xs font-extrabold text-slate-800">Dinas Luar</span>
+                </a>
+            @endif
         </div>
     @endif
 

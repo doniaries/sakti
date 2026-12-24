@@ -533,19 +533,6 @@
                         @endif
                     @endif
                 @endforeach
-                @if (Route::has('mobile.dinas-luar'))
-                    <a href="{{ route('mobile.dinas-luar') }}" wire:navigate.hover
-                        class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
-                        <div style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: #ffffff; border-radius: 16px;"
-                            class="relative w-14 h-14 md:w-16 md:h-16 shadow-md flex items-center justify-center transition-transform">
-                            <span class="material-symbols-rounded text-[28px] md:text-[32px]"
-                                style="font-variation-settings: 'FILL' 1, 'wght' 500;">luggage</span>
-                        </div>
-                        <span
-                            class="text-xs md:text-sm font-bold text-slate-700 dark:text-zinc-200 text-center leading-tight">Dinas
-                            Luar</span>
-                    </a>
-                @endif
                 @if (Route::has('mobile.surat-tugas.index'))
                     <a href="{{ route('mobile.surat-tugas.index') }}" wire:navigate.hover
                         class="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
