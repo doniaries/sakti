@@ -18,6 +18,10 @@
             this.applyNativePerms(window.__saktiPerms);
         }
         await this.refreshPermissions();
+        if (this.gpsOk && this.notifOk && this.camOk) {
+            localStorage.setItem('sakti_onboarding_done', '1');
+            this.show = false;
+        }
     },
     applyNativePerms(perms) {
         if (!perms) return;
@@ -30,6 +34,8 @@
         }
         if (this.gpsOk && this.notifOk && this.camOk) {
             this.statusMsg = '';
+            localStorage.setItem('sakti_onboarding_done', '1');
+            this.show = false;
         }
     },
     async refreshPermissions() {
