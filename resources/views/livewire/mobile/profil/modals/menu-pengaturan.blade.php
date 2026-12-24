@@ -60,8 +60,31 @@
                         $scheduleData = \Illuminate\Support\Facades\File::exists($schedulePath)
                             ? json_decode((string) \Illuminate\Support\Facades\File::get($schedulePath), true)
                             : null;
+                        $chgPath = public_path('changelog.json');
+                        $chgData = \Illuminate\Support\Facades\File::exists($chgPath)
+                            ? json_decode((string) \Illuminate\Support\Facades\File::get($chgPath), true)
+                            : null;
+                        $latestRel = $chgData['releases'][0] ?? null;
                     @endphp
                     <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 p-3 space-y-2">
+                        @if (is_array($chgData))
+                            <div class="rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-amber-200/60 dark:border-zinc-700 px-2.5 py-2 text-[11px] space-y-0.5">
+                                <div class="font-extrabold text-slate-800 dark:text-zinc-100">
+                                    Rilis Aktif: v{{ $chgData['latest_version'] ?? '-' }} (build {{ $chgData['latest_build'] ?? '-' }})
+                                    @if (! empty($chgData['force_update']))
+                                        <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Wajib</span>
+                                    @endif
+                                </div>
+                                @if (! empty($latestRel['title']))
+                                    <div class="text-slate-600 dark:text-zinc-300 truncate">{{ $latestRel['title'] }}</div>
+                                @endif
+                                @if (! empty($chgData['publish_at']))
+                                    <div class="text-amber-700 dark:text-amber-300 font-semibold">
+                                        Modal muncul: {{ \Illuminate\Support\Carbon::parse($chgData['publish_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
                         <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
                             <i class="fa-regular fa-calendar-check mr-1"></i> Jadwalkan Notif Update (Tanggal &amp; Jam WIB)
                         </label>
