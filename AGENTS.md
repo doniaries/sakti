@@ -54,3 +54,15 @@ Tanpa perlu memanggil `/nama-skill`, AI Agent wajib selalu mempedomani standar b
 - **UI/UX & Mobile (`ryux`, `better-ui`, `mobile-design`)**: Desain modern, bersih, mobile-first, konsisten dalam spacing, radius, kontras, serta nyaman digunakan di layar sentuh.
 - **Filament Pro & Livewire (`filament-pro`, `livewire-development`)**: Gunakan pola Filament 4/5 & Livewire 3/4 terbaru, pisahkan `Schemas/`, `Tables/`, `Pages/`, `Widgets/`, dan hindari N+1 query.
 - **Tailwind CSS (`tailwind-patterns`)**: Gunakan utility Tailwind CSS v4 secara konsisten untuk styling komponen web maupun mobile PWA tanpa CSS custom yang tidak perlu.
+
+---
+
+## Standar UX Wajib (Mobile & Web)
+
+1. **Label input selalu terlihat**: Dilarang memakai `placeholder` sebagai pengganti `<label>`. Label wajib tetap tampil meski input sudah terisi.
+2. **Pesan error informatif**: Dilarang menampilkan pesan generik seperti `"Terjadi kesalahan"`. Jelaskan apa yang gagal dan apa langkah berikutnya yang bisa dilakukan user.
+3. **Empty state memberi arah**: Dilarang hanya menulis `"Tidak ada data"`. Beri konteks singkat dan saran aksi (misal ubah filter, kata kunci, atau periode).
+4. **Tombol konfirmasi spesifik**: Dilarang memakai tombol `"OK"` di dialog hapus/aksi destruktif. Gunakan label yang jelas (misal `"Hapus"`, `"Kirim"`, `"Batal"`).
+5. **Aturan kata sandi tampil sejak awal**: Tampilkan syarat kata sandi sebagai helper teks di bawah input sebelum user submit, bukan baru muncul setelah validasi gagal.
+6. **Ikon mudah disentuh & berlabel**: Hindari ikon kecil, rapat, tanpa label. Pastikan area tap nyaman (`>= 36px`), jarak cukup, dan sertakan label teks atau `title`/`aria-label`.
+7. **Loading memakai skeleton inline yang sesuai**: Hindari layar kosong dan spinner penuh. Gunakan skeleton inline yang sesuai jenis halaman dan batasi hanya untuk pemuatan data besar.
