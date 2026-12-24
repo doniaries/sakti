@@ -172,13 +172,40 @@
             </div>
         @endif
 
+        {{-- Filter Jenis Surat Tugas (Semua / Tim Kreatif / Biasa) --}}
+        <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" wire:click="$set('filterJenis', 'semua')"
+                class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterJenis === 'semua' ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800' }}">
+                Semua ({{ $countSemua }})
+            </button>
+            <button type="button" wire:click="$set('filterJenis', 'tim_kreatif')"
+                class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterJenis === 'tim_kreatif' ? 'bg-teal-600 text-white border-teal-600' : 'bg-teal-50/70 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 border-teal-200/80 dark:border-teal-800' }}">
+                Tim Kreatif ({{ $countTimKreatif }})
+            </button>
+            <button type="button" wire:click="$set('filterJenis', 'biasa')"
+                class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer {{ $filterJenis === 'biasa' ? 'bg-sky-600 text-white border-sky-600' : 'bg-sky-50/70 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 border-sky-200/80 dark:border-sky-800' }}">
+                Biasa ({{ $countBiasa }})
+            </button>
+        </div>
+
         @forelse ($suratTugasList as $surat)
             <div wire:key="surat-tugas-{{ $surat->id }}" wire:click="showDetail({{ $surat->id }})"
                 class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-2.5 shadow-xs cursor-pointer active:scale-[0.99] transition">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="text-[13px] font-mono text-zinc-500 dark:text-zinc-400">
-                            {{ $surat->nomor_surat ?? 'Draft' }}</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[13px] font-mono text-zinc-500 dark:text-zinc-400">
+                                {{ $surat->nomor_surat ?? 'Draft' }}</span>
+                            @if (str_contains((string) $surat->nomor_surat, '/TK/'))
+                                <span class="px-1.5 py-0.5 rounded-md bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 text-[10px] font-bold">
+                                    Tim Kreatif
+                                </span>
+                            @else
+                                <span class="px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
+                                    Biasa
+                                </span>
+                            @endif
+                        </div>
                         <h3 class="text-sm font-bold text-zinc-900 dark:text-zinc-100 leading-snug mt-0.5">
                             {{ $surat->nama_kegiatan }}</h3>
                     </div>

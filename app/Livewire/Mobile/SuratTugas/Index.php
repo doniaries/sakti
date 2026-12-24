@@ -26,6 +26,8 @@ class Index extends Component
 
     public string $activeTab = 'daftar';
 
+    public string $filterJenis = 'semua';
+
     public string $filterIkut = 'semua';
 
     public string $searchPegawai = '';
@@ -205,6 +207,18 @@ class Index extends Component
                 });
         }
 
+        $countSemua = (clone $query)->count();
+        $countTimKreatif = (clone $query)->where('nomor_surat', 'like', '%/TK/%')->count();
+        $countBiasa = $countSemua - $countTimKreatif;
+
+        if ($this->filterJenis === 'tim_kreatif') {
+            $query->where('nomor_surat', 'like', '%/TK/%');
+        } elseif ($this->filterJenis === 'biasa') {
+            $query->where(function ($q): void {
+                $q->whereNull('nomor_surat')->orWhere('nomor_surat', 'not like', '%/TK/%');
+            });
+        }
+
         $suratTugasList = $query->simplePaginate(15);
         $selectedSurat = $this->selectedId
             ? $suratTugasList->firstWhere('id', $this->selectedId)
@@ -292,6 +306,9 @@ class Index extends Component
 
         return view('livewire.mobile.surat-tugas.index', [
             'suratTugasList' => $suratTugasList,
+            'countSemua' => $countSemua,
+            'countTimKreatif' => $countTimKreatif,
+            'countBiasa' => $countBiasa,
             'selectedSurat' => $selectedSurat,
             'canCreate' => $user->canManageSuratTugas(),
             'myTotalTerbit' => $myTotalTerbit,
