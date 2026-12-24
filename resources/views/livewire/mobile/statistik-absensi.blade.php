@@ -246,6 +246,33 @@
                     ],
                 ];
             @endphp
+            {{-- Ringkasan Total Kehadiran Periode --}}
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-800 dark:text-zinc-100">Ringkasan Periode</span>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">{{ $summary['pegawai'] ?? 0 }} pegawai • {{ $hariKerja ?? 0 }} hari kerja</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    @foreach ([
+                        ['key' => 'hadir', 'label' => 'Hadir', 'val' => $summary['hadir'] ?? 0, 'cls' => 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-500/20'],
+                        ['key' => 'terlambat', 'label' => 'Telat', 'val' => $summary['terlambat'] ?? 0, 'cls' => 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200/70 dark:border-amber-500/20'],
+                        ['key' => 'izin', 'label' => 'Izin', 'val' => $summary['izin'] ?? 0, 'cls' => 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200/70 dark:border-sky-500/20'],
+                        ['key' => 'sakit', 'label' => 'Sakit', 'val' => $summary['sakit'] ?? 0, 'cls' => 'bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-200/70 dark:border-purple-500/20'],
+                        ['key' => 'cuti', 'label' => 'Cuti', 'val' => $summary['cuti'] ?? 0, 'cls' => 'bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-200/70 dark:border-teal-500/20'],
+                        ['key' => 'tidak_hadir', 'label' => 'Alpa', 'val' => $summary['tidak_hadir'] ?? 0, 'cls' => 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-500/20'],
+                    ] as $kpi)
+                        <button type="button" wire:click="selectCategory('{{ $kpi['key'] }}')"
+                            class="rounded-xl border px-2.5 py-2 text-center transition active:scale-95 cursor-pointer {{ $kpi['cls'] }} {{ $sortBy === $kpi['key'] ? 'ring-2 ring-sky-500/40' : '' }}">
+                            <div class="text-base font-black leading-tight">{{ $kpi['val'] }}</div>
+                            <div class="text-[10px] font-bold uppercase tracking-wide mt-0.5">{{ $kpi['label'] }}</div>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Perlu Perhatian (&gt; 3x / bulan)</span>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 @foreach ($highlightCategories as $catKey => $catMeta)
                     @php
