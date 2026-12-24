@@ -4,14 +4,13 @@
         ->take(2)
         ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))
         ->implode('');
-    $chartTotal = max(1, $row['hadir'] + $row['terlambat'] + $row['izin'] + $row['sakit'] + $row['cuti'] + $row['dinas_luar'] + $row['tidak_hadir']);
+    $chartTotal = max(1, $row['hadir'] + $row['terlambat'] + $row['izin'] + $row['sakit'] + $row['cuti'] + $row['tidak_hadir']);
     $segments = [
         ['label' => 'Hadir', 'count' => $row['hadir'], 'color' => 'bg-emerald-500', 'hex' => '#10b981'],
         ['label' => 'Telat', 'count' => $row['terlambat'], 'color' => 'bg-amber-500', 'hex' => '#f59e0b'],
         ['label' => 'Izin', 'count' => $row['izin'], 'color' => 'bg-sky-500', 'hex' => '#0ea5e9'],
         ['label' => 'Sakit', 'count' => $row['sakit'], 'color' => 'bg-purple-500', 'hex' => '#a855f7'],
         ['label' => 'Cuti', 'count' => $row['cuti'], 'color' => 'bg-teal-500', 'hex' => '#14b8a6'],
-        ['label' => 'DL', 'count' => $row['dinas_luar'], 'color' => 'bg-indigo-500', 'hex' => '#6366f1'],
         ['label' => 'Alpa', 'count' => $row['tidak_hadir'], 'color' => 'bg-rose-500', 'hex' => '#f43f5e'],
     ];
 
@@ -76,4 +75,14 @@
             </div>
         </div>
     </div>
+
+    @if (($row['tidak_hadir'] > 0 || $row['persen'] < 75) && Route::has('mobile.disiplin'))
+        <div class="pt-1 flex justify-end">
+            <a href="{{ route('mobile.disiplin', ['tab' => 'kasus']) }}" wire:navigate
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 text-xs font-bold transition active:scale-95">
+                <span class="material-symbols-rounded text-[16px]">verified_user</span>
+                <span>Pembinaan Pegawai</span>
+            </a>
+        </div>
+    @endif
 </div>
