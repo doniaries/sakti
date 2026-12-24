@@ -532,7 +532,7 @@
                 </div>
             </div>
             @else
-            @if($user->hasAnyRole(['super_admin', 'superadmin']) && $kasusList->isNotEmpty())
+            @if($user->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']) && $kasusList->isNotEmpty())
                 <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
                     <label class="inline-flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer">
                         <input type="checkbox"
@@ -561,7 +561,7 @@
                 <div wire:key="kasus-{{ $ks->id }}-{{ $ks->status_alur }}" class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-1">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            @if($user->hasAnyRole(['super_admin', 'superadmin']))
+                            @if($user->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']))
                                 <input type="checkbox" wire:model.live="selectedKasusIds" value="{{ $ks->id }}" aria-label="Pilih {{ $ks->nomor_register }}"
                                     class="w-4 h-4 rounded border-zinc-300 text-rose-600 focus:ring-rose-500 shrink-0 cursor-pointer">
                             @endif
@@ -569,7 +569,7 @@
                         </div>
                         <div class="flex items-center gap-1">
                             <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">{{ $ks->status_label }}</span>
-                            @if($user->hasAnyRole(['super_admin', 'superadmin']))
+                            @if($user->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']))
                                 <button type="button" @click="$dispatch('sakti-confirm', { title: 'Hapus Data Simulasi?', message: 'Hapus data pelanggaran simulasi ini?', wireId: '{{ $this->getId() }}', method: 'simulasiHapus', params: [{{ $ks->id }}] })" title="Hapus Simulasi" aria-label="Hapus Simulasi"
                                     class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
                                     <span class="material-symbols-rounded text-[16px]">delete</span>

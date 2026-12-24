@@ -135,7 +135,7 @@ class Index extends Component
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
-        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
 
         $allowedKeys = [
             'pembinaan_disiplin',
@@ -172,7 +172,7 @@ class Index extends Component
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
-        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
 
         $kasus = KasusDisiplin::find($kasusId);
         if (! $kasus) {
@@ -200,7 +200,7 @@ class Index extends Component
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
-        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
 
         $ids = array_values(array_unique(array_filter(array_map('intval', $this->selectedKasusIds))));
         if ($ids === []) {
@@ -234,7 +234,7 @@ class Index extends Component
         $this->reset(['pesanSukses', 'pesanError']);
         /** @var User $aktor */
         $aktor = Auth::user();
-        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin']), 403);
+        abort_unless($aktor->hasAnyRole(['super_admin', 'superadmin', 'admin_kepegawaian', 'pengelola_absensi']), 403);
 
         $kasusList = KasusDisiplin::all(['id', 'tanggal_dugaan_diketahui', 'bidang_id']);
         if ($kasusList->isEmpty()) {
