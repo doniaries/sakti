@@ -567,9 +567,9 @@
                     $dKasus = $detailRekap['kasus_aktif'];
                     $dBulan = collect($detailRekap['rincian_bulanan'])->filter(fn ($b) => $b['alpa'] > 0 || $b['terlambat'] > 0);
                 @endphp
-                <div class="fixed inset-0 z-[125] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-                    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-3 shadow-2xl">
-                        <div class="flex items-start justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-2.5">
+                <div wire:click.self="tutupDetailRekap" class="fixed inset-0 z-[125] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+                    <div class="w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+                        <div class="shrink-0 flex items-start justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 p-4 pb-3 bg-white dark:bg-zinc-900">
                             <div>
                                 <h4 class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">{{ $dUser->name }}</h4>
                                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -577,44 +577,46 @@
                                 </p>
                                 <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Atasan Langsung: {{ $dUser->atasan?->name ?? '-' }}</p>
                             </div>
-                            <button type="button" wire:click="tutupDetailRekap" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer">
+                            <button type="button" wire:click="tutupDetailRekap" title="Tutup" aria-label="Tutup" class="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-600 dark:text-zinc-300 flex items-center justify-center shrink-0 cursor-pointer">
                                 <span class="material-symbols-rounded text-[18px]">close</span>
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-                            <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">Total Alpa: {{ $detailRekap['total_alpa'] }} hari</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">Total Terlambat: {{ $detailRekap['total_terlambat'] }} kali</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200">{{ $detailRekap['status_tindak_lanjut_label'] }}</span>
-                        </div>
+                        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                            <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200">Total Alpa: {{ $detailRekap['total_alpa'] }} hari</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">Total Terlambat: {{ $detailRekap['total_terlambat'] }} kali</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200">{{ $detailRekap['status_tindak_lanjut_label'] }}</span>
+                            </div>
 
-                        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-[11px] space-y-1">
-                            <div><strong>Ambang &amp; Saran:</strong> {{ $detailRekap['ambang_label'] }}</div>
-                            <div><strong>Kewenangan:</strong> {{ $detailRekap['kewenangan'] }}</div>
-                            <div><strong>Tren 3 Bulan:</strong> {{ $detailRekap['tren_label'] }}</div>
-                            <div><strong>Verifikasi Data:</strong> {{ $detailRekap['verifikasi_label'] }}</div>
-                        </div>
+                            <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-[11px] space-y-1">
+                                <div><strong>Ambang &amp; Saran:</strong> {{ $detailRekap['ambang_label'] }}</div>
+                                <div><strong>Kewenangan:</strong> {{ $detailRekap['kewenangan'] }}</div>
+                                <div><strong>Tren 3 Bulan:</strong> {{ $detailRekap['tren_label'] }}</div>
+                                <div><strong>Verifikasi Data:</strong> {{ $detailRekap['verifikasi_label'] }}</div>
+                            </div>
 
-                        <div class="space-y-2">
-                            <div class="text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Rincian Tanggal per Bulan ({{ $detailRekap['tahun'] }})</div>
-                            @foreach($dBulan as $b)
-                                <div class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2.5 space-y-1">
-                                    <div class="flex items-center justify-between text-[11px] font-bold">
-                                        <span class="text-zinc-800 dark:text-zinc-200">{{ $b['nama_bulan'] }} {{ $detailRekap['tahun'] }}</span>
-                                        <span class="text-rose-600 dark:text-rose-400">
-                                            {{ $b['alpa'] }} alpa{{ $b['terlambat'] > 0 ? ' • ' . $b['terlambat'] . ' terlambat' : '' }}
-                                        </span>
+                            <div class="space-y-2">
+                                <div class="text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Rincian Tanggal per Bulan ({{ $detailRekap['tahun'] }})</div>
+                                @foreach($dBulan as $b)
+                                    <div class="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2.5 space-y-1">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-zinc-800 dark:text-zinc-200">{{ $b['nama_bulan'] }} {{ $detailRekap['tahun'] }}</span>
+                                            <span class="text-rose-600 dark:text-rose-400">
+                                                {{ $b['alpa'] }} alpa{{ $b['terlambat'] > 0 ? ' • ' . $b['terlambat'] . ' terlambat' : '' }}
+                                            </span>
+                                        </div>
+                                        @if(!empty($b['tanggal_alpa']))
+                                            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                                                Tanggal: {{ collect($b['tanggal_alpa'])->map(fn ($t) => \Carbon\Carbon::parse($t)->format('d/m/Y'))->implode(', ') }}
+                                            </p>
+                                        @endif
                                     </div>
-                                    @if(!empty($b['tanggal_alpa']))
-                                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                            Tanggal: {{ collect($b['tanggal_alpa'])->map(fn ($t) => \Carbon\Carbon::parse($t)->format('d/m/Y'))->implode(', ') }}
-                                        </p>
-                                    @endif
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
 
-                        <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+                        <div class="shrink-0 p-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-2.5">
                             @if($dKasus)
                                 <a href="{{ route('mobile.disiplin.show', $dKasus) }}"
                                     class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center">
