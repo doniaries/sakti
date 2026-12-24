@@ -516,6 +516,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
                     ->orWhere('status_kepegawaian', '!=', 'Penerima Hibah');
             })
             ->whereDoesntHave('roles', fn ($sub) => $sub->whereIn('name', ['penerima_hibah', 'ketua_hibah', 'bendahara_hibah']))
+            ->whereDoesntHave('roles', fn ($sub) => $sub->whereIn('name', ['super_admin', 'superadmin']))
             ->where(function ($q) {
                 $q->whereNotNull('jabatan_id')
                     ->orWhereNotNull('bidang_id')
