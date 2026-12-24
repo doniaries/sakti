@@ -76,7 +76,14 @@
                                     @endif
                                 </div>
                                 @if (! empty($latestRel['title']))
-                                    <div class="text-slate-600 dark:text-zinc-300 truncate">{{ $latestRel['title'] }}</div>
+                                    <div class="text-slate-600 dark:text-zinc-300 font-semibold">{{ $latestRel['title'] }}</div>
+                                @endif
+                                @if (! empty($latestRel['changes']) && is_array($latestRel['changes']))
+                                    <ol class="list-decimal pl-4 space-y-0.5 text-slate-600 dark:text-zinc-300 pt-0.5">
+                                        @foreach ($latestRel['changes'] as $changeItem)
+                                            <li>{{ $changeItem }}</li>
+                                        @endforeach
+                                    </ol>
                                 @endif
                                 @if (! empty($chgData['publish_at']))
                                     <div class="text-amber-700 dark:text-amber-300 font-semibold">
