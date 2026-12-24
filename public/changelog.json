@@ -1,57 +1,77 @@
-{
-  "latest_version": "1.4.3",
-  "min_version": "1.4.3",
-  "latest_build": 19,
-  "force_update": true,
-  "apk_url": "https://sakti.sijunjung.go.id/downloads/sakti-mobile-v1.4.3-b19.apk",
-  "releases": [
-    {
-      "version": "1.4.3",
-      "build": 19,
-      "type": "patch",
-      "released_at": "2026-12-17",
-      "title": "Perbaikan Tampilan Awal & Halaman Login",
-      "changes": [
-        "Perbaikan halaman login agar langsung tampil normal (tidak putih kosong) saat aplikasi dibuka",
-        "Perbaikan proses muat halaman awal dan pengaturan izin aplikasi",
-        "Tampilan peringatan yang lebih jelas jika server sedang sibuk atau koneksi terputus"
-      ]
-    },
-    {
-      "version": "1.4.2",
-      "type": "patch",
-      "released_at": "2026-12-17",
-      "title": "Update Aplikasi Langsung Tanpa Ke Browser",
-      "changes": [
-        "Tampilan info pembaruan aplikasi lebih lengkap dengan rincian fitur baru",
-        "Unduh dan pasang pembaruan aplikasi langsung di dalam SAKTI Mobile tanpa membuka browser",
-        "Panduan cepat mengaktifkan izin pasang pembaruan jika belum aktif di HP",
-        "Perbaikan navigasi agar seluruh menu tetap terbuka di dalam aplikasi"
-      ]
-    },
-    {
-      "version": "1.4.1",
-      "type": "patch",
-      "released_at": "2026-12-17",
-      "title": "Perbaikan Navigasi & Suara Notifikasi",
-      "changes": [
-        "Perbaikan verifikasi login dan pratinjau dokumen agar tetap di dalam aplikasi",
-        "Pembaruan suara notifikasi khusus SAKTI Mobile",
-        "Perbaikan tombol aktivasi izin notifikasi, lokasi GPS, dan kamera"
-      ]
-    },
-    {
-      "version": "1.3.1",
-      "type": "patch",
-      "released_at": "2026-12-09",
-      "title": "Optimasi Performa & Keamanan Presensi",
-      "changes": [
-        "Optimasi kecepatan halaman Login, Beranda, dan Absensi Mobile",
-        "Dukungan antrean absen offline saat sinyal lemah/terputus",
-        "Deteksi Fake GPS dengan notifikasi in-app ringan",
-        "Fitur pilih tanggal cuti satuan (tidak berurut) & tab Daftar Izin",
-        "Fitur Ganti Password mandiri di Profil & Panduan Pengguna"
-      ]
-    }
-  ]
+﻿{
+    "latest_version":  "1.6.0",
+    "min_version":  "1.6.0",
+    "latest_build":  21,
+    "force_update":  true,
+    "apk_url":  "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
+    "releases":  [
+                     {
+                         "version":  "1.6.0",
+                         "build":  21,
+                         "type":  "minor",
+                         "released_at":  "2026-12-25",
+                         "title":  "Update Performa \u0026 Perbaikan UI lalu Ripple click, Skeleton shimmer, Toast stack pop",
+                         "changes":  [
+                                         "Update Performa \u0026 Perbaikan UI lalu Ripple click",
+                                         "Skeleton shimmer",
+                                         "Toast stack pop"
+                                     ]
+                     },
+                     {
+                         "version":  "1.5.0",
+                         "build":  20,
+                         "type":  "minor",
+                         "released_at":  "2026-12-25",
+                         "title":  "Pembaruan SAKTI Mobile v1.5.0 (build 20)",
+                         "changes":  "Perbaikan stabilitas dan peningkatan performa aplikasi"
+                     },
+                     {
+                         "version":  "1.4.3",
+                         "build":  19,
+                         "type":  "patch",
+                         "released_at":  "2026-12-17",
+                         "title":  "Perbaikan Tampilan Awal \u0026 Halaman Login",
+                         "changes":  [
+                                         "Perbaikan halaman login agar langsung tampil normal (tidak putih kosong) saat aplikasi dibuka",
+                                         "Perbaikan proses muat halaman awal dan pengaturan izin aplikasi",
+                                         "Tampilan peringatan yang lebih jelas jika server sedang sibuk atau koneksi terputus"
+                                     ]
+                     },
+                     {
+                         "version":  "1.4.2",
+                         "type":  "patch",
+                         "released_at":  "2026-12-17",
+                         "title":  "Update Aplikasi Langsung Tanpa Ke Browser",
+                         "changes":  [
+                                         "Tampilan info pembaruan aplikasi lebih lengkap dengan rincian fitur baru",
+                                         "Unduh dan pasang pembaruan aplikasi langsung di dalam SAKTI Mobile tanpa membuka browser",
+                                         "Panduan cepat mengaktifkan izin pasang pembaruan jika belum aktif di HP",
+                                         "Perbaikan navigasi agar seluruh menu tetap terbuka di dalam aplikasi"
+                                     ]
+                     },
+                     {
+                         "version":  "1.4.1",
+                         "type":  "patch",
+                         "released_at":  "2026-12-17",
+                         "title":  "Perbaikan Navigasi \u0026 Suara Notifikasi",
+                         "changes":  [
+                                         "Perbaikan verifikasi login dan pratinjau dokumen agar tetap di dalam aplikasi",
+                                         "Pembaruan suara notifikasi khusus SAKTI Mobile",
+                                         "Perbaikan tombol aktivasi izin notifikasi, lokasi GPS, dan kamera"
+                                     ]
+                     },
+                     {
+                         "version":  "1.3.1",
+                         "type":  "patch",
+                         "released_at":  "2026-12-09",
+                         "title":  "Optimasi Performa \u0026 Keamanan Presensi",
+                         "changes":  [
+                                         "Optimasi kecepatan halaman Login, Beranda, dan Absensi Mobile",
+                                         "Dukungan antrean absen offline saat sinyal lemah/terputus",
+                                         "Deteksi Fake GPS dengan notifikasi in-app ringan",
+                                         "Fitur pilih tanggal cuti satuan (tidak berurut) \u0026 tab Daftar Izin",
+                                         "Fitur Ganti Password mandiri di Profil \u0026 Panduan Pengguna"
+                                     ]
+                     }
+                 ]
 }
