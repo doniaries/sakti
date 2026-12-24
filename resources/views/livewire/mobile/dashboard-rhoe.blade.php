@@ -47,7 +47,7 @@
         $skyProgress = $isDaytime
             ? ($hourFloat - 6) / 12
             : (($hourFloat >= 18 ? $hourFloat - 18 : $hourFloat + 6) / 12);
-        $skyLeftPct = round(68 + ($skyProgress * 22), 1);
+        $skyLeftPct = round(54 + ($skyProgress * 16), 1);
         $skyTopPx = round(38 - (sin($skyProgress * M_PI) * 26), 1);
         $sapaan = match (true) {
             $hour >= 4 && $hour < 11 => 'Selamat pagi',
