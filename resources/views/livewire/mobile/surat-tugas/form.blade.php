@@ -160,6 +160,15 @@
                         <span class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Pilih Waktu</span>
                         <span class="text-base font-extrabold text-teal-600 dark:text-teal-400" x-text="`${jam}:${menit} WIB`"></span>
                     </div>
+                    <div class="flex flex-wrap gap-1.5 mb-2.5">
+                        @foreach (['07:30', '08:00', '09:00', '10:00', '13:00', '14:00', '19:00'] as $quickJam)
+                            <button type="button"
+                                @click="jam = '{{ substr($quickJam, 0, 2) }}'; menit = '{{ substr($quickJam, 3, 2) }}'; apply()"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer {{ $jam_acara === $quickJam ? 'bg-teal-600 text-white border-teal-600' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:bg-teal-50' }}">
+                                {{ $quickJam }}
+                            </button>
+                        @endforeach
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <div class="text-[11px] font-bold text-zinc-400 text-center mb-1">JAM</div>
@@ -235,18 +244,11 @@
                         @error('dasar_surat_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Asal Surat</label>
-                            <input type="text" wire:model="asal_surat_undangan" placeholder="Contoh: Setda"
-                                class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                            @error('asal_surat_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Tanggal Surat</label>
-                            <x-mobile.date-picker wire:model="tanggal_surat_undangan" placeholder="Pilih tanggal..." />
-                            @error('tanggal_surat_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Asal Surat</label>
+                        <input type="text" wire:model="asal_surat_undangan" placeholder="Contoh: Setda"
+                            class="w-full h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                        @error('asal_surat_undangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -522,4 +524,26 @@
             <span wire:loading wire:target="save">Menyimpan...</span>
         </button>
     </form>
+
+    <div x-data="{ open: false, errors: [] }"
+        @sakti-validation-modal.window="errors = $event.detail?.errors || []; open = errors.length > 0">
+        <x-mobile.rhoe-modal model="open" title="Isian Belum Lengkap" subtitle="Mohon lengkapi bagian berikut sebelum menyimpan." maxWidth="max-w-xs">
+            <x-slot:icon>
+                <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                    <span class="material-symbols-rounded text-[24px]">error</span>
+                </div>
+            </x-slot:icon>
+            <ul class="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-200 list-disc pl-4">
+                <template x-for="(err, idx) in errors" :key="idx">
+                    <li x-text="err"></li>
+                </template>
+            </ul>
+            <x-slot:footer>
+                <button type="button" @click="open = false"
+                    class="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                    Mengerti
+                </button>
+            </x-slot:footer>
+        </x-mobile.rhoe-modal>
+    </div>
 </div>

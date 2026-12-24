@@ -61,6 +61,7 @@ class Form extends Component
             }
 
             $this->suratTugasId = $suratTugas->id;
+            $this->jenis_surat_tugas = str_contains(strtoupper((string) $suratTugas->nomor_surat), '/TK/') ? 'tim_kreatif' : 'biasa';
             $this->existingBuktiPath = $suratTugas->bukti_surat_undangan;
             $this->jenis_dasar = ($suratTugas->dasar_surat_undangan === 'Perintah Lisan Pimpinan' && blank($suratTugas->asal_surat_undangan))
                 ? 'lisan'
@@ -99,24 +100,29 @@ class Form extends Component
         $user = Auth::user();
         abort_unless($user && $user->canManageSuratTugas(), 403);
 
-        $validated = $this->validate([
-            'dasar_surat_undangan' => ['nullable', 'string', 'max:500'],
-            'asal_surat_undangan' => ['nullable', 'string', 'max:255'],
-            'perihal_surat_undangan' => ['required', 'string', 'max:255'],
-            'tanggal_surat_undangan' => ['nullable', 'date'],
-            'lokasi' => ['required', 'string', 'max:255'],
-            'jam_acara' => ['nullable', 'string', 'max:20'],
-            'tanggal_mulai' => ['required', 'date'],
-            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
-            'bukti_surat_undangan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
-            'penanggung_jawab_ids' => ['required', 'array', 'min:1'],
-            'koordinator_ids' => ['nullable', 'array'],
-            'penanggung_jawab_ids.*' => ['integer', 'exists:users,id'],
-            'penandatangan_id' => ['nullable', 'integer', 'exists:users,id'],
-            'pegawai_ids' => ['nullable', 'array'],
-            'pegawai_ids.*' => ['integer', 'exists:users,id'],
-            'keterangan' => ['nullable', 'string'],
-        ]);
+        try {
+            $validated = $this->validate([
+                'dasar_surat_undangan' => ['nullable', 'string', 'max:500'],
+                'asal_surat_undangan' => ['nullable', 'string', 'max:255'],
+                'perihal_surat_undangan' => ['required', 'string', 'max:255'],
+                'tanggal_surat_undangan' => ['nullable', 'date'],
+                'lokasi' => ['required', 'string', 'max:255'],
+                'jam_acara' => ['nullable', 'string', 'max:20'],
+                'tanggal_mulai' => ['required', 'date'],
+                'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+                'bukti_surat_undangan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+                'penanggung_jawab_ids' => ['required', 'array', 'min:1'],
+                'koordinator_ids' => ['nullable', 'array'],
+                'penanggung_jawab_ids.*' => ['integer', 'exists:users,id'],
+                'penandatangan_id' => ['nullable', 'integer', 'exists:users,id'],
+                'pegawai_ids' => ['nullable', 'array'],
+                'pegawai_ids.*' => ['integer', 'exists:users,id'],
+                'keterangan' => ['nullable', 'string'],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('sakti-validation-modal', errors: $e->validator->errors()->all());
+            throw $e;
+        }
 
         $buktiPath = ($this->jenis_dasar === 'ada_surat' && $this->bukti_surat_undangan)
             ? $this->bukti_surat_undangan->store('surat-tugas/undangan', 'public')
@@ -144,6 +150,14 @@ class Form extends Component
         if ($this->suratTugasId) {
             $suratTugas = SuratTugas::findOrFail($this->suratTugasId);
             abort_if($suratTugas->status === 'terbit', 403);
+            $wasTimKreatif = str_contains(strtoupper((string) $suratTugas->nomor_surat), '/TK/');
+            $wantTimKreatif = $this->jenis_surat_tugas === 'tim_kreatif';
+            if ($wasTimKreatif !== $wantTimKreatif) {
+                $payload['nomor_surat'] = SuratTugas::generateNomorSurat(
+                    \Illuminate\Support\Carbon::parse($validated['tanggal_mulai']),
+                    $this->jenis_surat_tugas
+                );
+            }
             $suratTugas->update($payload);
             $syncData = [];
             foreach ($validated['pegawai_ids'] ?? [] as $uid) {
@@ -185,6 +199,10 @@ class Form extends Component
             ]);
         } else {
             $suratTugas = SuratTugas::create($payload + [
+                'nomor_surat' => SuratTugas::generateNomorSurat(
+                    \Illuminate\Support\Carbon::parse($validated['tanggal_mulai']),
+                    $this->jenis_surat_tugas
+                ),
                 'status' => 'draft',
                 'sumber' => 'mobile_pwa',
                 'created_by' => $user->id,

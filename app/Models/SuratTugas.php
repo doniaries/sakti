@@ -292,7 +292,7 @@ class SuratTugas extends Model
         );
     }
 
-    public static function generateNomorSurat(?\Carbon\CarbonInterface $tanggal = null): string
+    public static function generateNomorSurat(?\Carbon\CarbonInterface $tanggal = null, string $jenis = 'tim_kreatif'): string
     {
         $date = $tanggal ? \Carbon\Carbon::instance($tanggal) : now();
         $tahun = (int) $date->year;
@@ -310,26 +310,33 @@ class SuratTugas extends Model
             11 => 'XI',
             12 => 'XII',
         ][(int) $date->month] ?? 'I';
+        $isBiasa = $jenis === 'biasa';
 
-        // Ambil nomor urut tertinggi pada tahun berjalan agar selalu berlanjut walau ganti bulan
         $maxUrutan = 0;
         $existingNumbers = static::query()
             ->whereNotNull('nomor_surat')
-            ->where(function ($q) use ($tahun): void {
-                $q->where('nomor_surat', 'like', "ST/%/TK/%/{$tahun}")
-                    ->orWhere('nomor_surat', 'like', "ST/%/TK/{$tahun}");
+            ->where(function ($q) use ($tahun, $isBiasa): void {
+                if ($isBiasa) {
+                    $q->where('nomor_surat', 'like', "ST/%/{$tahun}")
+                        ->where('nomor_surat', 'not like', '%/TK/%');
+                } else {
+                    $q->where('nomor_surat', 'like', "ST/%/TK/%/{$tahun}")
+                        ->orWhere('nomor_surat', 'like', "ST/%/TK/{$tahun}");
+                }
             })
             ->pluck('nomor_surat');
 
         foreach ($existingNumbers as $nomor) {
-            if (preg_match('/^ST\/(\d+)\/TK\//', (string) $nomor, $matches)) {
+            if (preg_match('/^ST\/(\d+)\//', (string) $nomor, $matches)) {
                 $maxUrutan = max($maxUrutan, (int) $matches[1]);
             }
         }
 
         $urutanBerikutnya = $maxUrutan + 1;
 
-        return sprintf('ST/%04d/TK/%s/%d', $urutanBerikutnya, $bulanRomawi, $tahun);
+        return $isBiasa
+            ? sprintf('ST/%04d/%s/%d', $urutanBerikutnya, $bulanRomawi, $tahun)
+            : sprintf('ST/%04d/TK/%s/%d', $urutanBerikutnya, $bulanRomawi, $tahun);
     }
 
     public static function defaultDasarSurat(): string
