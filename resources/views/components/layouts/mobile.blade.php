@@ -1333,6 +1333,20 @@
         [role="switch"]:active > span {
             transform: scaleX(1.18);
         }
+
+        /* Navbar button ripple & press morph */
+        .bottom-nav a,
+        .bottom-nav button {
+            position: relative;
+            border-radius: 16px;
+            transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 220ms ease,
+                        color 220ms ease;
+        }
+        .bottom-nav a:active,
+        .bottom-nav button:active {
+            transform: scale(0.92);
+        }
     </style>
     <script>
         (function () {
