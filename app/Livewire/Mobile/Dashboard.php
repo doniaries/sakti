@@ -672,6 +672,7 @@ class Dashboard extends Component
         $kasusDisiplinAktif = \App\Models\PengaturanAplikasi::isModuleEnabled('pembinaan_disiplin')
             ? \App\Models\KasusDisiplin::query()
                 ->with(['pegawai:id,name', 'atasanLangsung:id,name'])
+                ->whereHas('pegawai', fn ($p) => $p->where('aktif', true))
                 ->whereNotIn('status_alur', ['pemulihan', 'selesai_pembinaan'])
                 ->where(function ($q) use ($user): void {
                     $q->where('user_id', $user->id)
