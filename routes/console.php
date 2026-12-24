@@ -267,3 +267,4 @@ Artisan::command('inspire', function () {
 })->purpose('Kirim pengingat surat tugas 1 jam sebelum acara dimulai');
 
 \Illuminate\Support\Facades\Schedule::command('surat-tugas:pengingat')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('sakti:send-scheduled-app-update')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping();

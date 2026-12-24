@@ -55,6 +55,40 @@
                         <span class="text-xs font-bold text-emerald-800 dark:text-emerald-200"><i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-2"></i>Kirim Notif Update APK ke Semua User</span>
                         <i class="fa-solid fa-bullhorn text-xs text-emerald-600"></i>
                     </button>
+                    @php
+                        $schedulePath = storage_path(\App\Console\Commands\SendScheduledAppUpdateCommand::SCHEDULE_FILE);
+                        $scheduleData = \Illuminate\Support\Facades\File::exists($schedulePath)
+                            ? json_decode((string) \Illuminate\Support\Facades\File::get($schedulePath), true)
+                            : null;
+                    @endphp
+                    <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 p-3 space-y-2">
+                        <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                            <i class="fa-regular fa-calendar-check mr-1"></i> Jadwalkan Notif Update (Tanggal &amp; Jam WIB)
+                        </label>
+                        @if (! empty($scheduleData['scheduled_at']))
+                            <div class="text-[11px] {{ ! empty($scheduleData['sent_at']) ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }} font-semibold">
+                                @if (! empty($scheduleData['sent_at']))
+                                    Sudah terkirim: {{ \Illuminate\Support\Carbon::parse($scheduleData['sent_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+                                @else
+                                    Terjadwal: {{ \Illuminate\Support\Carbon::parse($scheduleData['scheduled_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+                                @endif
+                            </div>
+                        @endif
+                        <div class="flex gap-2">
+                            <input type="datetime-local" wire:model="jadwalUpdateApk"
+                                class="flex-1 h-9 rounded-lg border border-amber-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 text-xs text-slate-800 dark:text-zinc-100">
+                            <button type="button" wire:click="simpanJadwalUpdateApk"
+                                class="px-3 h-9 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer shrink-0">
+                                Simpan
+                            </button>
+                            @if (! empty($scheduleData['scheduled_at']) && empty($scheduleData['sent_at']))
+                                <button type="button" wire:click="batalJadwalUpdateApk"
+                                    class="px-2.5 h-9 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer shrink-0">
+                                    Batal
+                                </button>
+                            @endif
+                        </div>
+                    </div>
                 @endif
             </div>
         </div>

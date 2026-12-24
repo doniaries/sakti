@@ -937,6 +937,8 @@ class Profil extends Component
         ]);
     }
 
+    public string $jadwalUpdateApk = '';
+
     public function kirimNotifUpdateApk(): void
     {
         /** @var User|null $user */
@@ -949,6 +951,54 @@ class Profil extends Component
             'type' => 'success',
             'title' => 'Notif Update APK Terkirim',
             'message' => $message,
+        ]);
+    }
+
+    public function simpanJadwalUpdateApk(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $this->validate([
+            'jadwalUpdateApk' => ['required', 'date'],
+        ], [
+            'jadwalUpdateApk.required' => 'Pilih tanggal dan jam pengiriman notifikasi update.',
+            'jadwalUpdateApk.date' => 'Format tanggal dan jam tidak valid.',
+        ]);
+
+        $waktu = \Illuminate\Support\Carbon::parse($this->jadwalUpdateApk, 'Asia/Jakarta');
+        $path = storage_path(\App\Console\Commands\SendScheduledAppUpdateCommand::SCHEDULE_FILE);
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname($path));
+        \Illuminate\Support\Facades\File::put($path, json_encode([
+            'scheduled_at' => $waktu->toIso8601String(),
+            'sent_at' => null,
+            'created_by' => $user->id,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Jadwal Update Disimpan',
+            'message' => 'Notifikasi update APK akan dikirim otomatis pada ' . $waktu->format('d/m/Y H:i') . ' WIB.',
+        ]);
+    }
+
+    public function batalJadwalUpdateApk(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $path = storage_path(\App\Console\Commands\SendScheduledAppUpdateCommand::SCHEDULE_FILE);
+        if (\Illuminate\Support\Facades\File::exists($path)) {
+            \Illuminate\Support\Facades\File::delete($path);
+        }
+        $this->jadwalUpdateApk = '';
+
+        $this->dispatch('notify', [
+            'type' => 'info',
+            'title' => 'Jadwal Dibatalkan',
+            'message' => 'Jadwal notifikasi update APK berhasil dihapus.',
         ]);
     }
 
