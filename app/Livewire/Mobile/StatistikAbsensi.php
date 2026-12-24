@@ -134,7 +134,10 @@ class StatistikAbsensi extends Component
                 ['persen', 'desc'],
                 ['name', 'asc'],
             ])->values(),
-            default => $rows->values(),
+            default => $rows->sortBy([
+                ['persen', 'asc'],
+                ['name', 'asc'],
+            ])->values(),
         };
 
         $summary = [
