@@ -225,8 +225,7 @@
                                         </select>
                                     </div>
                                     <button type="button"
-                                        wire:click="resetPerangkat({{ $item->id }})"
-                                        wire:confirm="Reset semua perangkat terdaftar milik {{ $item->name }}?"
+                                        @click="$dispatch('sakti-confirm', { title: 'Reset Perangkat?', message: 'Reset semua perangkat terdaftar milik {{ addslashes($item->name) }}?', wireId: '{{ $this->getId() }}', method: 'resetPerangkat', params: [{{ $item->id }}] })"
                                         class="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 transition cursor-pointer">
                                         Reset Perangkat Terdaftar
                                     </button>

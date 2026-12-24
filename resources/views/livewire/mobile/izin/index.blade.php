@@ -409,14 +409,14 @@
                             </button>
                         @endif
                         @if ($canApproveBatalCard)
-                            <button type="button" wire:click.stop="prosesPembatalan({{ $item->id }}, false)"
-                                wire:confirm="Tolak permohonan pembatalan ini? Cuti tetap berlaku."
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1">
+                            <button type="button"
+                                @click.stop="$dispatch('sakti-confirm', { title: 'Tolak Pembatalan?', message: 'Tolak permohonan pembatalan ini? Cuti tetap berlaku.', wireId: '{{ $this->getId() }}', method: 'prosesPembatalan', params: [{{ $item->id }}, false] })"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-xmark"></i> Tolak Batal
                             </button>
-                            <button type="button" wire:click.stop="prosesPembatalan({{ $item->id }}, true)"
-                                wire:confirm="Setujui pembatalan cuti ini? Saldo cuti & jadwal absensi akan dipulihkan."
-                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1">
+                            <button type="button"
+                                @click.stop="$dispatch('sakti-confirm', { title: 'Setujui Pembatalan?', message: 'Setujui pembatalan cuti ini? Saldo cuti & jadwal absensi akan dipulihkan.', wireId: '{{ $this->getId() }}', method: 'prosesPembatalan', params: [{{ $item->id }}, true] })"
+                                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-check"></i> Setujui Pembatalan
                             </button>
                         @elseif ($canPybmcCard || ($isKadisActor && $canPertimbanganCard))

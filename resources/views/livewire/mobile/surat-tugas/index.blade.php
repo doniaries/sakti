@@ -492,7 +492,7 @@
                                             <span class="text-[10px] text-zinc-400 shrink-0">({{ $ft['uploaded_by'] ?? '-' }})</span>
                                         </a>
                                         @if ((int) ($ft['user_id'] ?? 0) === (int) auth()->id() || auth()->user()?->canManageSuratTugas())
-                                            <button type="button" wire:click="hapusFotoDrive({{ $selectedSurat->id }}, {{ $idx }})" wire:confirm="Hapus tautan foto ini?"
+                                            <button type="button" @click="$dispatch('sakti-confirm', { title: 'Hapus Tautan Foto?', message: 'Hapus tautan foto ini?', wireId: '{{ $this->getId() }}', method: 'hapusFotoDrive', params: [{{ $selectedSurat->id }}, {{ $idx }}] })"
                                                 class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer shrink-0">
                                                 <span class="material-symbols-rounded text-[16px]">delete</span>
                                             </button>

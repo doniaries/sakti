@@ -69,7 +69,7 @@
                                 class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50">
                                 Tolak
                             </button>
-                            <button type="button" wire:click="approveJadwalWfh({{ $wfhApp->id }})" wire:loading.attr="disabled" wire:confirm="Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?"
+                            <button type="button" @click="$dispatch('sakti-confirm', { title: 'Setujui Jadwal WFH?', message: 'Setujui Jadwal WFH ini dan kirim notifikasi ke pegawai WFH?', wireId: '{{ $this->getId() }}', method: 'approveJadwalWfh', params: [{{ $wfhApp->id }}] })" wire:loading.attr="disabled"
                                 class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50">
                                 Setujui &amp; Kirim Notif
                             </button>

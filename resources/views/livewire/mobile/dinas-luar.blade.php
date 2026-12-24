@@ -442,8 +442,8 @@
 
                     <div class="flex items-center gap-1.5">
                         @if ($canVerify && $item->status === 'menunggu')
-                            <button type="button" wire:click="setujui({{ $item->id }})"
-                                wire:confirm="Verifikasi data dinas luar ini? Jadwal absensi pegawai akan otomatis tercatat Dinas Luar."
+                            <button type="button"
+                                @click="$dispatch('sakti-confirm', { title: 'Verifikasi Dinas Luar?', message: 'Verifikasi data dinas luar ini? Jadwal absensi pegawai akan otomatis tercatat Dinas Luar.', wireId: '{{ $this->getId() }}', method: 'setujui', params: [{{ $item->id }}] })"
                                 class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer">
                                 <i class="fa-solid fa-check mr-1"></i> Verifikasi
                             </button>
@@ -458,8 +458,8 @@
                                 class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 cursor-pointer">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" wire:click="hapus({{ $item->id }})"
-                                wire:confirm="Hapus data dinas luar ini?"
+                            <button type="button"
+                                @click="$dispatch('sakti-confirm', { title: 'Hapus Dinas Luar?', message: 'Hapus data dinas luar ini?', wireId: '{{ $this->getId() }}', method: 'hapus', params: [{{ $item->id }}] })"
                                 class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 cursor-pointer">
                                 <i class="fa-solid fa-trash"></i>
                             </button>

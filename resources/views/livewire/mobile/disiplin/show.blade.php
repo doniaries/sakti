@@ -187,7 +187,7 @@
                     <div x-show="openBatal" x-cloak class="space-y-2">
                         <textarea wire:model="alasanBatal" rows="2" placeholder="Tuliskan alasan pembatalan pelanggaran..." class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100"></textarea>
                         @error('alasanBatal')<p class="text-[11px] text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
-                        <button type="button" wire:click="batalkanPelanggaran" wire:confirm="Yakin membatalkan pelanggaran ini?" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                        <button type="button" @click="$dispatch('sakti-confirm', { title: 'Batalkan Pelanggaran?', message: 'Yakin membatalkan pelanggaran ini?', wireId: '{{ $this->getId() }}', method: 'batalkanPelanggaran', params: [] })" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
                             Konfirmasi Pembatalan
                         </button>
                     </div>

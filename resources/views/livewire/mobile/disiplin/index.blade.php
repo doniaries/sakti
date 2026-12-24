@@ -272,7 +272,7 @@
                                     class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-90 transition cursor-pointer">
                                     <span class="material-symbols-rounded text-[18px]">edit</span>
                                 </button>
-                                <button type="button" wire:click="hapusKegiatan({{ $kg->id }})" wire:confirm="Hapus jadwal kegiatan ini beserta seluruh data peserta yang hadir?" title="Hapus Kegiatan" aria-label="Hapus Kegiatan"
+                                <button type="button" @click="$dispatch('sakti-confirm', { title: 'Hapus Kegiatan?', message: 'Hapus jadwal kegiatan ini beserta seluruh data peserta yang hadir?', wireId: '{{ $this->getId() }}', method: 'hapusKegiatan', params: [{{ $kg->id }}] })" title="Hapus Kegiatan" aria-label="Hapus Kegiatan"
                                     class="w-8 h-8 rounded-full flex items-center justify-center text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 active:scale-90 transition cursor-pointer">
                                     <span class="material-symbols-rounded text-[18px]">delete</span>
                                 </button>
@@ -539,7 +539,7 @@
                         <div class="flex items-center gap-1">
                             <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">{{ $ks->status_label }}</span>
                             @if($user->hasAnyRole(['super_admin', 'superadmin']))
-                                <button type="button" wire:click="simulasiHapus({{ $ks->id }})" wire:confirm="Hapus data pelanggaran simulasi ini?" title="Hapus Simulasi" aria-label="Hapus Simulasi"
+                                <button type="button" @click="$dispatch('sakti-confirm', { title: 'Hapus Data Simulasi?', message: 'Hapus data pelanggaran simulasi ini?', wireId: '{{ $this->getId() }}', method: 'simulasiHapus', params: [{{ $ks->id }}] })" title="Hapus Simulasi" aria-label="Hapus Simulasi"
                                     class="w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
                                     <span class="material-symbols-rounded text-[16px]">delete</span>
                                 </button>
