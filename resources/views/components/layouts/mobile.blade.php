@@ -315,13 +315,30 @@
         </div>
 
 
-        <!-- Global Skeleton Trigger (inline di area konten, bukan modal overlay) -->
+        <!-- Global Skeleton Trigger (deteksi varian tujuan agar sesuai & responsif) -->
         <div x-data="{}" x-init="
             let timer = null;
             let failSafeTimer = null;
-            const show = (delay = 180) => {
+            const detectVariant = (rawUrl) => {
+                const path = (rawUrl || window.location.pathname || '').replace(/\/+$/, '') || '/';
+                if (path === '/mobile' || path === '/mobile/dashboard') return 'dashboard';
+                if (/\/(create|edit|tambah|ubah|profil|pengaturan)(\/|$)/.test(path)) return 'form';
+                if (/\/(absen|presensi)(\/|$)/.test(path)) return 'absen';
+                return 'list';
+            };
+            const applyVariant = (rawUrl) => {
+                document.body.dataset.saktiSkeleton = detectVariant(rawUrl);
+            };
+            const isHeavyPage = (rawUrl) => {
+                const path = (rawUrl || window.location.pathname || '').replace(/\/+$/, '') || '/';
+                if (/\/(login|masuk|create|edit|tambah|ubah|profil|pengaturan)(\/|$)/.test(path)) return false;
+                return true;
+            };
+            const show = (delay = 350, rawUrl = null, force = false) => {
                 clearTimeout(timer);
                 clearTimeout(failSafeTimer);
+                if (!force && !isHeavyPage(rawUrl)) return;
+                applyVariant(rawUrl);
                 timer = setTimeout(() => {
                     document.body.classList.add('sakti-data-loading');
                 }, delay);
@@ -331,16 +348,18 @@
                 clearTimeout(timer);
                 clearTimeout(failSafeTimer);
                 document.body.classList.remove('sakti-data-loading');
+                applyVariant();
             };
-            window.saktiShowSkeleton = (delay = 0) => show(delay);
+            applyVariant();
+            window.saktiShowSkeleton = (delay = 0) => show(delay, null, true);
             window.saktiHideSkeleton = hide;
-            document.addEventListener('livewire:navigate', () => show(180));
+            document.addEventListener('livewire:navigate', (e) => show(350, e.detail?.url?.pathname));
             document.addEventListener('livewire:navigated', hide);
             document.addEventListener('livewire:navigate-failed', hide);
             document.addEventListener('livewire:init', () => {
                 if (window.Livewire?.hook) {
                     Livewire.hook('commit', ({ succeed, fail }) => {
-                        show(220);
+                        show(400);
                         succeed(hide);
                         fail(hide);
                     });
@@ -520,9 +539,15 @@
 
         <!-- Content -->
         <style>
-            .sakti-inline-skeleton { display: none; }
+            .sakti-inline-skeleton,
+            .sakti-skel { display: none; }
             body.sakti-data-loading .sakti-inline-skeleton { display: block; }
             body.sakti-data-loading .sakti-slot-content { display: none; }
+            body[data-sakti-skeleton="dashboard"] .sakti-skel-dashboard,
+            body[data-sakti-skeleton="form"] .sakti-skel-form,
+            body[data-sakti-skeleton="absen"] .sakti-skel-absen,
+            body[data-sakti-skeleton="list"] .sakti-skel-list,
+            body:not([data-sakti-skeleton]) .sakti-skel-list { display: block; }
         </style>
         <div class="content-area {{ !auth()->check() ? '!pb-0 h-screen overflow-hidden' : '' }}">
             <x-mobile.skeleton />
