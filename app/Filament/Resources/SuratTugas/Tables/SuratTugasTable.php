@@ -54,6 +54,12 @@ class SuratTugasTable
                     ->weight('bold')
                     ->color('primary'),
 
+                TextColumn::make('jenis_label')
+                    ->label('Jenis')
+                    ->badge()
+                    ->getStateUsing(fn (SuratTugas $record): string => str_contains(strtoupper((string) $record->nomor_surat), '/TK/') ? 'Tim Kreatif' : 'Biasa')
+                    ->color(fn (string $state): string => $state === 'Tim Kreatif' ? 'success' : 'info'),
+
                 TextColumn::make('tanggal_selesai')
                     ->label('Tgl Selesai')
                     ->date('d/m/Y')

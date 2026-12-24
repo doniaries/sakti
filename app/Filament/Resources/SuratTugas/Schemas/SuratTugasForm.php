@@ -37,6 +37,28 @@ class SuratTugasForm
                         Group::make([
                             Section::make('Dasar Surat Tugas')
                                 ->schema([
+                                    \Filament\Forms\Components\Radio::make('jenis_surat_tugas')
+                                        ->label('Jenis Surat Tugas')
+                                        ->options([
+                                            'biasa' => 'Surat Tugas Biasa',
+                                            'tim_kreatif' => 'Tim Kreatif',
+                                        ])
+                                        ->inline()
+                                        ->default('biasa')
+                                        ->live()
+                                        ->dehydrated(false)
+                                        ->afterStateHydrated(function (\Filament\Forms\Components\Radio $component, ?SuratTugas $record): void {
+                                            $isTk = $record && str_contains(strtoupper((string) $record->nomor_surat), '/TK/');
+                                            $component->state($isTk ? 'tim_kreatif' : 'biasa');
+                                        })
+                                        ->afterStateUpdated(function (?string $state, Set $set, Get $get, ?SuratTugas $record): void {
+                                            if ($record && $record->status === 'terbit') {
+                                                return;
+                                            }
+                                            $tgl = filled($get('tanggal_mulai')) ? \Illuminate\Support\Carbon::parse($get('tanggal_mulai')) : now();
+                                            $set('nomor_surat', SuratTugas::generateNomorSurat($tgl, $state ?: 'biasa'));
+                                        }),
+
                                     \Filament\Forms\Components\Radio::make('jenis_dasar_surat')
                                         ->label('Jenis Dasar Surat Tugas')
                                         ->options([
