@@ -36,7 +36,7 @@ class DisiplinWorkflowService
             ->where('is_aktif', true)
             ->whereBetween('tanggal', [$tanggal->toDateString(), $tanggal->copy()->addDays($jumlahHari * 3 + 15)->toDateString()])
             ->pluck('tanggal')
-            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->map(fn($d) => Carbon::parse($d)->toDateString())
             ->flip()
             ->all();
 
@@ -65,7 +65,7 @@ class DisiplinWorkflowService
             ->where('is_aktif', true)
             ->whereBetween('tanggal', [$awal->toDateString(), $akhir->toDateString()])
             ->pluck('tanggal')
-            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->map(fn($d) => Carbon::parse($d)->toDateString())
             ->flip()
             ->all();
 
@@ -113,7 +113,7 @@ class DisiplinWorkflowService
             ->get(['tanggal_mulai', 'tanggal_selesai']);
 
         $suratTugas = SuratTugas::query()
-            ->whereHas('pegawais', fn ($q) => $q->where('users.id', $pegawai->id))
+            ->whereHas('pegawais', fn($q) => $q->where('users.id', $pegawai->id))
             ->whereIn('status', ['disetujui', 'ditandatangani', 'selesai'])
             ->whereDate('tanggal_mulai', '<=', $selesai->toDateString())
             ->whereDate('tanggal_selesai', '>=', $mulai->toDateString())
@@ -129,11 +129,11 @@ class DisiplinWorkflowService
                 $diputihkan[$tgl] = 'Akhir Pekan';
             } elseif (isset($liburs[$tgl])) {
                 $diputihkan[$tgl] = 'Hari Libur: ' . $liburs[$tgl];
-            } elseif ($izins->first(fn ($i) => $tgl >= $i->tanggal_mulai->toDateString() && $tgl <= $i->tanggal_selesai->toDateString())) {
+            } elseif ($izins->first(fn($i) => $tgl >= $i->tanggal_mulai->toDateString() && $tgl <= $i->tanggal_selesai->toDateString())) {
                 $diputihkan[$tgl] = 'Izin / Cuti Disetujui';
-            } elseif ($dinasLuars->first(fn ($d) => $tgl >= Carbon::parse($d->tanggal_mulai)->toDateString() && $tgl <= Carbon::parse($d->tanggal_selesai)->toDateString())) {
+            } elseif ($dinasLuars->first(fn($d) => $tgl >= Carbon::parse($d->tanggal_mulai)->toDateString() && $tgl <= Carbon::parse($d->tanggal_selesai)->toDateString())) {
                 $diputihkan[$tgl] = 'Dinas Luar';
-            } elseif ($st = $suratTugas->first(fn ($s) => $tgl >= Carbon::parse($s->tanggal_mulai)->toDateString() && $tgl <= Carbon::parse($s->tanggal_selesai)->toDateString())) {
+            } elseif ($st = $suratTugas->first(fn($s) => $tgl >= Carbon::parse($s->tanggal_mulai)->toDateString() && $tgl <= Carbon::parse($s->tanggal_selesai)->toDateString())) {
                 $diputihkan[$tgl] = 'Surat Tugas ' . ($st->nomor_surat ?? '');
             } else {
                 $tanggalBersih[] = $tgl;
@@ -342,8 +342,8 @@ class DisiplinWorkflowService
                 'tahap' => $keTahap,
                 'jenis_dokumen' => $jenisDoc,
                 'nomor_surat' => ! empty($payload['nomor_surat'])
-                ? $payload['nomor_surat']
-                : $this->generateNomorSurat($kasus, $jenisDoc),
+                    ? $payload['nomor_surat']
+                    : $this->generateNomorSurat($kasus, $jenisDoc),
                 'tanggal_surat' => $payload['tanggal_surat'] ?? now()->toDateString(),
                 'isi_ringkas' => $payload['isi_ringkas'] ?? $payload['catatan'] ?? $judulDoc,
                 'disetujui_pejabat_id' => $aktor->id,
@@ -378,23 +378,23 @@ class DisiplinWorkflowService
 
         $tanggalAlpa = $pegawai
             ? AbsensiHarian::query()
-                ->where('user_id', $pegawai->id)
-                ->whereYear('tanggal', $tahun)
-                ->where('status', 'tidak_hadir')
-                ->orderBy('tanggal')
-                ->pluck('tanggal')
-                ->map(fn ($d) => Carbon::parse($d)->format('d/m/Y'))
-                ->all()
+            ->where('user_id', $pegawai->id)
+            ->whereYear('tanggal', $tahun)
+            ->where('status', 'tidak_hadir')
+            ->orderBy('tanggal')
+            ->pluck('tanggal')
+            ->map(fn($d) => Carbon::parse($d)->format('d/m/Y'))
+            ->all()
             : [];
 
         $rekapPresensi = $pegawai
             ? AbsensiHarian::query()
-                ->where('user_id', $pegawai->id)
-                ->whereYear('tanggal', $tahun)
-                ->selectRaw('status, COUNT(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status')
-                ->all()
+            ->where('user_id', $pegawai->id)
+            ->whereYear('tanggal', $tahun)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->all()
             : [];
 
         $lhkTerakhir = $pegawai
@@ -586,7 +586,7 @@ class DisiplinWorkflowService
 
         $urut = KasusDisiplinDokumen::query()
             ->whereYear('created_at', $tahun)
-            ->whereHas('kasus', fn ($q) => $q->where('bidang_id', $kasus->bidang_id))
+            ->whereHas('kasus', fn($q) => $q->where('bidang_id', $kasus->bidang_id))
             ->count() + 1;
 
         return sprintf('800.1.6.2/%03d/%s/%s/%d', $urut, $kodeDoc, $kodeBidang, $tahun);
@@ -634,7 +634,7 @@ class DisiplinWorkflowService
             ->where('is_aktif', true)
             ->whereBetween('tanggal', [$awalTahun, $akhir])
             ->pluck('tanggal')
-            ->map(fn ($d): string => Carbon::parse($d)->toDateString())
+            ->map(fn($d): string => Carbon::parse($d)->toDateString())
             ->flip();
 
         $syncedWorkdays = AbsensiHarian::query()
@@ -655,7 +655,7 @@ class DisiplinWorkflowService
             ->bukanSuperAdmin()
             ->where('aktif', true)
             ->whereIn('status_kepegawaian', ['pns', 'pppk', 'pppk_paruh_waktu'])
-            ->when($bidangId, fn ($q) => $q->where('bidang_id', $bidangId))
+            ->when($bidangId, fn($q) => $q->where('bidang_id', $bidangId))
             ->with(['bidang:id,nama', 'atasan:id,name'])
             ->orderBy('name')
             ->get();
@@ -692,7 +692,7 @@ class DisiplinWorkflowService
             ->where('status_alur', 'dibatalkan')
             ->whereYear('tanggal_dugaan_diketahui', $tahun)
             ->pluck('user_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->unique()
             ->all();
 
@@ -715,7 +715,7 @@ class DisiplinWorkflowService
             ->whereIn('status', ['disetujui', 'ditandatangani', 'selesai'])
             ->whereDate('tanggal_mulai', '<=', $akhir)
             ->whereDate('tanggal_selesai', '>=', $awalTahun)
-            ->with(['pegawais' => fn ($q) => $q->whereIn('users.id', $userIds)->select('users.id')])
+            ->with(['pegawais' => fn($q) => $q->whereIn('users.id', $userIds)->select('users.id')])
             ->get(['id', 'tanggal_mulai', 'tanggal_selesai']);
         foreach ($suratTugasRows as $st) {
             foreach ($st->pegawais as $pg) {
@@ -727,8 +727,18 @@ class DisiplinWorkflowService
         }
 
         $namaBulanSingkat = [
-            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
-            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+            1 => 'Jan',
+            2 => 'Feb',
+            3 => 'Mar',
+            4 => 'Apr',
+            5 => 'Mei',
+            6 => 'Jun',
+            7 => 'Jul',
+            8 => 'Agu',
+            9 => 'Sep',
+            10 => 'Okt',
+            11 => 'Nov',
+            12 => 'Des',
         ];
 
         $hasil = [];
@@ -747,7 +757,7 @@ class DisiplinWorkflowService
             $mulaiHitung = $firstAbsenDate ?? max($awalTahun, $pegawai->created_at?->toDateString() ?? $awalTahun);
 
             $izinRanges = $izinsByUser->get($pegawai->id, collect())
-                ->map(fn ($i): array => [$i->tanggal_mulai->toDateString(), $i->tanggal_selesai->toDateString()])
+                ->map(fn($i): array => [$i->tanggal_mulai->toDateString(), $i->tanggal_selesai->toDateString()])
                 ->all();
 
             $dlRanges = [];
@@ -862,7 +872,7 @@ class DisiplinWorkflowService
             ], $meta);
         }
 
-        usort($hasil, fn (array $a, array $b): int => ($b['skor_risiko'] <=> $a['skor_risiko']) ?: ($b['total_alpa'] <=> $a['total_alpa']));
+        usort($hasil, fn(array $a, array $b): int => ($b['skor_risiko'] <=> $a['skor_risiko']) ?: ($b['total_alpa'] <=> $a['total_alpa']));
 
         return $hasil;
     }
@@ -975,7 +985,7 @@ class DisiplinWorkflowService
         } elseif ($totalAlpa >= 20) {
             $verifikasiLabel = "Perlu Verifikasi Data ({$totalAlpa} hr alpa — cek sinkronisasi AMOB / penugasan lapangan)";
         } elseif ($jumlahDiputihkan > 0) {
-            $verifikasiLabel = "Terverifikasi Pemutihan ({$jumlahDiputihkan} hr cuti/izin/DL/ST sudah dikecualikan)";
+            $verifikasiLabel = "Terverifikasi Pemutihan ({$jumlahDiputihkan} hr cuti/izin)";
         } else {
             $verifikasiLabel = 'Terverifikasi Pemutihan (tidak ada cuti/izin/DL/ST pada tanggal alpa)';
         }
