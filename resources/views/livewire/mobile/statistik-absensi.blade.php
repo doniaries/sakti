@@ -1,29 +1,11 @@
 <div class="pb-24" x-data="{ previewOpen: false, previewUrl: null, pdfLoading: false }">
-    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran harian, bulanan &amp; tahunan"
+    <x-mobile.page-header title="Statistik Absensi" subtitle="Rekap kehadiran bulanan &amp; tahunan"
         :backUrl="route('mobile.dashboard')" />
 
     <div class="p-4 space-y-4">
         {{-- Filter Card --}}
         <div
             class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3.5 shadow-xs space-y-2.5">
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800">
-                <button type="button" wire:click="$set('mode', 'harian')"
-                    class="h-9 rounded-lg text-xs font-bold transition cursor-pointer {{ $mode === 'harian' ? 'bg-white dark:bg-zinc-900 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400' }}">
-                    Per Hari
-                </button>
-                <button type="button" wire:click="$set('mode', 'bulanan')"
-                    class="h-9 rounded-lg text-xs font-bold transition cursor-pointer {{ $mode === 'bulanan' ? 'bg-white dark:bg-zinc-900 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400' }}">
-                    Per Bulan
-                </button>
-            </div>
-
-            @if ($mode === 'harian')
-                <div>
-                    <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tanggal</label>
-                    <input type="date" wire:model.live="tanggal" max="{{ now()->toDateString() }}"
-                        class="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                </div>
-            @else
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Tahun</label>
@@ -45,7 +27,6 @@
                         </select>
                     </div>
                 </div>
-            @endif
 
             @if ($isPimpinan)
                 <div class="grid {{ $isAllAccess ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
