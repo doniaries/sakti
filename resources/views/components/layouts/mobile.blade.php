@@ -1289,6 +1289,84 @@
             });
         })();
     </script>
+
+    <!-- Ripple Click global untuk semua tombol & link aksi -->
+    <style>
+        .sakti-ripple-host {
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        .sakti-ripple {
+            position: absolute;
+            border-radius: 9999px;
+            background: currentColor;
+            opacity: 0.22;
+            pointer-events: none;
+            transform: scale(0);
+            animation: sakti-ripple-anim 500ms ease-out forwards;
+            z-index: 1;
+        }
+        @keyframes sakti-ripple-anim {
+            to {
+                transform: scale(2.6);
+                opacity: 0;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sakti-ripple { display: none; }
+        }
+
+        /* Toggle Morph: transisi warna & bentuk sakelar halus */
+        input[type="checkbox"].peer + div,
+        [role="switch"] {
+            transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 260ms ease !important;
+        }
+        input[type="checkbox"].peer + div::after,
+        [role="switch"] > span {
+            transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                        width 180ms ease,
+                        background-color 240ms ease !important;
+        }
+        input[type="checkbox"].peer:active + div::after,
+        [role="switch"]:active > span {
+            transform: scaleX(1.18);
+        }
+    </style>
+    <script>
+        (function () {
+            if (window.__saktiRippleBound) return;
+            window.__saktiRippleBound = true;
+            document.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                const el = e.target?.closest?.('button, [role="button"], a[href]');
+                if (!el || el.disabled || el.hasAttribute('data-no-ripple')) return;
+                const rect = el.getBoundingClientRect();
+                if (rect.width < 12 || rect.height < 12) return;
+                const size = Math.max(rect.width, rect.height);
+                const ripple = document.createElement('span');
+                ripple.className = 'sakti-ripple';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                if (getComputedStyle(el).position === 'static') {
+                    el.classList.add('sakti-ripple-host');
+                }
+                const prevOverflow = el.style.overflow;
+                el.style.overflow = 'hidden';
+                el.appendChild(ripple);
+                setTimeout(() => {
+                    ripple.remove();
+                    if (!el.querySelector('.sakti-ripple')) {
+                        el.style.overflow = prevOverflow;
+                        el.classList.remove('sakti-ripple-host');
+                    }
+                }, 520);
+            }, { passive: true });
+        })();
+    </script>
 </body>
 
 </html>
