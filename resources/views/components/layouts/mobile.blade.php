@@ -492,27 +492,21 @@
                         </a>
                     </div>
                 </div>
-            @else
-                <div class="sticky top-0 z-[70] bg-slate-900 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] border-b border-white/10">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <i class="fa-solid fa-circle-user text-sky-400 shrink-0"></i>
-                        <span class="truncate font-bold">{{ auth()->user()?->name }}</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0"
-                        x-data="{ isDark: document.documentElement.classList.contains('dark') }"
-                        @mobile-theme-changed.window="isDark = $event.detail.dark">
-                        <button type="button"
-                            @click="window.toggleMobileTheme && window.toggleMobileTheme(); isDark = document.documentElement.classList.contains('dark')"
-                            title="Ubah Tema Terang / Gelap" aria-label="Ubah Tema Terang / Gelap"
-                            class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center active:scale-90 transition cursor-pointer">
-                            <span x-show="!isDark" class="material-symbols-rounded text-[16px]">dark_mode</span>
-                            <span x-show="isDark" x-cloak class="material-symbols-rounded text-[16px] text-amber-300">light_mode</span>
-                        </button>
-                        <button type="button" @click="$dispatch('open-logout-modal')" title="Keluar" aria-label="Keluar"
-                            class="w-7 h-7 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 flex items-center justify-center active:scale-90 transition cursor-pointer">
-                            <span class="material-symbols-rounded text-[16px]">logout</span>
-                        </button>
-                    </div>
+            @elseif (request()->routeIs('mobile.dashboard', 'mobile.profil'))
+                <div class="sticky top-2.5 z-[70] h-0 flex justify-end gap-1.5 px-3 pointer-events-none"
+                    x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                    @mobile-theme-changed.window="isDark = $event.detail.dark">
+                    <button type="button"
+                        @click="window.toggleMobileTheme && window.toggleMobileTheme(); isDark = document.documentElement.classList.contains('dark')"
+                        title="Ubah Tema Terang / Gelap" aria-label="Ubah Tema Terang / Gelap"
+                        class="pointer-events-auto w-9 h-9 rounded-full bg-slate-900/75 dark:bg-zinc-800/90 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+                        <span x-show="!isDark" class="material-symbols-rounded text-[18px]">dark_mode</span>
+                        <span x-show="isDark" x-cloak class="material-symbols-rounded text-[18px] text-amber-300">light_mode</span>
+                    </button>
+                    <button type="button" @click="$dispatch('open-logout-modal')" title="Keluar" aria-label="Keluar"
+                        class="pointer-events-auto w-9 h-9 rounded-full bg-rose-600/85 hover:bg-rose-700 backdrop-blur-md border border-white/20 text-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+                        <span class="material-symbols-rounded text-[18px]">logout</span>
+                    </button>
                 </div>
             @endif
             <div x-data="{ open: false, loggingOut: false }" @open-logout-modal.window="loggingOut = false; open = true">
