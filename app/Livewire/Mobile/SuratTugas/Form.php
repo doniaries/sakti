@@ -155,6 +155,29 @@ class Form extends Component
                 ];
             }
             $suratTugas->pegawais()->sync($syncData);
+
+            $penandatangan = $suratTugas->fresh()?->penandatangan;
+            if ($penandatangan && (int) $penandatangan->id !== (int) $user->id && $suratTugas->status === 'diajukan') {
+                $judulNotif = 'Perubahan Surat Tugas';
+                $pesanNotif = "{$user->name} memperbarui Surat Tugas \"{$suratTugas->nama_kegiatan}\" yang menunggu tanda tangan Anda.";
+
+                try {
+                    Notification::make()
+                        ->title($judulNotif)
+                        ->body($pesanNotif)
+                        ->warning()
+                        ->sendToDatabase($penandatangan);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+
+                $penandatangan->sendWebPush(
+                    $judulNotif,
+                    $pesanNotif,
+                    route('mobile.persetujuan', ['tab' => 'surat_tugas'])
+                );
+            }
+
             session()->flash('notify', [
                 'type' => 'success',
                 'title' => 'Surat Tugas Diperbarui',

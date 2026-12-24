@@ -234,9 +234,9 @@
                             </button>
                         @endif
                     @elseif (auth()->user()?->canManageSuratTugas())
-                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })" title="Preview PDF" aria-label="Preview PDF"
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}' })" title="Preview Surat Tugas" aria-label="Preview Surat Tugas"
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-rose-600 dark:text-rose-400 active:scale-90 transition cursor-pointer">
-                            <span class="material-symbols-rounded text-[19px]">print</span>
+                            <span class="material-symbols-rounded text-[19px]">visibility</span>
                         </button>
                         <a href="{{ route('mobile.surat-tugas.edit', $surat) }}" wire:navigate title="Edit Surat Tugas" aria-label="Edit Surat Tugas"
                             class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 active:scale-90 transition">
