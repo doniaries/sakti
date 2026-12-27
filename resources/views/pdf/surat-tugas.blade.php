@@ -312,30 +312,6 @@
                             <td>{!! preg_replace('/(https?:\/\/[^\s<]+)/i', '<a href="$1" target="_blank" style="display:inline-block; background:#0284c7; color:#ffffff; padding:2px 8px; border-radius:4px; text-decoration:none; font-weight:bold; font-size:9pt;">Buka Tautan</a>', e($ketLine)) !!}</td>
                         </tr>
                     @endforeach
-                    <tr>
-                        <td>{{ $noUntuk++ }}.</td>
-                        <td>
-                            Mempersiapkan peralatan peliputan dan dokumentasi sebelum kegiatan berlangsung.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>{{ $noUntuk++ }}.</td>
-                        <td>
-                            Hadir di lokasi setengah jam sebelum acara dimulai.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>{{ $noUntuk++ }}.</td>
-                        <td>
-                            Membuat laporan kegiatan di Aplikasi SAKTI.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>{{ $noUntuk++ }}.</td>
-                        <td>
-                            Melaksanakan tugas dengan penuh tanggung jawab dan saling mendukung lintas peran sesuai kebutuhan kegiatan di lapangan.
-                        </td>
-                    </tr>
                 </table>
             </td>
         </tr>
