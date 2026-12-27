@@ -66,3 +66,4 @@ Tanpa perlu memanggil `/nama-skill`, AI Agent wajib selalu mempedomani standar b
 5. **Aturan kata sandi tampil sejak awal**: Tampilkan syarat kata sandi sebagai helper teks di bawah input sebelum user submit, bukan baru muncul setelah validasi gagal.
 6. **Ikon mudah disentuh & berlabel**: Hindari ikon kecil, rapat, tanpa label. Pastikan area tap nyaman (`>= 36px`), jarak cukup, dan sertakan label teks atau `title`/`aria-label`.
 7. **Loading memakai skeleton inline yang sesuai**: Hindari layar kosong dan spinner penuh. Gunakan skeleton inline yang sesuai jenis halaman dan batasi hanya untuk pemuatan data besar.
+8. **Dilarang menulis teks slop/bertele-tele di UI**: Semua judul, pesan, dan empty state wajib singkat, langsung ke inti, tanpa pengulangan kata, dan tanpa kalimat klise.
