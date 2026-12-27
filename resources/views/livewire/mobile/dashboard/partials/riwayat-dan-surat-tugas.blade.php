@@ -201,12 +201,12 @@
                     </div>
                 </div>
                 @if ($isBukanHariKerjaSelected)
-                    <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30 p-5 text-center space-y-1">
+                    <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30 p-4 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">
-                            Bukan Jadwal Kerja ({{ $infoLiburSelected['label'] ?? 'Hari Libur' }})
+                            {{ $infoLiburSelected['label'] ?? 'Bukan Jadwal Kerja' }}
                         </div>
                         <p class="text-[11px] text-rose-600/80 dark:text-rose-200/80">
-                            Riwayat absensi harian tidak ditampilkan pada hari libur atau akhir pekan. Pilih tanggal hari kerja lain untuk melihat data.
+                            Pilih tanggal hari kerja untuk melihat data.
                         </p>
                     </div>
                 @else
