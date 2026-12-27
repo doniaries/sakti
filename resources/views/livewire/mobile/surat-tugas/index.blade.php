@@ -243,7 +243,7 @@
 
                 <div class="pt-2 grid {{ $surat->status === 'terbit' ? 'grid-cols-2' : 'grid-cols-3' }} gap-2" @click.stop>
                     @if ($surat->status === 'terbit')
-                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}', downloadUrl: '{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('mobile.surat-tugas.signed-pdf', now()->addMinutes(30), ['suratTugas' => $surat->id]) }}' })"
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}', downloadUrl: '{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('mobile.surat-tugas.signed-pdf', now()->addMinutes(30), ['suratTugas' => $surat->id]) }}', waUrl: 'https://wa.me/?text={{ rawurlencode('Surat Tugas: ' . $surat->nama_kegiatan . ($surat->nomor_surat ? ' (' . $surat->nomor_surat . ')' : '') . "\n" . \Illuminate\Support\Facades\URL::temporarySignedRoute('mobile.surat-tugas.signed-pdf', now()->addDays(7), ['suratTugas' => $surat->id])) }}' })"
                             class="py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1.5 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 text-xs font-bold active:scale-95 transition cursor-pointer whitespace-nowrap">
                             <span class="material-symbols-rounded text-[17px]">picture_as_pdf</span>
                             <span>Lihat PDF</span>
@@ -505,8 +505,8 @@
     @endif
 
             {{-- Modal Preview PDF --}}
-            <div x-data="{ previewPdfUrl: null, downloadPdfUrl: null, pdfLoading: false }"
-                @open-pdf-preview.window="pdfLoading = true; previewPdfUrl = $event.detail.url; downloadPdfUrl = $event.detail.downloadUrl || ($event.detail.url ? $event.detail.url.replace(/[?&]preview=1/, '') : null)"
+            <div x-data="{ previewPdfUrl: null, downloadPdfUrl: null, waPdfUrl: null, pdfLoading: false }"
+                @open-pdf-preview.window="pdfLoading = true; previewPdfUrl = $event.detail.url; downloadPdfUrl = $event.detail.downloadUrl || ($event.detail.url ? $event.detail.url.replace(/[?&]preview=1/, '') : null); waPdfUrl = $event.detail.waUrl || null"
                 x-show="!!previewPdfUrl" x-cloak wire:ignore.self
                 class="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
                 <div @click.outside="previewPdfUrl = null"
@@ -516,9 +516,14 @@
                             <i class="fa-solid fa-file-pdf text-rose-500"></i>
                             <span>Preview Surat Tugas</span>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <a :href="waPdfUrl" x-show="!!waPdfUrl" target="_blank" rel="noopener" title="Kirim ke WhatsApp" aria-label="Kirim ke WhatsApp"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold active:scale-95 transition">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>WA</span>
+                            </a>
                             <a :href="downloadPdfUrl" x-show="!!downloadPdfUrl"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition">
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition">
                                 <span class="material-symbols-rounded text-[16px]">download</span>
                                 <span>Unduh</span>
                             </a>
