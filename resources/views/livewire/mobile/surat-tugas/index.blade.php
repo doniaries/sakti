@@ -519,6 +519,10 @@
                         <div class="flex items-center gap-1.5">
                             <button type="button" x-show="!!downloadPdfUrl"
                                 @click="
+                                    if (window.SaktiNative && downloadPdfUrl) {
+                                        window.SaktiNative.postMessage('share_pdf:' + downloadPdfUrl);
+                                        return;
+                                    }
                                     (async () => {
                                         try {
                                             const res = await fetch(downloadPdfUrl);
