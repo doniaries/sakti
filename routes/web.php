@@ -51,6 +51,7 @@ Route::prefix('mobile')->group(function () {
     Route::middleware('signed')->group(function () {
         Route::get('/riwayat/cetak-pdf/signed', [\App\Http\Controllers\CetakLaporanController::class, 'cetakRiwayat'])->name('mobile.riwayat.signed-pdf');
         Route::get('/pengajuan-izin/{pengajuanIzin}/cetak-pdf/signed', [\App\Http\Controllers\CetakLaporanController::class, 'cetakIzinCuti'])->name('mobile.izin.signed-pdf');
+        Route::get('/surat-tugas/{suratTugas}/cetak-pdf/signed', [\App\Http\Controllers\SuratTugasPrintController::class, 'cetak'])->name('mobile.surat-tugas.signed-pdf');
     });
 
     

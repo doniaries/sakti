@@ -243,7 +243,7 @@
 
                 <div class="pt-2 grid {{ $surat->status === 'terbit' ? 'grid-cols-2' : 'grid-cols-3' }} gap-2" @click.stop>
                     @if ($surat->status === 'terbit')
-                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}', downloadUrl: '{{ route('surat-tugas.cetak-pdf', $surat) }}' })"
+                        <button type="button" @click.stop="$dispatch('open-pdf-preview', { url: '{{ route('surat-tugas.cetak-pdf', [$surat, 'preview' => 1]) }}', downloadUrl: '{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('mobile.surat-tugas.signed-pdf', now()->addMinutes(30), ['suratTugas' => $surat->id]) }}' })"
                             class="py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1.5 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 text-xs font-bold active:scale-95 transition cursor-pointer whitespace-nowrap">
                             <span class="material-symbols-rounded text-[17px]">picture_as_pdf</span>
                             <span>Lihat PDF</span>
