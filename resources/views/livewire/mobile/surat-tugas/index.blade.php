@@ -517,11 +517,28 @@
                             <span>Preview Surat Tugas</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <a :href="waPdfUrl" x-show="!!waPdfUrl" target="_blank" rel="noopener" title="Kirim ke WhatsApp" aria-label="Kirim ke WhatsApp"
-                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold active:scale-95 transition">
+                            <button type="button" x-show="!!downloadPdfUrl"
+                                @click="
+                                    (async () => {
+                                        try {
+                                            const res = await fetch(downloadPdfUrl);
+                                            const blob = await res.blob();
+                                            const file = new File([blob], 'Surat-Tugas.pdf', { type: 'application/pdf' });
+                                            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                                                await navigator.share({ files: [file], title: 'Surat Tugas' });
+                                                return;
+                                            }
+                                        } catch (e) {
+                                            if (e?.name === 'AbortError') return;
+                                        }
+                                        if (waPdfUrl) window.open(waPdfUrl, '_blank');
+                                    })()
+                                "
+                                title="Kirim PDF ke WhatsApp" aria-label="Kirim PDF ke WhatsApp"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold active:scale-95 transition cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-sm"></i>
                                 <span>WA</span>
-                            </a>
+                            </button>
                             <a :href="downloadPdfUrl" x-show="!!downloadPdfUrl"
                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition">
                                 <span class="material-symbols-rounded text-[16px]">download</span>
