@@ -388,7 +388,7 @@
                     </div>
                     <i class="fa-solid fa-chevron-down text-xs text-zinc-400 shrink-0"></i>
                 </button>
-                @if (!empty($pegawai_ids))
+                @if (!empty($pegawai_ids) && $jenis_surat_tugas === 'tim_kreatif')
                     <div class="mt-2 space-y-1.5">
                         @foreach ($timKreatif->whereIn('id', $pegawai_ids) as $selectedTim)
                             <div wire:key="peran-tugas-{{ $selectedTim->id }}"
@@ -418,6 +418,20 @@
                 @endif
                 <div x-show="open" x-transition.opacity.duration.150ms style="display: none;"
                     class="mt-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2.5 shadow-xl">
+                    @if ($jenis_surat_tugas === 'biasa')
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <button type="button"
+                                wire:click="$set('pegawai_ids', {{ Js::from($timKreatif->pluck('id')->map(fn ($id) => (int) $id)->values()->all()) }})"
+                                class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 text-[11px] font-bold cursor-pointer">
+                                Pilih Semua
+                            </button>
+                            <button type="button"
+                                wire:click="$set('pegawai_ids', [])"
+                                class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800 text-[11px] font-bold cursor-pointer">
+                                Kosongkan
+                            </button>
+                        </div>
+                    @endif
                     <input type="search" x-model="q" placeholder="Cari personil / staf..."
                         class="w-full h-9 mb-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-teal-500">
                     <div class="max-h-48 overflow-y-auto space-y-1">
@@ -441,9 +455,11 @@
                                         <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">{{ $anggota->name }}</div>
                                         <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $ketText }}</div>
                                     </div>
-                                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jmlIkut === 0 ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200' : 'bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-200' }}">
-                                        {{ $jmlIkut === 0 ? 'Belum pernah' : $jmlIkut . 'x ikut' }}
-                                    </span>
+                                    @if ($jenis_surat_tugas === 'tim_kreatif')
+                                        <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $jmlIkut === 0 ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200' : 'bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-200' }}">
+                                            {{ $jmlIkut === 0 ? 'Belum pernah' : $jmlIkut . 'x ikut' }}
+                                        </span>
+                                    @endif
                                 </div>
                             </label>
                         @empty
