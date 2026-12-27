@@ -4,6 +4,13 @@ Dokumen ini mencatat seluruh fitur baru dan pembaruan penting sistem SAKTI secar
 
 ---
 
+## [2026-12-27] Pembaruan Surat Tugas & Dashboard
+- Kirim file PDF Surat Tugas langsung ke WhatsApp (bukan link).
+- Unduh PDF Surat Tugas langsung di dalam modal preview tanpa pindah ke halaman login/PWA.
+- Hapus halaman kosong sebelum lampiran dan hapus instruksi otomatis di PDF Surat Tugas.
+- Mode Surat Tugas Biasa kini menyediakan tombol Pilih Semua/Kosongkan dan menyembunyikan isian Tugas/Alat.
+- Riwayat absensi harian tidak ditampilkan pada akhir pekan dan hari libur.
+
 ## [2026-12-17] Alur SPJ: Tahap Siap TTD Kadis, Upload Arsip TTD Kadis & Pemeriksaan Bendahara
 - Menambahkan kolom `file_spj_ttd` pada tabel `pengajuan_spj` ([2026_12_17_183500_add_file_spj_ttd_to_pengajuan_spj_table.php](file:///c:/laragon/www/sakti/database/migrations/2026_12_17_183500_add_file_spj_ttd_to_pengajuan_spj_table.php)) dan status `siap_ttd_kadis` (*Siap TTD Kadis (Upload Arsip)*) pada [PengajuanSpj.php](file:///c:/laragon/www/sakti/app/Models/PengajuanSpj.php).
 - Mengubah transisi setelah **Periksa Berkas PPK** (`menunggu_verifikasi_ppk` / `revisi_ppk`) pada [PengajuanSpjsTable.php](file:///c:/laragon/www/sakti/app/Filament/Resources/PengajuanSpjs/Tables/PengajuanSpjsTable.php) dan [Persetujuan.php](file:///c:/laragon/www/sakti/app/Livewire/Mobile/Persetujuan.php) menjadi `siap_ttd_kadis`, lalu menambahkan aksi **Upload TTD Kadis & Kirim Bendahara** (`file_spj_ttd` wajib) untuk meneruskan berkas ke Bendahara (`menunggu_verifikasi_bendahara`) beserta tab **Menunggu Arsip TTD Kadis** di [ListPengajuanSpjs.php](file:///c:/laragon/www/sakti/app/Filament/Resources/PengajuanSpjs/Pages/ListPengajuanSpjs.php).
