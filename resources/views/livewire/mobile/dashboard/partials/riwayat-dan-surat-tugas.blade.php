@@ -74,6 +74,8 @@
             $isAjudan = $authUser?->isAjudan() ?? false;
 
             $selectedTanggal = $riwayatSemuaTanggal ?? now()->toDateString();
+            $infoLiburSelected = \App\Models\HariLibur::getInfoHariLibur($selectedTanggal);
+            $isBukanHariKerjaSelected = (bool) ($infoLiburSelected['is_libur'] ?? false);
             $pejabatMap = [];
             $sumPejabat = 0;
 
@@ -198,6 +200,16 @@
                         @endif
                     </div>
                 </div>
+                @if ($isBukanHariKerjaSelected)
+                    <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30 p-5 text-center space-y-1">
+                        <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">
+                            Bukan Jadwal Kerja ({{ $infoLiburSelected['label'] ?? 'Hari Libur' }})
+                        </div>
+                        <p class="text-[11px] text-rose-600/80 dark:text-rose-200/80">
+                            Riwayat absensi harian tidak ditampilkan pada hari libur atau akhir pekan. Pilih tanggal hari kerja lain untuk melihat data.
+                        </p>
+                    </div>
+                @else
                 <x-mobile.scroll-list maxHeight="max-h-[260px]">
                     <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
                         @foreach ($allPegawaiToday as $pgw)
@@ -253,6 +265,7 @@
                         @endforeach
                     </ul>
                 </x-mobile.scroll-list>
+                @endif
 
                 @if ($canCetakRekap)
                     <div x-show="previewOpen" x-cloak style="z-index: 9999;"
