@@ -112,6 +112,23 @@ class Pegawai extends Component
         ]);
     }
 
+    public function updateSisaCuti(int $userId, int $value): void
+    {
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
+        abort_unless($currentUser?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false, 403);
+
+        $val = max(0, min(36, $value));
+        $target = User::findOrFail($userId);
+        $target->update(['sisa_cuti' => $val]);
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Sisa Cuti Diperbarui',
+            'message' => "Sisa cuti {$target->name} diubah menjadi {$val} hari kerja.",
+        ]);
+    }
+
     public function updateTugasTambahan(int $userId, string $value): void
     {
         abort_unless($this->canManage(), 403);
@@ -348,6 +365,7 @@ class Pegawai extends Component
             'canManage' => $canManage,
             'canQuickAbsen' => $canQuickAbsen,
             'canChangeRole' => $canChangeRole = ($user?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false),
+            'canEditCuti' => $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false,
             'roles' => (($canManage && $this->showFormModal) || $canChangeRole)
                 ? \Spatie\Permission\Models\Role::query()
                     ->whereIn('name', ['super_admin', 'admin', 'pa', 'kepala_dinas', 'sekretaris', 'kabid', 'pegawai'])

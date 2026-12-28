@@ -461,6 +461,26 @@ class UserForm
 
                                         return $user?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
                                     }),
+
+                                TextInput::make('sisa_cuti')
+                                    ->label('Sisa Cuti Tahunan')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(36)
+                                    ->default(12)
+                                    ->suffix('Hari Kerja')
+                                    ->visible(function () {
+                                        /** @var \App\Models\User|null $user */
+                                        $user = Auth::user();
+
+                                        return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
+                                    })
+                                    ->dehydrated(function () {
+                                        /** @var \App\Models\User|null $user */
+                                        $user = Auth::user();
+
+                                        return $user?->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_kepegawaian', 'pengelola_absensi']) ?? false;
+                                    }),
                             ]),
                     ]),
             ]);
