@@ -220,7 +220,7 @@
             return this.tipe === 'tolak' || this.tipe === 'kembalikan' || this.pilihan !== 'disetujui';
         }
     }"
-        @izin-aksi-open.window="targetId = $event.detail.id; tipe = $event.detail.tipe || 'pertimbangan'; pilihan = (tipe === 'tolak' ? 'tidak_disetujui' : 'disetujui'); catatan = ''; errMsg = ''; submitting = false; bentrok = $event.detail.bentrok || []; openBentrok = false; open = true"
+        @izin-aksi-open.window="targetId = $event.detail.id; tipe = $event.detail.tipe || 'pertimbangan'; pilihan = (tipe === 'tolak' ? 'tidak_disetujui' : (tipe === 'ditangguhkan' ? 'ditangguhkan' : 'disetujui')); catatan = ''; errMsg = ''; submitting = false; bentrok = $event.detail.bentrok || []; openBentrok = false; open = true"
         @izin-aksi-close.window="open = false; submitting = false"
         @izin-aksi-error.window="errMsg = $event.detail.message || 'Validasi gagal.'; submitting = false"
         wire:ignore.self>
