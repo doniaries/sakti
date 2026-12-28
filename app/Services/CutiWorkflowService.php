@@ -594,6 +594,24 @@ class CutiWorkflowService
             ]);
         }
 
+        if ($pilihan === 'ditangguhkan') {
+            $isSuperAdmin = $actor->hasAnyRole(['super_admin', 'superadmin']);
+            if ($izin->user && self::isPppk($izin->user) && $izin->jenisIzin?->kode === 'cuti_tahunan') {
+                throw ValidationException::withMessages([
+                    'pilihan' => 'Penangguhan penuh cuti tahunan hanya berlaku untuk PNS (PPPK maksimal carry-over 6 hari).',
+                ]);
+            }
+
+            $tahunAsal = (int) ($izin->tanggal_mulai?->year ?? now()->year);
+            $lewatGracePeriod = now()->year > ($tahunAsal + 1)
+                || (now()->year === ($tahunAsal + 1) && now()->month > 1);
+            if ($lewatGracePeriod && ! $isSuperAdmin) {
+                throw ValidationException::withMessages([
+                    'pilihan' => "Batas keputusan penangguhan untuk tahun {$tahunAsal} (termasuk masa kelonggaran s.d. 31 Januari " . ($tahunAsal + 1) . ') sudah berakhir.',
+                ]);
+            }
+        }
+
         if ($pilihan === 'tidak_disetujui') {
             $izin->update([
                 'atasan_langsung_id' => $izin->atasan_langsung_id ?: $actor->id,
@@ -672,6 +690,24 @@ class CutiWorkflowService
             throw ValidationException::withMessages([
                 'alasan' => 'Alasan wajib diisi untuk pilihan Perubahan, Ditangguhkan, atau Tidak Disetujui.',
             ]);
+        }
+
+        if ($pilihan === 'ditangguhkan') {
+            $isSuperAdmin = $actor->hasAnyRole(['super_admin', 'superadmin']);
+            if ($izin->user && self::isPppk($izin->user) && $izin->jenisIzin?->kode === 'cuti_tahunan') {
+                throw ValidationException::withMessages([
+                    'pilihan' => 'Penangguhan penuh cuti tahunan hanya berlaku untuk PNS (PPPK maksimal carry-over 6 hari).',
+                ]);
+            }
+
+            $tahunAsal = (int) ($izin->tanggal_mulai?->year ?? now()->year);
+            $lewatGracePeriod = now()->year > ($tahunAsal + 1)
+                || (now()->year === ($tahunAsal + 1) && now()->month > 1);
+            if ($lewatGracePeriod && ! $isSuperAdmin) {
+                throw ValidationException::withMessages([
+                    'pilihan' => "Batas keputusan penangguhan untuk tahun {$tahunAsal} (termasuk masa kelonggaran s.d. 31 Januari " . ($tahunAsal + 1) . ') sudah berakhir.',
+                ]);
+            }
         }
 
         $saldoDikurangi = $pilihan === 'disetujui';

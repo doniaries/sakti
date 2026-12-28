@@ -52,6 +52,16 @@ Route::prefix('mobile')->group(function () {
         Route::get('/riwayat/cetak-pdf/signed', [\App\Http\Controllers\CetakLaporanController::class, 'cetakRiwayat'])->name('mobile.riwayat.signed-pdf');
         Route::get('/pengajuan-izin/{pengajuanIzin}/cetak-pdf/signed', [\App\Http\Controllers\CetakLaporanController::class, 'cetakIzinCuti'])->name('mobile.izin.signed-pdf');
         Route::get('/surat-tugas/{suratTugas}/cetak-pdf/signed', [\App\Http\Controllers\SuratTugasPrintController::class, 'cetak'])->name('mobile.surat-tugas.signed-pdf');
+        Route::get('/pengajuan-izin/{pengajuanIzin}/sk-penangguhan', function (\App\Models\PengajuanIzin $pengajuanIzin) {
+            abort_unless($pengajuanIzin->status === 'ditangguhkan', 404);
+            $pengajuanIzin->loadMissing(['user.jabatan', 'user.bidang', 'pybmc.jabatan', 'jenisIzin']);
+            if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+                return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.sk-penangguhan-cuti', ['izin' => $pengajuanIzin])
+                    ->setPaper('a4', 'portrait')
+                    ->stream("SK-Penangguhan-Cuti-{$pengajuanIzin->id}.pdf");
+            }
+            return view('pdf.sk-penangguhan-cuti', ['izin' => $pengajuanIzin]);
+        })->name('mobile.izin.sk-penangguhan');
     });
 
     
