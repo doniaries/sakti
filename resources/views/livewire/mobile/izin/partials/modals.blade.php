@@ -361,16 +361,6 @@
                             <i class="fa-solid fa-file-pdf mr-1"></i>Simpan PDF
                         </a>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" @click="open = false; $dispatch('izin-aksi-open', { id: previewId, tipe: 'tolak', bentrok: [] })"
-                            class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-xmark"></i> Tolak
-                        </button>
-                        <button type="button" @click="open = false; $dispatch('izin-aksi-open', { id: previewId, tipe: 'setujui', bentrok: [] })"
-                            class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-check"></i> Setujui
-                        </button>
-                    </div>
                 </div>
             </x-slot:footer>
         </x-mobile.rhoe-modal>

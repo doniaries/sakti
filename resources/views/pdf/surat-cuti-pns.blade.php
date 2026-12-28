@@ -32,10 +32,8 @@
                 <div>NOMOR 24 TAHUN 2017</div>
                 <div>TENTANG TATA CARA PEMBERIAN CUTI PEGAWAI NEGERI SIPIL</div>
                 <div style="margin-top: 6px;">Sijunjung, {{ ($izin->created_at ?? now())->translatedFormat('d F Y') }}</div>
-                <div>Kepada</div>
-                <div>Yth. {{ $pybmcInfo['jabatan'] ?? 'Pejabat yang Berwenang Memberikan Cuti' }}</div>
-                <div>di -</div>
-                <div style="padding-left: 16px;">Muaro Sijunjung</div>
+                <div>Kepada Yth. Kepala Dinas Pariwisata, Pemuda dan Olahraga Kabupaten Sijunjung</div>
+                <div>di Muaro Sijunjung</div>
             </td>
         </tr>
     </table>
@@ -69,21 +67,21 @@
         <tr><td colspan="4" class="sec-hdr">II. JENIS CUTI YANG DIAMBIL **</td></tr>
         <tr>
             <td style="width: 38%;">1. Cuti Tahunan</td>
-            <td style="width: 12%; text-align: center;">{{ $kode === 'cuti_tahunan' ? '√' : '' }}</td>
+            <td style="width: 12%; text-align: center;">{{ $kode === 'cuti_tahunan' ? '✓' : '' }}</td>
             <td style="width: 38%;">2. Cuti Besar</td>
-            <td style="width: 12%; text-align: center;">{{ $kode === 'cuti_besar' ? '√' : '' }}</td>
+            <td style="width: 12%; text-align: center;">{{ $kode === 'cuti_besar' ? '✓' : '' }}</td>
         </tr>
         <tr>
             <td>3. Cuti Sakit</td>
-            <td style="text-align: center;">{{ $kode === 'cuti_sakit' || $izin->jenisIzin?->kategori === 'sakit' ? '√' : '' }}</td>
+            <td style="text-align: center;">{{ $kode === 'cuti_sakit' || $izin->jenisIzin?->kategori === 'sakit' ? '✓' : '' }}</td>
             <td>4. Cuti Melahirkan</td>
-            <td style="text-align: center;">{{ $kode === 'cuti_melahirkan' ? '√' : '' }}</td>
+            <td style="text-align: center;">{{ $kode === 'cuti_melahirkan' ? '✓' : '' }}</td>
         </tr>
         <tr>
             <td>5. Cuti Karena Alasan Penting</td>
-            <td style="text-align: center;">{{ $kode === 'cuti_alasan_penting' ? '√' : '' }}</td>
+            <td style="text-align: center;">{{ $kode === 'cuti_alasan_penting' ? '✓' : '' }}</td>
             <td>6. Cuti di Luar Tanggungan Negara</td>
-            <td style="text-align: center;">{{ $kode === 'cuti_cltn' ? '√' : '' }}</td>
+            <td style="text-align: center;">{{ $kode === 'cuti_cltn' ? '✓' : '' }}</td>
         </tr>
     </table>
 
@@ -170,10 +168,10 @@
     <table>
         <tr><td colspan="4" class="sec-hdr">VII. PERTIMBANGAN ATASAN LANGSUNG **</td></tr>
         <tr>
-            <td style="width: 25%; text-align: center;">DISETUJUI {{ $pAtasan === 'disetujui' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">PERUBAHAN **** {{ $pAtasan === 'perubahan' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">DITANGGUHKAN **** {{ $pAtasan === 'ditangguhkan' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">TIDAK DISETUJUI **** {{ $pAtasan === 'tidak_disetujui' ? '(√)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">DISETUJUI {{ $pAtasan === 'disetujui' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">PERUBAHAN **** {{ $pAtasan === 'perubahan' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">DITANGGUHKAN **** {{ $pAtasan === 'ditangguhkan' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">TIDAK DISETUJUI **** {{ $pAtasan === 'tidak_disetujui' ? '(✓)' : '' }}</td>
         </tr>
         <tr>
             <td colspan="2" style="width: 50%;">{{ $izin->alasan_pertimbangan_atasan ?? '' }}</td>
@@ -194,10 +192,10 @@
     <table>
         <tr><td colspan="4" class="sec-hdr">VIII. KEPUTUSAN PEJABAT YANG BERWENANG MEMBERIKAN CUTI **</td></tr>
         <tr>
-            <td style="width: 25%; text-align: center;">DISETUJUI {{ $kPybmc === 'disetujui' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">PERUBAHAN **** {{ $kPybmc === 'perubahan' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">DITANGGUHKAN **** {{ $kPybmc === 'ditangguhkan' ? '(√)' : '' }}</td>
-            <td style="width: 25%; text-align: center;">TIDAK DISETUJUI **** {{ $kPybmc === 'tidak_disetujui' ? '(√)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">DISETUJUI {{ $kPybmc === 'disetujui' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">PERUBAHAN **** {{ $kPybmc === 'perubahan' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">DITANGGUHKAN **** {{ $kPybmc === 'ditangguhkan' ? '(✓)' : '' }}</td>
+            <td style="width: 25%; text-align: center;">TIDAK DISETUJUI **** {{ $kPybmc === 'tidak_disetujui' ? '(✓)' : '' }}</td>
         </tr>
         <tr>
             <td colspan="2" style="width: 50%;">
@@ -215,7 +213,7 @@
     <div class="footnote">
         <div>Catatan:</div>
         <div>* Coret yang tidak perlu</div>
-        <div>** Pilih salah satu dengan memberi tanda centang (√)</div>
+        <div>** Pilih salah satu dengan memberi tanda centang (✓)</div>
         <div>*** Diisi oleh pejabat yang menangani bidang kepegawaian sebelum PNS mengajukan cuti</div>
         <div>**** Diberi tanda centang dan alasannya</div>
         <div>N = Cuti tahun berjalan; N-1 = Sisa cuti 1 tahun sebelumnya; N-2 = Sisa cuti 2 tahun sebelumnya</div>
