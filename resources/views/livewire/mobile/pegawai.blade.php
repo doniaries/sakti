@@ -214,10 +214,10 @@
                                     <span class="font-semibold text-sky-700 dark:text-sky-300">{{ $item->jabatan_tim_kreatif ? $item->jabatan_tim_kreatif->getLabel() . ' (Tim Kreatif)' : '-' }}</span>
                                 </div>
                                 @if ($canEditCuti)
-                                    <div x-data="{ val: {{ (int) ($item->sisa_cuti ?? 12) }} }" class="pt-1 flex items-center justify-between gap-2">
-                                        <span class="text-slate-500 dark:text-zinc-400 text-[11px] font-semibold shrink-0">Sisa Cuti:</span>
+                                    <div x-data="{ val: {{ (int) ($item->kuota_cuti ?? 12) }} }" class="pt-1 flex items-center justify-between gap-2">
+                                        <span class="text-slate-500 dark:text-zinc-400 text-[11px] font-semibold shrink-0">Kuota Cuti:</span>
                                         <div class="flex items-center gap-1.5">
-                                            <input type="number" min="0" max="36" x-model="val" aria-label="Sisa Cuti {{ $item->name }}"
+                                            <input type="number" min="0" max="36" x-model="val" aria-label="Kuota Cuti {{ $item->name }}"
                                                 class="w-16 h-8 px-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-center text-slate-800 dark:text-zinc-100">
                                             <button type="button" @click="$wire.updateSisaCuti({{ $item->id }}, Number(val))"
                                                 class="px-2.5 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">

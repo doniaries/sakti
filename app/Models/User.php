@@ -225,7 +225,6 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'kuota_cuti',
         'cuti_n_1_terpakai',
         'cuti_n_2_terpakai',
-        'sisa_cuti',
         'sisa_cuti_n_1',
         'sisa_cuti_n_2',
         'cuti_n_1_ditangguhkan',

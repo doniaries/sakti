@@ -120,12 +120,12 @@ class Pegawai extends Component
 
         $val = max(0, min(36, $value));
         $target = User::findOrFail($userId);
-        $target->update(['sisa_cuti' => $val]);
+        $target->update(['kuota_cuti' => $val]);
 
         $this->dispatch('notify', [
             'type' => 'success',
-            'title' => 'Sisa Cuti Diperbarui',
-            'message' => "Sisa cuti {$target->name} diubah menjadi {$val} hari kerja.",
+            'title' => 'Kuota Cuti Diperbarui',
+            'message' => "Kuota cuti {$target->name} diubah menjadi {$val} hari kerja.",
         ]);
     }
 

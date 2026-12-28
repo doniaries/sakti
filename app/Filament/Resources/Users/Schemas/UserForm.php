@@ -462,8 +462,8 @@ class UserForm
                                         return $user?->hasAnyRole(['super_admin', 'admin', 'admin_kepegawaian']) ?? false;
                                     }),
 
-                                TextInput::make('sisa_cuti')
-                                    ->label('Sisa Cuti Tahunan')
+                                TextInput::make('kuota_cuti')
+                                    ->label('Kuota Cuti Tahunan')
                                     ->numeric()
                                     ->minValue(0)
                                     ->maxValue(36)
