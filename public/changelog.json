@@ -1,11 +1,19 @@
 ﻿{
-    "latest_version":  "1.7.0",
-    "min_version":  "1.7.0",
-    "latest_build":  22,
+    "latest_version":  "1.8.0",
+    "min_version":  "1.8.0",
+    "latest_build":  25,
     "force_update":  true,
-    "publish_at":  "2026-12-25T09:56:00+07:00",
+    "publish_at":  null,
     "apk_url":  "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
     "releases":  [
+                     {
+                         "version":  "1.8.0",
+                         "build":  25,
+                         "type":  "minor",
+                         "released_at":  "2026-12-28",
+                         "title":  "update minor",
+                         "changes":  "fitur update langsung"
+                     },
                      {
                          "version":  "1.7.0",
                          "build":  22,
