@@ -29,7 +29,7 @@ class Persetujuan extends Component
 
         if (PengaturanAplikasi::isModuleEnabled('izin')) {
             $count += PengajuanIzin::query()
-                ->where('status', 'menunggu')
+                ->whereIn('status', ['menunggu', 'menunggu_atasan', 'menunggu_pertimbangan', 'menunggu_pybmc', 'menunggu_persetujuan'])
                 ->when(! $isGlobalApprover, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
                 ->count();
         }
@@ -670,7 +670,7 @@ class Persetujuan extends Component
 
         $izinQuery = $izinEnabled
             ? PengajuanIzin::query()
-                ->where('status', 'menunggu')
+                ->whereIn('status', ['menunggu', 'menunggu_atasan', 'menunggu_pertimbangan', 'menunggu_pybmc', 'menunggu_persetujuan'])
                 ->when(! $isGlobalApprover && $user, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
             : null;
 

@@ -424,6 +424,12 @@
                                 class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-xmark"></i> Tolak
                             </button>
+                            @if ($item->jenisIzin?->kode === 'cuti_tahunan' && $item->user && ! \App\Services\CutiWorkflowService::isPppk($item->user))
+                                <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'ditangguhkan', bentrok: @js($itemBentrokPayload) })"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold active:scale-95 transition flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-pause"></i> Tangguhkan
+                                </button>
+                            @endif
                             <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'pybmc', bentrok: @js($itemBentrokPayload) })"
                                 class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-gavel"></i> Persetujuan
