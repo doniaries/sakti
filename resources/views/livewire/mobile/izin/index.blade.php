@@ -447,6 +447,32 @@
                     </div>
                 @endif
 
+                <!-- Tombol SK Penangguhan & Ubah Keputusan (setelah status diputuskan) -->
+                @if (in_array($item->status, ['disetujui', 'ditangguhkan', 'ditolak', 'tidak_disetujui'], true))
+                    @php
+                        $canEditKeputusan = ((int) $item->pybmc_id === (int) auth()->id())
+                            || (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false);
+                    @endphp
+                    @if ($item->status === 'ditangguhkan' || $canEditKeputusan)
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2 flex-wrap">
+                            @if ($item->status === 'ditangguhkan')
+                                <a href="{{ route('mobile.izin.sk-penangguhan', $item) }}" target="_blank"
+                                    class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold active:scale-95 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                    <span>SK Penangguhan</span>
+                                </a>
+                            @endif
+                            @if ($canEditKeputusan)
+                                <button type="button" @click.stop="$dispatch('izin-aksi-open', { id: {{ $item->id }}, tipe: 'pybmc', bentrok: @js($itemBentrokPayload) })"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-pen"></i>
+                                    <span>Ubah Keputusan</span>
+                                </button>
+                            @endif
+                        </div>
+                    @endif
+                @endif
+
                 <!-- Tombol & Info Pembatalan Cuti (Pegawai sebelum tanggal mulai, atau Pimpinan kapan saja) -->
                 @if ($activeTab === 'saya' && $item->status === 'disetujui')
                     @if (auth()->user() && \App\Services\CutiWorkflowService::canSelfCancelApproved(auth()->user(), $item))
