@@ -1077,8 +1077,38 @@ class PengajuanSpjForm
                                                         ->columnSpan(['default' => 12, 'md' => 4]),
 
                                                     FormatHelper::rupiahInput('harga_satuan', 'Harga Satuan')
-                                                        ->readOnly()
-                                                        ->helperText('Pagu resmi RKA (Terkunci)')
+                                                        ->live(onBlur: true)
+                                                        ->afterStateUpdated(function ($state, Set $set, Get $get): void {
+                                                            $harga = FormatHelper::parseRupiah($state);
+                                                            $qty = max(0, (float) ($get('kuantitas') ?? 0));
+                                                            $subtotal = $qty * $harga;
+                                                            $set('subtotal', $subtotal);
+                                                            $set('harga_realisasi', $harga);
+                                                            $set('subtotal_realisasi', $subtotal);
+                                                        })
+                                                        ->rule(function (Get $get): \Closure {
+                                                            return function (string $attribute, $value, \Closure $fail) use ($get): void {
+                                                                $rkaId = $get('rincian_anggaran_belanja_id');
+                                                                if (! $rkaId) {
+                                                                    return;
+                                                                }
+                                                                $rka = RincianAnggaranBelanja::find($rkaId);
+                                                                if (! $rka) {
+                                                                    return;
+                                                                }
+                                                                $inputHarga = FormatHelper::parseRupiah($value);
+                                                                $maksHarga = (float) ($rka->harga_satuan ?? 0);
+                                                                if ($maksHarga > 0 && $inputHarga > $maksHarga) {
+                                                                    $fail('Harga satuan tidak boleh melebihi pagu RKA/DPA (' . FormatHelper::rupiah($maksHarga) . ').');
+                                                                }
+                                                                $sisaPagu = (float) ($rka->pagu_total ?? 0) - (float) ($rka->nilai_realisasi ?? 0);
+                                                                $subtotal = max(0, (float) ($get('kuantitas') ?? 0)) * $inputHarga;
+                                                                if ($sisaPagu > 0 && $subtotal > $sisaPagu) {
+                                                                    $fail('Subtotal melebihi sisa pagu anggaran RKA/DPA (' . FormatHelper::rupiah($sisaPagu) . ').');
+                                                                }
+                                                            };
+                                                        })
+                                                        ->helperText('Input manual, tidak boleh melebihi pagu RKA/DPA.')
                                                         ->columnSpan(['default' => 12, 'md' => 4]),
 
                                                     FormatHelper::rupiahInput('subtotal', 'Subtotal Pesanan')
