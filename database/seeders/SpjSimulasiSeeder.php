@@ -353,6 +353,19 @@ class SpjSimulasiSeeder extends Seeder
             RincianAnggaranBelanja::whereKey($rkaId)->update(['nilai_realisasi' => (float) $total]);
         }
 
+        // Isi realisasi simulasi (~35% pagu) pada RKA yang belum tersentuh agar demo tampak jelas
+        RincianAnggaranBelanja::query()
+            ->where(fn ($q) => $q->whereNull('nilai_realisasi')->orWhere('nilai_realisasi', 0))
+            ->where('total_harga', '>', 0)
+            ->get(['id', 'total_harga'])
+            ->each(function (RincianAnggaranBelanja $rka): void {
+                $pagu = (float) $rka->total_harga;
+                $simulasi = min($pagu, round(($pagu * 0.35) / 1000) * 1000);
+                if ($simulasi > 0) {
+                    $rka->update(['nilai_realisasi' => $simulasi]);
+                }
+            });
+
         $this->command?->info("SpjSimulasiSeeder selesai: {$totalCreated} SPJ simulasi baru dibuat (9 tahapan × 3 pengajuan, PPTK dari Kabid/JF).");
     }
 
