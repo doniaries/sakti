@@ -828,6 +828,10 @@ class PengajuanSpjForm
 
                                             Select::make('rincian_anggaran_belanja_id')
                                                 ->label('Barang / Belanja (RKA)')
+                                                ->getOptionLabelUsing(function ($value): ?string {
+                                                    $rka = $value ? RincianAnggaranBelanja::find($value) : null;
+                                                    return $rka ? ($rka->nama_item . ($rka->satuan ? " ({$rka->satuan})" : '')) : null;
+                                                })
                                                 ->visible(fn(callable $get): bool => filled($get('kode_rekening_id')))
                                                 ->placeholder(function (callable $get) use ($resolveBidangId): string {
                                                     if (! $resolveBidangId($get)) {
@@ -1091,9 +1095,15 @@ class PengajuanSpjForm
                                                                 $rka = RincianAnggaranBelanja::find($rkaId);
                                                                 $maksHarga = (float) ($rka?->harga_satuan ?? 0);
                                                                 if ($maksHarga > 0 && $harga > $maksHarga) {
+                                                                    $harga = $maksHarga;
+                                                                    $subtotal = $qty * $harga;
+                                                                    $set('harga_satuan', $harga);
+                                                                    $set('subtotal', $subtotal);
+                                                                    $set('harga_realisasi', $harga);
+                                                                    $set('subtotal_realisasi', $subtotal);
                                                                     \Filament\Notifications\Notification::make()
                                                                         ->title('Harga Melebihi DPA')
-                                                                        ->body('Harga satuan maksimal sesuai DPA adalah ' . FormatHelper::rupiah($maksHarga) . '.')
+                                                                        ->body('Harga satuan dikembalikan ke batas maksimal DPA (' . FormatHelper::rupiah($maksHarga) . ').')
                                                                         ->danger()
                                                                         ->send();
                                                                 }
