@@ -168,6 +168,7 @@ Route::prefix('mobile')->group(function () {
         Route::get('/agenda/buat', \App\Livewire\Mobile\AgendaForm::class)->name('mobile.agenda.create');
         Route::get('/agenda/{agenda}/ubah', \App\Livewire\Mobile\AgendaForm::class)->name('mobile.agenda.edit');
         Route::get('/pegawai', \App\Livewire\Mobile\Pegawai::class)->name('mobile.pegawai');
+        Route::get('/anggaran', \App\Livewire\Mobile\Anggaran::class)->name('mobile.anggaran');
         Route::get('/tugas-tambahan', \App\Livewire\Mobile\TugasTambahan::class)->name('mobile.tugas-tambahan');
         Route::get('/jadwal-wfh', \App\Livewire\Mobile\JadwalWfh::class)->name('mobile.jadwal-wfh');
         Route::get('/cetak/jadwal-wfh', function () {
