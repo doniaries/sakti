@@ -340,6 +340,19 @@ class SpjSimulasiSeeder extends Seeder
             });
         });
 
+        // Pastikan nilai_realisasi pada RKA ikut tersinkron dari seluruh SPJ yang sudah dicairkan
+        $realisasiPerRka = DB::table('detail_pengajuan_spj as d')
+            ->join('pengajuan_spj as p', 'p.id', '=', 'd.pengajuan_spj_id')
+            ->where('p.status', 'dicairkan')
+            ->whereNotNull('d.rincian_anggaran_id')
+            ->selectRaw('d.rincian_anggaran_id, SUM(COALESCE(NULLIF(d.subtotal_realisasi, 0), d.subtotal_rencana, 0)) as total')
+            ->groupBy('d.rincian_anggaran_id')
+            ->pluck('total', 'd.rincian_anggaran_id');
+
+        foreach ($realisasiPerRka as $rkaId => $total) {
+            RincianAnggaranBelanja::whereKey($rkaId)->update(['nilai_realisasi' => (float) $total]);
+        }
+
         $this->command?->info("SpjSimulasiSeeder selesai: {$totalCreated} SPJ simulasi baru dibuat (9 tahapan × 3 pengajuan, PPTK dari Kabid/JF).");
     }
 
