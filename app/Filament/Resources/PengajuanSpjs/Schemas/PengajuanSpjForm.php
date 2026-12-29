@@ -1081,6 +1081,7 @@ class PengajuanSpjForm
                                                         ->columnSpan(['default' => 12, 'md' => 4]),
 
                                                     FormatHelper::rupiahInput('harga_satuan', 'Harga Satuan')
+                                                        ->formatStateUsing(fn ($state): ?string => $state !== null && $state !== '' ? number_format((float) FormatHelper::parseRupiah($state), 0, ',', '.') : null)
                                                         ->live(onBlur: true)
                                                         ->afterStateUpdated(function ($state, Set $set, Get $get): void {
                                                             $harga = FormatHelper::parseRupiah($state);
