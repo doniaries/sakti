@@ -44,6 +44,10 @@ class FormatHelper
             $str = str_replace('.', '', $str);
             $str = str_replace(',', '.', $str);
         } elseif (str_contains($str, '.')) {
+            // String desimal dari database (contoh: "13300.00" atau "13300.5") bukan pemisah ribuan
+            if (preg_match('/^-?\d+\.\d{1,2}$/', $str)) {
+                return (float) $str;
+            }
             $str = str_replace('.', '', $str);
         } elseif (str_contains($str, ',')) {
             $str = str_replace(',', '.', $str);
