@@ -251,8 +251,10 @@ class SpjSimulasiSeeder extends Seeder
                     ];
 
                     $totalNominal = 0;
+                    $maksHargaRka = (float) ($rka1?->harga_satuan ?? 0);
                     foreach ($items as $it) {
-                        $subtotal = $it['qty'] * $it['harga'];
+                        $harga = $maksHargaRka > 0 ? min((float) $it['harga'], $maksHargaRka) : (float) $it['harga'];
+                        $subtotal = $it['qty'] * $harga;
                         $totalNominal += $subtotal;
 
                         DetailPengajuanSpj::create([
@@ -263,10 +265,10 @@ class SpjSimulasiSeeder extends Seeder
                             'nama_item_belanja' => $it['nama'],
                             'satuan' => $it['satuan'],
                             'kuantitas' => $it['qty'],
-                            'harga_satuan' => $it['harga'],
+                            'harga_satuan' => $harga,
                             'subtotal' => $subtotal,
                             'kuantitas_realisasi' => $it['qty'],
-                            'harga_realisasi' => $it['harga'],
+                            'harga_realisasi' => $harga,
                             'subtotal_realisasi' => $subtotal,
                         ]);
 
