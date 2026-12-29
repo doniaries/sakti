@@ -1085,6 +1085,19 @@ class PengajuanSpjForm
                                                             $set('subtotal', $subtotal);
                                                             $set('harga_realisasi', $harga);
                                                             $set('subtotal_realisasi', $subtotal);
+
+                                                            $rkaId = $get('rincian_anggaran_belanja_id');
+                                                            if ($rkaId) {
+                                                                $rka = RincianAnggaranBelanja::find($rkaId);
+                                                                $maksHarga = (float) ($rka?->harga_satuan ?? 0);
+                                                                if ($maksHarga > 0 && $harga > $maksHarga) {
+                                                                    \Filament\Notifications\Notification::make()
+                                                                        ->title('Harga Melebihi DPA')
+                                                                        ->body('Harga satuan maksimal sesuai DPA adalah ' . FormatHelper::rupiah($maksHarga) . '.')
+                                                                        ->danger()
+                                                                        ->send();
+                                                                }
+                                                            }
                                                         })
                                                         ->rule(function (Get $get): \Closure {
                                                             return function (string $attribute, $value, \Closure $fail) use ($get): void {
@@ -1099,16 +1112,23 @@ class PengajuanSpjForm
                                                                 $inputHarga = FormatHelper::parseRupiah($value);
                                                                 $maksHarga = (float) ($rka->harga_satuan ?? 0);
                                                                 if ($maksHarga > 0 && $inputHarga > $maksHarga) {
-                                                                    $fail('Harga satuan tidak boleh melebihi pagu RKA/DPA (' . FormatHelper::rupiah($maksHarga) . ').');
+                                                                    $fail('Harga satuan melebihi harga satuan DPA (' . FormatHelper::rupiah($maksHarga) . ').');
                                                                 }
                                                                 $sisaPagu = (float) ($rka->pagu_total ?? 0) - (float) ($rka->nilai_realisasi ?? 0);
                                                                 $subtotal = max(0, (float) ($get('kuantitas') ?? 0)) * $inputHarga;
                                                                 if ($sisaPagu > 0 && $subtotal > $sisaPagu) {
-                                                                    $fail('Subtotal melebihi sisa pagu anggaran RKA/DPA (' . FormatHelper::rupiah($sisaPagu) . ').');
+                                                                    $fail('Subtotal melebihi sisa pagu anggaran (' . FormatHelper::rupiah($sisaPagu) . ').');
                                                                 }
                                                             };
                                                         })
-                                                        ->helperText('Input manual, tidak boleh melebihi pagu RKA/DPA.')
+                                                        ->helperText(function (Get $get): string {
+                                                            $rkaId = $get('rincian_anggaran_belanja_id');
+                                                            $maksHarga = $rkaId ? (float) (RincianAnggaranBelanja::whereKey($rkaId)->value('harga_satuan') ?? 0) : 0;
+
+                                                            return $maksHarga > 0
+                                                                ? 'Maks. DPA: ' . FormatHelper::rupiah($maksHarga)
+                                                                : 'Tidak boleh melebihi harga satuan DPA';
+                                                        })
                                                         ->columnSpan(['default' => 12, 'md' => 4]),
 
                                                     FormatHelper::rupiahInput('subtotal', 'Subtotal Pesanan')
