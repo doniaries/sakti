@@ -212,7 +212,12 @@ class PushNotificationService
         $body = "{$releaseTitle}: {$firstChange} Buka aplikasi untuk memperbarui otomatis.";
         $url = route('mobile.dashboard');
 
-        $users = User::query()->where('aktif', true)->get();
+        $users = User::query()
+            ->where(function ($q): void {
+                $q->where('aktif', true)
+                    ->orWhereHas('roles', fn ($r) => $r->whereIn('name', ['super_admin', 'superadmin']));
+            })
+            ->get();
         if ($users->isEmpty()) {
             return 'Tidak ada pengguna aktif untuk dikirimi notifikasi.';
         }

@@ -1024,7 +1024,9 @@
         message: 'Yakin ingin menghapus data ini?',
         wireId: null,
         method: null,
-        params: []
+        params: [],
+        confirmText: 'Ya, Hapus',
+        variant: 'danger'
     }"
         @sakti-confirm.window="
             title = $event.detail?.title || 'Konfirmasi Hapus';
@@ -1032,6 +1034,8 @@
             wireId = $event.detail?.wireId || null;
             method = $event.detail?.method || null;
             params = $event.detail?.params || [];
+            confirmText = $event.detail?.confirmText || 'Ya, Hapus';
+            variant = $event.detail?.variant || 'danger';
             open = true;
         "
         x-show="open" x-cloak
@@ -1043,8 +1047,9 @@
             x-transition:leave-end="opacity-0 scale-95" @click.outside="open = false"
             class="w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 text-center">
             <div
-                class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3 text-lg">
-                <i class="fa-solid fa-trash-can"></i>
+                class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3 text-lg"
+                :class="variant === 'success' ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600' : (variant === 'primary' ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-600' : 'bg-rose-50 dark:bg-rose-500/15 text-rose-500')">
+                <i class="fa-solid" :class="variant === 'success' ? 'fa-paper-plane' : (variant === 'primary' ? 'fa-circle-check' : 'fa-trash-can')"></i>
             </div>
             <h3 class="text-base font-bold text-slate-800 dark:text-slate-100" x-text="title"></h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed" x-text="message"></p>
@@ -1055,8 +1060,9 @@
                 </button>
                 <button type="button"
                     @click="open = false; if (wireId && method && window.Livewire) { window.Livewire.find(wireId)?.call(method, ...params); }"
-                    class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm shadow-rose-500/30 transition cursor-pointer">
-                    Ya, Hapus
+                    class="py-2.5 px-4 rounded-xl text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                    :class="variant === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/30' : (variant === 'primary' ? 'bg-sky-600 hover:bg-sky-700 shadow-sky-500/30' : 'bg-rose-600 hover:bg-rose-700 shadow-rose-500/30')"
+                    x-text="confirmText">
                 </button>
             </div>
         </div>
