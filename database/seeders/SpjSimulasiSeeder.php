@@ -344,10 +344,10 @@ class SpjSimulasiSeeder extends Seeder
         $realisasiPerRka = DB::table('detail_pengajuan_spj as d')
             ->join('pengajuan_spj as p', 'p.id', '=', 'd.pengajuan_spj_id')
             ->where('p.status', 'dicairkan')
-            ->whereNotNull('d.rincian_anggaran_id')
-            ->selectRaw('d.rincian_anggaran_id, SUM(COALESCE(NULLIF(d.subtotal_realisasi, 0), d.subtotal_rencana, 0)) as total')
-            ->groupBy('d.rincian_anggaran_id')
-            ->pluck('total', 'd.rincian_anggaran_id');
+            ->whereNotNull('d.rincian_anggaran_belanja_id')
+            ->selectRaw('d.rincian_anggaran_belanja_id, SUM(COALESCE(NULLIF(d.subtotal_realisasi, 0), d.subtotal, 0)) as total')
+            ->groupBy('d.rincian_anggaran_belanja_id')
+            ->pluck('total', 'd.rincian_anggaran_belanja_id');
 
         foreach ($realisasiPerRka as $rkaId => $total) {
             RincianAnggaranBelanja::whereKey($rkaId)->update(['nilai_realisasi' => (float) $total]);
