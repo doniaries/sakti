@@ -135,10 +135,7 @@
                 if (now - lastSoundPlayedAt < 1200) return;
                 lastSoundPlayedAt = now;
                 try {
-                    if (audioCtx && notifBuffer) {
-                        if (audioCtx.state === 'suspended') {
-                            audioCtx.resume().catch(() => {});
-                        }
+                    if (audioCtx && notifBuffer && audioCtx.state === 'running') {
                         const src = audioCtx.createBufferSource();
                         src.buffer = notifBuffer;
                         src.connect(audioCtx.destination);
@@ -147,7 +144,11 @@
                     }
                 } catch (e) {}
                 try {
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
                     saktiNotifAudio.muted = false;
+                    saktiNotifAudio.volume = 1.0;
                     saktiNotifAudio.currentTime = 0;
                     saktiNotifAudio.play().catch(() => {});
                 } catch (e) {}
