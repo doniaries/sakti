@@ -669,6 +669,7 @@
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
                 class="pointer-events-auto flex items-start gap-3 rounded-2xl bg-slate-900/95 dark:bg-zinc-900/95 text-white px-3.5 py-3 shadow-xl border cursor-pointer backdrop-blur-md"
+                style="background-color: rgba(15, 23, 42, 0.96); color: #f8fafc;"
                 :class="{
                     'border-rose-500/50': toast.type === 'error',
                     'border-emerald-500/50': toast.type === 'success',
