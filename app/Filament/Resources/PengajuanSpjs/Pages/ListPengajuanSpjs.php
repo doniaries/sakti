@@ -38,6 +38,12 @@ class ListPengajuanSpjs extends ListRecords
 
     public function getTabs(): array
     {
+        // Status difilter melalui dropdown Filter Status di tabel agar header ringkas dan tidak memakan 2 baris.
+        return [];
+    }
+
+    public function getLegacyTabs(): array
+    {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
