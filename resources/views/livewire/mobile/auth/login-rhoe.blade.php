@@ -213,7 +213,11 @@
                 <button type="button" @click="openUpdateModal = true"
                     class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-sky-100 text-xs font-extrabold uppercase tracking-wider mb-1 cursor-pointer transition">
                     <span>SAKTI MOBILE</span>
-                    <span class="opacity-80">{{ $pengaturan->app_version ?? '' }}</span>
+                    @php
+                        $chgVer = @json_decode((string) @file_get_contents(public_path('changelog.json')), true)['latest_version'] ?? null;
+                        $displayVer = $chgVer ? 'v' . ltrim((string) $chgVer, 'vV') : ($pengaturan->app_version ?? 'v1.0.0');
+                    @endphp
+                    <span class="opacity-80">{{ $displayVer }}</span>
                 </button>
                 <template x-teleport="body">
                     <div x-show="openUpdateModal" x-cloak @keydown.escape.window="openUpdateModal = false"
@@ -227,7 +231,7 @@
                                         {{ $pengaturan->nama_aplikasi ?? 'SAKTI Mobile' }}</h3>
                                     <span class="text-xs font-bold text-sky-600 dark:text-sky-400">
                                         Versi
-                                        {{ $pengaturan->app_version ?? ($pengaturan->versi_aplikasi ?? 'v1.0.0') }}
+                                        {{ $displayVer }}
                                     </span>
                                 </div>
                                 <button type="button" @click="openUpdateModal = false"
