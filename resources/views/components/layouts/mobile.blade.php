@@ -171,9 +171,7 @@
                         }));
                     } catch (e) {}
                 }
-                if (!hasNativeBridge || detail.forceWebAudio) {
-                    playSaktiNotifSound();
-                }
+                playSaktiNotifSound();
 
                 if (!('Notification' in window) || detail.fromSw || Notification.permission !== 'granted') return;
 
