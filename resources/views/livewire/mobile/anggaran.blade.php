@@ -4,14 +4,14 @@
 
     <div class="p-4 space-y-3">
         {{-- Filter Bidang --}}
-        <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            <button type="button" wire:click="setBidang(null)"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition cursor-pointer {{ $bidangId === null ? 'bg-slate-900 text-white border-slate-900 dark:bg-zinc-100 dark:text-zinc-900' : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700' }}">
+        <div class="flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar snap-x snap-mandatory scroll-smooth">
+            <button type="button" wire:click="setBidang(null)" wire:loading.attr="disabled" wire:target="setBidang"
+                class="shrink-0 snap-start min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all duration-150 active:scale-95 cursor-pointer {{ $bidangId === null ? 'bg-slate-900 text-white border-slate-900 shadow-xs dark:bg-zinc-100 dark:text-zinc-900' : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300' }}">
                 Semua
             </button>
             @foreach ($bidangs as $bidang)
-                <button type="button" wire:click="setBidang({{ $bidang->id }})"
-                    class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition cursor-pointer {{ $bidangId === $bidang->id ? 'bg-sky-600 text-white border-sky-600' : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700' }}">
+                <button type="button" wire:click="setBidang({{ $bidang->id }})" wire:loading.attr="disabled" wire:target="setBidang"
+                    class="shrink-0 snap-start min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all duration-150 active:scale-95 cursor-pointer {{ $bidangId === $bidang->id ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-sky-300' }}">
                     {{ $bidang->nama }}
                 </button>
             @endforeach
