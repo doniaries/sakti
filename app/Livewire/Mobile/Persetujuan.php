@@ -437,6 +437,18 @@ class Persetujuan extends Component
                 ['url' => route('mobile.dashboard')],
                 'warning'
             );
+
+            \Filament\Notifications\Notification::make()
+                ->warning()
+                ->title("Revisi SPJ: {$spj->nomor_pengajuan}")
+                ->body("Dikembalikan untuk revisi: {$pesan}")
+                ->actions([
+                    \Filament\Actions\Action::make('lihat')
+                        ->label('Lihat SPJ')
+                        ->url(\App\Filament\Resources\PengajuanSpjs\PengajuanSpjResource::getUrl('index', ['search' => $spj->nomor_pengajuan]))
+                        ->markAsRead(),
+                ])
+                ->sendToDatabase($spj->user);
         }
 
         $this->dispatch('persetujuan-toast', [
