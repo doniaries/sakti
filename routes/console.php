@@ -51,8 +51,8 @@ Artisan::command('inspire', function () {
     $jamPulangResmi = $jadwal ? substr((string) $jadwal->getJamPulangHari($today), 0, 5) : ($now->isFriday() ? '16:30' : '16:00');
 
     $dalamJamKerja = $jenis === 'pulang'
-        ? ($jam >= $jamPulangResmi && $jam <= '20:00')
-        : ($jam >= '06:00' && $jam <= '12:00');
+        ? ($jam >= '16:00' && $jam <= '16:30')
+        : ($jam >= '07:00' && $jam < '07:30');
 
     if (! $dalamJamKerja) {
         $this->info("Di luar jam pengingat {$jenis} ({$jam} WIB, pulang resmi {$jamPulangResmi}), pengingat dilewati.");
@@ -100,15 +100,15 @@ Artisan::command('inspire', function () {
 
     $title = $jenis === 'pulang' ? 'Pengingat Absen Pulang' : 'Pengingat Absen Masuk';
     $body = $jenis === 'pulang'
-        ? "Sudah memasuki jam pulang ({$jamPulangResmi} WIB). Silakan lakukan presensi pulang sebelum meninggalkan kantor."
-        : 'Selamat pagi! Silakan lakukan presensi masuk hari ini.';
+        ? 'Sudah pukul 16:10 WIB. Silakan lakukan presensi pulang sebelum meninggalkan kantor.'
+        : 'Selamat pagi! Sebelum pukul 07:30 WIB, silakan lakukan presensi masuk hari ini.';
 
     \App\Services\PushNotificationService::sendToUsers($targets, $title, $body, ['url' => route('mobile.absensi')], 'info');
     $this->info("Pengingat {$jenis} dikirim ke {$targets->count()} pegawai.");
 })->purpose('Kirim pengingat presensi masuk/pulang ke pegawai yang belum absen');
 
-\Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:15')->timezone('Asia/Jakarta')->withoutOverlapping();
-\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->everyFiveMinutes()->timezone('Asia/Jakarta')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('presensi:pengingat masuk')->weekdays()->at('07:25')->timezone('Asia/Jakarta')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('presensi:pengingat pulang')->weekdays()->at('16:10')->timezone('Asia/Jakarta')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushNotificationService::deleteOldPresensiReminders())->dailyAt('00:15')->timezone('Asia/Jakarta');
 
 \Illuminate\Support\Facades\Artisan::command('wfh:pengingat', function () {

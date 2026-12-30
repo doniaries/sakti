@@ -954,6 +954,40 @@ class Profil extends Component
         ]);
     }
 
+    public function kirimNotifKelengkapanData(): void
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
+
+        $targets = User::query()
+            ->where('aktif', true)
+            ->get();
+
+        if ($targets->isEmpty()) {
+            $this->dispatch('notify', [
+                'type' => 'warning',
+                'title' => 'Tidak Ada Penerima',
+                'message' => 'Tidak ditemukan pegawai aktif untuk dikirimi pengingat.',
+            ]);
+            return;
+        }
+
+        \App\Services\PushNotificationService::sendToUsers(
+            $targets,
+            'Pengingat Kelengkapan Data Pegawai',
+            'Mohon periksa dan lengkapi data profil kepegawaian Anda di menu Profil SAKTI.',
+            ['url' => route('mobile.profil')],
+            'info'
+        );
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'title' => 'Pengingat Kelengkapan Terkirim',
+            'message' => "Notifikasi pengingat kelengkapan data dikirim ke {$targets->count()} pegawai aktif.",
+        ]);
+    }
+
     public function simpanJadwalUpdateApk(): void
     {
         /** @var User|null $user */
