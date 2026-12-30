@@ -307,12 +307,15 @@
             @forelse ($spjList as $item)
                 @php
                     $nilaiSpj = (float) ($item->total_nilai_realisasi > 0 ? $item->total_nilai_realisasi : ($item->total_nilai_rencana ?? 0));
+                    $spjDateLabel = ($item->status === 'diajukan' && filled($item->catatan_revisi))
+                        ? 'Diajukan Ulang • ' . $item->status_label
+                        : $item->status_label;
                 @endphp
                 <x-mobile.approval-card
                     wire:key="spj-{{ $item->id }}"
                     :title="$item->nomor_pengajuan"
                     :subtitle="($item->user?->name ?? 'Pemohon') . ' • ' . ($item->bidang?->nama ?? '-')"
-                    :date="$item->status_label"
+                    :date="$spjDateLabel"
                     :summary="'Rp ' . number_format($nilaiSpj, 0, ',', '.')"
                     copyable>
                     <div class="flex justify-between gap-2">
