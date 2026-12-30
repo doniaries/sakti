@@ -1,10 +1,10 @@
-﻿{
+{
     "latest_version":  "1.8.1",
     "min_version":  "1.8.1",
     "latest_build":  26,
     "force_update":  true,
     "publish_at":  null,
-    "apk_url":  "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
+    "apk_url":  "https://sakti.sijunjung.go.id/downloads/sakti-mobile-v1.8.1-b26.apk",
     "releases":  [
                      {
                          "version":  "1.8.1",
