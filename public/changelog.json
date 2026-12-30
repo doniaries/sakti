@@ -1,11 +1,19 @@
 ﻿{
-    "latest_version":  "1.8.0",
-    "min_version":  "1.8.0",
-    "latest_build":  25,
+    "latest_version":  "1.8.1",
+    "min_version":  "1.8.1",
+    "latest_build":  26,
     "force_update":  true,
     "publish_at":  null,
     "apk_url":  "https://sakti.sijunjung.go.id/downloads/sakti-mobile.apk",
     "releases":  [
+                     {
+                         "version":  "1.8.1",
+                         "build":  26,
+                         "type":  "patch",
+                         "released_at":  "2026-12-30",
+                         "title":  "update",
+                         "changes":  "perbaikan notifikasi"
+                     },
                      {
                          "version":  "1.8.0",
                          "build":  25,
