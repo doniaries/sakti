@@ -44,6 +44,11 @@
                         <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                     </a>
                 @endif
+                <a href="{{ route('mobile.anggaran') }}" wire:navigate
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/70 hover:bg-slate-100 flex items-center justify-between text-left">
+                    <span class="text-xs font-bold text-slate-800 dark:text-zinc-200"><i class="fa-solid fa-wallet text-amber-600 mr-2"></i>Program &amp; Kegiatan (Anggaran)</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </a>
                 @if (auth()->user()?->hasAnyRole(['super_admin', 'superadmin']))
                     <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 flex items-center justify-between text-left cursor-pointer border border-sky-200/70 dark:border-sky-800/60">

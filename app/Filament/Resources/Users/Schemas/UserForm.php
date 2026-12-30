@@ -348,10 +348,11 @@ class UserForm
                                     ->helperText('Pilih titik lokasi khusus (mis. BP Geopark, Pramuka, Rest Area Silokek).'),
 
                                 Select::make('jabatan_id')
-                                    ->label('Jabatan Saat Ini')
+                                    ->label('Jabatan Struktural (SOTK)')
                                     ->relationship('jabatan', 'nama')
                                     ->searchable()
-                                    ->preload(),
+                                    ->preload()
+                                    ->helperText('Posisi resmi di struktur organisasi untuk hierarki cuti, LHK, dan disposisi.'),
 
                                 Select::make('eselon')
                                     ->label('Eselon Jabatan')
@@ -394,10 +395,11 @@ class UserForm
                                     ->placeholder('Kosongkan jika Kepala Dinas'),
 
                                 Select::make('anggaran_role')
-                                    ->label('Peran Anggaran (PA/PPK/PPTK)')
+                                    ->label('Tugas Tambahan Keuangan (PA/PPK/PPTK/Bendahara)')
                                     ->options(AnggaranRole::class)
-                                    ->placeholder('Bukan Pejabat Anggaran')
-                                    ->searchable(),
+                                    ->placeholder('Bukan Pelaksana Anggaran')
+                                    ->searchable()
+                                    ->helperText('Penunjukan operasional alur SPJ berdasarkan SK anggaran (terpisah dari jabatan struktural).'),
 
                                 Select::make('jabatan_tim_kreatif')
                                     ->label('Tim Kreatif Dinas')
