@@ -921,13 +921,13 @@ class Profil extends Component
         ]);
     }
 
-    public function tesKirimNotif(): void
+    public function tesKirimNotif(string $kategori = 'umum'): void
     {
         /** @var User|null $user */
         $user = Auth::user();
         abort_unless($user !== null && $user->hasAnyRole(['super_admin', 'superadmin']), 403);
 
-        $message = \App\Services\PushNotificationService::sendTestNotificationToUser($user);
+        $message = \App\Services\PushNotificationService::sendTestNotificationToUser($user, $kategori);
 
         $this->dispatch('notify', [
             'type' => 'info',

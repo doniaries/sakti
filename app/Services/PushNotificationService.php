@@ -153,14 +153,48 @@ class PushNotificationService
     /**
      * Kirim notifikasi uji coba (Web Push + FCM) khusus untuk simulasi Superadmin.
      */
-    public static function sendTestNotificationToUser(User $user): string
+    public static function sendTestNotificationToUser(User $user, string $kategori = 'umum'): string
     {
         if (! $user->hasAnyRole(['super_admin', 'superadmin'])) {
             return 'Hanya Superadmin yang dapat menjalankan tes notifikasi.';
         }
 
+        $presets = [
+            'umum' => [
+                'title' => 'Tes Notifikasi SAKTI',
+                'body' => 'Notifikasi berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
+                'url' => route('mobile.dashboard'),
+            ],
+            'cuti' => [
+                'title' => '[TES] Pengajuan Cuti / Izin',
+                'body' => 'Ada pengajuan cuti/izin menunggu persetujuan Anda.',
+                'url' => route('mobile.persetujuan'),
+            ],
+            'lhk' => [
+                'title' => '[TES] Persetujuan LHK',
+                'body' => 'Ada Laporan Harian Kerja (LHK) menunggu verifikasi Anda.',
+                'url' => route('mobile.persetujuan'),
+            ],
+            'spj' => [
+                'title' => '[TES] Persetujuan SPJ',
+                'body' => 'Ada pengajuan SPJ menunggu pemeriksaan/persetujuan Anda.',
+                'url' => route('mobile.persetujuan'),
+            ],
+            'surat_tugas' => [
+                'title' => '[TES] Surat Tugas Baru',
+                'body' => 'Anda ditugaskan dalam Surat Tugas. Silakan konfirmasi kehadiran.',
+                'url' => route('mobile.surat-tugas.index'),
+            ],
+            'agenda' => [
+                'title' => '[TES] Disposisi Agenda',
+                'body' => 'Ada undangan/disposisi agenda kegiatan baru untuk Anda.',
+                'url' => route('mobile.agenda'),
+            ],
+        ];
+        $preset = $presets[$kategori] ?? $presets['umum'];
+
         if (! app()->isProduction()) {
-            return 'Simulasi lokal berhasil pada ' . now()->format('H:i:s') . ' WIB (Web Push/FCM eksternal dinonaktifkan di local agar tidak masuk ke perangkat online).';
+            return 'Simulasi lokal [' . $preset['title'] . '] berhasil pada ' . now()->format('H:i:s') . ' WIB (Web Push/FCM eksternal dinonaktifkan di local agar tidak masuk ke perangkat online).';
         }
 
         $subscribers = User::where('id', $user->id)->whereHas('pushSubscriptions')->get();
@@ -169,19 +203,15 @@ class PushNotificationService
 
         foreach ($subscribers as $subscriber) {
             $totalDevices += $subscriber->pushSubscriptions()->count();
-            $subscriber->sendWebPush(
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Web Push berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                route('mobile.dashboard')
-            );
+            $subscriber->sendWebPush($preset['title'], $preset['body'], $preset['url']);
         }
 
         if ($fcmUsers->isNotEmpty()) {
             self::sendFcmBatch(
                 $fcmUsers->all(),
-                'Tes Notifikasi SAKTI',
-                'Notifikasi Push Android berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB.',
-                ['url' => route('mobile.dashboard')]
+                $preset['title'],
+                $preset['body'],
+                ['url' => $preset['url']]
             );
         }
 
@@ -190,7 +220,7 @@ class PushNotificationService
             ? "Terkirim ke {$totalDevices} perangkat Web Push & {$totalFcm} perangkat Android FCM."
             : 'Belum ada perangkat terdaftar Web Push / FCM (0 perangkat).';
 
-        return 'Notifikasi berhasil dikirim pada ' . now()->format('H:i:s') . ' WIB. ' . $statusPush;
+        return "[{$preset['title']}] dikirim pada " . now()->format('H:i:s') . ' WIB. ' . $statusPush;
     }
 
     /**

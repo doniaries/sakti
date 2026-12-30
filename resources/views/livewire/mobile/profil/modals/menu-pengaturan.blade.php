@@ -68,6 +68,28 @@
                                 <span class="text-xs font-bold text-sky-800 dark:text-sky-200"><i class="fa-solid fa-paper-plane text-sky-600 mr-2"></i>Tes Kirim Notif (Simulasi Superadmin)</span>
                                 <i class="fa-solid fa-bolt text-xs text-sky-500"></i>
                             </button>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif('cuti')"
+                                    class="px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-sky-50 text-[11px] font-bold text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700 cursor-pointer text-left">
+                                    Tes Cuti/Izin
+                                </button>
+                                <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif('lhk')"
+                                    class="px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-sky-50 text-[11px] font-bold text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700 cursor-pointer text-left">
+                                    Tes LHK
+                                </button>
+                                <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif('spj')"
+                                    class="px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-sky-50 text-[11px] font-bold text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700 cursor-pointer text-left">
+                                    Tes SPJ
+                                </button>
+                                <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif('surat_tugas')"
+                                    class="px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-sky-50 text-[11px] font-bold text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700 cursor-pointer text-left">
+                                    Tes Surat Tugas
+                                </button>
+                                <button type="button" @click="window.__saktiUnlockNotifAudio?.()" wire:click="tesKirimNotif('agenda')"
+                                    class="col-span-2 px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-sky-50 text-[11px] font-bold text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700 cursor-pointer text-left">
+                                    Tes Disposisi Agenda
+                                </button>
+                            </div>
                             <button type="button" @click="$dispatch('sakti-confirm', { title: 'Kirim Pengingat Kelengkapan Data?', message: 'Kirim notifikasi pengingat kelengkapan data ke seluruh pegawai aktif?', wireId: '{{ $this->getId() }}', method: 'kirimNotifKelengkapanData', params: [], confirmText: 'Ya, Kirim', variant: 'success' })"
                                 class="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-indigo-50 flex items-center justify-between text-left cursor-pointer border border-indigo-200/70 dark:border-indigo-800/60">
                                 <span class="text-xs font-bold text-indigo-800 dark:text-indigo-200"><i class="fa-solid fa-user-check text-indigo-600 mr-2"></i>Ingatkan Kelengkapan Data Pegawai</span>
