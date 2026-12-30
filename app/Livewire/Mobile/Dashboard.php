@@ -543,7 +543,11 @@ class Dashboard extends Component
             : AbsensiHarian::where('user_id', $user->id)
             ->where('tanggal', $todayStr)
             ->first();
-        $infoLiburHariIni = \App\Models\HariLibur::getInfoHariLibur($today->format('Y-m-d'));
+        $infoLiburHariIni = \Illuminate\Support\Facades\Cache::remember(
+            "dashboard_hari_libur_{$todayStr}",
+            600,
+            fn () => \App\Models\HariLibur::getInfoHariLibur($todayStr)
+        );
         $hariLiburHariIni = $infoLiburHariIni['record'];
 
         $sudahMasuk = $absensiHariIni && !empty($absensiHariIni->jam_masuk);
@@ -555,8 +559,6 @@ class Dashboard extends Component
         $tutupMasuk = $jadwal ? substr($jadwal->tutup_absen_masuk, 0, 5) : '09:00';
         $jamPulangResmi = $jadwal ? $jadwal->getJamPulangHari($today->format('Y-m-d')) : '16:00';
         $tutupPulang = $jadwal ? substr($jadwal->tutup_absen_pulang, 0, 5) : '23:59';
-        $pengaturan = \App\Models\PengaturanAplikasi::getPengaturan();
-        $modeSimulasi = (bool) ($pengaturan->mode_simulasi || session('mode_simulasi_absensi', false));
         $nowTime = ($modeSimulasi && ! empty($pengaturan->simulasi_jam_aktif))
             ? substr($pengaturan->simulasi_jam_aktif, 0, 5)
             : Carbon::now()->format('H:i');
@@ -567,51 +569,74 @@ class Dashboard extends Component
         $belumJamPulang = (! $modeSimulasi && $nowTime < $jamPulangResmi);
         $lewatBatasPulang = (! $modeSimulasi && $sudahMasuk && ! $sudahPulang && $nowTime > $tutupPulang);
 
-        $workdays = [];
-        $cursor = $today->copy();
-        while (count($workdays) < 10) {
-            if ($cursor->isWeekday()) {
-                $workdays[] = $cursor->copy();
+        $riwayat7Hari = \Illuminate\Support\Facades\Cache::remember(
+            "dashboard_user_riwayat10_{$user->id}_{$todayStr}",
+            120,
+            function () use ($user, $today) {
+                $workdays = [];
+                $cursor = $today->copy();
+                while (count($workdays) < 10) {
+                    if ($cursor->isWeekday()) {
+                        $workdays[] = $cursor->copy();
+                    }
+                    $cursor->subDay();
+                }
+
+                $oldestWorkday = end($workdays);
+                $absensi10Hari = AbsensiHarian::query()
+                    ->where('user_id', $user->id)
+                    ->whereBetween('tanggal', [$oldestWorkday->format('Y-m-d'), $today->format('Y-m-d')])
+                    ->get()
+                    ->keyBy(fn (AbsensiHarian $a) => \Illuminate\Support\Carbon::parse($a->tanggal)->format('Y-m-d'));
+
+                $rows = [];
+                foreach ($workdays as $date) {
+                    $absen = $absensi10Hari->get($date->format('Y-m-d'));
+
+                    $rows[] = [
+                        'hari' => $date->translatedFormat('l'),
+                        'tanggal' => $date->translatedFormat('d M Y'),
+                        'status' => $absen?->status,
+                        'jam_masuk' => $absen?->jam_masuk,
+                        'jam_pulang' => $absen?->jam_pulang,
+                    ];
+                }
+
+                return $rows;
             }
-            $cursor->subDay();
-        }
-
-        $oldestWorkday = end($workdays);
-        $absensi10Hari = AbsensiHarian::query()
-            ->where('user_id', $user->id)
-            ->whereBetween('tanggal', [$oldestWorkday->format('Y-m-d'), $today->format('Y-m-d')])
-            ->get()
-            ->keyBy(fn(AbsensiHarian $a) => \Illuminate\Support\Carbon::parse($a->tanggal)->format('Y-m-d'));
-
-        $riwayat7Hari = [];
-        foreach ($workdays as $date) {
-            $absen = $absensi10Hari->get($date->format('Y-m-d'));
-
-            $riwayat7Hari[] = [
-                'hari' => $date->translatedFormat('l'),
-                'tanggal' => $date->translatedFormat('d M Y'),
-                'status' => $absen?->status,
-                'jam_masuk' => $absen?->jam_masuk,
-                'jam_pulang' => $absen?->jam_pulang,
-            ];
-        }
+        );
 
         $unreadNotifCount = $user->unreadNotifications()->count();
         $recentNotifications = $user->notifications()->latest()->limit(15)->get();
 
         // Hitung Jam Kerja Efektif ASN (Standar 7j 30m/hari atau 37j 30m/minggu, non-istirahat)
         $menitHariIni = $absensiHariIni ? $absensiHariIni->hitungMenitKerjaEfektif() : 0;
-        $allBulanIni = AbsensiHarian::where('user_id', $user->id)
-            ->whereBetween('tanggal', [
-                $today->copy()->startOfMonth()->toDateString(),
-                $today->copy()->endOfMonth()->toDateString(),
-            ])
-            ->get();
-        $totalMenitBulanIni = (int) $allBulanIni->sum(fn(AbsensiHarian $a) => $a->hitungMenitKerjaEfektif());
-        $targetBulananAsn = AbsensiHarian::hitungTargetBulananAsn($today->month, $today->year);
-        $persenBulanIni = $targetBulananAsn['target_menit'] > 0
-            ? min(100, (int) round(($totalMenitBulanIni / $targetBulananAsn['target_menit']) * 100))
-            : 0;
+        $bulanStats = \Illuminate\Support\Facades\Cache::remember(
+            "dashboard_user_bulan_{$user->id}_{$today->year}_{$today->month}",
+            120,
+            function () use ($user, $today) {
+                $allBulanIni = AbsensiHarian::where('user_id', $user->id)
+                    ->whereBetween('tanggal', [
+                        $today->copy()->startOfMonth()->toDateString(),
+                        $today->copy()->endOfMonth()->toDateString(),
+                    ])
+                    ->get();
+                $totalMenit = (int) $allBulanIni->sum(fn (AbsensiHarian $a) => $a->hitungMenitKerjaEfektif());
+                $target = AbsensiHarian::hitungTargetBulananAsn($today->month, $today->year);
+                $persen = $target['target_menit'] > 0
+                    ? min(100, (int) round(($totalMenit / $target['target_menit']) * 100))
+                    : 0;
+
+                return [
+                    'total_menit' => $totalMenit,
+                    'target' => $target,
+                    'persen' => $persen,
+                ];
+            }
+        );
+        $totalMenitBulanIni = $bulanStats['total_menit'];
+        $targetBulananAsn = $bulanStats['target'];
+        $persenBulanIni = $bulanStats['persen'];
 
         $tema = request()->query('tema', $pengaturan->portal_theme ?? 'default');
 
