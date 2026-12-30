@@ -28,23 +28,37 @@
         </div>
 
         {{-- Ringkasan Total --}}
-        <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-2.5 text-center">
-                <div class="text-[10px] font-bold uppercase text-slate-400">Total Pagu</div>
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">
-                    Rp {{ number_format($totalPagu, 0, ',', '.') }}
+        @php
+            $persenTotal = $totalPagu > 0 ? round(($totalRealisasi / $totalPagu) * 100, 1) : 0;
+        @endphp
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+                <div class="text-center">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Tersedia (Pagu)</div>
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">
+                        Rp {{ number_format($totalPagu, 0, ',', '.') }}
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="text-[10px] font-bold uppercase text-sky-500">Realisasi</div>
+                    <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300 mt-0.5 truncate">
+                        Rp {{ number_format($totalRealisasi, 0, ',', '.') }}
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="text-[10px] font-bold uppercase text-emerald-500">Sisa</div>
+                    <div class="text-xs font-extrabold {{ $totalSisa >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600' }} mt-0.5 truncate">
+                        Rp {{ number_format($totalSisa, 0, ',', '.') }}
+                    </div>
                 </div>
             </div>
-            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-2.5 text-center">
-                <div class="text-[10px] font-bold uppercase text-sky-500">Realisasi</div>
-                <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300 mt-0.5 truncate">
-                    Rp {{ number_format($totalRealisasi, 0, ',', '.') }}
+            <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold text-slate-500">Serapan Anggaran</span>
+                    <span class="font-extrabold text-sky-600 dark:text-sky-400">{{ number_format($persenTotal, 1, ',', '.') }}%</span>
                 </div>
-            </div>
-            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-2.5 text-center">
-                <div class="text-[10px] font-bold uppercase text-emerald-500">Sisa</div>
-                <div class="text-xs font-extrabold {{ $totalSisa >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600' }} mt-0.5 truncate">
-                    Rp {{ number_format($totalSisa, 0, ',', '.') }}
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-sky-500 transition-all" style="width: {{ min(100, $persenTotal) }}%"></div>
                 </div>
             </div>
         </div>
@@ -67,9 +81,22 @@
                     </span>
                 </div>
 
-                <div class="flex items-center justify-between text-[11px] bg-slate-50 dark:bg-zinc-950 rounded-xl px-2.5 py-1.5 border border-slate-100 dark:border-zinc-800">
-                    <span class="text-slate-500">Pagu: <strong class="text-slate-800 dark:text-zinc-100">Rp {{ number_format($keg['pagu'], 0, ',', '.') }}</strong></span>
-                    <span class="text-emerald-700 dark:text-emerald-400 font-bold">Sisa: Rp {{ number_format($keg['sisa'], 0, ',', '.') }}</span>
+                @php
+                    $kegRealisasi = (float) ($keg['realisasi'] ?? ($keg['pagu'] - $keg['sisa']));
+                    $kegPersen = $keg['pagu'] > 0 ? round(($kegRealisasi / $keg['pagu']) * 100, 1) : 0;
+                @endphp
+                <div class="space-y-1.5 text-[11px] bg-slate-50 dark:bg-zinc-950 rounded-xl px-2.5 py-2 border border-slate-100 dark:border-zinc-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-500">Tersedia: <strong class="text-slate-800 dark:text-zinc-100">Rp {{ number_format($keg['pagu'], 0, ',', '.') }}</strong></span>
+                        <span class="font-extrabold text-sky-600 dark:text-sky-400">{{ number_format($kegPersen, 1, ',', '.') }}%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                        <div class="h-full rounded-full bg-sky-500" style="width: {{ min(100, $kegPersen) }}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sky-700 dark:text-sky-400 font-semibold">Realisasi: Rp {{ number_format($kegRealisasi, 0, ',', '.') }}</span>
+                        <span class="text-emerald-700 dark:text-emerald-400 font-bold">Sisa: Rp {{ number_format($keg['sisa'], 0, ',', '.') }}</span>
+                    </div>
                 </div>
 
                 <div class="divide-y divide-slate-100 dark:divide-zinc-800">

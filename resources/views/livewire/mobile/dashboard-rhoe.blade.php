@@ -399,6 +399,15 @@
                     'gradient' => 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
                 ],
                 [
+                    'route' => 'mobile.anggaran',
+                    'module' => 'anggaran',
+                    'icon' => 'account_balance_wallet',
+                    'label' => 'Kegiatan',
+                    'count' => 0,
+                    'color' => 'bg-amber-500 text-white shadow-md',
+                    'gradient' => 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                ],
+                [
                     'route' => 'mobile.persetujuan',
                     'module' => 'persetujuan',
                     'allow' => $user->isKepalaBidang(),
