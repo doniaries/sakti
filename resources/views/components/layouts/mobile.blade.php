@@ -334,7 +334,7 @@
                 if (/\/(login|masuk|create|edit|tambah|ubah|profil|pengaturan)(\/|$)/.test(path)) return false;
                 return true;
             };
-            const show = (delay = 350, rawUrl = null, force = false) => {
+            const show = (delay = 700, rawUrl = null, force = false) => {
                 clearTimeout(timer);
                 clearTimeout(failSafeTimer);
                 if (!force && !isHeavyPage(rawUrl)) return;
@@ -342,7 +342,7 @@
                 timer = setTimeout(() => {
                     document.body.classList.add('sakti-data-loading');
                 }, delay);
-                failSafeTimer = setTimeout(hide, 4500);
+                failSafeTimer = setTimeout(hide, 2500);
             };
             const hide = () => {
                 clearTimeout(timer);
@@ -353,18 +353,9 @@
             applyVariant();
             window.saktiShowSkeleton = (delay = 0) => show(delay, null, true);
             window.saktiHideSkeleton = hide;
-            document.addEventListener('livewire:navigate', (e) => show(350, e.detail?.url?.pathname));
+            document.addEventListener('livewire:navigate', (e) => show(700, e.detail?.url?.pathname));
             document.addEventListener('livewire:navigated', hide);
             document.addEventListener('livewire:navigate-failed', hide);
-            document.addEventListener('livewire:init', () => {
-                if (window.Livewire?.hook) {
-                    Livewire.hook('commit', ({ succeed, fail }) => {
-                        show(400);
-                        succeed(hide);
-                        fail(hide);
-                    });
-                }
-            });
         " class="hidden"></div>
 
         <!-- Indikator Status Koneksi Offline / Sinyal Lemah / Kuota Habis -->
