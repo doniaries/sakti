@@ -121,6 +121,39 @@
     {{-- Divider --}}
     <div class="hidden h-5 w-px bg-gray-200 sm:block dark:bg-gray-700"></div>
 
+    {{-- Filter Status --}}
+    @php
+        $selectedStatus = request()->query('status', '');
+        $daftarStatus = [
+            'draft' => 'Draft Baru',
+            'pptk' => 'Menunggu PPTK',
+            'menunggu_verifikasi_ppk' => 'Menunggu PPK',
+            'menunggu_persetujuan_pa' => 'Menunggu PA',
+            'menunggu_verifikasi_bendahara' => 'Menunggu Bendahara',
+            'revisi' => 'Perlu Revisi',
+            'siap_ttd_kadis' => 'Siap TTD Kadis',
+            'dicairkan' => 'Selesai / Cair',
+        ];
+    @endphp
+    <div class="flex items-center gap-1.5">
+        <span class="font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status:</span>
+        <select
+            id="table-filter-spj-status"
+            onchange="applyTableSpjFilter()"
+            class="h-8 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow-xs transition hover:border-primary-500 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 cursor-pointer"
+        >
+            <option value="" {{ $selectedStatus === '' ? 'selected' : '' }}>Semua Status</option>
+            @foreach ($daftarStatus as $val => $label)
+                <option value="{{ $val }}" {{ $selectedStatus === $val ? 'selected' : '' }}>
+                    {{ $label }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    {{-- Divider --}}
+    <div class="hidden h-5 w-px bg-gray-200 sm:block dark:bg-gray-700"></div>
+
     {{-- Filter Tanggal Spesifik (Non-Native Alpine.js Calendar Popover) --}}
     <div
         class="relative flex items-center gap-1.5"
@@ -283,7 +316,14 @@
         const url = new URL(window.location.href);
         const bidangEl = document.getElementById('table-filter-spj-bidang');
         const bulanEl = document.getElementById('table-filter-spj-bulan');
+        const statusEl = document.getElementById('table-filter-spj-status');
         const tanggalEl = document.getElementById('table-filter-spj-tanggal');
+
+        if (statusEl && statusEl.value) {
+            url.searchParams.set('status', statusEl.value);
+        } else if (statusEl) {
+            url.searchParams.delete('status');
+        }
 
         if (bidangEl && bidangEl.value) {
             url.searchParams.set('bidang', bidangEl.value);

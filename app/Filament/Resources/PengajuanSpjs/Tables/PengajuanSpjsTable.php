@@ -116,6 +116,7 @@ class PengajuanSpjsTable
                     ?? data_get($livewireFilters, 'bidang_id.value');
 
                 $rawBulan = request()->query('bulan');
+                $selectedStatus = request()->query('status');
                 $selectedTanggal = request()->query('tanggal');
 
                 // Khusus saat request internal Livewire AJAX, sinkronkan dari URL aktif (Referer) jika parameter query belum ada
@@ -129,6 +130,9 @@ class PengajuanSpjsTable
                     }
                     if (! request()->has('bulan')) {
                         $rawBulan = $rawBulan ?? ($refererQuery['bulan'] ?? null);
+                    }
+                    if (! request()->has('status')) {
+                        $selectedStatus = $selectedStatus ?? ($refererQuery['status'] ?? null);
                     }
                     if (! request()->has('tanggal')) {
                         $selectedTanggal = $selectedTanggal ?? ($refererQuery['tanggal'] ?? null);
@@ -154,6 +158,14 @@ class PengajuanSpjsTable
 
                 if (filled($selectedBulan)) {
                     $query->whereMonth('tanggal_pengajuan', (int) $selectedBulan);
+                }
+
+                if (filled($selectedStatus)) {
+                    match ($selectedStatus) {
+                        'pptk' => $query->whereIn('status', ['diajukan', 'menunggu_verifikasi_pptk']),
+                        'revisi' => $query->whereIn('status', ['revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara']),
+                        default => $query->where('status', $selectedStatus),
+                    };
                 }
 
                 if (filled($selectedTanggal)) {
