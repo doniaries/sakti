@@ -313,7 +313,8 @@
                     :title="$item->nomor_pengajuan"
                     :subtitle="($item->user?->name ?? 'Pemohon') . ' • ' . ($item->bidang?->nama ?? '-')"
                     :date="$item->status_label"
-                    :summary="'Rp ' . number_format($nilaiSpj, 0, ',', '.')">
+                    :summary="'Rp ' . number_format($nilaiSpj, 0, ',', '.')"
+                    copyable>
                     <div class="flex justify-between gap-2">
                         <span class="text-slate-500 dark:text-slate-400">Pemohon:</span>
                         <span class="font-semibold">{{ $item->user?->name ?? '-' }}</span>
