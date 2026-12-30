@@ -35,7 +35,7 @@
         @endif
 
         @isset($actions)
-            <div class="grid grid-cols-3 gap-2">
+            <div class="flex items-center gap-2">
                 {{ $actions }}
             </div>
         @endisset

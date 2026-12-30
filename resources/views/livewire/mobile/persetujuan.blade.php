@@ -198,18 +198,9 @@
                     @endif
 
                     <x-slot:actions>
-                        <button type="button" wire:click="approveIzin({{ $item->id }})"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                            <i class="fa-solid fa-check mr-1"></i> Setujui
-                        </button>
-                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'resetIzinStatus', id: {{ $item->id }}, title: 'Catatan Pengembalian Izin', btn: 'Kembalikan' })"
-                            class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition cursor-pointer">
-                            <i class="fa-solid fa-rotate-left mr-1"></i> Kembalikan
-                        </button>
-                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'rejectIzin', id: {{ $item->id }}, title: 'Alasan Penolakan Izin', btn: 'Tolak' })"
-                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition cursor-pointer">
-                            <i class="fa-solid fa-xmark mr-1"></i> Tolak
-                        </button>
+                        <x-mobile.approval-action variant="reject" @click="$dispatch('open-koreksi-modal', { method: 'rejectIzin', id: {{ $item->id }}, title: 'Alasan Penolakan Izin', btn: 'Tolak' })">Tolak</x-mobile.approval-action>
+                        <x-mobile.approval-action variant="revisi" @click="$dispatch('open-koreksi-modal', { method: 'resetIzinStatus', id: {{ $item->id }}, title: 'Catatan Pengembalian Izin', btn: 'Kembalikan' })">Kembalikan</x-mobile.approval-action>
+                        <x-mobile.approval-action variant="approve" wire:click="approveIzin({{ $item->id }})">Setujui</x-mobile.approval-action>
                     </x-slot:actions>
                 </x-mobile.approval-card>
             @empty
@@ -279,14 +270,8 @@
                     </div>
 
                     <x-slot:actions>
-                        <button type="button" wire:click="approveLhk({{ $item->id }})"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                            <i class="fa-solid fa-check mr-1"></i> Setujui
-                        </button>
-                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'rejectLhk', id: {{ $item->id }}, title: 'Alasan Penolakan LHK', btn: 'Tolak' })"
-                            class="py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition cursor-pointer">
-                            <i class="fa-solid fa-xmark mr-1"></i> Tolak
-                        </button>
+                        <x-mobile.approval-action variant="reject" @click="$dispatch('open-koreksi-modal', { method: 'rejectLhk', id: {{ $item->id }}, title: 'Alasan Penolakan LHK', btn: 'Tolak' })">Tolak</x-mobile.approval-action>
+                        <x-mobile.approval-action variant="approve" wire:click="approveLhk({{ $item->id }})">Setujui</x-mobile.approval-action>
                     </x-slot:actions>
                 </x-mobile.approval-card>
             @empty
@@ -343,14 +328,8 @@
                     </div>
 
                     <x-slot:actions>
-                        <button type="button" @click="$dispatch('open-koreksi-modal', { method: 'revisiSpj', id: {{ $item->id }}, title: '{{ $item->status === 'diajukan' ? 'Catatan Penolakan Nota Pesanan' : 'Catatan Revisi SPJ' }}', btn: '{{ $item->status === 'diajukan' ? 'Tolak' : 'Kembalikan' }}' })"
-                            class="py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold transition cursor-pointer">
-                            <i class="fa-solid fa-rotate-left mr-1"></i> {{ $item->status === 'diajukan' ? 'Tolak' : 'Revisi' }}
-                        </button>
-                        <button type="button" @click="$dispatch('sakti-confirm', { title: '{{ $item->status === 'diajukan' ? 'Setujui Nota Pesanan?' : 'Berkas Sudah Sesuai?' }}', message: '{{ $item->status === 'diajukan' ? 'Nota Pesanan ' . $item->nomor_pengajuan . ' akan disetujui dan diteruskan ke pengisian SPJ.' : 'Berkas ' . $item->nomor_pengajuan . ' akan ditandai sesuai dan diteruskan ke tahap berikutnya.' }}', wireId: '{{ $this->getId() }}', method: 'approveSpj', params: [{{ $item->id }}], confirmText: '{{ $item->status === 'diajukan' ? 'Ya, Setujui' : 'Ya, Sesuai' }}', variant: 'success' })"
-                            class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
-                            <i class="fa-solid fa-check mr-1"></i> {{ $item->status === 'diajukan' ? 'Setujui' : 'Berkas Sesuai' }}
-                        </button>
+                        <x-mobile.approval-action variant="revisi" @click="$dispatch('open-koreksi-modal', { method: 'revisiSpj', id: {{ $item->id }}, title: '{{ $item->status === 'diajukan' ? 'Catatan Penolakan Nota Pesanan' : 'Catatan Revisi SPJ' }}', btn: '{{ $item->status === 'diajukan' ? 'Tolak' : 'Kembalikan' }}' })">{{ $item->status === 'diajukan' ? 'Tolak' : 'Revisi' }}</x-mobile.approval-action>
+                        <x-mobile.approval-action variant="approve" @click="$dispatch('sakti-confirm', { title: '{{ $item->status === 'diajukan' ? 'Setujui Nota Pesanan?' : 'Berkas Sudah Sesuai?' }}', message: '{{ $item->status === 'diajukan' ? 'Nota Pesanan ' . $item->nomor_pengajuan . ' akan disetujui dan diteruskan ke pengisian SPJ.' : 'Berkas ' . $item->nomor_pengajuan . ' akan ditandai sesuai dan diteruskan ke tahap berikutnya.' }}', wireId: '{{ $this->getId() }}', method: 'approveSpj', params: [{{ $item->id }}], confirmText: '{{ $item->status === 'diajukan' ? 'Ya, Setujui' : 'Ya, Sesuai' }}', variant: 'success' })">{{ $item->status === 'diajukan' ? 'Setujui' : 'Berkas Sesuai' }}</x-mobile.approval-action>
                     </x-slot:actions>
                 </x-mobile.approval-card>
             @empty
