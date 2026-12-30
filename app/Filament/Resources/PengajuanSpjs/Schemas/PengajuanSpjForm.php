@@ -1590,7 +1590,11 @@ class PengajuanSpjForm
                                     // 7. SLOT SCAN TANDA TANGAN BASAH (HYBRID ALUR PERMENDAGRI 77)
                                     FileUpload::make('dokumen_syarat_files.scan_nota_pesanan')
                                         ->label('Scan Nota Pesanan TTD Basah (PPTK & Toko)')
-                                        ->helperText('Lembar Nota Pesanan dari SAKTI yang telah ditandatangani basah oleh PPTK dan dicap toko rekanan.')
+                                        ->helperText('Lembar Nota Pesanan dari SAKTI yang telah ditandatangani basah oleh PPTK dan dicap toko rekanan. Bisa unggah banyak halaman (PDF/Foto).')
+                                        ->multiple()
+                                        ->reorderable()
+                                        ->openable()
+                                        ->downloadable()
                                         ->disk('public')
                                         ->directory('spj/scan-ttd/nota-pesanan')
                                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -1600,7 +1604,24 @@ class PengajuanSpjForm
 
                                     FileUpload::make('dokumen_syarat_files.scan_kwitansi')
                                         ->label('Scan Kwitansi TTD Basah (Rekanan & PPTK)')
-                                        ->helperText('Lembar Surat Kwitansi dari SAKTI yang telah ditandatangani basah oleh Rekanan Toko (materai) dan PPTK.')
+                                        ->helperText(function (callable $get, mixed $record = null, mixed $livewire = null) use ($resolveSpjRecord): string {
+                                            $spj = $resolveSpjRecord($record, $livewire);
+                                            $nilai = max(
+                                                (float) FormatHelper::parseRupiah($get('total_nilai_realisasi') ?? 0),
+                                                (float) FormatHelper::parseRupiah($get('total_nilai_rencana') ?? 0),
+                                                (float) ($spj?->total_nilai_realisasi ?? 0),
+                                                (float) ($spj?->total_nilai_rencana ?? 0)
+                                            );
+                                            $base = 'Lembar Kwitansi yang telah ditandatangani basah oleh Rekanan Toko dan PPTK. Bisa unggah banyak halaman (PDF/Foto).';
+
+                                            return $nilai > 5000000
+                                                ? "⚠️ Wajib bermaterai Rp 10.000 (nilai SPJ di atas Rp 5.000.000). {$base}"
+                                                : $base;
+                                        })
+                                        ->multiple()
+                                        ->reorderable()
+                                        ->openable()
+                                        ->downloadable()
                                         ->disk('public')
                                         ->directory('spj/scan-ttd/kwitansi')
                                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -1611,8 +1632,10 @@ class PengajuanSpjForm
                                     // 8. SLOT DOKUMEN TAMBAHAN / LAMPIRAN LAINNYA
                                     FileUpload::make('dokumen_syarat_files.lampiran_tambahan')
                                         ->label('Berkas Lampiran Tambahan Lainnya (Opsional)')
-                                        ->helperText('Unggah berkas pendukung lain yang disyaratkan khusus oleh dinas (PDF/Gambar).')
+                                        ->helperText('Unggah banyak halaman/file pendukung (PDF atau Foto).')
                                         ->multiple()
+                                        ->reorderable()
+                                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                                         ->disk('public')
                                         ->directory('spj/dokumen-syarat')
                                         ->openable()
