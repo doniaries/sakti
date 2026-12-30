@@ -366,14 +366,31 @@ class Persetujuan extends Component
         $isSiapTtd = $nextStatus === 'siap_ttd_kadis';
         $spj->update(['status' => $nextStatus]);
 
+        $nilai = (float) ($spj->total_nilai_realisasi > 0 ? $spj->total_nilai_realisasi : ($spj->total_nilai_rencana ?? 0));
+        $nilaiStr = 'Rp ' . number_format($nilai, 0, ',', '.');
+        $notifTitle = $isPesanan
+            ? 'Nota Pesanan Disetujui'
+            : ($isSiapTtd ? 'Berkas SPJ Lolos PPK (Siap TTD Kadis)' : 'Berkas SPJ Disetujui');
+        $notifBody = $isPesanan
+            ? "Nota Pesanan {$spj->nomor_pengajuan} ({$nilaiStr}) disetujui oleh " . ($user->name ?? 'Pimpinan') . '. Lanjutkan ke pengisian berkas SPJ.'
+            : ($isSiapTtd
+                ? "SPJ {$spj->nomor_pengajuan} ({$nilaiStr}) lolos pemeriksaan PPK oleh " . ($user->name ?? 'PPK') . '. Silakan cetak untuk TTD Kadis lalu unggah arsip sebelum ke Bendahara.'
+                : "SPJ {$spj->nomor_pengajuan} ({$nilaiStr}) selesai diperiksa oleh " . ($user->name ?? 'Pemeriksa') . ' dan diteruskan ke tahap berikutnya.');
+
+        if ($spj->user) {
+            \App\Services\PushNotificationService::sendToUsers(
+                [$spj->user],
+                $notifTitle,
+                $notifBody,
+                ['url' => route('mobile.dashboard')],
+                'success'
+            );
+        }
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'success',
-            'title' => $isPesanan ? 'Surat Pesanan Disetujui' : ($isSiapTtd ? 'Pemeriksaan PPK Selesai' : 'Berkas SPJ Sesuai'),
-            'message' => $isPesanan
-                ? "Surat Pesanan {$spj->nomor_pengajuan} disetujui dan dilanjutkan ke pengisian SPJ."
-                : ($isSiapTtd
-                    ? "Berkas SPJ {$spj->nomor_pengajuan} lolos PPK & siap TTD Kadis. Pembuat SPJ mengunggah arsip sebelum dikirim ke Bendahara."
-                    : "Berkas SPJ {$spj->nomor_pengajuan} selesai diperiksa dan diteruskan."),
+            'title' => $notifTitle,
+            'message' => $notifBody,
         ]);
     }
 
