@@ -412,10 +412,20 @@ class Persetujuan extends Component
             'catatan_revisi' => $pesan,
         ]);
 
+        if ($spj->user) {
+            \App\Services\PushNotificationService::sendToUsers(
+                [$spj->user],
+                'Nota Pesanan / SPJ Perlu Revisi',
+                "{$spj->nomor_pengajuan} dikembalikan untuk revisi: {$pesan}",
+                ['url' => route('mobile.dashboard')],
+                'warning'
+            );
+        }
+
         $this->dispatch('persetujuan-toast', [
             'type' => 'warning',
-            'title' => 'SPJ Dikembalikan',
-            'message' => "SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi.",
+            'title' => 'Nota Pesanan Dikembalikan',
+            'message' => "Nota Pesanan {$spj->nomor_pengajuan} dikembalikan untuk revisi dan notifikasi telah dikirim ke pemohon.",
         ]);
 
         $spj->user?->sendWebPush('SPJ Dikembalikan', "Pengajuan SPJ {$spj->nomor_pengajuan} dikembalikan untuk revisi: {$pesan}", route('mobile.dashboard'));

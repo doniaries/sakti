@@ -9,16 +9,16 @@
     x-data="{ openDetail: false }"
     @click="openDetail = !openDetail">
     <div class="flex items-start justify-between gap-2 mb-1.5">
-        <div class="min-w-0">
-            <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">{{ $title }}</p>
+        <div class="min-w-0 flex-1 space-y-0.5">
+            <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug break-words">{{ $title }}</p>
             @if ($subtitle)
-                <p class="text-[13px] font-semibold text-sky-600 dark:text-cyan-400 truncate">{{ $subtitle }}</p>
+                <p class="text-[13px] font-semibold text-sky-600 dark:text-cyan-400 leading-snug break-words">{{ $subtitle }}</p>
+            @endif
+            @if ($date)
+                <span class="inline-block text-[11px] font-medium text-slate-500 dark:text-slate-400">{{ $date }}</span>
             @endif
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-            @if ($date)
-                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ $date }}</span>
-            @endif
+        <div class="flex items-center shrink-0 pt-0.5">
             <i class="fa-solid text-[10px] text-slate-400" :class="openDetail ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
         </div>
     </div>
