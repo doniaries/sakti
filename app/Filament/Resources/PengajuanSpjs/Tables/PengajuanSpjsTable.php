@@ -340,13 +340,13 @@ class PengajuanSpjsTable
 
                 // Aksi 2.A: Ajukan Pesanan Langsung (Konfirmasi Cepat 1-Klik tanpa Modal Form Simpan)
                 Action::make('ajukan_pesanan')
-                    ->label('Ajukan Pesanan')
-                    ->tooltip('Ajukan Pesanan: Teruskan draf ke PPTK / Kabid')
+                    ->label(fn (PengajuanSpj $record): string => $record->status === 'draft' ? 'Ajukan Pesanan' : 'Kirim Ulang ke PPTK')
+                    ->tooltip(fn (PengajuanSpj $record): string => $record->status === 'draft' ? 'Ajukan Pesanan: Teruskan draf ke PPTK / Kabid' : 'Kirim Ulang ke PPTK setelah revisi')
                     ->icon(static::safeIcon('fas-paper-plane', 'heroicon-o-paper-airplane'))
                     ->iconButton()
                     ->color('warning')
                     ->visible(function (PengajuanSpj $record): bool {
-                        if ($record->status !== 'draft') {
+                        if (! in_array($record->status, ['draft', 'revisi_pptk', 'revisi_ppk', 'revisi_pa', 'revisi_bendahara'], true)) {
                             return false;
                         }
 
