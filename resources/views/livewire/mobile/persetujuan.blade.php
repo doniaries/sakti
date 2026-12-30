@@ -320,12 +320,15 @@
     <div x-show="activeTab === 'spj'" x-cloak>
         <div class="space-y-3">
             @forelse ($spjList as $item)
+                @php
+                    $nilaiSpj = (float) ($item->total_nilai_realisasi > 0 ? $item->total_nilai_realisasi : ($item->total_nilai_rencana ?? 0));
+                @endphp
                 <x-mobile.approval-card
                     wire:key="spj-{{ $item->id }}"
                     :title="$item->nomor_pengajuan"
                     :subtitle="($item->user?->name ?? 'Pemohon') . ' • ' . ($item->bidang?->nama ?? '-')"
                     :date="$item->status_label"
-                    :summary="'Rp ' . number_format((float) ($item->total_anggaran ?? 0), 0, ',', '.')">
+                    :summary="'Rp ' . number_format($nilaiSpj, 0, ',', '.')">
                     <div class="flex justify-between gap-2">
                         <span class="text-slate-500 dark:text-slate-400">Pemohon:</span>
                         <span class="font-semibold">{{ $item->user?->name ?? '-' }}</span>
@@ -335,8 +338,8 @@
                         <span class="font-semibold">{{ $item->bidang?->nama ?? '-' }}</span>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 dark:text-slate-400">Total Anggaran:</span>
-                        <span class="font-bold text-sky-700 dark:text-cyan-300">Rp {{ number_format((float) ($item->total_anggaran ?? 0), 0, ',', '.') }}</span>
+                        <span class="text-slate-500 dark:text-slate-400">Nilai Nota Pesanan:</span>
+                        <span class="font-bold text-sky-700 dark:text-cyan-300">Rp {{ number_format($nilaiSpj, 0, ',', '.') }}</span>
                     </div>
 
                     <x-slot:actions>
