@@ -12,7 +12,9 @@
                          "type":  "patch",
                          "released_at":  "2026-12-30",
                          "title":  "update",
-                         "changes":  "perbaikan notifikasi"
+                         "changes":  [
+                                         "Perbaikan notifikasi dan izin Android 13+"
+                                     ]
                      },
                      {
                          "version":  "1.8.0",
@@ -20,7 +22,9 @@
                          "type":  "minor",
                          "released_at":  "2026-12-28",
                          "title":  "update minor",
-                         "changes":  "fitur update langsung"
+                         "changes":  [
+                                         "Fitur update langsung di dalam aplikasi"
+                                     ]
                      },
                      {
                          "version":  "1.7.0",
@@ -52,7 +56,9 @@
                          "type":  "minor",
                          "released_at":  "2026-12-25",
                          "title":  "Pembaruan SAKTI Mobile v1.5.0 (build 20)",
-                         "changes":  "Perbaikan stabilitas dan peningkatan performa aplikasi"
+                         "changes":  [
+                                         "Perbaikan stabilitas dan peningkatan performa aplikasi"
+                                     ]
                      },
                      {
                          "version":  "1.4.3",
