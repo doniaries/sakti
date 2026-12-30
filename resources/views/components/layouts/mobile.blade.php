@@ -615,7 +615,7 @@
         @endauth
     </div>
 
-    <!-- Toast Stack Pop (notifikasi meluncur & menumpuk rapi di atas layar) -->
+    <!-- Toast Stack Pop (notifikasi muncul di tengah layar) -->
     <div x-data="{
         toasts: [],
         seq: 0,
@@ -666,17 +666,17 @@
         x-on:notify.window="show(Array.isArray($event.detail) ? $event.detail[0] : $event.detail)" @if (session()->has('notify'))
         x-init="show({{ json_encode(session('notify')) }})"
         @endif
-        class="fixed top-3 left-1/2 -translate-x-1/2 z-[150] w-[calc(100%-24px)] max-w-sm flex flex-col gap-2 pointer-events-none">
+        class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[150] w-[calc(100%-32px)] max-w-sm flex flex-col gap-2 pointer-events-none">
 
         <template x-for="toast in toasts" :key="toast.id">
             <div @click="remove(toast.id)"
                 x-show="toast.visible"
-                x-transition:enter="transition ease-[cubic-bezier(0.34,1.56,0.64,1)] duration-300"
-                x-transition:enter-start="opacity-0 -translate-y-4 scale-95"
-                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                x-transition:leave="transition ease-in duration-200"
-                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                x-transition:leave-end="opacity-0 -translate-y-3 scale-95"
+                x-transition:enter="transition ease-[cubic-bezier(0.34,1.56,0.64,1)] duration-250"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-180"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
                 class="pointer-events-auto flex items-start gap-3 rounded-2xl bg-slate-900/95 dark:bg-zinc-900/95 text-white px-3.5 py-3 shadow-xl border cursor-pointer backdrop-blur-md"
                 :class="{
                     'border-rose-500/50': toast.type === 'error',
