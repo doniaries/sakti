@@ -20,11 +20,11 @@ class MasterSubKegiatanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 
-    protected static ?string $navigationLabel = 'DPA / Sub Kegiatan (RKA)';
+    protected static ?string $navigationLabel = 'DPA';
 
-    protected static ?string $modelLabel = 'Sub Kegiatan (DPA/RKA)';
+    protected static ?string $modelLabel = 'DPA';
 
-    protected static ?string $pluralModelLabel = 'DPA / Sub Kegiatan (RKA)';
+    protected static ?string $pluralModelLabel = 'DPA';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
@@ -66,7 +66,7 @@ class MasterSubKegiatanResource extends Resource
         // Melihat SELURUH Sub Kegiatan / RKA di bidangnya.
         $userBidangId = (int) ($user->bidang_id ?: (\App\Models\Bidang::where('kepala_id', $user->id)->value('id') ?? 0));
         if ($userBidangId > 0) {
-            return $query->whereHas('kegiatan', fn ($kq) => $kq->where('bidang_id', $userBidangId));
+            return $query->whereHas('kegiatan', fn($kq) => $kq->where('bidang_id', $userBidangId));
         }
 
         // Fallback untuk pegawai biasa: hanya yang ditugaskan kepadanya
