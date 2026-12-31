@@ -23,7 +23,7 @@ class SipdRkaImporterService
      * @param bool $skipZeroItems Skip items with 0 total budget
      * @return array Summary of import operation
      */
-    public static function import(string $pdfPath, bool $skipZeroItems = true, ?int $targetBidangId = null, bool $allowOverwrite = false, ?int $targetJfId = null): array
+    public static function import(string $pdfPath, bool $skipZeroItems = true, ?int $targetBidangId = null, bool $allowOverwrite = false, ?int $targetJfId = null, ?int $overrideTahun = null): array
     {
         if (! file_exists($pdfPath)) {
             throw new \RuntimeException("Berkas PDF tidak ditemukan: {$pdfPath}");
@@ -48,7 +48,9 @@ class SipdRkaImporterService
         preg_match('/Sub Kegiatan\s*:\s*([0-9\.]+)\s+([^\r\n]+)/', $fullText, $subM);
         preg_match('/Sumber Pendanaan\s*:\s*([^\r\n]+)/', $fullText, $sumberM);
 
-        $tahun = (int) ($tahunM[1] ?? \App\Models\PengaturanAplikasi::getTahunAnggaranAktif());
+        $tahun = $overrideTahun
+            ? (int) $overrideTahun
+            : (int) ($tahunM[1] ?? \App\Models\PengaturanAplikasi::getTahunAnggaranAktif());
         $programKode = rtrim(trim($progM[1] ?? ''), '.');
         $programNama = ltrim(trim(preg_replace('/\s+/u', ' ', $progM[2] ?? '')), "- \t\n\r\0\x0B");
         $kegiatanKode = rtrim(trim($kegM[1] ?? ''), '.');

@@ -212,6 +212,18 @@ class ListMasterSubKegiatans extends ListRecords
                         ->helperText('Format PDF resmi SIPD RI. Anda dapat memilih banyak berkas sekaligus (Maksimal 50 berkas, 10 MB per berkas).')
                         ->required(),
 
+                    Select::make('tahun_anggaran')
+                        ->label('Tahun Anggaran Tujuan')
+                        ->options([
+                            2025 => '2025',
+                            2026 => '2026',
+                            2027 => '2027',
+                            2028 => '2028',
+                        ])
+                        ->default(fn () => \App\Models\PengaturanAplikasi::getTahunAnggaranAktif())
+                        ->required()
+                        ->helperText('Pastikan sesuai tahun pada dokumen PDF RKA/DPA agar data tidak tercampur.'),
+
                     Select::make('bidang_id')
                         ->label('Bidang Pengampu')
                         ->options(fn() => Bidang::pluck('nama', 'id')->all())
@@ -271,6 +283,7 @@ class ListMasterSubKegiatans extends ListRecords
 
                     $targetBidangId = filled($data['bidang_id'] ?? null) ? (int) $data['bidang_id'] : null;
                     $targetJfId = filled($data['jf_id'] ?? null) ? (int) $data['jf_id'] : null;
+                    $targetTahun = filled($data['tahun_anggaran'] ?? null) ? (int) $data['tahun_anggaran'] : null;
                     $allowOverwrite = (bool) ($data['timpa_jika_ada'] ?? false);
 
                     $successCount = 0;
@@ -281,7 +294,7 @@ class ListMasterSubKegiatans extends ListRecords
                     foreach ($fileList as $filePath) {
                         $path = Storage::disk('public')->path($filePath);
                         try {
-                            $result = SipdRkaImporterService::import($path, true, $targetBidangId, $allowOverwrite, $targetJfId);
+                            $result = SipdRkaImporterService::import($path, true, $targetBidangId, $allowOverwrite, $targetJfId, $targetTahun);
                             $successCount++;
                             $existingNote = ! empty($result['existing_info'])
                                 ? ' | ℹ️ ' . implode(', ', $result['existing_info']) . ' (tidak digandakan)'
