@@ -100,12 +100,6 @@
     @endif
 
     <!-- Filter Bidang, Nama Pegawai, Jenis Izin / Cuti & Status -->
-    @php
-        $pegawaiOptions = \App\Models\User::query()
-            ->when(filled($bidangFilter), fn ($q) => $q->where('bidang_id', (int) $bidangFilter))
-            ->orderBy('name')
-            ->get(['id', 'name']);
-    @endphp
     <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-2.5 sm:p-3 shadow-sm mb-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="min-w-0">
@@ -113,7 +107,7 @@
                 <select id="izin-filter-bidang" wire:model.live="bidangFilter"
                     class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
                     <option value="">Semua Bidang</option>
-                    @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
+                    @foreach ($bidangOptions as $bd)
                         <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
                     @endforeach
                 </select>
@@ -133,7 +127,7 @@
                 <select id="izin-filter-jenis" wire:model.live="jenisFilter"
                     class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
                     <option value="">Semua Jenis</option>
-                    @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
+                    @foreach ($jenisOptions as $ji)
                         <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
                     @endforeach
                 </select>
@@ -175,7 +169,7 @@
                 };
                 $authUser = auth()->user();
                 $atasanItemId = $item->atasan_langsung_id ?? $item->user?->atasan_id;
-                $pybmcInfoItem = \App\Services\CutiWorkflowService::resolvePybmc();
+                $pybmcInfoItem = $pybmcInfo;
                 $pybmcItemId = $item->pybmc_id ?? $pybmcInfoItem['user']?->id;
                 $isLegacyAtasan = ! $item->pertimbangan_atasan && $item->status === 'disetujui' && $item->disetujui_oleh && (int) $item->disetujui_oleh === (int) $atasanItemId;
                 $isLegacyPybmc = ! $item->keputusan_pybmc && $item->status === 'disetujui' && $item->disetujui_oleh && ((int) $item->disetujui_oleh === (int) $pybmcItemId || ($item->approver?->hasAnyRole(['pa', 'kepala_dinas']) ?? false));
@@ -265,7 +259,7 @@
                             'menunggu', 'menunggu_pertimbangan_atasan', 'diajukan' => 'Menunggu Pertimbangan: '
                                 . ($atasanTarget?->name ?? 'Atasan Langsung'),
                             'menunggu_keputusan_pybmc', 'menunggu_kadis' => 'Menunggu Persetujuan: '
-                                . (($item->pybmc ?? (\App\Services\CutiWorkflowService::resolvePybmc()['user'] ?? null))?->name ?? 'Kepala Dinas'),
+                                . (($item->pybmc ?? ($pybmcInfo['user'] ?? null))?->name ?? 'Kepala Dinas'),
                             'disetujui' => 'Disetujui' . ($approverName ? ' oleh: ' . $approverName : ''),
                             'ditolak', 'tidak_disetujui' => 'Ditolak' . (($approverName ?? $item->atasanLangsung?->name) ? ' oleh: ' . ($approverName ?? $item->atasanLangsung?->name) : ''),
                             default => \App\Services\CutiWorkflowService::STATUS_LABELS[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)),

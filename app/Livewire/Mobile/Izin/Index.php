@@ -580,12 +580,24 @@ class Index extends Component
             ->pluck('total', 'kategori')
             ->all();
 
+        $bidangOptions = Bidang::orderBy('nama')->get(['id', 'nama']);
+        $pegawaiOptions = User::query()
+            ->when(filled($this->bidangFilter), fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+        $jenisOptions = \App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']);
+        $pybmcInfo = CutiWorkflowService::resolvePybmc();
+
         return view('livewire.mobile.izin.index', [
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
             'countDaftar' => $countDaftar,
             'myCategoryCounts' => $myCategoryCounts,
+            'bidangOptions' => $bidangOptions,
+            'pegawaiOptions' => $pegawaiOptions,
+            'jenisOptions' => $jenisOptions,
+            'pybmcInfo' => $pybmcInfo,
             'cutiBentrokMap' => $cutiBentrokMap,
             'aksiBentrokList' => $aksiBentrokList,
             'izinTabStatus' => $izinTabStatus,
