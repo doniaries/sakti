@@ -41,12 +41,19 @@ class MasterSubKegiatansTable
             ->recordUrl(fn(MasterSubKegiatan $record): string => MasterSubKegiatanResource::getUrl('edit', ['record' => $record]))
             ->modifyQueryUsing(function (Builder $query): Builder {
                 $tahunAktif = \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
+                $rawTahun = request()->query('tahun');
+                if (! filled($rawTahun) && request()->is('livewire/*') && request()->header('Referer')) {
+                    $refQuery = [];
+                    parse_str(parse_url(request()->header('Referer'), PHP_URL_QUERY) ?? '', $refQuery);
+                    $rawTahun = $refQuery['tahun'] ?? null;
+                }
+                $selectedTahun = filled($rawTahun) ? (int) $rawTahun : $tahunAktif;
 
                 $query->with(['kegiatan.bidang', 'kegiatan.program', 'jf'])
                     ->withSum('rincianAnggarans as total_pagu', 'pagu_total')
                     ->withSum('rincianAnggarans as total_realisasi', 'nilai_realisasi')
                     ->withCount('rincianAnggarans')
-                    ->where('tahun_anggaran', $tahunAktif);
+                    ->where('tahun_anggaran', $selectedTahun);
 
                 return $query;
             })

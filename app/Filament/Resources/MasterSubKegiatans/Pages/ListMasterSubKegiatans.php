@@ -42,7 +42,13 @@ class ListMasterSubKegiatans extends ListRecords
         $user = \Illuminate\Support\Facades\Auth::user();
         $isGlobal = $user && $user->canViewAllBidangKeuangan();
 
-        $selectedTahun = \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
+        $rawTahun = request()->query('tahun');
+        if (! filled($rawTahun) && request()->is('livewire/*') && request()->header('Referer')) {
+            $refQuery = [];
+            parse_str(parse_url(request()->header('Referer'), PHP_URL_QUERY) ?? '', $refQuery);
+            $rawTahun = $refQuery['tahun'] ?? null;
+        }
+        $selectedTahun = filled($rawTahun) ? (int) $rawTahun : \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
 
         // 1. Khusus JF: Hanya tampilkan tab tugasnya sendiri
         if (! $isGlobal && $user && $user->hasRole('jf') && ! $user->hasRole('pptk')) {
