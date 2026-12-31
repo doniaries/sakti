@@ -76,38 +76,49 @@
         </div>
     @endif
 
-    <!-- Filter Status, Jenis & Bidang (Select Dropdown) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-        <div>
-            <label for="izin-filter-status" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label>
-            <select id="izin-filter-status" wire:model.live="statusFilter"
-                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
-                <option value="semua">Semua Status</option>
-                <option value="menunggu">Menunggu</option>
-                <option value="disetujui">Disetujui</option>
-                <option value="ditangguhkan">Ditangguhkan</option>
-                <option value="ditolak">Ditolak</option>
-            </select>
-        </div>
-        <div>
-            <label for="izin-filter-jenis" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jenis Izin / Cuti</label>
-            <select id="izin-filter-jenis" wire:model.live="jenisFilter"
-                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
-                <option value="">Semua Jenis</option>
-                @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
-                    <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label for="izin-filter-bidang" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bidang</label>
-            <select id="izin-filter-bidang" wire:model.live="bidangFilter"
-                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
-                <option value="">Semua Bidang</option>
-                @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
-                    <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
-                @endforeach
-            </select>
+    <!-- Filter Bidang, Status & Jenis (Select Dropdown) -->
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-2.5 sm:p-3 shadow-sm mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="min-w-0">
+                <label for="izin-filter-bidang" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Bidang</label>
+                <div class="relative">
+                    <select id="izin-filter-bidang" wire:model.live="bidangFilter"
+                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                        <option value="">Semua Bidang</option>
+                        @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
+                            <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
+                        @endforeach
+                    </select>
+                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                </div>
+            </div>
+            <div class="min-w-0">
+                <label for="izin-filter-status" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Status</label>
+                <div class="relative">
+                    <select id="izin-filter-status" wire:model.live="statusFilter"
+                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                        <option value="semua">Semua Status</option>
+                        <option value="menunggu">Menunggu</option>
+                        <option value="disetujui">Disetujui</option>
+                        <option value="ditangguhkan">Ditangguhkan</option>
+                        <option value="ditolak">Ditolak</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                </div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 min-w-0">
+                <label for="izin-filter-jenis" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Jenis Izin / Cuti</label>
+                <div class="relative">
+                    <select id="izin-filter-jenis" wire:model.live="jenisFilter"
+                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                        <option value="">Semua Jenis</option>
+                        @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
+                            <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
+                        @endforeach
+                    </select>
+                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -271,6 +282,99 @@
                     <span class="text-slate-400 font-medium">Keterangan:</span> {{ $item->alasan }}
                 </div>
 
+                <!-- Timeline Proses & Isian Pertimbangan (Android-style) -->
+                @php
+                    $tlAtasanName = $item->atasanLangsung?->name ?? ($atasanTarget?->name ?? 'Atasan Langsung');
+                    $tlPybmcName = $item->pybmc?->name
+                        ?? ($isLegacyPybmc ? $item->approver?->name : null)
+                        ?? (($pybmcInfoItem['user'] ?? null)?->name ?? 'Kepala Dinas');
+                    $tlAtasanDone = (bool) ($item->pertimbangan_atasan || $isLegacyAtasan);
+                    $tlAtasanIconBg = match ($item->pertimbangan_atasan) {
+                        'disetujui' => 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
+                        'tidak_disetujui', 'ditolak' => 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
+                        'perubahan', 'ditangguhkan' => 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+                        default => $isLegacyAtasan
+                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                            : 'bg-slate-100 text-slate-400 dark:bg-zinc-800 dark:text-zinc-500',
+                    };
+                    $tlPybmcDone = (bool) ($item->keputusan_pybmc || $isLegacyPybmc || in_array($item->status, ['disetujui', 'ditolak', 'tidak_disetujui', 'ditangguhkan'], true));
+                    $tlPybmcIconBg = match ($item->keputusan_pybmc ?? $item->status) {
+                        'disetujui' => 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
+                        'tidak_disetujui', 'ditolak' => 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
+                        'perubahan', 'ditangguhkan' => 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+                        default => 'bg-amber-50 text-amber-500 dark:bg-amber-950/40 dark:text-amber-400',
+                    };
+                    $tlAtasanNote = $item->alasan_pertimbangan_atasan
+                        ?: ($item->status !== 'dikembalikan' ? $item->catatan_atasan : null);
+                    $tlPybmcNote = $item->alasan_keputusan_pybmc ?: null;
+                @endphp
+                <div class="mb-2.5 rounded-2xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 px-3 py-2.5">
+                    <div class="relative space-y-2.5 before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-[1.5px] before:bg-slate-200 dark:before:bg-zinc-700">
+                        <!-- Step 1: Diajukan -->
+                        <div class="relative flex items-start gap-2.5">
+                            <span class="relative z-10 w-6 h-6 rounded-full bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400 inline-flex items-center justify-center shrink-0">
+                                <span class="material-symbols-rounded text-[14px]">edit_document</span>
+                            </span>
+                            <div class="min-w-0 flex-1 pt-0.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-slate-700 dark:text-zinc-200">Diajukan</span>
+                                    <span class="text-[10px] text-slate-400 shrink-0">{{ $item->created_at?->format('d/m/Y H:i') }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Pertimbangan Atasan Langsung -->
+                        <div class="relative flex items-start gap-2.5">
+                            <span class="relative z-10 w-6 h-6 rounded-full {{ $tlAtasanIconBg }} inline-flex items-center justify-center shrink-0">
+                                <span class="material-symbols-rounded text-[14px]">{{ $tlAtasanDone ? 'fact_check' : 'schedule' }}</span>
+                            </span>
+                            <div class="min-w-0 flex-1 pt-0.5">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="text-[11px] font-bold text-slate-700 dark:text-zinc-200 break-words">
+                                        Pertimbangan: {{ $tlAtasanName }}
+                                    </span>
+                                    @if ($item->tanggal_pertimbangan_atasan)
+                                        <span class="text-[10px] text-slate-400 shrink-0">{{ $item->tanggal_pertimbangan_atasan->format('d/m/Y H:i') }}</span>
+                                    @endif
+                                </div>
+                                <p class="text-[10px] font-semibold {{ $tlAtasanDone ? 'text-slate-600 dark:text-zinc-300' : 'text-amber-600 dark:text-amber-400' }}">
+                                    {{ $pertimbanganLabel ?? ($isLegacyAtasan ? 'Disetujui' : 'Menunggu pertimbangan') }}
+                                </p>
+                                @if ($tlAtasanNote)
+                                    <p class="mt-0.5 text-[11px] leading-snug text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 rounded-lg border border-slate-200/70 dark:border-zinc-700 px-2 py-1 break-words">
+                                        {{ $tlAtasanNote }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Keputusan PyBMC / Kadis -->
+                        <div class="relative flex items-start gap-2.5">
+                            <span class="relative z-10 w-6 h-6 rounded-full {{ $tlPybmcIconBg }} inline-flex items-center justify-center shrink-0">
+                                <span class="material-symbols-rounded text-[14px]">{{ $tlPybmcDone ? 'verified' : 'hourglass_top' }}</span>
+                            </span>
+                            <div class="min-w-0 flex-1 pt-0.5">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="text-[11px] font-bold text-slate-700 dark:text-zinc-200 break-words">
+                                        Keputusan: {{ $tlPybmcName }}
+                                    </span>
+                                    @if ($item->tanggal_keputusan_pybmc ?? ($tlPybmcDone ? $item->disetujui_at : null))
+                                        <span class="text-[10px] text-slate-400 shrink-0">{{ ($item->tanggal_keputusan_pybmc ?? $item->disetujui_at)->format('d/m/Y H:i') }}</span>
+                                    @endif
+                                </div>
+                                <p class="text-[10px] font-semibold {{ $tlPybmcDone ? 'text-slate-600 dark:text-zinc-300' : 'text-amber-600 dark:text-amber-400' }}">
+                                    {{ $item->keputusan_pybmc ? (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$item->keputusan_pybmc] ?? ucfirst($item->keputusan_pybmc)) : ($tlPybmcDone ? ucfirst(str_replace('_', ' ', $item->status)) : 'Menunggu persetujuan') }}
+                                </p>
+                                @if ($tlPybmcNote)
+                                    <p class="mt-0.5 text-[11px] leading-snug text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 rounded-lg border border-slate-200/70 dark:border-zinc-700 px-2 py-1 break-words">
+                                        {{ $tlPybmcNote }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Info Pegawai Cuti Bersamaan (Khusus Tab Verifikasi Pimpinan) -->
                 @php
                     $bentrokList = $cutiBentrokMap[$item->id] ?? collect();
@@ -386,13 +490,6 @@
                     </div>
 
                     <div class="flex items-center gap-1.5">
-                        @if ($item->catatan_atasan && $item->status !== 'dikembalikan')
-                            <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 max-w-[130px] truncate"
-                                title="{{ $item->catatan_atasan }}">
-                                {{ $item->catatan_atasan }}
-                            </span>
-                        @endif
-
                         <button type="button" @click.stop="$dispatch('izin-detail-open', @js($detailPayload))"
                             title="Rincian" aria-label="Rincian"
                             class="w-8 h-8 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-sky-600 hover:bg-sky-50 cursor-pointer transition">
