@@ -62,7 +62,8 @@ class AdminPanelProvider extends PanelProvider
                     ->label('Presensi Mobile Pegawai')
                     ->url(fn(): string => route('mobile.dashboard'))
                     ->openUrlInNewTab()
-                    ->icon('heroicon-m-device-phone-mobile'),
+                    ->icon('heroicon-m-device-phone-mobile')
+                    ->visible(fn (): bool => auth()->user()?->hasAnyRole(['super_admin', 'superadmin']) ?? false),
                 'modul_sistem' => MenuItem::make()
                     ->label('Pengaturan Modul Sistem')
                     ->url(fn(): string => \App\Filament\Resources\PengaturanAplikasis\PengaturanAplikasiResource::getUrl('index'))
@@ -82,6 +83,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationItem::make('Presensi Mobile')
                     ->url(fn(): string => route('mobile.dashboard'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-device-phone-mobile')
+                    ->visible(fn (): bool => auth()->user()?->hasAnyRole(['super_admin', 'superadmin']) ?? false)
                     ->sort(3),
                 NavigationItem::make('Panduan Pengguna')
                     ->url(fn(): string => route('panduan.filament'), shouldOpenInNewTab: true)

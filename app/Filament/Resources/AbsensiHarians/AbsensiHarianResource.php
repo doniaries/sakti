@@ -63,6 +63,19 @@ class AbsensiHarianResource extends Resource
         return AbsensiHariansTable::configure($table);
     }
 
+    public static function canCreate(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user !== null && $user->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'pengelola_absensi',
+            'admin_kepegawaian',
+        ]);
+    }
+
     public static function getRelations(): array
     {
         return [
