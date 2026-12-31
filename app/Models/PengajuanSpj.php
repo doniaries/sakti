@@ -255,11 +255,23 @@ class PengajuanSpj extends Model
             }
         }
 
-        // Generate kode acak unik (4 alfanumerik kapital) agar tidak terjadi bentrok nomor urut
-        // saat input SPJ lama/susulan atau SPJ tahun berjalan
+        $basePrefix = "{$prefix}/{$inisial}/{$bulan}/{$tahunAnggaran}/";
+        $existingNumbers = static::query()
+            ->where('nomor_pengajuan', 'like', $basePrefix . '%')
+            ->pluck('nomor_pengajuan');
+
+        $maxUrut = 0;
+        foreach ($existingNumbers as $num) {
+            $suffix = substr((string) $num, strlen($basePrefix));
+            if (ctype_digit($suffix)) {
+                $maxUrut = max($maxUrut, (int) $suffix);
+            }
+        }
+
+        $nextUrut = $maxUrut + 1;
         do {
-            $kodeUnik = strtoupper(\Illuminate\Support\Str::random(4));
-            $nomor = "{$prefix}/{$inisial}/{$bulan}/{$tahunAnggaran}/{$kodeUnik}";
+            $nomor = $basePrefix . str_pad((string) $nextUrut, 3, '0', STR_PAD_LEFT);
+            $nextUrut++;
         } while (static::where('nomor_pengajuan', $nomor)->exists());
 
         return $nomor;
