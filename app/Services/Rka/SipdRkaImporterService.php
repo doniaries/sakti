@@ -285,6 +285,12 @@ class SipdRkaImporterService
             $totalPaguImported = 0.0;
             $skippedItems = 0;
 
+            if ($allowOverwrite) {
+                RincianAnggaranBelanja::where('tahun_anggaran', $tahun)
+                    ->where('sub_kegiatan_id', $subKegiatan->id)
+                    ->delete();
+            }
+
             foreach ($rawItems as $item) {
                 $paguTotal = (float) ($item['pagu_total'] ?? 0);
                 $vol = (float) ($item['volume'] ?? 0);
