@@ -570,11 +570,13 @@ class Index extends Component
             $this->activeTab = is_string($firstEnabled) ? $firstEnabled : 'saya';
         }
 
+        $pengajuanTable = (new PengajuanIzin())->getTable();
+        $jenisTable = (new \App\Models\JenisIzin())->getTable();
         $myCategoryCounts = PengajuanIzin::query()
-            ->where('pengajuan_izin.user_id', $user->id)
-            ->join('jenis_izin', 'jenis_izin.id', '=', 'pengajuan_izin.jenis_izin_id')
-            ->selectRaw('jenis_izin.kategori, COUNT(*) as total')
-            ->groupBy('jenis_izin.kategori')
+            ->where("{$pengajuanTable}.user_id", $user->id)
+            ->join($jenisTable, "{$jenisTable}.id", '=', "{$pengajuanTable}.jenis_izin_id")
+            ->selectRaw("{$jenisTable}.kategori, COUNT(*) as total")
+            ->groupBy("{$jenisTable}.kategori")
             ->pluck('total', 'kategori')
             ->all();
 
