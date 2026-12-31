@@ -158,11 +158,6 @@
                                         Operator SPJ Bidang
                                     </span>
                                 @endif
-                                @if (filled($timKreatifVal))
-                                    <span class="px-2 py-0.5 rounded-lg bg-pink-50 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 text-[11px] font-bold">
-                                        {{ $timKreatifVal }}
-                                    </span>
-                                @endif
                                 @if (! $item->aktif)
                                     <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Nonaktif</span>
                                 @endif
