@@ -90,11 +90,10 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-check-badge')
                 ->color($sisa > 0 ? 'success' : 'danger'),
 
-            Stat::make('Sub Kegiatan', $sub->nama_sub_kegiatan ?: '-')
+            Stat::make('Sub Kegiatan', new \Illuminate\Support\HtmlString('<span style="font-size: 0.78rem; line-height: 1.3; font-weight: 700; display: block;">' . e($sub->nama_sub_kegiatan ?: '-') . '</span>'))
                 ->description($sub->kode_sub_kegiatan ?: '-')
                 ->descriptionIcon('heroicon-m-hashtag')
-                ->color('gray')
-                ->extraAttributes(['class' => 'md:col-span-2 [&_.fi-wi-stats-overview-stat-value]:!text-sm [&_.fi-wi-stats-overview-stat-value]:!leading-snug']),
+                ->color('gray'),
 
             Stat::make('Penanggung Jawab (JF)', $sub->jf?->name ?? 'Belum Ditugaskan')
                 ->description('Pejabat Fungsional')
