@@ -73,7 +73,7 @@ class HariLibursTable
             ->filters([
                 SelectFilter::make('tahun')
                     ->label('Tahun')
-                    ->default(fn (): string => (string) (\App\Models\PengaturanKeuangan::current()->tahun_anggaran ?? now()->year))
+                    ->default(fn (): string => (string) \App\Models\PengaturanAplikasi::getTahunAnggaranAktif())
                     ->default(fn(): string => (string) (\App\Models\PengaturanKeuangan::current()->tahun_anggaran ?? now()->year))
                     ->options(fn(): array => \App\Models\HariLibur::query()
                         ->selectRaw('YEAR(tanggal) as tahun')
