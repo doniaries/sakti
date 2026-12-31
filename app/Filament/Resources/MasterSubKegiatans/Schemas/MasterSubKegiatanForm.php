@@ -115,6 +115,9 @@ class MasterSubKegiatanForm
             ->columns(1)
             ->components([
                 Section::make('Informasi Sub Kegiatan')
+                    ->collapsible()
+                    ->collapsed()
+                    ->compact()
                     ->description(function (?MasterSubKegiatan $record): string {
                         if ($record?->is_locked) {
                             return '🔒 Status RKA: TERKUNCI (Baku Sesuai DPA/RKA). Data rincian belanja & identitas sub kegiatan terlindungi dari perubahan.';
