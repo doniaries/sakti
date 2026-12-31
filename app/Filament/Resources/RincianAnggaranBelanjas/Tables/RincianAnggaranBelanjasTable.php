@@ -172,6 +172,16 @@ class RincianAnggaranBelanjasTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('nama_item')
+                    ->label('Filter Nama Barang')
+                    ->options(fn () => \App\Models\RincianAnggaranBelanja::query()
+                        ->whereNotNull('nama_item')
+                        ->distinct()
+                        ->orderBy('nama_item')
+                        ->pluck('nama_item', 'nama_item')
+                        ->all())
+                    ->searchable(),
+
                 SelectFilter::make('sub_kegiatan_id')
                     ->label('Filter Sub Kegiatan')
                     ->options(fn() => MasterSubKegiatan::all()->pluck('nama_sub_kegiatan', 'id')->all())
