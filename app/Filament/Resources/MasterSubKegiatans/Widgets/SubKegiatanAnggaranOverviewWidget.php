@@ -14,6 +14,11 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
 {
     public ?Model $record = null;
 
+    protected int | array | null $columns = [
+        'default' => 2,
+        'md' => 4,
+    ];
+
     protected function getStats(): array
     {
         if (! $this->record instanceof MasterSubKegiatan) {
