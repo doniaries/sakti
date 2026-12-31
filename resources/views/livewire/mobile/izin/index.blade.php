@@ -326,7 +326,9 @@
                         'disetujui' => 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
                         'tidak_disetujui', 'ditolak' => 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
                         'perubahan', 'ditangguhkan' => 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
-                        default => 'bg-amber-50 text-amber-500 dark:bg-amber-950/40 dark:text-amber-400',
+                        default => $tlAtasanDone
+                            ? 'bg-amber-50 text-amber-500 dark:bg-amber-950/40 dark:text-amber-400'
+                            : 'bg-slate-100 text-slate-400 dark:bg-zinc-800 dark:text-zinc-500',
                     };
                     $tlAtasanNote = $item->alasan_pertimbangan_atasan
                         ?: ($item->status !== 'dikembalikan' ? $item->catatan_atasan : null);
@@ -396,7 +398,7 @@
                                         <span class="text-[10px] text-slate-300 dark:text-zinc-600 shrink-0">-</span>
                                     @endif
                                 </div>
-                                <p class="text-[10px] font-semibold {{ $tlPybmcDone ? 'text-slate-600 dark:text-zinc-300' : 'text-amber-600 dark:text-amber-400' }}">
+                                <p class="text-[10px] font-semibold {{ $tlPybmcDone ? 'text-slate-600 dark:text-zinc-300' : ($tlAtasanDone ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 dark:text-zinc-500') }}">
                                     {{ $item->keputusan_pybmc ? (\App\Services\CutiWorkflowService::PILIHAN_PERTIMBANGAN[$item->keputusan_pybmc] ?? ucfirst($item->keputusan_pybmc)) : ($tlPybmcDone ? ucfirst(str_replace('_', ' ', $item->status)) : 'Menunggu persetujuan') }}
                                 </p>
                                 @if ($tlPybmcNote)
