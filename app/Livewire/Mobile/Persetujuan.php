@@ -29,8 +29,15 @@ class Persetujuan extends Component
 
         if (PengaturanAplikasi::isModuleEnabled('izin')) {
             $count += PengajuanIzin::query()
-                ->whereIn('status', ['menunggu', 'menunggu_atasan', 'menunggu_pertimbangan', 'menunggu_pybmc', 'menunggu_persetujuan'])
-                ->when(! $isGlobalApprover, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
+                ->whereIn('status', [
+                    'diajukan', 'menunggu', 'menunggu_atasan', 'menunggu_pertimbangan',
+                    'menunggu_pertimbangan_atasan', 'menunggu_pybmc', 'menunggu_keputusan_pybmc',
+                    'menunggu_kadis', 'menunggu_persetujuan', 'menunggu_pembatalan',
+                ])
+                ->when(! $isGlobalApprover, fn ($q) => $q->where(fn ($sub) => $sub
+                    ->where('atasan_langsung_id', $user->id)
+                    ->orWhere('pybmc_id', $user->id)
+                    ->orWhereHas('user', fn ($u) => $u->where('atasan_id', $user->id))))
                 ->count();
         }
 
@@ -709,8 +716,15 @@ class Persetujuan extends Component
 
         $izinQuery = $izinEnabled
             ? PengajuanIzin::query()
-                ->whereIn('status', ['menunggu', 'menunggu_atasan', 'menunggu_pertimbangan', 'menunggu_pybmc', 'menunggu_persetujuan'])
-                ->when(! $isGlobalApprover && $user, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('atasan_id', $user->id)))
+                ->whereIn('status', [
+                    'diajukan', 'menunggu', 'menunggu_atasan', 'menunggu_pertimbangan',
+                    'menunggu_pertimbangan_atasan', 'menunggu_pybmc', 'menunggu_keputusan_pybmc',
+                    'menunggu_kadis', 'menunggu_persetujuan', 'menunggu_pembatalan',
+                ])
+                ->when(! $isGlobalApprover && $user, fn ($q) => $q->where(fn ($sub) => $sub
+                    ->where('atasan_langsung_id', $user->id)
+                    ->orWhere('pybmc_id', $user->id)
+                    ->orWhereHas('user', fn ($u) => $u->where('atasan_id', $user->id))))
             : null;
 
         $hasStatusVerifikasi = $lhkEnabled && \Illuminate\Support\Facades\Cache::remember(
