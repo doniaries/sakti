@@ -207,12 +207,12 @@ class ListMasterSubKegiatans extends ListRecords
                 ->slideOver()
                 ->modalWidth(\Filament\Support\Enums\Width::TwoExtraLarge)
                 ->visible(fn() => static::getResource()::canCreate() && ! $isAllLocked)
-                ->modalHeading('Import RKA/DPA Sub Kegiatan dari PDF SIPD RI')
-                ->modalDescription('Unggah dokumen resmi "Cetak RKA Rincian Belanja" format PDF yang diunduh langsung dari portal SIPD RI. Sistem otomatis mengekstrak Program, Kegiatan, Sub Kegiatan, dan seluruh rincian belanja.')
+                ->modalHeading('Import DPA Sub Kegiatan dari PDF SIPD RI')
+                ->modalDescription('Unggah dokumen resmi "Cetak DPA Rincian Belanja" format PDF dari portal SIPD RI. Sistem otomatis mengekstrak Program, Kegiatan, Sub Kegiatan, dan seluruh rincian belanja.')
                 ->modalSubmitActionLabel('Mulai Ekstraksi & Import')
                 ->schema([
                     FileUpload::make('file_pdf')
-                        ->label('Dokumen PDF RKA / DPA SIPD')
+                        ->label('Dokumen PDF DPA SIPD')
                         ->acceptedFileTypes(['application/pdf'])
                         ->disk('public')
                         ->directory('temp_rka_imports')
@@ -235,7 +235,7 @@ class ListMasterSubKegiatans extends ListRecords
                                 ])
                                 ->default(fn () => \App\Models\PengaturanAplikasi::getTahunAnggaranAktif())
                                 ->required()
-                                ->helperText('Pastikan sesuai tahun pada dokumen PDF RKA/DPA agar data tidak tercampur.'),
+                                ->helperText('Pastikan sesuai tahun pada dokumen PDF DPA agar data tidak tercampur.'),
 
                             Select::make('bidang_id')
                                 ->label('Bidang Pengampu')
@@ -279,7 +279,7 @@ class ListMasterSubKegiatans extends ListRecords
                                 ->nullable(),
 
                             Toggle::make('timpa_jika_ada')
-                                ->label('Perbarui jika sudah pernah diimpor (Revisi RKA)')
+                                ->label('Perbarui jika sudah pernah diimpor (Revisi DPA)')
                                 ->default(false)
                                 ->helperText('Jika nonaktif, dokumen yang sudah ada otomatis dilewati.'),
                         ]),
