@@ -24,6 +24,14 @@ class Index extends Component
     public string $statusFilter = 'semua'; // 'semua', 'menunggu', 'disetujui', 'ditolak'
     public string $jenisFilter = '';
     public string $bidangFilter = '';
+    public string $pegawaiFilter = '';
+    public string $search = '';
+
+    public function updatedBidangFilter(): void
+    {
+        $this->pegawaiFilter = '';
+        $this->resetPage();
+    }
 
     public ?PengajuanIzin $selectedPengajuan = null;
     public bool $showDetailModal = false;
@@ -483,6 +491,15 @@ class Index extends Component
 
         if (filled($this->bidangFilter)) {
             $query->whereHas('user', fn ($q) => $q->where('bidang_id', (int) $this->bidangFilter));
+        }
+
+        if (filled($this->pegawaiFilter)) {
+            $query->where('user_id', (int) $this->pegawaiFilter);
+        }
+
+        if (filled(trim($this->search))) {
+            $keyword = '%' . trim($this->search) . '%';
+            $query->whereHas('user', fn ($q) => $q->where('name', 'like', $keyword));
         }
 
         if ($this->statusFilter === 'menunggu') {

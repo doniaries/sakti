@@ -91,48 +91,55 @@
         </div>
     @endif
 
-    <!-- Filter Bidang, Status & Jenis (Select Dropdown) -->
+    <!-- Filter Bidang, Nama Pegawai, Jenis Izin / Cuti & Status -->
+    @php
+        $pegawaiOptions = \App\Models\User::query()
+            ->when(filled($bidangFilter), fn ($q) => $q->where('bidang_id', (int) $bidangFilter))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    @endphp
     <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-2.5 sm:p-3 shadow-sm mb-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="min-w-0">
                 <label for="izin-filter-bidang" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Bidang</label>
-                <div class="relative">
-                    <select id="izin-filter-bidang" wire:model.live="bidangFilter"
-                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
-                        <option value="">Semua Bidang</option>
-                        @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
-                            <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
-                        @endforeach
-                    </select>
-                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
-                </div>
+                <select id="izin-filter-bidang" wire:model.live="bidangFilter"
+                    class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                    <option value="">Semua Bidang</option>
+                    @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
+                        <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="izin-filter-pegawai" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Nama Pegawai</label>
+                <select id="izin-filter-pegawai" wire:model.live="pegawaiFilter"
+                    class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                    <option value="">Semua Pegawai</option>
+                    @foreach ($pegawaiOptions as $pg)
+                        <option value="{{ $pg->id }}">{{ $pg->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="izin-filter-jenis" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Jenis Izin / Cuti</label>
+                <select id="izin-filter-jenis" wire:model.live="jenisFilter"
+                    class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                    <option value="">Semua Jenis</option>
+                    @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
+                        <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="min-w-0">
                 <label for="izin-filter-status" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Status</label>
-                <div class="relative">
-                    <select id="izin-filter-status" wire:model.live="statusFilter"
-                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
-                        <option value="semua">Semua Status</option>
-                        <option value="menunggu">Menunggu</option>
-                        <option value="disetujui">Disetujui</option>
-                        <option value="ditangguhkan">Ditangguhkan</option>
-                        <option value="ditolak">Ditolak</option>
-                    </select>
-                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
-                </div>
-            </div>
-            <div class="col-span-2 sm:col-span-1 min-w-0">
-                <label for="izin-filter-jenis" class="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">Jenis Izin / Cuti</label>
-                <div class="relative">
-                    <select id="izin-filter-jenis" wire:model.live="jenisFilter"
-                        class="w-full h-9 appearance-none rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 pl-2.5 pr-7 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
-                        <option value="">Semua Jenis</option>
-                        @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
-                            <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
-                        @endforeach
-                    </select>
-                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
-                </div>
+                <select id="izin-filter-status" wire:model.live="statusFilter"
+                    class="w-full h-9 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/70 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-100 hover:border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none transition cursor-pointer">
+                    <option value="semua">Semua Status</option>
+                    <option value="menunggu">Menunggu</option>
+                    <option value="disetujui">Disetujui</option>
+                    <option value="ditangguhkan">Ditangguhkan</option>
+                    <option value="ditolak">Ditolak</option>
+                </select>
             </div>
         </div>
     </div>
