@@ -1,41 +1,15 @@
 <div class="p-5 pb-28" x-data="{ activeTab: 'pengajuan' }">
     <!-- Header Back Navigation -->
-    <div class="flex items-center space-x-3 mb-6">
+    <div class="flex items-center space-x-3 mb-5">
         <a href="{{ route('mobile.izin.index') }}" wire:navigate
             class="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-slate-600 hover:text-slate-800 active:scale-95 transition-all">
             <i class="fa-solid fa-arrow-left text-sm"></i>
         </a>
         <div>
-            <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Form Pengajuan</h1>
-            <p class="text-xs text-slate-500 font-medium">Izin, Sakit & Cuti Pegawai</p>
-        </div>
-    </div>
-
-    <!-- Category Filter Selector (Izin, Sakit, Cuti) -->
-    <div class="mb-5">
-        <label class="block text-xs font-bold text-slate-700 mb-2">Kategori Pengajuan</label>
-        @php
-            $countByKat = fn (string $kat) => $riwayatPengajuan->filter(fn ($p) => ($p->jenisIzin?->kategori?->value ?? $p->jenisIzin?->kategori) === $kat)->count();
-        @endphp
-        <div class="grid grid-cols-3 gap-2 w-full">
-            <button type="button" wire:click="setKategori('izin')"
-                class="relative py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center shadow-xs {{ $kategoriFilter === 'izin' ? 'bg-sky-100/90 border-sky-500 text-sky-800 ring-2 ring-sky-500/20' : 'bg-sky-50/60 border-sky-200/70 text-sky-700' }}">
-                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-sky-600 text-white text-[11px] font-extrabold">{{ $countByKat('izin') }}</span>
-                <i class="fa-solid fa-envelope-open-text mb-1 text-sm text-sky-600"></i>
-                <span>Izin</span>
-            </button>
-            <button type="button" wire:click="setKategori('sakit')"
-                class="relative py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center shadow-xs {{ $kategoriFilter === 'sakit' ? 'bg-rose-100/90 border-rose-500 text-rose-800 ring-2 ring-rose-500/20' : 'bg-rose-50/60 border-rose-200/70 text-rose-700' }}">
-                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">{{ $countByKat('sakit') }}</span>
-                <i class="fa-solid fa-notes-medical mb-1 text-sm text-rose-600"></i>
-                <span>Sakit</span>
-            </button>
-            <button type="button" wire:click="setKategori('cuti')"
-                class="relative py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center shadow-xs {{ $kategoriFilter === 'cuti' ? 'bg-amber-100/90 border-amber-500 text-amber-800 ring-2 ring-amber-500/20' : 'bg-amber-50/60 border-amber-200/70 text-amber-700' }}">
-                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[11px] font-extrabold">{{ $countByKat('cuti') }}</span>
-                <i class="fa-solid fa-umbrella-beach mb-1 text-sm text-amber-600"></i>
-                <span>Cuti</span>
-            </button>
+            <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">
+                Form Pengajuan {{ ucfirst($kategoriFilter ?: 'Izin') }}
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">Lengkapi data pengajuan di bawah ini</p>
         </div>
     </div>
 
