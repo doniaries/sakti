@@ -16,7 +16,7 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
 
     protected int | array | null $columns = [
         'default' => 2,
-        'md' => 3,
+        'md' => 4,
     ];
 
     protected function getStats(): array
@@ -90,8 +90,8 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-check-badge')
                 ->color($sisa > 0 ? 'success' : 'danger'),
 
-            Stat::make('Kode Sub Kegiatan', $sub->kode_sub_kegiatan ?: '-')
-                ->description($sub->nama_sub_kegiatan ?: 'Sub Kegiatan')
+            Stat::make('Sub Kegiatan', $sub->nama_sub_kegiatan ?: '-')
+                ->description($sub->kode_sub_kegiatan ?: '-')
                 ->descriptionIcon('heroicon-m-hashtag')
                 ->color('gray'),
 
