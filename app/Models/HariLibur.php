@@ -132,16 +132,18 @@ class HariLibur extends Model
                 $isCuti = str_contains(strtolower($nama), 'cuti bersama');
                 $jenis = $isCuti ? 'cuti_bersama' : 'nasional';
 
-                static::updateOrCreate(
-                    ['tanggal' => $tanggal],
-                    [
-                        'nama' => $nama,
-                        'jenis' => $jenis,
-                        'sumber' => 'api',
-                        'keterangan' => 'Disinkronkan otomatis dari API Resmi SKB Hari Libur Nasional & Cuti Bersama.',
-                        'is_aktif' => true,
-                    ]
-                );
+                if (static::whereDate('tanggal', $tanggal)->exists()) {
+                    continue;
+                }
+
+                static::create([
+                    'tanggal' => $tanggal,
+                    'nama' => $nama,
+                    'jenis' => $jenis,
+                    'sumber' => 'api',
+                    'keterangan' => 'Disinkronkan otomatis dari API Resmi SKB Hari Libur Nasional & Cuti Bersama.',
+                    'is_aktif' => true,
+                ]);
                 $count++;
             }
 
