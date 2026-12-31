@@ -69,6 +69,23 @@ class LogAbsensiResource extends Resource
         ];
     }
 
+    public static function canViewAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user !== null && $user->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'admin',
+            'admin_kepegawaian',
+            'pengelola_absensi',
+            'pa',
+            'kadis',
+            'sekretaris',
+        ]);
+    }
+
     public static function getPages(): array
     {
         return [
