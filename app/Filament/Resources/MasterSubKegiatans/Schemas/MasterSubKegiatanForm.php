@@ -34,13 +34,13 @@ class MasterSubKegiatanForm
         return [
             Grid::make(['default' => 1, 'md' => 12])
                 ->schema([
-                    // Baris 1: Kode Sub Kegiatan (3), Tahun Anggaran (2), Kegiatan Induk (7)
+                    // Baris 1: Kode Sub Kegiatan (6), Tahun Anggaran (6)
                     TextInput::make('kode_sub_kegiatan')
                         ->label('Kode Sub Kegiatan')
                         ->mask('9.99.99.9.99.9999')
                         ->disabled($disabled)
                         ->required()
-                        ->columnSpan(['default' => 12, 'md' => 3]),
+                        ->columnSpan(['default' => 12, 'md' => 6]),
 
                     Select::make('tahun_anggaran')
                         ->label('Tahun Anggaran')
@@ -48,8 +48,9 @@ class MasterSubKegiatanForm
                         ->default(fn () => (int) (request()->query('tahun') ?? $currentYear))
                         ->disabled($disabled)
                         ->required()
-                        ->columnSpan(['default' => 12, 'md' => 2]),
+                        ->columnSpan(['default' => 12, 'md' => 6]),
 
+                    // Baris 2: Kegiatan Induk (12)
                     Select::make('kegiatan_id')
                         ->label('Kegiatan Induk')
                         ->relationship('kegiatan', 'nama_kegiatan')
@@ -59,16 +60,16 @@ class MasterSubKegiatanForm
                         ->live()
                         ->disabled($disabled)
                         ->required()
-                        ->columnSpan(['default' => 12, 'md' => 7]),
+                        ->columnSpan(12),
 
-                    // Baris 2: Nomenklatur Sub Kegiatan (8), Penanggung Jawab JF (4)
+                    // Baris 3: Nomenklatur Sub Kegiatan (12)
                     Textarea::make('nama_sub_kegiatan')
                         ->label('Nomenklatur Sub Kegiatan')
                         ->disabled($disabled)
                         ->extraInputAttributes(['style' => 'text-transform: uppercase; font-weight: 600;'])
                         ->rows(2)
                         ->required()
-                        ->columnSpan(['default' => 12, 'md' => 8]),
+                        ->columnSpan(12),
 
                     Select::make('jf_id')
                         ->label('Penanggung Jawab (JF)')
@@ -103,7 +104,7 @@ class MasterSubKegiatanForm
                         ->preload()
                         ->helperText($disabled ? null : 'Hanya menampilkan Pejabat Fungsional (JF) Eselon IV (mengecualikan Eselon III/Kabid dan staf biasa).')
                         ->disabled($disabled)
-                        ->columnSpan(['default' => 12, 'md' => 4]),
+                        ->columnSpan(12),
                 ]),
         ];
     }
