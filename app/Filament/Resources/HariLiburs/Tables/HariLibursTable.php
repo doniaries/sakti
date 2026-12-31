@@ -71,6 +71,18 @@ class HariLibursTable
             ])
             ->defaultSort('tanggal', 'desc')
             ->filters([
+                SelectFilter::make('tahun')
+                    ->label('Tahun')
+                    ->options(fn (): array => \App\Models\HariLibur::query()
+                        ->selectRaw('YEAR(tanggal) as tahun')
+                        ->distinct()
+                        ->orderByDesc('tahun')
+                        ->pluck('tahun', 'tahun')
+                        ->all())
+                    ->query(fn ($query, array $data) => filled($data['value'] ?? null)
+                        ? $query->whereYear('tanggal', (int) $data['value'])
+                        : $query),
+
                 SelectFilter::make('jenis')
                     ->label('Jenis Libur')
                     ->options([
