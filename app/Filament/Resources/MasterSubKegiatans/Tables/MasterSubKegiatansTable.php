@@ -300,7 +300,8 @@ class MasterSubKegiatansTable
                     ->searchable()
                     ->placeholder('Semua JF'),
             ])
-            ->defaultSort('created_at', 'desc')
+            ->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContentCollapsible)
+            ->defaultSort('id', 'desc')
             ->recordActions([
                 Action::make('kelola_rka')
                     ->label('Rincian Belanja RKA')
@@ -315,12 +316,12 @@ class MasterSubKegiatansTable
                     ->tooltip('Hapus Sub Kegiatan'),
             ])
             ->toolbarActions([
-                Action::make('select_tahun_anggaran')
-                    ->view('filament.tables.toolbar.tahun-anggaran-select'),
-
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
+
+                Action::make('select_tahun_anggaran')
+                    ->view('filament.tables.toolbar.tahun-anggaran-select'),
             ]);
     }
 }
