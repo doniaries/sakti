@@ -119,9 +119,14 @@
         <!-- Informasi Kuota Cuti Pegawai (Jika Kategori Cuti) -->
         @if ($kategoriFilter === 'cuti')
             @php
-                $totalKuota = max(1, (int) $cutiTerpakai + (int) $sisaCuti);
-                $persenTerpakai = min(100, (int) round(((int) $cutiTerpakai / $totalKuota) * 100));
-                $sisaInt = (int) $sisaCuti;
+                $tahunAktif = (int) \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
+                $tahunSebelumnya = $tahunAktif - 1;
+                $sisaTahunLalu = (int) (auth()->user()?->sisa_cuti_n_1 ?? 0);
+                $hakTahunAktif = (int) (auth()->user()?->kuota_cuti ?? 12);
+                $totalHakTersedia = $sisaTahunLalu + $hakTahunAktif;
+                $sisaTotalAktif = max(0, $totalHakTersedia - (int) $cutiTerpakai);
+                $persenTerpakai = $totalHakTersedia > 0 ? min(100, (int) round(((int) $cutiTerpakai / $totalHakTersedia) * 100)) : 0;
+                $sisaInt = $sisaTotalAktif;
                 $sisaTheme = match (true) {
                     $sisaInt >= 11 => [
                         'box' => 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200/70 dark:border-emerald-800/50',
@@ -161,27 +166,42 @@
                         </span>
                         <div class="min-w-0">
                             <h2 class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 leading-tight">Kuota Cuti Pegawai</h2>
-                            <p class="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">Tahun {{ date('Y') }}</p>
+                            <p class="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">Tahun {{ $tahunAktif }}</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 {{ $sisaCuti > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60' }}">
-                        {{ $sisaCuti > 0 ? 'Tersedia' : 'Habis' }}
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 {{ $sisaTotalAktif > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60' }}">
+                        {{ $sisaTotalAktif > 0 ? 'Tersedia' : 'Habis' }}
                     </span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5 mb-3">
-                    <div class="rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 px-3 py-2.5">
-                        <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block">Terpakai</span>
+                <!-- Rincian Sisa Tahun Sebelumnya + Hak Tahun Aktif -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                    <div class="rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 px-3 py-2">
+                        <span class="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 block">Sisa {{ $tahunSebelumnya }}</span>
                         <div class="flex items-baseline gap-1 mt-0.5">
-                            <span class="text-xl font-extrabold text-slate-800 dark:text-zinc-100 leading-none">{{ $cutiTerpakai }}</span>
-                            <span class="text-[11px] font-semibold text-slate-400">hari</span>
+                            <span class="text-lg font-extrabold text-slate-700 dark:text-zinc-200 leading-none">{{ $sisaTahunLalu }}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">hari</span>
                         </div>
                     </div>
-                    <div class="rounded-xl border px-3 py-2.5 {{ $sisaTheme['box'] }}">
-                        <span class="text-[11px] font-semibold block {{ $sisaTheme['label'] }}">Sisa Kuota</span>
+                    <div class="rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 px-3 py-2">
+                        <span class="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 block">Hak {{ $tahunAktif }}</span>
                         <div class="flex items-baseline gap-1 mt-0.5">
-                            <span class="text-xl font-extrabold leading-none {{ $sisaTheme['num'] }}">{{ $sisaCuti }}</span>
-                            <span class="text-[11px] font-semibold {{ $sisaTheme['unit'] }}">hari lagi</span>
+                            <span class="text-lg font-extrabold text-slate-700 dark:text-zinc-200 leading-none">{{ $hakTahunAktif }}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">hari</span>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 px-3 py-2">
+                        <span class="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 block">Terpakai</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span class="text-lg font-extrabold text-slate-800 dark:text-zinc-100 leading-none">{{ $cutiTerpakai }}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">hari</span>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border px-3 py-2 {{ $sisaTheme['box'] }}">
+                        <span class="text-[10px] font-semibold block {{ $sisaTheme['label'] }}">Sisa Kuota</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span class="text-lg font-extrabold leading-none {{ $sisaTheme['num'] }}">{{ $sisaTotalAktif }}</span>
+                            <span class="text-[10px] font-semibold {{ $sisaTheme['unit'] }}">hari</span>
                         </div>
                     </div>
                 </div>
@@ -193,19 +213,19 @@
                     </div>
                     <div class="flex items-center justify-between text-[10px] font-medium text-slate-400">
                         <span>Penggunaan {{ $persenTerpakai }}%</span>
-                        <span>Total {{ $totalKuota }} hari</span>
+                        <span>{{ $sisaTahunLalu }} + {{ $hakTahunAktif }} − {{ $cutiTerpakai }} = {{ $sisaTotalAktif }} hari</span>
                     </div>
                 </div>
 
-                @if ($sisaCuti <= 0)
+                @if ($sisaTotalAktif <= 0)
                     <div class="mt-3 p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl text-[11px] font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
                         <span class="material-symbols-rounded text-[16px] shrink-0">warning</span>
                         <span>Kuota cuti tahunan Anda telah habis untuk tahun ini.</span>
                     </div>
-                @elseif($jumlah_hari > $sisaCuti)
+                @elseif($jumlah_hari > $sisaTotalAktif)
                     <div class="mt-3 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-[11px] font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                         <span class="material-symbols-rounded text-[16px] shrink-0">warning</span>
-                        <span>Pengajuan ({{ $jumlah_hari }} hari) melebihi sisa kuota ({{ $sisaCuti }} hari).</span>
+                        <span>Pengajuan ({{ $jumlah_hari }} hari) melebihi sisa kuota ({{ $sisaTotalAktif }} hari).</span>
                     </div>
                 @endif
             </div>
