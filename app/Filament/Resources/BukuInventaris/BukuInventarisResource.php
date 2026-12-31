@@ -49,6 +49,38 @@ class BukuInventarisResource extends Resource
         ];
     }
 
+    public static function canViewAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user !== null && (
+            $user->is_pengelola_aset
+            || $user->hasAnyRole(['super_admin', 'superadmin', 'pengelola_aset', 'kadis', 'pa', 'pptk', 'kabid', 'sekretaris'])
+        );
+    }
+
+    public static function canCreate(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user !== null && (
+            $user->is_pengelola_aset
+            || $user->hasAnyRole(['super_admin', 'superadmin', 'pengelola_aset'])
+        );
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return static::canCreate();
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return static::canCreate();
+    }
+
     public static function getPages(): array
     {
         return [
