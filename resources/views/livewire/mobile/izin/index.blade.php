@@ -198,7 +198,15 @@
                         </div>
                     </div>
                     @php
-                        $atasanTarget = $item->atasanLangsung ?? ($item->user ? \App\Services\CutiWorkflowService::resolveAtasanLangsung($item->user) : null);
+                        $atasanCache ??= [];
+                        $itemUserId = $item->user?->id;
+                        $atasanTarget = $item->atasanLangsung;
+                        if (! $atasanTarget && $itemUserId) {
+                            if (! array_key_exists($itemUserId, $atasanCache)) {
+                                $atasanCache[$itemUserId] = \App\Services\CutiWorkflowService::resolveAtasanLangsung($item->user);
+                            }
+                            $atasanTarget = $atasanCache[$itemUserId];
+                        }
                         $bidangAsal = $item->user?->bidang?->nama ?? $atasanTarget?->bidang?->nama;
                         $approverName = $item->approver?->name ?? $item->pybmc?->name;
                         $statusBadgeText = match ($item->status) {
