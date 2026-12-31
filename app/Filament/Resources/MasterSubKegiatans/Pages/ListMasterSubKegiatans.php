@@ -204,6 +204,8 @@ class ListMasterSubKegiatans extends ListRecords
                 ->label('Import RKA/DPA (PDF SIPD)')
                 ->icon('heroicon-o-document-arrow-up')
                 ->color('success')
+                ->slideOver()
+                ->modalWidth(\Filament\Support\Enums\Width::TwoExtraLarge)
                 ->visible(fn() => static::getResource()::canCreate() && ! $isAllLocked)
                 ->modalHeading('Import RKA/DPA Sub Kegiatan dari PDF SIPD RI')
                 ->modalDescription('Unggah dokumen resmi "Cetak RKA Rincian Belanja" format PDF yang diunduh langsung dari portal SIPD RI. Sistem otomatis mengekstrak Program, Kegiatan, Sub Kegiatan, dan seluruh rincian belanja.')
@@ -221,64 +223,66 @@ class ListMasterSubKegiatans extends ListRecords
                         ->helperText('Format PDF resmi SIPD RI. Anda dapat memilih banyak berkas sekaligus (Maksimal 50 berkas, 10 MB per berkas).')
                         ->required(),
 
-                    Select::make('tahun_anggaran')
-                        ->label('Tahun Anggaran Tujuan')
-                        ->options([
-                            2025 => '2025',
-                            2026 => '2026',
-                            2027 => '2027',
-                            2028 => '2028',
-                        ])
-                        ->default(fn () => \App\Models\PengaturanAplikasi::getTahunAnggaranAktif())
-                        ->required()
-                        ->helperText('Pastikan sesuai tahun pada dokumen PDF RKA/DPA agar data tidak tercampur.'),
+                    \Filament\Schemas\Components\Grid::make(['default' => 1, 'md' => 2])
+                        ->schema([
+                            Select::make('tahun_anggaran')
+                                ->label('Tahun Anggaran Tujuan')
+                                ->options([
+                                    2025 => '2025',
+                                    2026 => '2026',
+                                    2027 => '2027',
+                                    2028 => '2028',
+                                ])
+                                ->default(fn () => \App\Models\PengaturanAplikasi::getTahunAnggaranAktif())
+                                ->required()
+                                ->helperText('Pastikan sesuai tahun pada dokumen PDF RKA/DPA agar data tidak tercampur.'),
 
-                    Select::make('bidang_id')
-                        ->label('Bidang Pengampu')
-                        ->options(fn() => Bidang::pluck('nama', 'id')->all())
-                        ->placeholder('Pilih Bidang Pengampu')
-                        ->helperText('Pilih Bidang yang menaungi Sub Kegiatan ini.')
-                        // ->required()
-                        ->live()
-                        ->afterStateUpdated(fn(Set $set) => $set('jf_id', null)),
+                            Select::make('bidang_id')
+                                ->label('Bidang Pengampu')
+                                ->options(fn() => Bidang::pluck('nama', 'id')->all())
+                                ->placeholder('Pilih Bidang Pengampu')
+                                ->helperText('Pilih Bidang yang menaungi Sub Kegiatan ini.')
+                                ->live()
+                                ->afterStateUpdated(fn(Set $set) => $set('jf_id', null)),
 
-                    Select::make('jf_id')
-                        ->label('Penanggung Jawab (JF)')
-                        ->placeholder(fn(Get $get) => empty($get('bidang_id')) ? 'Pilih Bidang terlebih dahulu' : 'Pilih Pejabat Fungsional (JF)')
-                        ->options(function (Get $get): array {
-                            $bidangId = $get('bidang_id');
-                            if (! $bidangId) {
-                                return [];
-                            }
+                            Select::make('jf_id')
+                                ->label('Penanggung Jawab (JF)')
+                                ->placeholder(fn(Get $get) => empty($get('bidang_id')) ? 'Pilih Bidang terlebih dahulu' : 'Pilih Pejabat Fungsional (JF)')
+                                ->options(function (Get $get): array {
+                                    $bidangId = $get('bidang_id');
+                                    if (! $bidangId) {
+                                        return [];
+                                    }
 
-                            $query = User::query()
-                                ->where('aktif', true)
-                                ->whereIn('eselon', [\App\Enums\Eselon::IV_A, \App\Enums\Eselon::IV_B, 'IV.a', 'IV.b'])
-                                ->whereDoesntHave('roles', fn($q) => $q->whereIn('name', ['pa', 'ppk']));
+                                    $query = User::query()
+                                        ->where('aktif', true)
+                                        ->whereIn('eselon', [\App\Enums\Eselon::IV_A, \App\Enums\Eselon::IV_B, 'IV.a', 'IV.b'])
+                                        ->whereDoesntHave('roles', fn($q) => $q->whereIn('name', ['pa', 'ppk']));
 
-                            $hasInBidang = (clone $query)->where('bidang_id', $bidangId)->exists();
-                            if ($hasInBidang) {
-                                $query->where('bidang_id', $bidangId);
-                            }
+                                    $hasInBidang = (clone $query)->where('bidang_id', $bidangId)->exists();
+                                    if ($hasInBidang) {
+                                        $query->where('bidang_id', $bidangId);
+                                    }
 
-                            return $query->orderBy('id')
-                                ->get()
-                                ->mapWithKeys(function (User $u) {
-                                    $eselonVal = $u->eselon instanceof \App\Enums\Eselon ? $u->eselon->value : (string) $u->eselon;
-                                    $jabatan = $u->jabatan?->nama ? " - {$u->jabatan->nama}" : '';
-                                    return [$u->id => "{$u->name} (Eselon {$eselonVal}{$jabatan})"];
+                                    return $query->orderBy('id')
+                                        ->get()
+                                        ->mapWithKeys(function (User $u) {
+                                            $eselonVal = $u->eselon instanceof \App\Enums\Eselon ? $u->eselon->value : (string) $u->eselon;
+                                            $jabatan = $u->jabatan?->nama ? " - {$u->jabatan->nama}" : '';
+                                            return [$u->id => "{$u->name} (Eselon {$eselonVal}{$jabatan})"];
+                                        })
+                                        ->all();
                                 })
-                                ->all();
-                        })
-                        ->searchable()
-                        ->preload()
-                        ->helperText('Hanya menampilkan Pejabat Fungsional (JF) Eselon IV (mengecualikan Eselon III/Kabid dan staf biasa).')
-                        ->nullable(),
+                                ->searchable()
+                                ->preload()
+                                ->helperText('Hanya menampilkan Pejabat Fungsional (JF) Eselon IV.')
+                                ->nullable(),
 
-                    Toggle::make('timpa_jika_ada')
-                        ->label('Perbarui jika sudah pernah diimpor (Revisi RKA)')
-                        ->default(false)
-                        ->helperText('Jika dinonaktifkan, sistem akan otomatis melewati dokumen jika Sub Kegiatan ini sudah pernah diunggah sebelumnya.'),
+                            Toggle::make('timpa_jika_ada')
+                                ->label('Perbarui jika sudah pernah diimpor (Revisi RKA)')
+                                ->default(false)
+                                ->helperText('Jika nonaktif, dokumen yang sudah ada otomatis dilewati.'),
+                        ]),
                 ])
                 ->action(function (array $data): void {
                     $rawFiles = $data['file_pdf'] ?? [];
