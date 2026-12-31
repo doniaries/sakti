@@ -99,10 +99,12 @@ class UserInfolist
                                     ->password()
                                     ->revealable()
                                     ->autocomplete('new-password')
-                                    ->placeholder('Minimal 6 karakter...')
+                                    ->placeholder('Minimal 8 karakter (huruf & angka)')
+                                    ->helperText('Wajib minimal 8 karakter, mengandung kombinasi huruf dan angka.')
                                     ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
                                     ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
-                                    ->rules(['nullable', 'min:6'])
+                                    ->rule(\Illuminate\Validation\Rules\Password::min(8)->letters()->numbers())
+                                    ->live(onBlur: true)
                                     ->maxLength(255),
                                 TextInput::make('password_confirmation')
                                     ->label('Konfirmasi Password Baru')
@@ -113,6 +115,9 @@ class UserInfolist
                                     ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
                                     ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('ubah_password'))
                                     ->same('password')
+                                    ->validationMessages([
+                                        'same' => 'Konfirmasi password tidak cocok dengan Password Baru.',
+                                    ])
                                     ->maxLength(255),
                             ])
                             ->action(function ($record, array $data): void {
