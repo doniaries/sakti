@@ -552,10 +552,7 @@
                 </p>
                 @if ($activeTab === 'saya')
                     <a href="{{ route('mobile.izin.create') }}" wire:navigate
-                        class="inline-flex items-center space-x-1.5 px-4 py-2 bg-sky-600 text-white rounded-xl text-xs font-bold shadow-sm hover:bg-sky-700 active:scale-95 transition-all">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Buat Pengajuan Baru</span>
-                    </a>
+                        class="hidden"></a>
                 @endif
             </div>
         @endforelse
