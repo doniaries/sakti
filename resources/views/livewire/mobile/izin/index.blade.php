@@ -76,28 +76,29 @@
         </div>
     @endif
 
-    <!-- Status Tabs Filter -->
-    <div class="flex space-x-2 overflow-x-auto pb-2 mb-4 no-scrollbar">
-        <button wire:click="setFilter('semua')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'semua' ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
-            Semua
-        </button>
-        <button wire:click="setFilter('menunggu')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'menunggu' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
-            <i class="fa-solid fa-hourglass-half mr-1 text-xs"></i> Menunggu
-        </button>
-        <button wire:click="setFilter('disetujui')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'disetujui' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
-            <i class="fa-solid fa-circle-check mr-1 text-xs"></i> Disetujui
-        </button>
-        <button wire:click="setFilter('ditangguhkan')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'ditangguhkan' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
-            <i class="fa-solid fa-pause-circle mr-1 text-xs"></i> Ditangguhkan
-        </button>
-        <button wire:click="setFilter('ditolak')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-slate-900/5 {{ $statusFilter === 'ditolak' ? 'bg-rose-600 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
-            <i class="fa-solid fa-circle-xmark mr-1 text-xs"></i> Ditolak
-        </button>
+    <!-- Filter Status & Bidang (Select Dropdown) -->
+    <div class="grid grid-cols-2 gap-2 mb-4">
+        <div>
+            <label for="izin-filter-status" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label>
+            <select id="izin-filter-status" wire:model.live="statusFilter"
+                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
+                <option value="semua">Semua Status</option>
+                <option value="menunggu">Menunggu</option>
+                <option value="disetujui">Disetujui</option>
+                <option value="ditangguhkan">Ditangguhkan</option>
+                <option value="ditolak">Ditolak</option>
+            </select>
+        </div>
+        <div>
+            <label for="izin-filter-bidang" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bidang</label>
+            <select id="izin-filter-bidang" wire:model.live="bidangFilter"
+                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
+                <option value="">Semua Bidang</option>
+                @foreach (\App\Models\Bidang::orderBy('nama')->get(['id', 'nama']) as $bd)
+                    <option value="{{ $bd->id }}">{{ $bd->nama }}</option>
+                @endforeach
+            </select>
+        </div>
     </div>
 
     <!-- List Pengajuan Izin -->
