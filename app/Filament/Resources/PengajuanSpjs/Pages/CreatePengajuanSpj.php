@@ -20,9 +20,7 @@ class CreatePengajuanSpj extends CreateRecord
     {
         return [
             \Filament\Actions\Action::make('kembali')
-                ->label('Kembali')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
+                ->label('Kembali')->icon('heroicon-o-arrow-left')->color('info')
                 ->url(fn (): string => static::getResource()::getUrl('index')),
         ];
     }

@@ -14,9 +14,7 @@ class CreateMasterSyaratBelanja extends CreateRecord
     {
         return [
             Action::make('kembali')
-                ->label('Kembali')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
+                ->label('Kembali')->icon('heroicon-o-arrow-left')->color('info')
                 ->url(fn (): string => static::getResource()::getUrl('index')),
         ];
     }

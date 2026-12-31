@@ -31,9 +31,7 @@ class ViewUser extends ViewRecord
     {
         return [
             Action::make('kembali')
-                ->label('Kembali')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
+                ->label('Kembali')->icon('heroicon-o-arrow-left')->color('info')
                 ->url($this->getResource()::getUrl('index')),
             Impersonate::make()
                 ->redirectTo('/admin')

@@ -17,9 +17,7 @@ class EditUser extends EditRecord
     {
         return [
             Action::make('kembali')
-                ->label('Kembali')
-                ->icon('heroicon-o-arrow-left')
-                ->color('gray')
+                ->label('Kembali')->icon('heroicon-o-arrow-left')->color('info')
                 ->url($this->getResource()::getUrl('index')),
             Action::make('save')
                 ->label('Simpan')
