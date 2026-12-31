@@ -341,8 +341,13 @@
                                     <span class="text-[11px] font-bold text-slate-700 dark:text-zinc-200 break-words">
                                         Pertimbangan: {{ $tlAtasanName }}
                                     </span>
-                                    @if ($item->tanggal_pertimbangan_atasan)
-                                        <span class="text-[10px] text-slate-400 shrink-0">{{ $item->tanggal_pertimbangan_atasan->format('d/m/Y H:i') }}</span>
+                                    @php
+                                        $tlAtasanTime = $item->tanggal_pertimbangan_atasan ?? ($isLegacyAtasan ? $item->disetujui_at : null);
+                                    @endphp
+                                    @if ($tlAtasanTime)
+                                        <span class="text-[10px] text-slate-500 dark:text-zinc-400 font-medium shrink-0">{{ $tlAtasanTime->format('d/m/Y H:i') }}</span>
+                                    @else
+                                        <span class="text-[10px] text-slate-300 dark:text-zinc-600 shrink-0">-</span>
                                     @endif
                                 </div>
                                 <p class="text-[10px] font-semibold {{ $tlAtasanDone ? 'text-slate-600 dark:text-zinc-300' : 'text-amber-600 dark:text-amber-400' }}">
@@ -366,8 +371,13 @@
                                     <span class="text-[11px] font-bold text-slate-700 dark:text-zinc-200 break-words">
                                         Keputusan: {{ $tlPybmcName }}
                                     </span>
-                                    @if ($item->tanggal_keputusan_pybmc ?? ($tlPybmcDone ? $item->disetujui_at : null))
-                                        <span class="text-[10px] text-slate-400 shrink-0">{{ ($item->tanggal_keputusan_pybmc ?? $item->disetujui_at)->format('d/m/Y H:i') }}</span>
+                                    @php
+                                        $tlPybmcTime = $item->tanggal_keputusan_pybmc ?? ($tlPybmcDone ? $item->disetujui_at : null);
+                                    @endphp
+                                    @if ($tlPybmcTime)
+                                        <span class="text-[10px] text-slate-500 dark:text-zinc-400 font-medium shrink-0">{{ $tlPybmcTime->format('d/m/Y H:i') }}</span>
+                                    @else
+                                        <span class="text-[10px] text-slate-300 dark:text-zinc-600 shrink-0">-</span>
                                     @endif
                                 </div>
                                 <p class="text-[10px] font-semibold {{ $tlPybmcDone ? 'text-slate-600 dark:text-zinc-300' : 'text-amber-600 dark:text-amber-400' }}">
