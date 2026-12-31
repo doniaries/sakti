@@ -121,6 +121,37 @@
             @php
                 $totalKuota = max(1, (int) $cutiTerpakai + (int) $sisaCuti);
                 $persenTerpakai = min(100, (int) round(((int) $cutiTerpakai / $totalKuota) * 100));
+                $sisaInt = (int) $sisaCuti;
+                $sisaTheme = match (true) {
+                    $sisaInt >= 11 => [
+                        'box' => 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200/70 dark:border-emerald-800/50',
+                        'label' => 'text-emerald-700 dark:text-emerald-300',
+                        'num' => 'text-emerald-700 dark:text-emerald-300',
+                        'unit' => 'text-emerald-600/80 dark:text-emerald-400',
+                        'bar' => 'bg-emerald-500',
+                    ],
+                    $sisaInt >= 8 => [
+                        'box' => 'bg-sky-50/70 dark:bg-sky-950/40 border-sky-200/70 dark:border-sky-800/50',
+                        'label' => 'text-sky-700 dark:text-sky-300',
+                        'num' => 'text-sky-700 dark:text-sky-300',
+                        'unit' => 'text-sky-600/80 dark:text-sky-400',
+                        'bar' => 'bg-sky-500',
+                    ],
+                    $sisaInt >= 5 => [
+                        'box' => 'bg-amber-50/70 dark:bg-amber-950/40 border-amber-200/70 dark:border-amber-800/50',
+                        'label' => 'text-amber-700 dark:text-amber-300',
+                        'num' => 'text-amber-700 dark:text-amber-300',
+                        'unit' => 'text-amber-600/80 dark:text-amber-400',
+                        'bar' => 'bg-amber-500',
+                    ],
+                    default => [
+                        'box' => 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/50',
+                        'label' => 'text-rose-700 dark:text-rose-300',
+                        'num' => 'text-rose-700 dark:text-rose-300',
+                        'unit' => 'text-rose-600/80 dark:text-rose-400',
+                        'bar' => 'bg-rose-500',
+                    ],
+                };
             @endphp
             <div class="mb-4 bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
                 <div class="flex items-center justify-between gap-2 mb-3">
@@ -146,18 +177,18 @@
                             <span class="text-[11px] font-semibold text-slate-400">hari</span>
                         </div>
                     </div>
-                    <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 px-3 py-2.5">
-                        <span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 block">Sisa Kuota</span>
+                    <div class="rounded-xl border px-3 py-2.5 {{ $sisaTheme['box'] }}">
+                        <span class="text-[11px] font-semibold block {{ $sisaTheme['label'] }}">Sisa Kuota</span>
                         <div class="flex items-baseline gap-1 mt-0.5">
-                            <span class="text-xl font-extrabold text-sky-700 dark:text-sky-300 leading-none">{{ $sisaCuti }}</span>
-                            <span class="text-[11px] font-semibold text-sky-600/80 dark:text-sky-400">hari lagi</span>
+                            <span class="text-xl font-extrabold leading-none {{ $sisaTheme['num'] }}">{{ $sisaCuti }}</span>
+                            <span class="text-[11px] font-semibold {{ $sisaTheme['unit'] }}">hari lagi</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-300 {{ $sisaCuti > 0 ? 'bg-sky-500' : 'bg-rose-500' }}"
+                        <div class="h-full rounded-full transition-all duration-300 {{ $sisaTheme['bar'] }}"
                             style="width: {{ $persenTerpakai }}%"></div>
                     </div>
                     <div class="flex items-center justify-between text-[10px] font-medium text-slate-400">
