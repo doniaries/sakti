@@ -4,61 +4,42 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\BeritaAcaraBmd;
-use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class BeritaAcaraBmdPolicy
 {
     use HandlesAuthorization;
-
-    public function viewAny(User $authUser): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $authUser->canViewAset();
+        return $authUser->can('ViewAny:BeritaAcaraBmd');
     }
 
-    public function view(User $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
+    public function view(AuthUser $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
     {
-        return $authUser->canViewAset();
+        return $authUser->can('View:BeritaAcaraBmd');
     }
 
-    public function create(User $authUser): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $authUser->canManageAset();
+        return $authUser->can('Create:BeritaAcaraBmd');
     }
 
-    public function update(User $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
+    public function update(AuthUser $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
     {
-        return $authUser->canManageAset();
+        return $authUser->can('Update:BeritaAcaraBmd');
     }
 
-    public function delete(User $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
+    public function delete(AuthUser $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
     {
-        return $authUser->canManageAset();
+        return $authUser->can('Delete:BeritaAcaraBmd');
     }
 
-    public function deleteAny(User $authUser): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $authUser->canManageAset();
+        return $authUser->can('DeleteAny:BeritaAcaraBmd');
     }
 
-    public function restore(User $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
-    {
-        return $authUser->canManageAset();
-    }
-
-    public function restoreAny(User $authUser): bool
-    {
-        return $authUser->canManageAset();
-    }
-
-    public function forceDelete(User $authUser, BeritaAcaraBmd $beritaAcaraBmd): bool
-    {
-        return $authUser->canManageAset();
-    }
-
-    public function forceDeleteAny(User $authUser): bool
-    {
-        return $authUser->canManageAset();
-    }
 }

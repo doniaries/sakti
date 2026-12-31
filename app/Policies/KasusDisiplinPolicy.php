@@ -1,84 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\KasusDisiplin;
-use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class KasusDisiplinPolicy
 {
-    private function isPengelolaUtama(User $user): bool
+    use HandlesAuthorization;
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->hasAnyRole([
-            'super_admin',
-            'superadmin',
-            'admin',
-            'admin_kepegawaian',
-            'pa',
-            'kadis',
-            'sekretaris',
-        ]);
+        return $authUser->can('ViewAny:KasusDisiplin');
     }
 
-    public function viewAny(User $user): bool
+    public function view(AuthUser $authUser, KasusDisiplin $kasusDisiplin): bool
     {
-        return $this->isPengelolaUtama($user)
-            || $user->hasRole('pengelola_absensi')
-            || $user->isKepalaBidang()
-            || $user->isSekretaris()
-            || $user->bawahan()->exists();
+        return $authUser->can('View:KasusDisiplin');
     }
 
-    public function view(User $user, KasusDisiplin $kasus): bool
+    public function create(AuthUser $authUser): bool
     {
-        if ($this->isPengelolaUtama($user)) {
-            return true;
-        }
-
-        return in_array((int) $user->id, array_filter([
-            (int) $kasus->user_id,
-            (int) $kasus->atasan_langsung_id,
-            (int) $kasus->pejabat_pemeriksa_id,
-            (int) $kasus->pejabat_penghukum_id,
-        ]), true) || ($user->isKepalaBidang() && (int) $user->bidang_id === (int) $kasus->bidang_id);
+        return $authUser->can('Create:KasusDisiplin');
     }
 
-    /**
-     * Hak akses dokumen internal (Nota Laporan ke Kadis, Catatan Arahan Lisan, Linimasa Lengkap).
-     * Pegawai ybs & peran non-kepegawaian (bendahara, pptk, tim_kreatif) DILARANG melihat.
-     */
-    public function viewInternalProteksi(User $user, KasusDisiplin $kasus): bool
+    public function update(AuthUser $authUser, KasusDisiplin $kasusDisiplin): bool
     {
-        if ((int) $user->id === (int) $kasus->user_id) {
-            return false;
-        }
-
-        if ($this->isPengelolaUtama($user)) {
-            return true;
-        }
-
-        return in_array((int) $user->id, array_filter([
-            (int) $kasus->atasan_langsung_id,
-            (int) $kasus->pejabat_pemeriksa_id,
-            (int) $kasus->pejabat_penghukum_id,
-        ]), true) || ($user->isKepalaBidang() && (int) $user->bidang_id === (int) $kasus->bidang_id);
+        return $authUser->can('Update:KasusDisiplin');
     }
 
-    public function create(User $user): bool
+    public function delete(AuthUser $authUser, KasusDisiplin $kasusDisiplin): bool
     {
-        return $this->viewAny($user);
+        return $authUser->can('Delete:KasusDisiplin');
     }
 
-    public function processStage(User $user, KasusDisiplin $kasus): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        if ($this->isPengelolaUtama($user)) {
-            return true;
-        }
-
-        return in_array((int) $user->id, array_filter([
-            (int) $kasus->atasan_langsung_id,
-            (int) $kasus->pejabat_pemeriksa_id,
-            (int) $kasus->pejabat_penghukum_id,
-        ]), true) || ($user->isKepalaBidang() && (int) $user->bidang_id === (int) $kasus->bidang_id);
+        return $authUser->can('DeleteAny:KasusDisiplin');
     }
+
 }
