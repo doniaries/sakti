@@ -94,7 +94,7 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
                 ->description($sub->kode_sub_kegiatan ?: '-')
                 ->descriptionIcon('heroicon-m-hashtag')
                 ->color('gray')
-                ->extraAttributes(['class' => 'md:col-span-2']),
+                ->extraAttributes(['class' => 'md:col-span-2 [&_.fi-wi-stats-overview-stat-value]:!text-sm [&_.fi-wi-stats-overview-stat-value]:!leading-snug']),
 
             Stat::make('Penanggung Jawab (JF)', $sub->jf?->name ?? 'Belum Ditugaskan')
                 ->description('Pejabat Fungsional')

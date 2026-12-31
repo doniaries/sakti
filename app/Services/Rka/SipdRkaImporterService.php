@@ -45,7 +45,7 @@ class SipdRkaImporterService
         preg_match('/Tahun Anggaran\s+(\d{4})/', $fullText, $tahunM);
         preg_match('/Program\s*:\s*([0-9\.]+)\s+([^\r\n]+)/', $fullText, $progM);
         preg_match('/Kegiatan\s*:\s*([0-9\.]+)\s+([^\r\n]+)/', $fullText, $kegM);
-        preg_match('/Sub Kegiatan\s*:\s*([0-9\.]+)\s+([^\r\n]+)/', $fullText, $subM);
+        preg_match('/Sub Kegiatan\s*:\s*([0-9\.]+)\s+(.+?)(?=\r?\n\s*Sumber Pendanaan\s*:)/is', $fullText, $subM);
         preg_match('/Sumber Pendanaan\s*:\s*([^\r\n]+)/', $fullText, $sumberM);
 
         $tahun = $overrideTahun
