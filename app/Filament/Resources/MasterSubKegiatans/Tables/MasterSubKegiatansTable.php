@@ -57,6 +57,7 @@ class MasterSubKegiatansTable
 
                 return $query;
             })
+            ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('nama_sub_kegiatan')
                     ->label('Sub Kegiatan')
