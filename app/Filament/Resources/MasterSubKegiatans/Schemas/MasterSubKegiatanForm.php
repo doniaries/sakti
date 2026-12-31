@@ -115,8 +115,7 @@ class MasterSubKegiatanForm
             ->columns(1)
             ->components([
                 Section::make('Informasi Sub Kegiatan')
-                    ->collapsible()
-                    ->collapsed()
+                    ->visible(fn (string $operation): bool => $operation === 'create')
                     ->compact()
                     ->description(function (?MasterSubKegiatan $record): string {
                         if ($record?->is_locked) {
