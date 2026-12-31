@@ -54,9 +54,15 @@
 
     <!-- Quick Action Menu (Compact 4-Column Tile Bar, Material 3 style) -->
     @if ($activeTab === 'saya' && ($izinTabStatus['saya'] ?? true))
+        @php
+            $cntIzin = (int) ($myCategoryCounts['izin'] ?? 0);
+            $cntSakit = (int) ($myCategoryCounts['sakit'] ?? 0);
+            $cntCuti = (int) ($myCategoryCounts['cuti'] ?? 0);
+        @endphp
         <div class="grid grid-cols-4 gap-2 mb-3">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
-                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-sky-50/70 active:scale-95 transition-all">
+                class="relative bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-sky-50/70 active:scale-95 transition-all">
+                <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-sky-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">{{ $cntIzin }}</span>
                 <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
                     <i class="fa-solid fa-envelope-open-text text-sm"></i>
                 </span>
@@ -64,7 +70,8 @@
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'sakit']) }}" wire:navigate
-                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-rose-50/70 active:scale-95 transition-all">
+                class="relative bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-rose-50/70 active:scale-95 transition-all">
+                <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">{{ $cntSakit }}</span>
                 <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                     <i class="fa-solid fa-notes-medical text-sm"></i>
                 </span>
@@ -72,7 +79,8 @@
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'cuti']) }}" wire:navigate
-                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-amber-50/70 active:scale-95 transition-all">
+                class="relative bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-amber-50/70 active:scale-95 transition-all">
+                <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">{{ $cntCuti }}</span>
                 <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                     <i class="fa-solid fa-umbrella-beach text-sm"></i>
                 </span>
@@ -81,7 +89,7 @@
 
             @if (Route::has('mobile.dinas-luar'))
                 <a href="{{ route('mobile.dinas-luar') }}" wire:navigate
-                    class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-indigo-50/70 active:scale-95 transition-all">
+                    class="relative bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-indigo-50/70 active:scale-95 transition-all">
                     <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                         <i class="fa-solid fa-suitcase-rolling text-sm"></i>
                     </span>

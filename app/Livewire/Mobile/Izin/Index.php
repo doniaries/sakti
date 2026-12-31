@@ -570,11 +570,20 @@ class Index extends Component
             $this->activeTab = is_string($firstEnabled) ? $firstEnabled : 'saya';
         }
 
+        $myCategoryCounts = PengajuanIzin::query()
+            ->where('pengajuan_izin.user_id', $user->id)
+            ->join('jenis_izin', 'jenis_izin.id', '=', 'pengajuan_izin.jenis_izin_id')
+            ->selectRaw('jenis_izin.kategori, COUNT(*) as total')
+            ->groupBy('jenis_izin.kategori')
+            ->pluck('total', 'kategori')
+            ->all();
+
         return view('livewire.mobile.izin.index', [
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
             'countDaftar' => $countDaftar,
+            'myCategoryCounts' => $myCategoryCounts,
             'cutiBentrokMap' => $cutiBentrokMap,
             'aksiBentrokList' => $aksiBentrokList,
             'izinTabStatus' => $izinTabStatus,
