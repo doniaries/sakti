@@ -34,6 +34,21 @@
                     </p>
                 </div>
 
+                <div class="max-w-md pt-2">
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/50 cursor-pointer">
+                        <input type="checkbox" wire:model="is_dpa_locked"
+                            class="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-zinc-100">
+                                Kunci DPA Tahun {{ $tahun_anggaran_aktif }}
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                                Jika aktif, tombol Import RKA/DPA dan perubahan Sub Kegiatan tahun {{ $tahun_anggaran_aktif }} dikunci untuk mencegah perubahan data tidak sengaja.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
                 <div class="pt-4 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
                     <span class="text-xs text-slate-400">
                         Status saat ini: <strong class="text-amber-600 dark:text-amber-400">Tahun {{ $tahun_anggaran_aktif }}</strong>

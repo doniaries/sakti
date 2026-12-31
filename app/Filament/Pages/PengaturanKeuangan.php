@@ -29,6 +29,8 @@ class PengaturanKeuangan extends Page
 
     public int $tahun_anggaran_aktif;
 
+    public bool $is_dpa_locked = false;
+
     public static function canAccess(): bool
     {
         /** @var \App\Models\User|null $user */
@@ -43,6 +45,9 @@ class PengaturanKeuangan extends Page
     public function mount(): void
     {
         $this->tahun_anggaran_aktif = PengaturanAplikasi::getTahunAnggaranAktif();
+        $total = \App\Models\MasterSubKegiatan::where('tahun_anggaran', $this->tahun_anggaran_aktif)->count();
+        $this->is_dpa_locked = $total > 0
+            && \App\Models\MasterSubKegiatan::where('tahun_anggaran', $this->tahun_anggaran_aktif)->where('is_locked', false)->doesntExist();
     }
 
     public function simpan(): void
@@ -66,11 +71,15 @@ class PengaturanKeuangan extends Page
             'tahun_anggaran_aktif' => $this->tahun_anggaran_aktif,
         ]);
 
+        \App\Models\MasterSubKegiatan::where('tahun_anggaran', $this->tahun_anggaran_aktif)
+            ->update(['is_locked' => $this->is_dpa_locked]);
+
         Cache::forget('pengaturan_tahun_anggaran_aktif');
 
+        $lockLabel = $this->is_dpa_locked ? 'Terkunci' : 'Terbuka';
         Notification::make()
             ->title('Pengaturan Keuangan Berhasil Disimpan!')
-            ->body("Tahun anggaran aktif sistem berhasil diperbarui ke {$this->tahun_anggaran_aktif}. Seluruh modul DPA, RKA, dan SPJ otomatis mengacu ke tahun ini.")
+            ->body("Tahun anggaran aktif: {$this->tahun_anggaran_aktif} (Status DPA: {$lockLabel}). Seluruh modul DPA, RKA, dan SPJ otomatis mengacu ke tahun ini.")
             ->success()
             ->send();
     }
