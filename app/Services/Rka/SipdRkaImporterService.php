@@ -358,6 +358,7 @@ class SipdRkaImporterService
                         'sub_kegiatan_id' => $subKegiatan->id,
                         'kode_rekening_id' => $rek->id,
                         'nama_item' => $namaItem,
+                        'harga_satuan' => $hargaSatuan,
                     ],
                     [
                         'bidang_id' => $finalBidangId, // Null jika baru & belum ditugaskan
@@ -365,7 +366,6 @@ class SipdRkaImporterService
                         'sumber_dana' => $sumberDana,
                         'volume' => max(1, (int) round($vol)),
                         'satuan' => $satuanNama ?: 'Unit',
-                        'harga_satuan' => $hargaSatuan,
                         'pagu_total' => $paguTotal,
                         'keterangan' => $item['paket'] ? ('Paket: ' . $item['paket']) : null,
                     ]
