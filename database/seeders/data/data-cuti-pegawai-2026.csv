@@ -1,0 +1,79 @@
+no,nama,nip,jabatan,jatah_cuti,cuti_terpakai,sisa_cuti,sisa_cuti_tahun_2026,catatan
+1,"AFRINELDI, SH",197204071992021002,KEPALA DINAS,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+2,"DESMAWATI, SE. M.SI",196912241995032002,SEKRETARIS,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+3,"WILDA ARDES N, MT",197301082006042010,KABID PPENGEMBANGAN DESTINASI PARIWISATA,12,6,6,6,Jabatan tertulis KABID PPENGEMBANGAN DESTINASI PARIWISATA pada foto
+4,"INDRAWADI. R, SP",198007102007011004,OLAHRAGA,12,4,8,6,Jabatan hanya tertulis OLAHRAGA pada foto
+5,"DONI ARIES, S.IP, M.CIO",198204142002121003,PARIWISATA,12,3,9,6,Jabatan hanya tertulis PARIWISATA pada foto
+6,"DIKI ZULFIKAR,SS",197412302006041009,Analis Kebijakan Ahli Muda,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+7,"ZULFITRI, S. Ag",197708252007012006,Kepegawaian,12,4,8,6,Jabatan hanya tertulis Kepegawaian pada foto
+8,"NOFRIZALM, SE",197611292009011002,Analis Kebijakan Ahli Muda,12,3,9,6,
+9,"MIRA APRIYANTI, ME",198404262009022010,Analis Kebijakan Ahli Muda,12,9,3,3,
+10,"WIRA GUSTI MUSTIKA, S, Sn",198308242010012021,Analis Kebijakan Ahli Muda,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+11,"JULHARDIANTO, S. Pt M. Si",198410232005011003,Analis Kebijakan Ahli Muda,12,6,6,6,
+12,"HENDRA PERMANA, SE",197805272010011006,Analis Kebijakan Ahli Muda,12,5,7,6,
+14,"LIDEFRIYON, SH",197606252007011005,Analis Kebijakan Ahli Muda,12,8,4,4,
+15,"IMELDA SANGGETA, A.Md",197510092005012002,Staf,12,1,11,6,
+16,"INDRA JUNAIDI, S.A.P",197406042010011008,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+17,MEVI FEBRIANTI,198302102012122004,Staf,12,11,1,1,
+18,RONI RIVANDRA,197802242010011003,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+19,"MAIYOLA INDRA, A.Md.A.B",199905122022032013,Staf,12,5,7,6,
+20,WIWIRNA,198507232009012007,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+21,ROSNI,198506222010012003,Staf,12,2,10,6,
+22,NASIB,197404082010011006,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+23,"FITRI AMELIA, S. Pd",199102172025062002,Staf,12,7,5,5,
+24,"ROSY WITRIN, SST",199201062025062003,Staf,12,7,5,5,
+25,"AGUSMEDI ARIF, S.Kom",199308252025061001,Staf,12,9,3,3,
+26,"MELGASARI, S.Pd",199501082025062007,Staf,12,12,0,0,
+27,"AKBAR MALIK, S.AB",199503062025061002,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+28,"RICO ANGGALA, S.Or",199511112025061004,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+29,"DIO TRI ANANDA PUTRA, S.T",199607042025061002,Staf,12,9,3,3,
+30,"MAULANA IBRAHIM, S.T",199903312025061005,Staf,12,5,7,6,
+31,"HADI ALFADJRI, S.T",199908092025061004,Staf,12,12,0,0,Angka terpakai sisa dan sisa 2026 koreksi tulisan tangan
+32,"FARHANUL HUDA, S.Par",199912272025061003,Staf,12,6,6,6,
+33,"NAZHIRUL RIFQI ALNEV, S.Tr.Par",200009052025061006,Staf,12,6,6,6,
+34,"AQILLA FADIA HAYA, S.Ak",200206282025062013,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+35,JENI ZULMARLY KAMIL,199001122025061001,Staf,12,3,9,6,
+36,RANES MUHAMMAD FIQRI,199605312025061007,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+37,SYAFRIWAL AM,199906032025061001,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+38,SALSABILA MUKHSIS,200110212025062003,Staf,12,8,4,4,
+39,FADILAH SAPUTRA,200111122025061004,Staf,12,5,7,6,Angka terpakai dan sisa koreksi tulisan tangan
+40,RAGANDHI TANLIN,200302062025061001,Staf,12,6,6,6,Angka sisa koreksi tulisan tangan
+41,SYIFA SALSABILA,200502222025062001,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+42,"ARMAN, SP",198405152023211025,Staf,12,4,8,6,
+43,"MUSAIRIL HADI, SE",199301172023211022,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+44,"GUSMAINI, SP",197408102025212013,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+45,"DITA TRISIA, SP",198603132025212035,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+46,"RIKA PUSPA MERI, SP",198510112025212022,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+47,"DIAN KURNIA SARI, S. Pd",199101062025212039,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+48,"ANI SUSI SUSANTI, SP",198809042025212043,Staf,12,3,9,6,Angka terpakai dan sisa koreksi tulisan tangan
+49,"BUDI SETIA ROMANDO, S. Si",199003282025211032,Staf,12,4,8,6,
+50,"NONI WILDA SARI, S.Kom.I",199406232025212038,Staf,12,7,5,5,
+51,"PRADIUTAMA JULIYANSA, SH",199407222025212026,Staf,12,3,9,6,
+52,"RAHMA DONI, S.Pd",199103032025211044,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+53,"NINI RIGI, S.P",199605292025212038,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+54,"FEBRI HERLINA, SM",199802182025212019,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+55,"ANDRA PEBTALIYUS, S. Sn",199202132025211034,Staf,12,4,8,6,
+56,"WIRDATUR AINI, SP",199807272025212036,Staf,12,2,10,6,Angka terpakai dan sisa koreksi tulisan tangan
+57,"AULIA PUTRI BINTANI, S.Pt",199803192025212019,Staf,12,3,9,6,
+58,"ROBBY PITHALOCA, A. Md",198106082025211025,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+59,SARIMAH MUHKTAR,197011082025212006,Staf,12,12,0,0,
+60,INDRA GUSTI,197408172025211014,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+61,RORI FRAND UTAMA,198205272025211027,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+62,GUSNEDI ARIANTO,198908052025211044,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+63,YULHENDRI,199007222025211026,Staf,12,5,7,6,
+64,TRIJONI ANDESPI,199104132025211035,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+65,EKO SAPUTRA,198907212025211033,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+66,NOVA YUSNITA,199511012025212041,Staf,12,2,10,6,
+67,FAUZI,198003302025211024,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+68,MANTAPRIL,197705042025211022,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+69,FEBRIWAHYUDI,199002182025211030,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+70,SEPTIA JUMAIDAR,199609272025212032,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+71,RAHMA KENI,199904042025212018,Staf,12,7,5,5,
+72,RAHMA DEWI,200201152025212003,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+73,METRI,199206102025212063,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+74,ROBBY DARWIS,199104132025211035,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+75,ASRINA,199407142025211049,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+76,DEWI FEBRIANI,199702282025211031,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+77,"SIZIAH JUANDRI, S.Pd",199707022025212093,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+78,"DINDA PUTRI WENY, S.ST",199101102025212130,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
+79,"FENDRA WINATA, A.Ma",199302022025211126,Staf,12,0,12,12,"Belum pernah mengambil cuti, sisa dibawa 12 hari"
