@@ -1,21 +1,21 @@
-<div class="p-5 pb-36 overflow-x-clip">
+<div class="p-4 sm:p-5 pb-36 overflow-x-clip">
     <!-- Hero Biru Gradient Melengkung -->
-    <div class="-mx-5 -mt-5 mb-4 rounded-b-[28px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-5 pt-5 pb-10 text-white shadow-lg shadow-sky-950/20">
+    <div class="-mx-4 sm:-mx-5 -mt-4 sm:-mt-5 mb-3 rounded-b-[24px] bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#0284C7] px-4 sm:px-5 pt-4 pb-8 text-white shadow-lg shadow-sky-950/20">
         <div>
-            <h1 class="text-xl font-extrabold tracking-tight">Pengajuan Izin Cuti DL</h1>
-            <p class="text-xs text-sky-100 font-medium">Layanan Izin, Cuti, Dinas Luar & Persetujuan Pimpinan</p>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Pengajuan Izin Cuti DL</h1>
+            <p class="text-[11px] sm:text-xs text-sky-100 font-medium">Layanan Izin, Cuti, Dinas Luar & Persetujuan Pimpinan</p>
         </div>
     </div>
 
     <!-- Pimpinan Tab Navigation (Mengambang di atas lengkungan) -->
     @if ($isPimpinan)
         <div x-data="{ tab: @entangle('activeTab') }"
-            class="relative z-10 -mt-10 flex rounded-2xl bg-white p-1.5 mb-5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
+            class="relative z-10 -mt-8 flex rounded-2xl bg-white p-1 mb-3 shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 border border-slate-200/80">
             @if($izinTabStatus['saya'] ?? true)
                 <button type="button" @click="tab = 'saya'; $wire.setTab('saya')"
                     :class="tab === 'saya' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                     class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-user text-[12px]"></i>
+                    <i class="fa-solid fa-user text-[11px]"></i>
                     <span>Saya</span>
                 </button>
             @endif
@@ -23,12 +23,12 @@
                 <button type="button" @click="tab = 'verifikasi'; $wire.setTab('verifikasi')"
                     :class="tab === 'verifikasi' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                     class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-clipboard-check text-[12px]"></i>
+                    <i class="fa-solid fa-clipboard-check text-[11px]"></i>
                     <span>Verifikasi</span>
                     @if ($countMenungguBawahan > 0)
                         <span
                             :class="tab === 'verifikasi' ? 'bg-white text-sky-700' : 'bg-rose-500 text-white animate-pulse'"
-                            class="px-1.5 py-0.2 rounded-full text-xs font-extrabold">
+                            class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold">
                             {{ $countMenungguBawahan }}
                         </span>
                     @endif
@@ -38,39 +38,47 @@
                 <button type="button" @click="tab = 'semua_pegawai'; $wire.setTab('semua_pegawai')"
                     :class="tab === 'semua_pegawai' ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                     class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-users text-[12px]"></i>
+                    <i class="fa-solid fa-users text-[11px]"></i>
                     <span>Daftar</span>
                 </button>
             @endif
         </div>
     @endif
 
-    <!-- Quick Category Action Bar (Hanya di Tab Pengajuan Saya) -->
+    <!-- Quick Action Menu (Compact 4-Column Tile Bar, Material 3 style) -->
     @if ($activeTab === 'saya' && ($izinTabStatus['saya'] ?? true))
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="grid grid-cols-4 gap-2 mb-3">
             <a href="{{ route('mobile.izin.create', ['kategori' => 'izin']) }}" wire:navigate
-                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all">
-                <i class="fa-solid fa-envelope-open-text text-sky-600 text-xs"></i>
-                <span class="text-xs font-extrabold text-slate-800">+ Izin</span>
+                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-sky-50/70 active:scale-95 transition-all">
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <i class="fa-solid fa-envelope-open-text text-sm"></i>
+                </span>
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">Izin</span>
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'sakit']) }}" wire:navigate
-                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-rose-50/70 active:scale-95 transition-all">
-                <i class="fa-solid fa-notes-medical text-rose-600 text-xs"></i>
-                <span class="text-xs font-extrabold text-slate-800">+ Sakit</span>
+                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-rose-50/70 active:scale-95 transition-all">
+                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <i class="fa-solid fa-notes-medical text-sm"></i>
+                </span>
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">Sakit</span>
             </a>
 
             <a href="{{ route('mobile.izin.create', ['kategori' => 'cuti']) }}" wire:navigate
-                class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-amber-50/70 active:scale-95 transition-all">
-                <i class="fa-solid fa-umbrella-beach text-amber-600 text-xs"></i>
-                <span class="text-xs font-extrabold text-slate-800">+ Cuti</span>
+                class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-amber-50/70 active:scale-95 transition-all">
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-umbrella-beach text-sm"></i>
+                </span>
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">Cuti</span>
             </a>
 
             @if (Route::has('mobile.dinas-luar'))
                 <a href="{{ route('mobile.dinas-luar') }}" wire:navigate
-                    class="bg-white px-3 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center gap-1.5 hover:bg-indigo-50/70 active:scale-95 transition-all">
-                    <i class="fa-solid fa-suitcase-rolling text-indigo-600 text-xs"></i>
-                    <span class="text-xs font-extrabold text-slate-800">Dinas Luar</span>
+                    class="bg-white py-2.5 px-1 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col items-center justify-center gap-1 hover:bg-indigo-50/70 active:scale-95 transition-all">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-suitcase-rolling text-sm"></i>
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-700 leading-tight">Dinas Luar</span>
                 </a>
             @endif
         </div>
