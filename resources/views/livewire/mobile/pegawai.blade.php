@@ -26,33 +26,29 @@
     </x-mobile.page-header>
 
     <div class="p-4 space-y-3.5">
-        <div class="relative">
-            <span class="material-symbols-rounded text-[18px] text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
-            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama, NIP, atau jabatan..."
-                class="w-full h-11 pl-10 pr-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none shadow-2xs">
-        </div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button type="button" wire:click="$set('bidangFilter', '')"
-                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === '' ? 'bg-sky-600 border-sky-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' }}">
-                Semua ({{ $totalAktif }})
-            </button>
-            <button type="button" wire:click="$set('bidangFilter', 'atasan_struktural')"
-                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === 'atasan_struktural' ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300' }}">
-                Atasan Langsung ({{ $atasanStrukturalCount }})
-            </button>
-            @foreach ($bidangs as $bidang)
-                <button type="button" wire:click="$set('bidangFilter', '{{ $bidang->id }}')"
-                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ (string) $bidangFilter === (string) $bidang->id ? 'bg-sky-600 border-sky-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' }}">
-                    {{ $bidang->nama }} ({{ $bidang->users_count }})
-                </button>
-            @endforeach
-            @if ($isSuperAdmin)
-                <button type="button" wire:click="$set('bidangFilter', 'role_superadmin')"
-                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer {{ $bidangFilter === 'role_superadmin' ? 'bg-rose-600 border-rose-600 text-white shadow-xs' : 'bg-white dark:bg-zinc-900 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400' }}">
-                    Role Superadmin ({{ $superadminCount }})
-                </button>
-            @endif
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+                <label for="pegawai-search" class="sr-only">Cari Pegawai</label>
+                <div class="relative">
+                    <span class="material-symbols-rounded text-[18px] text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+                    <input id="pegawai-search" type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama, NIP, atau jabatan..."
+                        class="w-full h-11 pl-10 pr-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none shadow-2xs">
+                </div>
+            </div>
+            <div>
+                <label for="pegawai-filter-bidang" class="sr-only">Filter Bidang / Kelompok</label>
+                <select id="pegawai-filter-bidang" wire:model.live="bidangFilter"
+                    class="w-full h-11 px-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-semibold text-zinc-800 dark:text-zinc-100 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none shadow-2xs cursor-pointer">
+                    <option value="">Semua Pegawai ({{ $totalAktif }})</option>
+                    <option value="atasan_struktural">Atasan Langsung ({{ $atasanStrukturalCount }})</option>
+                    @foreach ($bidangs as $bidang)
+                        <option value="{{ $bidang->id }}">{{ $bidang->nama }} ({{ $bidang->users_count }})</option>
+                    @endforeach
+                    @if ($isSuperAdmin)
+                        <option value="role_superadmin">Role Superadmin ({{ $superadminCount }})</option>
+                    @endif
+                </select>
+            </div>
         </div>
 
         <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 px-1">
