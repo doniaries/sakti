@@ -195,13 +195,13 @@ class AdminPanelProvider extends PanelProvider
                     })
                     ->users([
                         'Super Admin' => 'superadmin@gmail.com',
-                        'PA / Kadis (Afrineldi)' => 'afrineldi72@gmail.com',
+                        'PA / Kadis (Afrineldi)' => 'afrineldisjj@gmail.com',
                         'PPK (Julhardianto)' => 'jhohardman@gmail.com',
                         'Kabid/PPTK Pariwisata (Doni Aries)' => 'doniaries@gmail.com',
                         'PPTK Sekretariat (Desmawati)' => 'nidessijunjung@gmail.com',
                         'Admin Dinas (Zulfitri)' => 'zulfitri.pit77@gmail.com',
-                        'Bendahara (Wiwirna)' => 'wiwirna@gmail.com',
-                        'Pengelola Absensi (Septia Jumaidar)' => 'septiajumaidar@gmail.com',
+                        'Bendahara (Wiwirna)' => 'wiwinobe034@gmail.com',
+                        'Pengelola Absensi (Septia Jumaidar)' => 'septiaiyha@gmail.com',
                         'Pengelola Aset (Imelda Sanggeta)' => 'imeldasanggeta@gmail.com',
                         'JF (Diki Zulfikar)' => 'dikizulfikar15@gmail.com',
                         'Staf (Roni Rivandra)' => 'princesikabu@gmail.com',
