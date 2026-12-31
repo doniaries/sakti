@@ -71,7 +71,7 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
 
         return [
             Stat::make('Tahun Anggaran', 'TA ' . ($sub->tahun_anggaran ?: date('Y')))
-                ->description(trim(($sub->kode_sub_kegiatan ? $sub->kode_sub_kegiatan . ' • ' : '') . ($sub->kegiatan?->bidang?->nama ?? 'Semua Bidang')))
+                ->description($sub->kegiatan?->bidang?->nama ?? 'Semua Bidang')
                 ->descriptionIcon('heroicon-m-calendar-days')
                 ->color('primary'),
 
