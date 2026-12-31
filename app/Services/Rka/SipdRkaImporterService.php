@@ -113,7 +113,7 @@ class SipdRkaImporterService
                 $specText = trim($mSpec[1]);
                 $detailLines = [];
                 $j = $i + 1;
-                while ($j < count($lines) && ! preg_match('/Spesifikasi\s*:/i', $lines[$j]) && ! preg_match('/^(?:5\.1\.|\[\s*#\s*\]|Kode Rekening)/', trim($lines[$j]))) {
+                while ($j < count($lines) && ! preg_match('/Spesifikasi\s*:/i', $lines[$j]) && ! preg_match('/^(?:5\.1\.|\[\s*#\s*\]|\[\s*-\s*\]|Kode Rekening|Jumlah Anggaran Sub Kegiatan|Rencana Realisasi|Tim Anggaran)/i', trim($lines[$j]))) {
                     $trimmed = trim($lines[$j]);
                     if (! empty($trimmed)) {
                         $detailLines[] = $trimmed;
@@ -126,20 +126,14 @@ class SipdRkaImporterService
                 preg_match_all('/(?:Rp\.?|Rp\s*)?([\d\.]+,\d{2})/', $combinedDetail, $mMoney);
                 $moneyValues = array_map([static::class, 'cleanNum'], $mMoney[1] ?? []);
 
-                $nonZero = array_values(array_filter($moneyValues, fn ($v) => $v > 0));
                 $harga = 0.0;
                 $pagu = 0.0;
-                if (count($nonZero) >= 2) {
-                    if (count($nonZero) >= 4) {
-                        $harga = $nonZero[count($nonZero) - 2];
-                        $pagu = $nonZero[count($nonZero) - 1];
-                    } else {
-                        $harga = $nonZero[0];
-                        $pagu = $nonZero[1];
-                    }
-                } elseif (count($nonZero) === 1) {
-                    $pagu = $nonZero[0];
-                    $harga = $pagu;
+                if (count($moneyValues) >= 2) {
+                    $harga = $moneyValues[0];
+                    $pagu = $moneyValues[1];
+                } elseif (count($moneyValues) === 1) {
+                    $harga = $moneyValues[0];
+                    $pagu = 0.0;
                 }
 
                 $vol = 1.0;
