@@ -258,7 +258,14 @@ class RincianAnggaranBelanjaRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('nama_item')
                     ->label('Uraian Barang / Belanja')
-                    ->description(fn (RincianAnggaranBelanja $r): ?string => collect([$r->kodeRekening?->uraian, $r->keterangan, $r->spesifikasi])->filter()->implode(' • ') ?: null)
+                    ->formatStateUsing(function (string $state, RincianAnggaranBelanja $r): string {
+                        if (filled($r->keterangan) && str_starts_with($r->keterangan, 'Paket:')) {
+                            return trim(substr($r->keterangan, 6));
+                        }
+
+                        return $state;
+                    })
+                    ->description(fn (RincianAnggaranBelanja $r): ?string => collect([$r->kodeRekening?->uraian, $r->spesifikasi])->filter()->implode(' • ') ?: null)
                     ->searchable(['nama_item', 'keterangan'])
                     ->sortable()
                     ->weight('bold')
