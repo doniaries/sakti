@@ -93,10 +93,21 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
             Stat::make('Sub Kegiatan', $sub->nama_sub_kegiatan ?: '-')
                 ->description($sub->kode_sub_kegiatan ?: '-')
                 ->descriptionIcon('heroicon-m-hashtag')
-                ->color('gray'),
+                ->color('gray')
+                ->extraAttributes(['class' => 'md:col-span-2']),
 
             Stat::make('Penanggung Jawab (JF)', $sub->jf?->name ?? 'Belum Ditugaskan')
-                ->description($sub->is_locked ? 'Status: Terkunci (DPA)' : 'Status: Terbuka (Pergeseran)')
+                ->description('Pejabat Fungsional')
+                ->descriptionIcon('heroicon-m-user')
+                ->color($sub->jf ? 'success' : 'gray'),
+
+            Stat::make('Bidang', $sub->kegiatan?->bidang?->nama ?? '-')
+                ->description($sub->kegiatan?->kode_kegiatan ? "Kegiatan: {$sub->kegiatan->kode_kegiatan}" : 'Unit Kerja')
+                ->descriptionIcon('heroicon-m-building-office')
+                ->color('primary'),
+
+            Stat::make('Status DPA', $sub->is_locked ? 'Terkunci' : 'Terbuka')
+                ->description($sub->is_locked ? 'Baku sesuai DPA' : 'Mode Pergeseran')
                 ->descriptionIcon($sub->is_locked ? 'heroicon-m-lock-closed' : 'heroicon-m-lock-open')
                 ->color($sub->is_locked ? 'danger' : 'warning'),
         ];
