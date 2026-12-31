@@ -16,7 +16,7 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
 
     protected int | array | null $columns = [
         'default' => 2,
-        'md' => 4,
+        'md' => 3,
     ];
 
     protected function getStats(): array
@@ -89,6 +89,16 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
                 ->description($sisa > 0 ? 'Bisa Dibelanjakan' : 'Pagu Habis / Terpenuhi')
                 ->descriptionIcon('heroicon-m-check-badge')
                 ->color($sisa > 0 ? 'success' : 'danger'),
+
+            Stat::make('Kode Sub Kegiatan', $sub->kode_sub_kegiatan ?: '-')
+                ->description($sub->nama_sub_kegiatan ?: 'Sub Kegiatan')
+                ->descriptionIcon('heroicon-m-hashtag')
+                ->color('gray'),
+
+            Stat::make('Penanggung Jawab (JF)', $sub->jf?->name ?? 'Belum Ditugaskan')
+                ->description($sub->is_locked ? 'Status: Terkunci (DPA)' : 'Status: Terbuka (Pergeseran)')
+                ->descriptionIcon($sub->is_locked ? 'heroicon-m-lock-closed' : 'heroicon-m-lock-open')
+                ->color($sub->is_locked ? 'danger' : 'warning'),
         ];
     }
 }
