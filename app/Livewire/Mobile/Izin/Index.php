@@ -436,6 +436,12 @@ class Index extends Component
         }
         $countMenungguBawahan = $queryMenungguBawahan->count();
 
+        $queryDaftarCount = PengajuanIzin::query()->where('status', '!=', 'draft');
+        if (! $canSeeAllBidang) {
+            $scopeBidangAtauBawahan($queryDaftarCount);
+        }
+        $countDaftar = $queryDaftarCount->count();
+
         // Query berdasarkan Tab Aktif
         if ($this->activeTab === 'verifikasi' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
@@ -551,6 +557,7 @@ class Index extends Component
             'pengajuans' => $pengajuans,
             'isPimpinan' => $isPimpinan,
             'countMenungguBawahan' => $countMenungguBawahan,
+            'countDaftar' => $countDaftar,
             'cutiBentrokMap' => $cutiBentrokMap,
             'aksiBentrokList' => $aksiBentrokList,
             'izinTabStatus' => $izinTabStatus,

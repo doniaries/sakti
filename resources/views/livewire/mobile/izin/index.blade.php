@@ -40,6 +40,13 @@
                     class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-users text-[11px]"></i>
                     <span>Daftar</span>
+                    @if (($countDaftar ?? 0) > 0)
+                        <span
+                            :class="tab === 'semua_pegawai' ? 'bg-white text-sky-700' : 'bg-sky-100 text-sky-700'"
+                            class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold">
+                            {{ $countDaftar }}
+                        </span>
+                    @endif
                 </button>
             @endif
         </div>
