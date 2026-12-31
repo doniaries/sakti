@@ -34,13 +34,13 @@ class HariLibursTable
                 TextColumn::make('jenis')
                     ->label('Jenis')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'nasional' => 'danger',
                         'cuti_bersama' => 'warning',
                         'khusus_daerah' => 'info',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         'nasional' => 'Libur Nasional',
                         'cuti_bersama' => 'Cuti Bersama',
                         'khusus_daerah' => 'Khusus Daerah',
@@ -50,12 +50,12 @@ class HariLibursTable
                 TextColumn::make('sumber')
                     ->label('Sumber')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'api' => 'success',
                         'manual' => 'primary',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         'api' => 'API Nasional',
                         'manual' => 'Input Manual',
                         default => ucfirst($state),
@@ -63,7 +63,7 @@ class HariLibursTable
 
                 TextColumn::make('keterangan')
                     ->label('Keterangan / Dasar Hukum')
-                    ->limit(40)
+                    ->wrap()
                     ->toggleable(isToggledHiddenByDefault: false),
 
                 ToggleColumn::make('is_aktif')
@@ -73,13 +73,15 @@ class HariLibursTable
             ->filters([
                 SelectFilter::make('tahun')
                     ->label('Tahun')
-                    ->options(fn (): array => \App\Models\HariLibur::query()
+                    ->default(fn (): string => (string) (\App\Models\PengaturanKeuangan::current()->tahun_anggaran ?? now()->year))
+                    ->default(fn(): string => (string) (\App\Models\PengaturanKeuangan::current()->tahun_anggaran ?? now()->year))
+                    ->options(fn(): array => \App\Models\HariLibur::query()
                         ->selectRaw('YEAR(tanggal) as tahun')
                         ->distinct()
                         ->orderByDesc('tahun')
                         ->pluck('tahun', 'tahun')
                         ->all())
-                    ->query(fn ($query, array $data) => filled($data['value'] ?? null)
+                    ->query(fn($query, array $data) => filled($data['value'] ?? null)
                         ? $query->whereYear('tanggal', (int) $data['value'])
                         : $query),
 

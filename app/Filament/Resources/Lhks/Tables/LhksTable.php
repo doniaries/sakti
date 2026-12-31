@@ -95,6 +95,7 @@ class LhksTable
 
                 SelectFilter::make('tahun')
                     ->label('Filter Tahun')
+                    ->default(fn (): string => (string) (\App\Models\PengaturanKeuangan::current()->tahun_anggaran ?? now()->year))
                     ->options(function () {
                         $years = [];
                         $currentYear = date('Y');
