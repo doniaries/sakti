@@ -41,6 +41,11 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super_admin') ? true : null;
         });
 
+        // Seragamkan layout filter semua tabel Filament agar terbuka rapi di atas tabel tanpa scroll popover
+        \Filament\Tables\Table::configureUsing(function (\Filament\Tables\Table $table): void {
+            $table->filtersLayout(\Filament\Tables\Enums\FiltersLayout::AboveContentCollapsible);
+        });
+
         // Batasi login Filament (/admin) dengan DeviceBindingService (1 Laptop + 1 HP)
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $event): void {
             if (! request()->is('admin*') || ! $event->user instanceof \App\Models\User) {
