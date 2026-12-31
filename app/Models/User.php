@@ -197,6 +197,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
         'email',
         'email_resmi',
         'password',
+        'must_change_password',
         'nip',
         'status_kepegawaian',
         'nomor_absensi',
@@ -259,6 +260,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
      */
     protected $hidden = [
         'password',
+        'must_change_password',
         'remember_token',
         'google_drive_token',
         'google_drive_refresh_token',
@@ -278,6 +280,7 @@ class User extends Authenticatable implements HasAvatar, HasName, FilamentUser
             'google_drive_refresh_token' => 'encrypted',
             'google_drive_token_expires_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
             'tanggal_lahir' => 'date',
             'tanggal_npwp' => 'date',
             'tmt_cpns_pppk' => 'date',
