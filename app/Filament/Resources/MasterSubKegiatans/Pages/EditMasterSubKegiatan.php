@@ -37,7 +37,7 @@ class EditMasterSubKegiatan extends EditRecord
     {
         return [
             Action::make('kembali')
-                ->label('Kembali ke Daftar Sub Kegiatan')
+                ->label('Kembali')
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
                 ->url(fn (): string => static::getResource()::getUrl('index')),
