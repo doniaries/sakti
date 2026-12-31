@@ -17,7 +17,42 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
     protected function getStats(): array
     {
         if (! $this->record instanceof MasterSubKegiatan) {
-            return [];
+            $tahunAktif = \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
+            $rawTahun = request()->query('tahun');
+            if (! filled($rawTahun) && request()->is('livewire/*') && request()->header('Referer')) {
+                $refQuery = [];
+                parse_str(parse_url(request()->header('Referer'), PHP_URL_QUERY) ?? '', $refQuery);
+                $rawTahun = $refQuery['tahun'] ?? null;
+            }
+            $selectedTahun = filled($rawTahun) ? (int) $rawTahun : $tahunAktif;
+
+            $subIds = MasterSubKegiatan::query()->where('tahun_anggaran', $selectedTahun)->pluck('id');
+            $pagu = (float) \App\Models\RincianAnggaranBelanja::query()->whereIn('sub_kegiatan_id', $subIds)->sum('pagu_total');
+            $realisasi = (float) \App\Models\RincianAnggaranBelanja::query()->whereIn('sub_kegiatan_id', $subIds)->sum('nilai_realisasi');
+            $sisa = $pagu - $realisasi;
+            $persen = $pagu > 0 ? round(($realisasi / $pagu) * 100, 1) : 0;
+
+            return [
+                Stat::make('Tahun Anggaran', "TA {$selectedTahun}")
+                    ->description($subIds->count() . ' Sub Kegiatan')
+                    ->descriptionIcon('heroicon-m-calendar-days')
+                    ->color('primary'),
+
+                Stat::make('Total Pagu Anggaran', FormatHelper::rupiah($pagu))
+                    ->description('Seluruh Sub Kegiatan')
+                    ->descriptionIcon('heroicon-m-banknotes')
+                    ->color('info'),
+
+                Stat::make('Realisasi SPJ', FormatHelper::rupiah($realisasi))
+                    ->description("{$persen}% Serapan Anggaran")
+                    ->descriptionIcon('heroicon-m-arrow-trending-up')
+                    ->color($realisasi > 0 ? 'warning' : 'gray'),
+
+                Stat::make('Sisa Anggaran', FormatHelper::rupiah($sisa))
+                    ->description($sisa > 0 ? 'Bisa Dibelanjakan' : 'Pagu Habis / Terpenuhi')
+                    ->descriptionIcon('heroicon-m-check-badge')
+                    ->color($sisa > 0 ? 'success' : 'danger'),
+            ];
         }
 
         /** @var MasterSubKegiatan $sub */
@@ -31,7 +66,7 @@ class SubKegiatanAnggaranOverviewWidget extends StatsOverviewWidget
 
         return [
             Stat::make('Tahun Anggaran', 'TA ' . ($sub->tahun_anggaran ?: date('Y')))
-                ->description($sub->kegiatan?->bidang?->nama ?? 'Semua Bidang')
+                ->description(trim(($sub->kode_sub_kegiatan ? $sub->kode_sub_kegiatan . ' • ' : '') . ($sub->kegiatan?->bidang?->nama ?? 'Semua Bidang')))
                 ->descriptionIcon('heroicon-m-calendar-days')
                 ->color('primary'),
 

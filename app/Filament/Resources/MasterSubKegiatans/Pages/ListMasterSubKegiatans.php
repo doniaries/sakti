@@ -152,6 +152,13 @@ class ListMasterSubKegiatans extends ListRecords
         return $tabs;
     }
 
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            \App\Filament\Resources\MasterSubKegiatans\Widgets\SubKegiatanAnggaranOverviewWidget::class,
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         $tahunAktif = (int) \App\Models\PengaturanAplikasi::getTahunAnggaranAktif();
