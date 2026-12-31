@@ -281,6 +281,10 @@ class Form extends Component
             $pathLampiran = $this->lampiran->store('lampiran-izin', 'public');
         }
 
+        if (blank($user->no_hp) && filled(trim($this->telepon_cuti))) {
+            $user->forceFill(['no_hp' => trim($this->telepon_cuti)])->save();
+        }
+
         $atasanLangsung = CutiWorkflowService::resolveAtasanLangsung($user);
         $pybmcInfo = CutiWorkflowService::resolvePybmc();
 
@@ -463,6 +467,10 @@ class Form extends Component
         $selectedJenis = JenisIzin::find($this->jenis_izin_id);
         $kuotaInfo = $this->hitungKuotaJenis($user, $selectedJenis);
         $saldoBkn = CutiWorkflowService::hitungSaldoCuti($user);
+        if (blank($user->no_hp) && filled(trim($this->telepon_cuti))) {
+            $user->forceFill(['no_hp' => trim($this->telepon_cuti)])->save();
+        }
+
         $atasanLangsung = CutiWorkflowService::resolveAtasanLangsung($user);
         $pybmcInfo = CutiWorkflowService::resolvePybmc();
 
