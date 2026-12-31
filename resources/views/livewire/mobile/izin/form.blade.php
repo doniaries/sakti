@@ -118,41 +118,63 @@
     <div x-show="activeTab === 'pengajuan'">
         <!-- Informasi Kuota Cuti Pegawai (Jika Kategori Cuti) -->
         @if ($kategoriFilter === 'cuti')
-            <div
-                class="mb-5 bg-gradient-to-br from-amber-500 via-amber-600 to-orange-600 rounded-3xl p-4 text-white shadow-lg shadow-amber-600/20 relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 text-white/10 text-7xl pointer-events-none">
-                    <i class="fa-solid fa-umbrella-beach"></i>
-                </div>
-                <div class="flex items-center justify-between mb-3 relative z-10">
-                    <span class="text-xs font-black uppercase tracking-wider text-amber-100 flex items-center">
-                        <i class="fa-solid fa-id-card-clip mr-1.5"></i> Kuota Cuti Pegawai ({{ date('Y') }})
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-xs">
+            @php
+                $totalKuota = max(1, (int) $cutiTerpakai + (int) $sisaCuti);
+                $persenTerpakai = min(100, (int) round(((int) $cutiTerpakai / $totalKuota) * 100));
+            @endphp
+            <div class="mb-4 bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 inline-flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-[18px]">event_available</span>
+                        </span>
+                        <div class="min-w-0">
+                            <h2 class="text-xs font-extrabold text-slate-800 dark:text-zinc-100 leading-tight">Kuota Cuti Pegawai</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">Tahun {{ date('Y') }}</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 {{ $sisaCuti > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60' }}">
                         {{ $sisaCuti > 0 ? 'Tersedia' : 'Habis' }}
                     </span>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5 relative z-10 text-center">
-                    <div class="bg-black/20 backdrop-blur-xs rounded-2xl p-2.5 border border-white/10">
-                        <span class="text-xs text-amber-100 block font-semibold">Terpakai</span>
-                        <span class="text-lg font-black tracking-tight text-white">{{ $cutiTerpakai }}</span>
-                        <span class="text-[11px] text-amber-200 block">Hari</span>
+
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <div class="rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-700/70 px-3 py-2.5">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block">Terpakai</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span class="text-xl font-extrabold text-slate-800 dark:text-zinc-100 leading-none">{{ $cutiTerpakai }}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">hari</span>
+                        </div>
                     </div>
-                    <div class="bg-white text-amber-900 rounded-2xl p-2.5 shadow-md">
-                        <span class="text-xs text-amber-700 block font-extrabold">Sisa Kuota</span>
-                        <span class="text-lg font-black tracking-tight text-amber-800">{{ $sisaCuti }}</span>
-                        <span class="text-[11px] text-amber-600 block font-bold">Hari Lagi</span>
+                    <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 px-3 py-2.5">
+                        <span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 block">Sisa Kuota</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span class="text-xl font-extrabold text-sky-700 dark:text-sky-300 leading-none">{{ $sisaCuti }}</span>
+                            <span class="text-[11px] font-semibold text-sky-600/80 dark:text-sky-400">hari lagi</span>
+                        </div>
                     </div>
                 </div>
+
+                <div class="space-y-1">
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300 {{ $sisaCuti > 0 ? 'bg-sky-500' : 'bg-rose-500' }}"
+                            style="width: {{ $persenTerpakai }}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                        <span>Penggunaan {{ $persenTerpakai }}%</span>
+                        <span>Total {{ $totalKuota }} hari</span>
+                    </div>
+                </div>
+
                 @if ($sisaCuti <= 0)
-                    <div class="mt-3 p-2 bg-rose-500/90 rounded-xl text-[13px] font-bold text-white flex items-center">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>
+                    <div class="mt-3 p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl text-[11px] font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+                        <span class="material-symbols-rounded text-[16px] shrink-0">warning</span>
                         <span>Kuota cuti tahunan Anda telah habis untuk tahun ini.</span>
                     </div>
                 @elseif($jumlah_hari > $sisaCuti)
-                    <div class="mt-3 p-2 bg-rose-500/90 rounded-xl text-[13px] font-bold text-white flex items-center">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>
-                        <span>Pengajuan ({{ $jumlah_hari }} hari) melebihi sisa kuota ({{ $sisaCuti }}
-                            hari).</span>
+                    <div class="mt-3 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-[11px] font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                        <span class="material-symbols-rounded text-[16px] shrink-0">warning</span>
+                        <span>Pengajuan ({{ $jumlah_hari }} hari) melebihi sisa kuota ({{ $sisaCuti }} hari).</span>
                     </div>
                 @endif
             </div>
