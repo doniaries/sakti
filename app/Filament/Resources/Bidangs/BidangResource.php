@@ -36,6 +36,22 @@ class BidangResource extends Resource
         return BidangsTable::configure($table);
     }
 
+    public static function canViewAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        return $user !== null && $user->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'admin',
+            'admin_kepegawaian',
+            'pa',
+            'kadis',
+            'sekretaris',
+        ]);
+    }
+
     public static function getRelations(): array
     {
         return [
