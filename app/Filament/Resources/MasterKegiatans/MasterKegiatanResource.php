@@ -52,6 +52,20 @@ class MasterKegiatanResource extends Resource
         return $query;
     }
 
+    public static function canViewAny(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $anggaranRole = $user?->anggaran_role instanceof \App\Enums\AnggaranRole
+            ? $user->anggaran_role->value
+            : $user?->anggaran_role;
+
+        return $user !== null && (
+            $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'admin_keuangan', 'pa', 'kadis', 'ppk', 'pptk', 'bendahara'])
+            || in_array($anggaranRole, ['PA', 'PPK', 'PPTK', 'BENDAHARA'], true)
+        );
+    }
+
     public static function getPages(): array
     {
         return [
