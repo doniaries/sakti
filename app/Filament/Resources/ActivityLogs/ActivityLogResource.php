@@ -53,8 +53,8 @@ class ActivityLogResource extends Resource
             ? $user->anggaran_role->value
             : $user->anggaran_role;
 
-        return $user->hasAnyRole(['super_admin', 'admin', 'ppk', 'pa'])
-            || in_array($anggaranRole, ['PPK', 'PA'], true);
+        return $user->hasAnyRole(['super_admin', 'superadmin', 'admin', 'pptk', 'sekretaris'])
+            || $anggaranRole === 'PPTK';
     }
 
     public static function canView(Model $record): bool
