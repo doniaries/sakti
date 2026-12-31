@@ -65,23 +65,6 @@ class UserResource extends Resource
         return $query;
     }
 
-    public static function canViewAny(): bool
-    {
-        /** @var \App\Models\User|null $user */
-        $user = \Illuminate\Support\Facades\Auth::user();
-
-        return $user !== null && $user->hasAnyRole([
-            'super_admin',
-            'superadmin',
-            'admin',
-            'admin_kepegawaian',
-            'pa',
-            'kadis',
-            'sekretaris',
-            'ppk',
-        ]);
-    }
-
     public static function getRelations(): array
     {
         return [
