@@ -183,6 +183,8 @@ class ListMasterSubKegiatans extends ListRecords
                             : "Sebanyak {$affected} Sub Kegiatan Tahun {$tahunAktif} berhasil dibuka untuk mode pergeseran anggaran.")
                         ->color($newStatus ? 'danger' : 'success')
                         ->send();
+
+                    $this->redirect(static::getResource()::getUrl('index'), navigate: true);
                 }),
 
             CreateAction::make()
