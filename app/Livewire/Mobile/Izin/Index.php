@@ -22,6 +22,7 @@ class Index extends Component
     use WithPagination;
     public string $activeTab = 'saya'; // 'saya' atau 'verifikasi'
     public string $statusFilter = 'semua'; // 'semua', 'menunggu', 'disetujui', 'ditolak'
+    public string $jenisFilter = '';
     public string $bidangFilter = '';
 
     public ?PengajuanIzin $selectedPengajuan = null;
@@ -468,6 +469,10 @@ class Index extends Component
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('user_id', $user->id)
                 ->latest('tanggal_mulai');
+        }
+
+        if (filled($this->jenisFilter)) {
+            $query->where('jenis_izin_id', (int) $this->jenisFilter);
         }
 
         if (filled($this->bidangFilter)) {

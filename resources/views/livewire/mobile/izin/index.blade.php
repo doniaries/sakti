@@ -76,8 +76,8 @@
         </div>
     @endif
 
-    <!-- Filter Status & Bidang (Select Dropdown) -->
-    <div class="grid grid-cols-2 gap-2 mb-4">
+    <!-- Filter Status, Jenis & Bidang (Select Dropdown) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
         <div>
             <label for="izin-filter-status" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label>
             <select id="izin-filter-status" wire:model.live="statusFilter"
@@ -87,6 +87,16 @@
                 <option value="disetujui">Disetujui</option>
                 <option value="ditangguhkan">Ditangguhkan</option>
                 <option value="ditolak">Ditolak</option>
+            </select>
+        </div>
+        <div>
+            <label for="izin-filter-jenis" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jenis Izin / Cuti</label>
+            <select id="izin-filter-jenis" wire:model.live="jenisFilter"
+                class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-bold text-slate-800 dark:text-zinc-100 focus:border-sky-500 focus:outline-none cursor-pointer">
+                <option value="">Semua Jenis</option>
+                @foreach (\App\Models\JenisIzin::orderBy('nama')->get(['id', 'nama']) as $ji)
+                    <option value="{{ $ji->id }}">{{ $ji->nama }}</option>
+                @endforeach
             </select>
         </div>
         <div>
