@@ -460,7 +460,7 @@ class Index extends Component
         } elseif ($this->activeTab === 'semua_pegawai' && $isPimpinan) {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('status', '!=', 'draft')
-                ->latest('tanggal_mulai');
+                ->latest('id');
 
             if (! $canSeeAllBidang) {
                 $scopeBidangAtauBawahan($query);
@@ -468,7 +468,7 @@ class Index extends Component
         } else {
             $query = PengajuanIzin::with(['jenisIzin', 'user.jabatan', 'user.bidang.kepala', 'user.atasan', 'approver', 'atasanLangsung.bidang', 'pybmc'])
                 ->where('user_id', $user->id)
-                ->latest('tanggal_mulai');
+                ->latest('id');
         }
 
         if (filled($this->jenisFilter)) {
