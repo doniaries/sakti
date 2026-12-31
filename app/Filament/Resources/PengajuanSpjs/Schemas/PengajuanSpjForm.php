@@ -138,6 +138,8 @@ class PengajuanSpjForm
                             // 1. IDENTITAS KEGIATAN & SURAT PESANAN (FULL WIDTH)
                             Section::make('Identitas Kegiatan & Surat Pesanan')
                                 ->description('Lengkapi klasifikasi pengadaan dan rantai hierarki anggaran kegiatan SIPD.')
+                                ->collapsible()
+                                ->collapsed(fn (): bool => filled(request()->query('sub_kegiatan_id')))
                                 ->compact()
                                 ->schema([
                                     // BARIS 1: 3 Kolom (Metode, Jenis Belanja, Tahun Anggaran)
@@ -311,6 +313,8 @@ class PengajuanSpjForm
 
                                             Select::make('kegiatan_id')
                                                 ->label('Kegiatan (SIPD)')
+                                                ->disabled(fn (): bool => filled(request()->query('kegiatan_id')) && ! (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false))
+                                                ->dehydrated()
                                                 ->placeholder(fn(callable $get): string => $resolveBidangId($get)
                                                     ? 'Pilih Kegiatan'
                                                     : 'Pilih Bidang Pengusul terlebih dahulu')
@@ -387,6 +391,8 @@ class PengajuanSpjForm
 
                                             Select::make('sub_kegiatan_id')
                                                 ->label('Sub Kegiatan (SIPD)')
+                                                ->disabled(fn (): bool => filled(request()->query('sub_kegiatan_id')) && ! (auth()->user()?->hasAnyRole(['super_admin', 'superadmin', 'admin']) ?? false))
+                                                ->dehydrated()
                                                 ->visible(fn(callable $get): bool => filled($get('kegiatan_id')))
                                                 ->placeholder(fn(callable $get): string => filled($get('kegiatan_id'))
                                                     ? 'Pilih Sub Kegiatan'
